@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Articles and authors live in src/lib/articles.ts as static data for now; move to Lovable Cloud if writers need to publish from the site. Why: no writer dashboard was requested yet.
+- Article pages are /articles/$slug, ranked lists rendered from `entries`. Why: listicle-first site.
+- Visual style: dark background, acid-green primary, magenta secondary, Anton display + Inter body. Why: chosen gaming-editorial look.

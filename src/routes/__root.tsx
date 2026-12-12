@@ -81,11 +81,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
+      { title: "Respawn Rank" },
+      { name: "description", content: "Best-of game lists and rankings from a team of four gamers." },
       { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { property: "og:title", content: "Respawn Rank" },
+      { property: "og:description", content: "Best-of game lists and rankings from a team of four gamers." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@Lovable" },
@@ -95,6 +95,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
+      { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;700&display=swap" },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
     ],
   }),
@@ -124,7 +126,22 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      <div className="min-h-screen bg-background font-sans text-foreground">
+        <header className="sticky top-0 z-20 border-b border-border bg-background/90 backdrop-blur">
+          <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
+            <Link to="/" className="font-display text-2xl uppercase tracking-wide">
+              Respawn<span className="text-primary">Rank</span>
+            </Link>
+            <span className="hidden text-xs uppercase tracking-widest text-muted-foreground sm:block">Best-of lists for gamers</span>
+          </div>
+        </header>
+        <main><Outlet /></main>
+        <footer className="border-t border-border">
+          <div className="mx-auto max-w-6xl px-6 py-8 text-sm text-muted-foreground">
+            © 2026 Respawn Rank. Written by humans who play too many games.
+          </div>
+        </footer>
+      </div>
     </QueryClientProvider>
   );
 }

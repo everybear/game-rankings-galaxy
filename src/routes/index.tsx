@@ -1,23 +1,80 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { articles, authors, heroImage, getAuthor } from "@/lib/articles";
+import { ArticleCard } from "@/components/ArticleCard";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "Respawn Rank — The best games, ranked" },
+      { name: "description", content: "Best-of lists, rankings and recommendations for every kind of gamer." },
+      { property: "og:title", content: "Respawn Rank — The best games, ranked" },
+      { property: "og:description", content: "Best-of lists, rankings and recommendations for every kind of gamer." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
 function Index() {
+  const [featured, ...rest] = articles;
+  const featuredAuthor = featured ? getAuthor(featured.authorId) : undefined;
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <div>
+      <section className="relative overflow-hidden border-b border-border">
+        <img src={heroImage} alt="" fetchPriority="high" width={1920} height={1080} className="absolute inset-0 h-full w-full object-cover opacity-40" />
+        <div className="absolute inset-0 bg-linear-to-t from-background via-background/70 to-transparent" />
+        <div className="relative mx-auto max-w-6xl px-6 py-24 md:py-32">
+          <p className="text-sm font-bold uppercase tracking-widest text-primary">Lists. Rankings. Hot takes.</p>
+          <h1 className="mt-4 max-w-3xl font-display text-6xl uppercase leading-none md:text-8xl">
+            Every game,<br /><span className="text-primary">ranked.</span>
+          </h1>
+          <p className="mt-6 max-w-xl text-lg text-muted-foreground">
+            The best-of lists you actually want to read, written by four people who play way too much.
+          </p>
+        </div>
+      </section>
+
+      {featured && (
+        <section className="mx-auto max-w-6xl px-6 py-16">
+          <Link to="/articles/$slug" params={{ slug: featured.slug }} className="group grid gap-8 md:grid-cols-2 md:items-center">
+            <div className="aspect-video overflow-hidden rounded-sm border border-border">
+              <img src={featured.image} alt="" width={1280} height={720} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+            </div>
+            <div>
+              <p className="text-xs font-bold uppercase tracking-widest text-secondary">Featured · {featured.category}</p>
+              <h2 className="mt-2 font-display text-5xl uppercase leading-none group-hover:text-primary">{featured.title}</h2>
+              <p className="mt-4 text-muted-foreground">{featured.dek}</p>
+              <p className="mt-4 text-sm text-muted-foreground">By {featuredAuthor?.name}</p>
+            </div>
+          </Link>
+        </section>
+      )}
+
+      <section className="mx-auto max-w-6xl px-6 pb-16">
+        <h2 className="mb-8 border-b border-border pb-3 font-display text-3xl uppercase">Latest lists</h2>
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
+          {rest.map((a) => <ArticleCard key={a.slug} article={a} />)}
+        </div>
+      </section>
+
+      <section className="border-t border-border bg-card">
+        <div className="mx-auto max-w-6xl px-6 py-16">
+          <h2 className="font-display text-3xl uppercase">The crew</h2>
+          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {authors.map((au) => (
+              <div key={au.id} className="rounded-sm border border-border p-5">
+                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary font-display text-xl text-primary-foreground">
+                  {au.name.charAt(0)}
+                </div>
+                <p className="mt-4 font-bold">{au.name}</p>
+                <p className="text-xs uppercase tracking-widest text-secondary">{au.role}</p>
+                <p className="mt-2 text-sm text-muted-foreground">{au.bio}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
