@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { articles, authors, heroImage, getAuthor } from "@/lib/articles";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { publishedArticlesQuery, writersQuery, heroImage, fallbackImage } from "@/lib/articles";
 import { ArticleCard } from "@/components/ArticleCard";
 
 export const Route = createFileRoute("/")({
@@ -13,12 +14,20 @@ export const Route = createFileRoute("/")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
+  loader: ({ context }) =>
+    Promise.all([
+      context.queryClient.ensureQueryData(publishedArticlesQuery()),
+      context.queryClient.ensureQueryData(writersQuery()),
+    ]),
   component: Index,
+  errorComponent: () => <p className="p-12 text-center">Couldn't load the lists. Try refreshing.</p>,
+  notFoundComponent: () => <p className="p-12 text-center">Not found.</p>,
 });
 
 function Index() {
+  const { data: articles } = useSuspenseQuery(publishedArticlesQuery());
+  const { data: authors } = useSuspenseQuery(writersQuery());
   const [featured, ...rest] = articles;
-  const featuredAuthor = featured ? getAuthor(featured.authorId) : undefined;
   return (
     <div>
       <section className="relative overflow-hidden border-b border-border">
@@ -39,13 +48,13 @@ function Index() {
         <section className="mx-auto max-w-6xl px-6 py-16">
           <Link to="/articles/$slug" params={{ slug: featured.slug }} className="group grid gap-8 md:grid-cols-2 md:items-center">
             <div className="aspect-video overflow-hidden rounded-sm border border-border">
-              <img src={featured.image} alt="" width={1280} height={720} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+              <img src={featured.image_url || fallbackImage} alt="" width={1280} height={720} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
             </div>
             <div>
               <p className="text-xs font-bold uppercase tracking-widest text-secondary">Featured · {featured.category}</p>
               <h2 className="mt-2 font-display text-5xl uppercase leading-none group-hover:text-primary">{featured.title}</h2>
               <p className="mt-4 text-muted-foreground">{featured.dek}</p>
-              <p className="mt-4 text-sm text-muted-foreground">By {featuredAuthor?.name}</p>
+              <p className="mt-4 text-sm text-muted-foreground">By {featured.byline}</p>
             </div>
           </Link>
         </section>
@@ -58,23 +67,23 @@ function Index() {
         </div>
       </section>
 
-      <section className="border-t border-border bg-card">
+      {authors.length > 0 && <section className="border-t border-border bg-card">
         <div className="mx-auto max-w-6xl px-6 py-16">
           <h2 className="font-display text-3xl uppercase">The crew</h2>
           <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {authors.map((au) => (
               <div key={au.id} className="rounded-sm border border-border p-5">
                 <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary font-display text-xl text-primary-foreground">
-                  {au.name.charAt(0)}
+                  {au.display_name.charAt(0).toUpperCase()}
                 </div>
-                <p className="mt-4 font-bold">{au.name}</p>
-                <p className="text-xs uppercase tracking-widest text-secondary">{au.role}</p>
+                <p className="mt-4 font-bold">{au.display_name}</p>
+                <p className="text-xs uppercase tracking-widest text-secondary">{au.role_title}</p>
                 <p className="mt-2 text-sm text-muted-foreground">{au.bio}</p>
               </div>
             ))}
           </div>
         </div>
-      </section>
+      </section>}
     </div>
   );
 }

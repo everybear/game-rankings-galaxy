@@ -1,0 +1,78 @@
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+
+export const Route = createFileRoute("/auth")({
+  head: () => ({
+    meta: [
+      { title: "Writer sign in — shouldiplay" },
+      { name: "description", content: "Sign in to the shouldiplay writer dashboard." },
+      { property: "og:title", content: "Writer sign in — shouldiplay" },
+      { property: "og:description", content: "Sign in to the shouldiplay writer dashboard." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+      { name: "robots", content: "noindex" },
+    ],
+  }),
+  component: AuthPage,
+});
+
+const input = "w-full rounded-sm border border-input bg-background px-3 py-2 outline-hidden focus:border-primary";
+
+function AuthPage() {
+  const navigate = useNavigate();
+  const [mode, setMode] = useState<"signin" | "signup">("signin");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [name, setName] = useState("");
+  const [msg, setMsg] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setMsg(null);
+    if (mode === "signin") {
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      setBusy(false);
+      if (error) return setMsg(error.message);
+      navigate({ to: "/dashboard" });
+    } else {
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: { emailRedirectTo: window.location.origin + "/dashboard", data: { display_name: name } },
+      });
+      setBusy(false);
+      if (error) return setMsg(error.message);
+      if (data.session) navigate({ to: "/dashboard" });
+      else setMsg("Check your email to confirm your account, then sign in.");
+    }
+  }
+
+  return (
+    <div className="mx-auto max-w-sm px-6 py-20">
+      <h1 className="font-display text-4xl uppercase">{mode === "signin" ? "Writer sign in" : "Create writer account"}</h1>
+      <form onSubmit={submit} className="mt-8 space-y-4">
+        {mode === "signup" && (
+          <label className="block text-sm">Display name
+            <input className={input + " mt-1"} value={name} onChange={(e) => setName(e.target.value)} required />
+          </label>
+        )}
+        <label className="block text-sm">Email
+          <input type="email" className={input + " mt-1"} value={email} onChange={(e) => setEmail(e.target.value)} required />
+        </label>
+        <label className="block text-sm">Password
+          <input type="password" minLength={6} className={input + " mt-1"} value={password} onChange={(e) => setPassword(e.target.value)} required />
+        </label>
+        {msg && <p className="text-sm text-secondary">{msg}</p>}
+        <button disabled={busy} className="w-full rounded-sm bg-primary px-4 py-2 font-bold text-primary-foreground disabled:opacity-50">
+          {mode === "signin" ? "Sign in" : "Sign up"}
+        </button>
+      </form>
+      <button onClick={() => { setMode(mode === "signin" ? "signup" : "signin"); setMsg(null); }} className="mt-4 text-sm text-muted-foreground underline">
+        {mode === "signin" ? "New to the team? Create an account" : "Already have an account? Sign in"}
+      </button>
+    </div>
+  );
+}

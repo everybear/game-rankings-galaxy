@@ -1,11 +1,13 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { articles, getAuthor, formatDate } from "@/lib/articles";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { articleBySlugQuery, publishedArticlesQuery, formatDate, fallbackImage } from "@/lib/articles";
 import { ArticleCard } from "@/components/ArticleCard";
 
 export const Route = createFileRoute("/articles/$slug")({
-  loader: ({ params }) => {
-    const article = articles.find((a) => a.slug === params.slug);
+  loader: async ({ params, context }) => {
+    const article = await context.queryClient.ensureQueryData(articleBySlugQuery(params.slug));
     if (!article) throw notFound();
+    await context.queryClient.ensureQueryData(publishedArticlesQuery());
     return { article };
   },
   head: ({ loaderData }) => {
@@ -37,8 +39,11 @@ export const Route = createFileRoute("/articles/$slug")({
 });
 
 function ArticlePage() {
-  const { article } = Route.useLoaderData();
-  const author = getAuthor(article.authorId);
+  const { slug } = Route.useParams();
+  const { data } = useSuspenseQuery(articleBySlugQuery(slug));
+  const { data: articles } = useSuspenseQuery(publishedArticlesQuery());
+  if (!data) return null;
+  const article = data;
   const more = articles.filter((a) => a.slug !== article.slug).slice(0, 3);
   return (
     <article>
@@ -47,15 +52,15 @@ function ArticlePage() {
         <h1 className="mt-3 font-display text-5xl uppercase leading-none md:text-6xl">{article.title}</h1>
         <p className="mt-4 text-lg text-muted-foreground">{article.dek}</p>
         <p className="mt-4 text-sm text-muted-foreground">
-          By <span className="text-foreground">{author?.name}</span> · {formatDate(article.date)}
+          By <span className="text-foreground">{article.byline}</span> · {formatDate(article.published_at)}
         </p>
       </header>
       <div className="mx-auto mt-10 max-w-5xl px-6">
-        <img src={article.image} alt="" fetchPriority="high" width={1280} height={720} className="aspect-video w-full rounded-sm border border-border object-cover" />
+        <img src={article.image_url || fallbackImage} alt="" fetchPriority="high" width={1280} height={720} className="aspect-video w-full rounded-sm border border-border object-cover" />
       </div>
       <ol className="mx-auto max-w-3xl space-y-10 px-6 py-16">
         {article.entries.map((g, i) => (
-          <li key={g.title} className="grid grid-cols-[auto_minmax(0,1fr)] gap-6 border-b border-border pb-10">
+          <li key={`${i}-${g.title}`} className="grid grid-cols-[auto_minmax(0,1fr)] gap-6 border-b border-border pb-10">
             <span className="font-display text-6xl leading-none text-primary">{String(i + 1).padStart(2, "0")}</span>
             <div className="min-w-0">
               <h2 className="font-display text-3xl uppercase">{g.title}</h2>

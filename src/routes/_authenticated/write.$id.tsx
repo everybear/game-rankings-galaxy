@@ -1,0 +1,139 @@
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { type RankedGame, slugify } from "@/lib/articles";
+import { myAccessQuery } from "@/lib/writer";
+
+export const Route = createFileRoute("/_authenticated/write/$id")({
+  head: () => ({ meta: [{ title: "Edit list — shouldiplay" }, { name: "robots", content: "noindex" }] }),
+  component: Editor,
+});
+
+const field = "mt-1 w-full rounded-sm border border-input bg-background px-3 py-2 outline-hidden focus:border-primary";
+const empty: RankedGame = { title: "", platforms: "", blurb: "" };
+
+function Editor() {
+  const { id } = Route.useParams();
+  const { userId } = Route.useRouteContext();
+  const isNew = id === "new";
+  const navigate = useNavigate();
+  const qc = useQueryClient();
+  const me = useQuery(myAccessQuery(userId));
+  const existing = useQuery({
+    queryKey: ["articles", "id", id],
+    enabled: !isNew,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("articles").select("*").eq("id", id).maybeSingle();
+      if (error) throw new Error(error.message);
+      return data;
+    },
+  });
+
+  const [title, setTitle] = useState("");
+  const [dek, setDek] = useState("");
+  const [category, setCategory] = useState("");
+  const [imageUrl, setImageUrl] = useState("");
+  const [byline, setByline] = useState("");
+  const [entries, setEntries] = useState<RankedGame[]>([{ ...empty }]);
+  const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    const d = existing.data;
+    if (!d) return;
+    setTitle(d.title); setDek(d.dek); setCategory(d.category); setImageUrl(d.image_url); setByline(d.byline);
+    setEntries(Array.isArray(d.entries) && d.entries.length ? (d.entries as unknown as RankedGame[]) : [{ ...empty }]);
+  }, [existing.data]);
+
+  useEffect(() => {
+    if (isNew && !byline && me.data?.displayName) setByline(me.data.displayName);
+  }, [isNew, byline, me.data]);
+
+  function updateEntry(i: number, patch: Partial<RankedGame>) {
+    setEntries((es) => es.map((e, j) => (j === i ? { ...e, ...patch } : e)));
+  }
+  function move(i: number, dir: -1 | 1) {
+    setEntries((es) => {
+      const j = i + dir;
+      if (j < 0 || j >= es.length) return es;
+      const copy = [...es];
+      const a = copy[i]; const b = copy[j];
+      if (!a || !b) return es;
+      copy[i] = b; copy[j] = a;
+      return copy;
+    });
+  }
+
+  async function save(publish: boolean) {
+    setSaving(true); setError(null);
+    const clean = entries.filter((e) => e.title.trim());
+    const payload = {
+      title, dek, category: category || "General", image_url: imageUrl, byline,
+      entries: clean, published: publish,
+      published_at: publish ? (existing.data?.published_at ?? new Date().toISOString()) : null,
+      updated_at: new Date().toISOString(),
+    };
+    const res = isNew
+      ? await supabase.from("articles").insert({ ...payload, slug: `${slugify(title)}-${Date.now().toString(36)}`, author_id: userId }).select("id").single()
+      : await supabase.from("articles").update(payload).eq("id", id).select("id").single();
+    setSaving(false);
+    if (res.error) return setError(res.error.message);
+    await qc.invalidateQueries({ queryKey: ["articles"] });
+    navigate({ to: "/dashboard" });
+  }
+
+  async function remove() {
+    if (!confirm("Delete this list for good?")) return;
+    await supabase.from("articles").delete().eq("id", id);
+    await qc.invalidateQueries({ queryKey: ["articles"] });
+    navigate({ to: "/dashboard" });
+  }
+
+  if (me.data && !me.data.isWriter) return <p className="p-12 text-center">You don't have publishing access.</p>;
+  if (!isNew && existing.isLoading) return <p className="p-12 text-center text-muted-foreground">Loading…</p>;
+
+  return (
+    <div className="mx-auto max-w-3xl px-6 py-12">
+      <Link to="/dashboard" className="text-sm text-muted-foreground underline">← Dashboard</Link>
+      <h1 className="mt-4 font-display text-4xl uppercase">{isNew ? "New list" : "Edit list"}</h1>
+      <div className="mt-8 space-y-4">
+        <label className="block text-sm">Title<input className={field} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="The 10 Best Racing Games" /></label>
+        <label className="block text-sm">Summary<textarea className={field} rows={2} value={dek} onChange={(e) => setDek(e.target.value)} /></label>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className="block text-sm">Category<input className={field} value={category} onChange={(e) => setCategory(e.target.value)} placeholder="RPG, Horror, Indie…" /></label>
+          <label className="block text-sm">Byline<input className={field} value={byline} onChange={(e) => setByline(e.target.value)} /></label>
+        </div>
+        <label className="block text-sm">Cover image link<input className={field} value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} placeholder="https://…" /></label>
+        {imageUrl && <img src={imageUrl} alt="" className="aspect-video w-full rounded-sm border border-border object-cover" />}
+      </div>
+
+      <h2 className="mt-10 font-display text-2xl uppercase">Ranked games</h2>
+      <ol className="mt-4 space-y-4">
+        {entries.map((g, i) => (
+          <li key={i} className="rounded-sm border border-border p-4">
+            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+              <span className="font-display text-3xl text-primary">#{i + 1}</span>
+              <div className="flex gap-2 text-sm">
+                <button type="button" onClick={() => move(i, -1)} aria-label="Move up" className="rounded-sm border border-border px-2">↑</button>
+                <button type="button" onClick={() => move(i, 1)} aria-label="Move down" className="rounded-sm border border-border px-2">↓</button>
+                <button type="button" onClick={() => setEntries((es) => es.filter((_, j) => j !== i))} className="rounded-sm border border-border px-2">Remove</button>
+              </div>
+            </div>
+            <input className={field} placeholder="Game title" value={g.title} onChange={(e) => updateEntry(i, { title: e.target.value })} />
+            <input className={field} placeholder="Platforms" value={g.platforms} onChange={(e) => updateEntry(i, { platforms: e.target.value })} />
+            <textarea className={field} rows={3} placeholder="Why it's on the list" value={g.blurb} onChange={(e) => updateEntry(i, { blurb: e.target.value })} />
+          </li>
+        ))}
+      </ol>
+      <button type="button" onClick={() => setEntries((es) => [...es, { ...empty }])} className="mt-4 rounded-sm border border-border px-4 py-2 text-sm">+ Add game</button>
+
+      {error && <p className="mt-6 text-sm text-destructive">{error}</p>}
+      <div className="mt-10 flex flex-wrap gap-3">
+        <button disabled={saving || !title} onClick={() => save(true)} className="rounded-sm bg-primary px-5 py-2 font-bold text-primary-foreground disabled:opacity-50">Publish</button>
+        <button disabled={saving || !title} onClick={() => save(false)} className="rounded-sm border border-border px-5 py-2 disabled:opacity-50">Save as draft</button>
+        {!isNew && <button onClick={remove} className="ml-auto text-sm text-destructive underline">Delete</button>}
+      </div>
+    </div>
+  );
+}

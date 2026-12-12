@@ -30,6 +30,8 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Project rules
-- Articles and authors live in src/lib/articles.ts as static data for now; move to Lovable Cloud if writers need to publish from the site. Why: no writer dashboard was requested yet.
+- Articles live in the Cloud `articles` table (ranked games in `entries` jsonb); writers edit them at /dashboard and /write/$id under _authenticated. Why: team publishes without developer help.
+- Publishing access = `writer` role in user_roles, granted by signup trigger to the first user or emails in team_invites. Why: only the team may publish.
+- Cover images are pasted links; public storage buckets are blocked in this workspace.
 - Article pages are /articles/$slug, ranked lists rendered from `entries`. Why: listicle-first site.
 - Visual style: dark background, acid-green primary, magenta secondary, Anton display + Inter body. Why: chosen gaming-editorial look.
