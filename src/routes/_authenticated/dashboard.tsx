@@ -6,6 +6,7 @@ import { allArticlesQuery, formatDate } from "@/lib/articles";
 import { invitesQuery, myAccessQuery } from "@/lib/writer";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
+  staticData: { sitemap: false },
   head: () => ({ meta: [{ title: "Dashboard — shouldiplay" }, { name: "robots", content: "noindex" }] }),
   component: Dashboard,
 });

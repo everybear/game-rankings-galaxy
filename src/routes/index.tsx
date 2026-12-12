@@ -4,6 +4,7 @@ import { publishedArticlesQuery, writersQuery, heroImage, fallbackImage } from "
 import { ArticleCard } from "@/components/ArticleCard";
 
 export const Route = createFileRoute("/")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
       { title: "shouldiplay — The best games, ranked" },

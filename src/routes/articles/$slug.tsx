@@ -4,6 +4,7 @@ import { articleBySlugQuery, publishedArticlesQuery, formatDate, fallbackImage }
 import { ArticleCard } from "@/components/ArticleCard";
 
 export const Route = createFileRoute("/articles/$slug")({
+  staticData: { sitemap: true },
   loader: async ({ params, context }) => {
     const article = await context.queryClient.ensureQueryData(articleBySlugQuery(params.slug));
     if (!article) throw notFound();

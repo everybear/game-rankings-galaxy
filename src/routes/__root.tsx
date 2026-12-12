@@ -75,6 +75,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  staticData: { sitemap: false },
   head: () => ({
     // Replace these placeholders with the app's name and description when first building the app.
     // Each content route, / included, must still set its own head(). Never add og:image or
@@ -85,6 +86,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "shouldiplay" },
       { name: "description", content: "Best-of game lists and rankings from a team of four gamers." },
       { name: "author", content: "Lovable" },
+      { name: "google-site-verification", content: "_-KaotNrkHA7CugP6WShnWeMCiNp_EvE0pdg1vroDt4" },
       { property: "og:title", content: "shouldiplay" },
       { property: "og:description", content: "Best-of game lists and rankings from a team of four gamers." },
       { property: "og:type", content: "website" },
