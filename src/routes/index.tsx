@@ -5,9 +5,9 @@ import { ArticleCard } from "@/components/ArticleCard";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Respawn Rank — The best games, ranked" },
+      { title: "shouldiplay — The best games, ranked" },
       { name: "description", content: "Best-of lists, rankings and recommendations for every kind of gamer." },
-      { property: "og:title", content: "Respawn Rank — The best games, ranked" },
+      { property: "og:title", content: "shouldiplay — The best games, ranked" },
       { property: "og:description", content: "Best-of lists, rankings and recommendations for every kind of gamer." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

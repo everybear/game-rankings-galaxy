@@ -81,10 +81,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Respawn Rank" },
+      { title: "shouldiplay" },
       { name: "description", content: "Best-of game lists and rankings from a team of four gamers." },
       { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Respawn Rank" },
+      { property: "og:title", content: "shouldiplay" },
       { property: "og:description", content: "Best-of game lists and rankings from a team of four gamers." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -129,8 +129,8 @@ function RootComponent() {
       <div className="min-h-screen bg-background font-sans text-foreground">
         <header className="sticky top-0 z-20 border-b border-border bg-background/90 backdrop-blur">
           <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-            <Link to="/" className="font-display text-2xl uppercase tracking-wide">
-              Respawn<span className="text-primary">Rank</span>
+            <Link to="/" className="font-display text-2xl lowercase tracking-wide">
+              shouldi<span className="text-primary">play</span>
             </Link>
             <span className="hidden text-xs uppercase tracking-widest text-muted-foreground sm:block">Best-of lists for gamers</span>
           </div>
@@ -138,7 +138,7 @@ function RootComponent() {
         <main><Outlet /></main>
         <footer className="border-t border-border">
           <div className="mx-auto max-w-6xl px-6 py-8 text-sm text-muted-foreground">
-            © 2026 Respawn Rank. Written by humans who play too many games.
+            © 2026 shouldiplay. Written by humans who play too many games.
           </div>
         </footer>
       </div>
