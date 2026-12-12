@@ -145,7 +145,7 @@ function RootComponent() {
               shouldi<span className="text-primary">play</span>
             </Link>
             <div className="flex items-center gap-6">
-              <span className="hidden text-xs uppercase tracking-widest text-muted-foreground sm:block">Best-of lists for gamers</span>
+              <span className="hidden text-xs uppercase tracking-widest text-muted-foreground sm:block">Best-of game lists, by gamers</span>
               <Link to="/dashboard" className="text-xs font-bold uppercase tracking-widest text-primary">Writers</Link>
             </div>
           </div>
@@ -153,7 +153,7 @@ function RootComponent() {
         <main><Outlet /></main>
         <footer className="border-t border-border">
           <div className="mx-auto max-w-6xl px-6 py-8 text-sm text-muted-foreground">
-            © 2026 shouldiplay. Written by humans who play too many games.
+            © 2026 shouldiplay. Lists of games, written by gamers who play too many of them.
           </div>
         </footer>
       </div>

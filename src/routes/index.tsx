@@ -35,12 +35,12 @@ function Index() {
         <img src={heroImage} alt="" fetchPriority="high" width={1920} height={1080} className="absolute inset-0 h-full w-full object-cover opacity-40" />
         <div className="absolute inset-0 bg-linear-to-t from-background via-background/70 to-transparent" />
         <div className="relative mx-auto max-w-6xl px-6 py-24 md:py-32">
-          <p className="text-sm font-bold uppercase tracking-widest text-primary">Lists. Rankings. Hot takes.</p>
+          <p className="text-sm font-bold uppercase tracking-widest text-primary">Lists of games. Ranked by gamers.</p>
           <h1 className="mt-4 max-w-3xl font-display text-6xl uppercase leading-none md:text-8xl">
             Every game,<br /><span className="text-primary">ranked.</span>
           </h1>
           <p className="mt-6 max-w-xl text-lg text-muted-foreground">
-            The best-of lists you actually want to read, written by four people who play way too much.
+            Best-of lists of games, put together by the gamers who play them — not by critics, and not by publishers.
           </p>
         </div>
       </section>
@@ -70,7 +70,10 @@ function Index() {
 
       {authors.length > 0 && <section className="border-t border-border bg-card">
         <div className="mx-auto max-w-6xl px-6 py-16">
-          <h2 className="font-display text-3xl uppercase">The crew</h2>
+          <h2 className="font-display text-3xl uppercase">The gamers</h2>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Every list is written by a gamer who actually finished the games on it.
+          </p>
           <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {authors.map((au) => (
               <div key={au.id} className="rounded-sm border border-border p-5">
