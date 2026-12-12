@@ -8,6 +8,13 @@
       "when": 1797103270796,
       "tag": "0000_writer_dashboard",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797103455607,
+      "tag": "0001_restrict_profile_reads",
+      "breakpoints": true
     }
   ]
 }
