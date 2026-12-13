@@ -103,7 +103,7 @@ function Editor() {
         <label className="block text-sm">Summary<textarea className={field} rows={2} value={dek} onChange={(e) => setDek(e.target.value)} /></label>
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block text-sm">Category<input className={field} value={category} onChange={(e) => setCategory(e.target.value)} placeholder="RPG, Horror, Indie…" /></label>
-          <label className="block text-sm">Byline<input className={field} value={byline} onChange={(e) => setByline(e.target.value)} /></label>
+          <label className="block text-sm">Gamer username<input className={field} value={byline} onChange={(e) => setByline(e.target.value)} placeholder="Your custom username" /></label>
         </div>
         <label className="block text-sm">Cover image link<input className={field} value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} placeholder="https://…" /></label>
         {imageUrl && <img src={imageUrl} alt="" className="aspect-video w-full rounded-sm border border-border object-cover" />}

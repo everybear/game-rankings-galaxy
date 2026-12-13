@@ -8,9 +8,9 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "shouldiplay — The best games, ranked" },
-      { name: "description", content: "Best-of lists, rankings and recommendations for every kind of gamer." },
+      { name: "description", content: "Best-of game lists, rankings and recommendations, made by gamers for gamers." },
       { property: "og:title", content: "shouldiplay — The best games, ranked" },
-      { property: "og:description", content: "Best-of lists, rankings and recommendations for every kind of gamer." },
+      { property: "og:description", content: "Best-of game lists, rankings and recommendations, made by gamers for gamers." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -40,7 +40,7 @@ function Index() {
             Every game,<br /><span className="text-primary">ranked.</span>
           </h1>
           <p className="mt-6 max-w-xl text-lg text-muted-foreground">
-            Best-of lists of games, put together by the gamers who play them — not by critics, and not by publishers.
+            Best-of game lists, put together by gamers. Discover your next adventure through our rankings, recommendations and hot takes.
           </p>
         </div>
       </section>
@@ -72,7 +72,7 @@ function Index() {
         <div className="mx-auto max-w-6xl px-6 py-16">
           <h2 className="font-display text-3xl uppercase">The gamers</h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            Every list is written by a gamer who actually finished the games on it.
+            Gamers sharing their picks, one list at a time. You'll know us by our usernames.
           </p>
           <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {authors.map((au) => (

@@ -48,6 +48,7 @@ function Dashboard() {
         <h1 className="truncate font-display text-4xl uppercase">Writer dashboard</h1>
         <button onClick={signOut} className="text-sm text-muted-foreground underline">Sign out</button>
       </div>
+      <p className="mt-3 text-muted-foreground">Game lists by gamers. Share your picks under your custom username, not your real name.</p>
 
       {!isWriter ? (
         <p className="mt-8 rounded-sm border border-border p-6 text-muted-foreground">

@@ -56,10 +56,11 @@ function AuthPage() {
       <h1 className="font-display text-4xl uppercase">{mode === "signin" ? "Writer sign in" : "Create writer account"}</h1>
       <form onSubmit={submit} className="mt-8 space-y-4">
         {mode === "signup" && (
-          <label className="block text-sm">Display name
+          <label className="block text-sm">Gamer username
             <input className={input + " mt-1"} value={name} onChange={(e) => setName(e.target.value)} required />
           </label>
         )}
+        {mode === "signup" && <p className="text-xs text-muted-foreground">Choose a custom username, not your real name. It will appear on your game lists.</p>}
         <label className="block text-sm">Email
           <input type="email" className={input + " mt-1"} value={email} onChange={(e) => setEmail(e.target.value)} required />
         </label>

@@ -35,3 +35,4 @@ use the editor.
 - Cover images are pasted links; public storage buckets are blocked in this workspace.
 - Article pages are /articles/$slug, ranked lists rendered from `entries`. Why: listicle-first site.
 - Visual style: dark background, acid-green primary, magenta secondary, Anton display + Inter body. Why: chosen gaming-editorial look.
+- Public sitemap uses explicit route staticData decisions and published article slugs with a publishable-key client. Why: exclude private pages and drafts without bypassing RLS.
