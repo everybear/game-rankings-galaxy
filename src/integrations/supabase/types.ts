@@ -63,6 +63,266 @@ export type Database = {
         }
         Relationships: []
       }
+      community_lists: {
+        Row: {
+          description: string
+          game_ids: string[]
+          id: string
+          is_public: boolean
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          description?: string
+          game_ids?: string[]
+          id?: string
+          is_public?: boolean
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          description?: string
+          game_ids?: string[]
+          id?: string
+          is_public?: boolean
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "community_lists_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "community_members"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      community_members: {
+        Row: {
+          bio: string
+          created_at: string
+          user_id: string
+          username: string
+        }
+        ComputedFields: never
+        Insert: {
+          bio?: string
+          created_at?: string
+          user_id: string
+          username: string
+        }
+        Update: {
+          bio?: string
+          created_at?: string
+          user_id?: string
+          username?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "community_members_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      community_reports: {
+        Row: {
+          created_at: string
+          id: string
+          log_id: string
+          reason: string
+          resolved: boolean
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          log_id: string
+          reason: string
+          resolved?: boolean
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          log_id?: string
+          reason?: string
+          resolved?: boolean
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "community_reports_log_id_fkey"
+            columns: ["log_id"]
+            isOneToOne: false
+            referencedRelation: "game_logs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "community_reports_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "community_members"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      game_logs: {
+        Row: {
+          game_id: string
+          hidden: boolean
+          id: string
+          is_public: boolean
+          played_on: string | null
+          rating: number | null
+          review: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          game_id: string
+          hidden?: boolean
+          id?: string
+          is_public?: boolean
+          played_on?: string | null
+          rating?: number | null
+          review?: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          game_id?: string
+          hidden?: boolean
+          id?: string
+          is_public?: boolean
+          played_on?: string | null
+          rating?: number | null
+          review?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "game_logs_game_id_fkey"
+            columns: ["game_id"]
+            isOneToOne: false
+            referencedRelation: "games"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "game_logs_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "community_members"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      games: {
+        Row: {
+          active: boolean
+          genre: string
+          id: string
+          release_year: number | null
+          slug: string
+          summary: string
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          genre?: string
+          id?: string
+          release_year?: number | null
+          slug: string
+          summary?: string
+          title: string
+        }
+        Update: {
+          active?: boolean
+          genre?: string
+          id?: string
+          release_year?: number | null
+          slug?: string
+          summary?: string
+          title?: string
+        }
+        Relationships: []
+      }
+      member_blocks: {
+        Row: {
+          blocked_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          blocked_id: string
+          user_id: string
+        }
+        Update: {
+          blocked_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "member_blocks_blocked_id_fkey"
+            columns: ["blocked_id"]
+            isOneToOne: false
+            referencedRelation: "community_members"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "member_blocks_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "community_members"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      member_follows: {
+        Row: {
+          followed_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          followed_id: string
+          user_id: string
+        }
+        Update: {
+          followed_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "member_follows_followed_id_fkey"
+            columns: ["followed_id"]
+            isOneToOne: false
+            referencedRelation: "community_members"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "member_follows_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "community_members"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           bio: string
@@ -128,6 +388,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      blocked_with: { Args: { target: string }; Returns: boolean }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

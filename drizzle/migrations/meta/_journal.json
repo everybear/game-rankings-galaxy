@@ -15,6 +15,13 @@
       "when": 1797103455607,
       "tag": "0001_restrict_profile_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797284805412,
+      "tag": "0002_game_diary_community",
+      "breakpoints": true
     }
   ]
 }
