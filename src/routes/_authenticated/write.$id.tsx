@@ -106,7 +106,7 @@ function Editor() {
           <label className="block text-sm">Gamer username<input className={field} value={byline} onChange={(e) => setByline(e.target.value)} placeholder="Your custom username" /></label>
         </div>
         <label className="block text-sm">Cover image link<input className={field} value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} placeholder="https://…" /></label>
-        {imageUrl && <img src={imageUrl} alt="" className="aspect-video w-full rounded-sm border border-border object-cover" />}
+        <p className="text-xs text-muted-foreground">Cover links are stored but not displayed. The site uses original typographic cards until a free-use artwork licence is verified.</p>
       </div>
 
       <h2 className="mt-10 font-display text-2xl uppercase">Ranked games</h2>

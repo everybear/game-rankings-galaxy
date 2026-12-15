@@ -11,6 +11,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import { supabase } from "@/integrations/supabase/client";
+import { useViewer } from "@/lib/community";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
@@ -84,11 +85,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "shouldiplay" },
-      { name: "description", content: "Best-of game lists and rankings from a team of four gamers." },
+      { name: "description", content: "A home for your gaming life. Track, review and discover games with other gamers." },
       { name: "author", content: "Lovable" },
       { name: "google-site-verification", content: "_-KaotNrkHA7CugP6WShnWeMCiNp_EvE0pdg1vroDt4" },
       { property: "og:title", content: "shouldiplay" },
-      { property: "og:description", content: "Best-of game lists and rankings from a team of four gamers." },
+      { property: "og:description", content: "A home for your gaming life. Track, review and discover games with other gamers." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@Lovable" },
@@ -129,6 +130,7 @@ function RootComponent() {
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((event) => {
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
+      if (event === "SIGNED_OUT") { queryClient.setQueryData(["viewer"], null); queryClient.removeQueries({ queryKey: ["community"] }); }
       router.invalidate();
       if (event !== "SIGNED_OUT") queryClient.invalidateQueries();
     });
@@ -139,24 +141,19 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <div className="min-h-screen bg-background font-sans text-foreground">
-        <header className="sticky top-0 z-20 border-b border-border bg-background/90 backdrop-blur">
-          <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-            <Link to="/" className="font-display text-2xl lowercase tracking-wide">
-              shouldi<span className="text-primary">play</span>
-            </Link>
-            <div className="flex items-center gap-6">
-              <span className="hidden text-xs uppercase tracking-widest text-muted-foreground sm:block">Best-of game lists, by gamers</span>
-              <Link to="/dashboard" className="text-xs font-bold uppercase tracking-widest text-primary">Writers</Link>
-            </div>
-          </div>
-        </header>
+        <CommunityHeader />
         <main><Outlet /></main>
         <footer className="border-t border-border">
           <div className="mx-auto max-w-6xl px-6 py-8 text-sm text-muted-foreground">
-            © 2026 shouldiplay. Lists of games, written by gamers who play too many of them.
+            <div className="flex flex-wrap justify-between gap-5"><p>© 2026 shouldiplay. Your gaming life, collected.</p><div className="flex gap-5"><Link to="/editorial">Editorial</Link><Link to="/dashboard">Writers</Link><Link to="/legal">Community safeguards</Link></div></div>
           </div>
         </footer>
       </div>
     </QueryClientProvider>
   );
+}
+
+function CommunityHeader() {
+  const viewer = useViewer();
+  return <header className="sticky top-0 z-20 border-b border-border bg-background/95 backdrop-blur"><div className="mx-auto grid max-w-6xl grid-cols-[1fr_auto] items-center gap-5 px-6 py-4 sm:flex sm:justify-between"><Link to="/" className="font-display text-2xl lowercase tracking-wide">shouldi<span className="text-primary">play</span><span className="ml-2 align-top font-sans text-[9px] uppercase tracking-widest text-muted-foreground">Beta</span></Link><Link to={viewer.data ? "/diary" : "/auth"} className="order-2 rounded-sm bg-primary px-4 py-2 text-xs font-bold text-primary-foreground sm:order-3">{viewer.data ? "My diary" : "Sign in"}</Link><nav aria-label="Main navigation" className="order-3 col-span-2 flex gap-6 overflow-x-auto text-xs font-bold uppercase tracking-widest text-muted-foreground sm:order-2"><Link to="/games" activeProps={{className:"text-primary"}}>Games</Link><Link to="/lists" activeProps={{className:"text-primary"}}>Lists</Link><Link to="/community" activeProps={{className:"text-primary"}}>Community</Link><Link to="/editorial" activeProps={{className:"text-primary"}}>Editorial</Link></nav></div></header>;
 }

@@ -6,10 +6,10 @@ export const Route = createFileRoute("/auth")({
   staticData: { sitemap: false },
   head: () => ({
     meta: [
-      { title: "Writer sign in — shouldiplay" },
-      { name: "description", content: "Sign in to the shouldiplay writer dashboard." },
-      { property: "og:title", content: "Writer sign in — shouldiplay" },
-      { property: "og:description", content: "Sign in to the shouldiplay writer dashboard." },
+      { title: "Sign in — shouldiplay" },
+      { name: "description", content: "Sign in to your game diary and the shouldiplay community." },
+      { property: "og:title", content: "Sign in — shouldiplay" },
+      { property: "og:description", content: "Sign in to your game diary and the shouldiplay community." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
@@ -37,23 +37,24 @@ function AuthPage() {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       setBusy(false);
       if (error) return setMsg(error.message);
-      navigate({ to: "/dashboard" });
+      navigate({ to: "/diary" });
     } else {
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
-        options: { emailRedirectTo: window.location.origin + "/dashboard", data: { display_name: name } },
+        options: { emailRedirectTo: window.location.origin + "/diary", data: { display_name: name } },
       });
       setBusy(false);
       if (error) return setMsg(error.message);
-      if (data.session) navigate({ to: "/dashboard" });
+      if (data.session) navigate({ to: "/diary" });
       else setMsg("Check your email to confirm your account, then sign in.");
     }
   }
 
   return (
     <div className="mx-auto max-w-sm px-6 py-20">
-      <h1 className="font-display text-4xl uppercase">{mode === "signin" ? "Writer sign in" : "Create writer account"}</h1>
+      <h1 className="font-display text-4xl uppercase">{mode === "signin" ? "Welcome back, gamer" : "Join shouldiplay"}</h1>
+      <p className="mt-3 text-sm text-muted-foreground">Your diary, your lists, your gaming community. Writers use the same account.</p>
       <form onSubmit={submit} className="mt-8 space-y-4">
         {mode === "signup" && (
           <label className="block text-sm">Gamer username
@@ -73,7 +74,7 @@ function AuthPage() {
         </button>
       </form>
       <button onClick={() => { setMode(mode === "signin" ? "signup" : "signin"); setMsg(null); }} className="mt-4 text-sm text-muted-foreground underline">
-        {mode === "signin" ? "New to the team? Create an account" : "Already have an account? Sign in"}
+        {mode === "signin" ? "New here? Create an account" : "Already have an account? Sign in"}
       </button>
     </div>
   );

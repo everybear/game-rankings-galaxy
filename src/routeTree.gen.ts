@@ -13,9 +13,13 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CommunityRouteImport } from './routes/community'
+import { Route as EditorialRouteImport } from './routes/editorial'
+import { Route as LegalRouteImport } from './routes/legal'
 import { Route as ListsRouteImport } from './routes/lists'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedDiaryRouteImport } from './routes/_authenticated/diary'
+import { Route as AuthenticatedModerationRouteImport } from './routes/_authenticated/moderation'
 import { Route as ArticlesSlugRouteImport } from './routes/articles/$slug'
 import { Route as GamesIndexRouteImport } from './routes/games/index'
 import { Route as GamesSlugRouteImport } from './routes/games/$slug'
@@ -41,6 +45,16 @@ const CommunityRoute = CommunityRouteImport.update({
   path: '/community',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EditorialRoute = EditorialRouteImport.update({
+  id: '/editorial',
+  path: '/editorial',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalRoute = LegalRouteImport.update({
+  id: '/legal',
+  path: '/legal',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ListsRoute = ListsRouteImport.update({
   id: '/lists',
   path: '/lists',
@@ -54,6 +68,16 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedDiaryRoute = AuthenticatedDiaryRouteImport.update({
+  id: '/diary',
+  path: '/diary',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedModerationRoute = AuthenticatedModerationRouteImport.update({
+  id: '/moderation',
+  path: '/moderation',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const ArticlesSlugRoute = ArticlesSlugRouteImport.update({
@@ -86,9 +110,13 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/community': typeof CommunityRoute
+  '/editorial': typeof EditorialRoute
+  '/legal': typeof LegalRoute
   '/lists': typeof ListsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/diary': typeof AuthenticatedDiaryRoute
+  '/moderation': typeof AuthenticatedModerationRoute
   '/articles/$slug': typeof ArticlesSlugRoute
   '/games/$slug': typeof GamesSlugRoute
   '/members/$username': typeof MembersUsernameRoute
@@ -99,9 +127,13 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/community': typeof CommunityRoute
+  '/editorial': typeof EditorialRoute
+  '/legal': typeof LegalRoute
   '/lists': typeof ListsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/diary': typeof AuthenticatedDiaryRoute
+  '/moderation': typeof AuthenticatedModerationRoute
   '/articles/$slug': typeof ArticlesSlugRoute
   '/games/$slug': typeof GamesSlugRoute
   '/members/$username': typeof MembersUsernameRoute
@@ -114,9 +146,13 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/community': typeof CommunityRoute
+  '/editorial': typeof EditorialRoute
+  '/legal': typeof LegalRoute
   '/lists': typeof ListsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/diary': typeof AuthenticatedDiaryRoute
+  '/_authenticated/moderation': typeof AuthenticatedModerationRoute
   '/articles/$slug': typeof ArticlesSlugRoute
   '/games/$slug': typeof GamesSlugRoute
   '/members/$username': typeof MembersUsernameRoute
@@ -129,9 +165,13 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/community'
+    | '/editorial'
+    | '/legal'
     | '/lists'
     | '/sitemap.xml'
     | '/dashboard'
+    | '/diary'
+    | '/moderation'
     | '/articles/$slug'
     | '/games/$slug'
     | '/members/$username'
@@ -142,9 +182,13 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/community'
+    | '/editorial'
+    | '/legal'
     | '/lists'
     | '/sitemap.xml'
     | '/dashboard'
+    | '/diary'
+    | '/moderation'
     | '/articles/$slug'
     | '/games/$slug'
     | '/members/$username'
@@ -156,9 +200,13 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/auth'
     | '/community'
+    | '/editorial'
+    | '/legal'
     | '/lists'
     | '/sitemap.xml'
     | '/_authenticated/dashboard'
+    | '/_authenticated/diary'
+    | '/_authenticated/moderation'
     | '/articles/$slug'
     | '/games/$slug'
     | '/members/$username'
@@ -171,6 +219,8 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   CommunityRoute: typeof CommunityRoute
+  EditorialRoute: typeof EditorialRoute
+  LegalRoute: typeof LegalRoute
   ListsRoute: typeof ListsRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ArticlesSlugRoute: typeof ArticlesSlugRoute
@@ -209,6 +259,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CommunityRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/editorial': {
+      id: '/editorial'
+      path: '/editorial'
+      fullPath: '/editorial'
+      preLoaderRoute: typeof EditorialRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal': {
+      id: '/legal'
+      path: '/legal'
+      fullPath: '/legal'
+      preLoaderRoute: typeof LegalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/lists': {
       id: '/lists'
       path: '/lists'
@@ -228,6 +292,20 @@ declare module '@tanstack/react-router' {
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/diary': {
+      id: '/_authenticated/diary'
+      path: '/diary'
+      fullPath: '/diary'
+      preLoaderRoute: typeof AuthenticatedDiaryRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/moderation': {
+      id: '/_authenticated/moderation'
+      path: '/moderation'
+      fullPath: '/moderation'
+      preLoaderRoute: typeof AuthenticatedModerationRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/articles/$slug': {
@@ -270,11 +348,15 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedDiaryRoute: typeof AuthenticatedDiaryRoute
+  AuthenticatedModerationRoute: typeof AuthenticatedModerationRoute
   AuthenticatedWriteIdRoute: typeof AuthenticatedWriteIdRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedDiaryRoute: AuthenticatedDiaryRoute,
+  AuthenticatedModerationRoute: AuthenticatedModerationRoute,
   AuthenticatedWriteIdRoute: AuthenticatedWriteIdRoute,
 }
 
@@ -286,6 +368,8 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   CommunityRoute: CommunityRoute,
+  EditorialRoute: EditorialRoute,
+  LegalRoute: LegalRoute,
   ListsRoute: ListsRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   ArticlesSlugRoute: ArticlesSlugRoute,

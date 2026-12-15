@@ -1,6 +1,6 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { articleBySlugQuery, publishedArticlesQuery, formatDate, fallbackImage } from "@/lib/articles";
+import { articleBySlugQuery, publishedArticlesQuery, formatDate } from "@/lib/articles";
 import { ArticleCard } from "@/components/ArticleCard";
 
 export const Route = createFileRoute("/articles/$slug")({
@@ -57,7 +57,7 @@ function ArticlePage() {
         </p>
       </header>
       <div className="mx-auto mt-10 max-w-5xl px-6">
-        <img src={article.image_url || fallbackImage} alt="" fetchPriority="high" width={1280} height={720} className="aspect-video w-full rounded-sm border border-border object-cover" />
+        <div className="flex items-center justify-between rounded-sm border border-border bg-card p-8"><span className="font-display text-4xl uppercase text-primary">{article.category}</span><span className="text-sm text-muted-foreground">{article.entries.length} games · Ranked by gamers</span></div>
       </div>
       <ol className="mx-auto max-w-3xl space-y-10 px-6 py-16">
         {article.entries.map((g, i) => (
