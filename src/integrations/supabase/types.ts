@@ -271,9 +271,11 @@ export type Database = {
           active: boolean
           genre: string
           id: string
+          image_url: string | null
           release_year: number | null
           slug: string
           steam_app_id: number | null
+          store_url: string | null
           summary: string
           title: string
         }
@@ -282,9 +284,11 @@ export type Database = {
           active?: boolean
           genre?: string
           id?: string
+          image_url?: string | null
           release_year?: number | null
           slug: string
           steam_app_id?: number | null
+          store_url?: string | null
           summary?: string
           title: string
         }
@@ -292,9 +296,11 @@ export type Database = {
           active?: boolean
           genre?: string
           id?: string
+          image_url?: string | null
           release_year?: number | null
           slug?: string
           steam_app_id?: number | null
+          store_url?: string | null
           summary?: string
           title?: string
         }

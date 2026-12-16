@@ -50,6 +50,13 @@
       "when": 1797436266406,
       "tag": "0006_article_reviews",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797436637052,
+      "tag": "0007_games_other_stores",
+      "breakpoints": true
     }
   ]
 }
