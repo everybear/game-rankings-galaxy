@@ -6,10 +6,10 @@ export const Route = createFileRoute("/auth")({
   staticData: { sitemap: false },
   head: () => ({
     meta: [
-      { title: "Sign in — shouldiplay" },
-      { name: "description", content: "Sign in to your game diary and the shouldiplay community." },
-      { property: "og:title", content: "Sign in — shouldiplay" },
-      { property: "og:description", content: "Sign in to your game diary and the shouldiplay community." },
+      { title: "Sign in — gameode" },
+      { name: "description", content: "Sign in to your game diary and the gameode community." },
+      { property: "og:title", content: "Sign in — gameode" },
+      { property: "og:description", content: "Sign in to your game diary and the gameode community." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
@@ -53,7 +53,7 @@ function AuthPage() {
 
   return (
     <div className="mx-auto max-w-sm px-6 py-20">
-      <h1 className="font-display text-4xl uppercase">{mode === "signin" ? "Welcome back, gamer" : "Join shouldiplay"}</h1>
+      <h1 className="font-display text-4xl uppercase">{mode === "signin" ? "Welcome back, gamer" : "Join gameode"}</h1>
       <p className="mt-3 text-sm text-muted-foreground">Your diary, your lists, your gaming community. Writers use the same account.</p>
       <form onSubmit={submit} className="mt-8 space-y-4">
         {mode === "signup" && (

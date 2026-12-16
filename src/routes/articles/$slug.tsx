@@ -13,10 +13,10 @@ export const Route = createFileRoute("/articles/$slug")({
   },
   head: ({ loaderData }) => {
     const a = loaderData?.article;
-    if (!a) return { meta: [{ title: "Article not found — shouldiplay" }, { name: "robots", content: "noindex" }] };
+    if (!a) return { meta: [{ title: "Article not found — gameode" }, { name: "robots", content: "noindex" }] };
     return {
       meta: [
-        { title: `${a.title} — shouldiplay` },
+        { title: `${a.title} — gameode` },
         { name: "description", content: a.dek },
         { property: "og:title", content: a.title },
         { property: "og:description", content: a.dek },

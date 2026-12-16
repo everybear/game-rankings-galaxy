@@ -7,7 +7,7 @@ import { myAccessQuery } from "@/lib/writer";
 
 export const Route = createFileRoute("/_authenticated/write/$id")({
   staticData: { sitemap: false },
-  head: () => ({ meta: [{ title: "Edit list — shouldiplay" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Edit list — gameode" }, { name: "robots", content: "noindex" }] }),
   component: Editor,
 });
 
