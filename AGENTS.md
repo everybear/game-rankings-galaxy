@@ -36,3 +36,7 @@ use the editor.
 - Article pages are /articles/$slug, ranked lists rendered from `entries`. Why: listicle-first site.
 - Visual style: dark background, acid-green primary, magenta secondary, Anton display + Inter body. Why: chosen gaming-editorial look.
 - Public sitemap uses explicit route staticData decisions and published article slugs with a publishable-key client. Why: exclude private pages and drafts without bypassing RLS.
+- Community features (game catalogue, diary logs, lists, follows, blocks, reports) live in Cloud tables read through src/lib/community.ts query options under the ["community", ...] key; diary and moderation pages sit under _authenticated. Why: one cache prefix to invalidate, RLS decides visibility.
+- Diary entries and lists default to private and public profiles are opt-in via community_members. Why: owner's privacy requirement for a Latvia/EU launch.
+- Game and article cards are typographic components, never third-party images; stored cover links are not rendered. Why: no artwork without verified free-use rights.
+- Rules for what members may save (ratings, usernames, privacy defaults) are zod schemas in src/lib/community.ts with tests in src/test/community-rules.test.ts. Why: one place to change and check them.
