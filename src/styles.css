@@ -178,7 +178,11 @@
 
 /* Unlayered so it wins over Tailwind's cursor utilities; PNG because Safari ignores SVG cursors. */
 @media (pointer: fine) {
-  html {
+  html,
+  button:disabled,
+  input:disabled,
+  input[type="date"],
+  .cursor-default {
     cursor: url("/cursor.png") 4 3, auto;
   }
   a,
@@ -186,6 +190,8 @@
   summary,
   label,
   select,
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
   [role="button"],
   .cursor-pointer {
     cursor: url("/cursor-link.png") 16 16, pointer;
