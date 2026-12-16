@@ -12,7 +12,7 @@ export const Route = createFileRoute("/_authenticated/write/$id")({
 });
 
 const field = "mt-1 w-full rounded-sm border border-input bg-background px-3 py-2 outline-hidden focus:border-primary";
-const empty: RankedGame = { title: "", platforms: "", blurb: "" };
+const empty: RankedGame = { title: "", platforms: "", blurb: "", store_url: "" };
 
 function Editor() {
   const { id } = Route.useParams();
@@ -106,7 +106,7 @@ function Editor() {
           <label className="block text-sm">Gamer username<input className={field} value={byline} onChange={(e) => setByline(e.target.value)} placeholder="Your custom username" /></label>
         </div>
         <label className="block text-sm">Cover image link<input className={field} value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} placeholder="https://…" /></label>
-        <p className="text-xs text-muted-foreground">Cover links are stored but not displayed. The site uses original typographic cards until a free-use artwork licence is verified.</p>
+        <p className="text-xs text-muted-foreground">Cover links are stored but not displayed. Paste each game's Steam page link: the game's own image is shown from Steam and readers get a "Get it on Steam" button. Any other store link shows a "Check the price" button with an affiliate notice.</p>
       </div>
 
       <h2 className="mt-10 font-display text-2xl uppercase">Ranked games</h2>
@@ -124,6 +124,7 @@ function Editor() {
             <input className={field} placeholder="Game title" value={g.title} onChange={(e) => updateEntry(i, { title: e.target.value })} />
             <input className={field} placeholder="Platforms" value={g.platforms} onChange={(e) => updateEntry(i, { platforms: e.target.value })} />
             <textarea className={field} rows={3} placeholder="Why it's on the list" value={g.blurb} onChange={(e) => updateEntry(i, { blurb: e.target.value })} />
+            <input className={field} type="url" aria-label={`Store link for game ${i + 1}`} placeholder="Steam page link, e.g. https://store.steampowered.com/app/1145360/" value={g.store_url ?? ""} onChange={(e) => updateEntry(i, { store_url: e.target.value })} />
           </li>
         ))}
       </ol>

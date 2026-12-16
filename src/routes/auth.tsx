@@ -1,15 +1,18 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { communityOpen } from "@/lib/launch";
+
+const home = communityOpen ? "/diary" : "/dashboard";
 
 export const Route = createFileRoute("/auth")({
   staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: "Sign in — gameode" },
-      { name: "description", content: "Sign in to your game diary and the gameode community." },
+      { name: "description", content: "Sign in to gameode." },
       { property: "og:title", content: "Sign in — gameode" },
-      { property: "og:description", content: "Sign in to your game diary and the gameode community." },
+      { property: "og:description", content: "Sign in to gameode." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
@@ -37,24 +40,24 @@ function AuthPage() {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       setBusy(false);
       if (error) return setMsg(error.message);
-      navigate({ to: "/diary" });
+      navigate({ to: home });
     } else {
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
-        options: { emailRedirectTo: window.location.origin + "/diary", data: { display_name: name } },
+        options: { emailRedirectTo: window.location.origin + home, data: { display_name: name } },
       });
       setBusy(false);
       if (error) return setMsg(error.message);
-      if (data.session) navigate({ to: "/diary" });
+      if (data.session) navigate({ to: home });
       else setMsg("Check your email to confirm your account, then sign in.");
     }
   }
 
   return (
     <div className="mx-auto max-w-sm px-6 py-20">
-      <h1 className="font-display text-4xl uppercase">{mode === "signin" ? "Welcome back, gamer" : "Join gameode"}</h1>
-      <p className="mt-3 text-sm text-muted-foreground">Your diary, your lists, your gaming community. Writers use the same account.</p>
+      <h1 className="font-display text-4xl uppercase">{communityOpen ? (mode === "signin" ? "Welcome back, gamer" : "Join gameode") : (mode === "signin" ? "Writer sign in" : "Create a writer account")}</h1>
+      <p className="mt-3 text-sm text-muted-foreground">{communityOpen ? "Your diary, your lists, your gaming community. Writers use the same account." : "For the gameode team. Sign in to write and publish game lists."}</p>
       <form onSubmit={submit} className="mt-8 space-y-4">
         {mode === "signup" && (
           <label className="block text-sm">Gamer username

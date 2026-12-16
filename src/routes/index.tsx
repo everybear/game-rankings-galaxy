@@ -1,9 +1,141 @@
-import {createFileRoute,Link} from '@tanstack/react-router';
-import {useSuspenseQuery} from '@tanstack/react-query';
-import {gamesQuery,logsQuery,meta} from '@/lib/community';
-import {publishedArticlesQuery} from '@/lib/articles';
-import {GameCard,LogCard,Empty,buttonClass} from '@/components/Community';
-import {ArticleCard} from '@/components/ArticleCard';
-import {BookOpen,Star,Users} from 'lucide-react';
-export const Route=createFileRoute('/')({staticData:{sitemap:true},head:()=>meta('Your gaming life, collected','Track the games you play, share your reviews, make lists and find your people.'),loader:({context})=>Promise.all([context.queryClient.ensureQueryData(gamesQuery()),context.queryClient.ensureQueryData(logsQuery({publicOnly:true})),context.queryClient.ensureQueryData(publishedArticlesQuery())]),component:Home,errorComponent:()=> <Empty title="Could not load gameode">Try refreshing the page.</Empty>,notFoundComponent:()=> <Empty title="Page not found"/>});
-function Home(){const {data:games}=useSuspenseQuery(gamesQuery());const {data:activity}=useSuspenseQuery(logsQuery({publicOnly:true}));const {data:articles}=useSuspenseQuery(publishedArticlesQuery());return <div><section className="relative overflow-hidden border-b border-border bg-linear-to-br from-background via-card to-background"><div aria-hidden="true" className="pointer-events-none absolute right-0 top-0 h-full w-2/5 -skew-x-12 border-l border-primary/10 bg-primary/5"/><div className="relative mx-auto grid max-w-6xl items-center gap-10 px-6 py-16 md:grid-cols-[1.2fr_1fr] md:py-20"><div><p className="text-xs font-bold uppercase tracking-[.25em] text-primary">For the love of the game.</p><h1 className="mt-5 font-display text-5xl uppercase leading-[1.06] md:text-7xl">Your games.<br/>Your people.<br/><span className="text-primary">Your next obsession.</span></h1><p className="mt-6 max-w-lg text-base leading-relaxed text-muted-foreground">A home for your gaming life. Keep a diary, rate what you play, build lists and discover your next favourite through other gamers.</p><div className="mt-8 flex flex-wrap gap-3"><Link to="/diary" className={buttonClass}>Start your game diary <span className="ml-3">↗</span></Link><Link to="/games" className="inline-flex items-center rounded-sm border border-border px-5 py-3 text-sm font-bold">Explore games</Link></div><p className="mt-5 text-xs text-muted-foreground">Your diary. Your opinions. Your username.</p></div><div className="grid grid-cols-2 gap-5"><div className="translate-y-6">{games[0]&&<GameCard game={games[0]}/>}</div><div>{games[4]&&<GameCard game={games[4]}/>}<div className="mt-6 flex items-center gap-3 rounded-sm border border-primary/25 bg-background/70 p-4"><Star size={19} className="text-primary"/><span className="text-xs text-muted-foreground">Not a score from critics.<br/><strong className="text-foreground">Your own point of view.</strong></span></div></div></div></div></section><div className="border-b border-border"><div className="mx-auto grid max-w-6xl gap-6 px-6 py-7 sm:grid-cols-3">{[{icon:BookOpen,title:'Keep your game diary',text:'From your backlog to the end credits.'},{icon:Star,title:'Rate it. Review it. Remember it.',text:'The highs, the lows, the one-more-turns.'},{icon:Users,title:'Find your kind of gamers',text:'Follow their stories. Share your own.'}].map(item=><div key={item.title} className="flex items-center gap-4"><item.icon size={22} className="shrink-0 text-primary"/><div><h2 className="text-sm font-bold">{item.title}</h2><p className="mt-1 text-xs text-muted-foreground">{item.text}</p></div></div>)}</div></div><section className="mx-auto max-w-6xl px-6 py-12"><div className="mb-7 flex items-end justify-between gap-4"><div><p className="text-[10px] font-bold uppercase tracking-[.2em] text-primary">The starter collection</p><h2 className="mt-2 font-display text-3xl uppercase">Worth getting lost in</h2></div><Link to="/games" className="shrink-0 text-xs text-muted-foreground">All games ↗</Link></div><div className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:grid-cols-6">{games.slice(0,6).map(game=><GameCard key={game.id} game={game}/>)}</div><p className="mt-6 text-xs text-muted-foreground">A curated starting point, not a complete catalogue. All cards are original typography—no borrowed cover artwork.</p></section><section className="border-y border-border bg-card/40"><div className="mx-auto grid max-w-6xl gap-10 px-6 py-12 lg:grid-cols-[1fr_320px]"><div><div className="mb-6 flex items-center justify-between"><h2 className="font-display text-3xl uppercase">From the community</h2><Link to="/community" className="text-xs text-muted-foreground">Explore ↗</Link></div>{activity.length?<div className="space-y-4">{activity.slice(0,3).map(log=><LogCard key={log.id} log={log}/>)}</div>:<Empty title="The next great recommendation could be yours">This community is just getting started. Share a diary entry and help shape it.<Link to="/diary" className="mt-4 block text-primary">Make your first entry →</Link></Empty>}</div><aside className="rounded-sm border border-border bg-card p-7"><p className="text-[10px] font-bold uppercase tracking-widest text-secondary">More than a backlog</p><h2 className="mt-4 font-display text-3xl uppercase">Good games.<br/>Better company.</h2><p className="mt-4 text-sm leading-relaxed text-muted-foreground">Find someone who loves the same weird little games you do. Follow gamers, trade recommendations through reviews and collect your favourites.</p><Link to="/community" className={buttonClass+' mt-6 w-full'}>Meet the community</Link></aside></div></section><section className="mx-auto max-w-6xl px-6 py-12"><div className="mb-7 flex justify-between"><div><p className="text-[10px] font-bold uppercase tracking-widest text-secondary">Lists of games. Ranked by gamers.</p><h2 className="mt-2 font-display text-3xl uppercase">The editorial picks</h2></div><Link to="/editorial" className="self-end text-xs text-muted-foreground">All picks ↗</Link></div><div className="grid gap-6 md:grid-cols-3">{articles.slice(0,3).map(article=><ArticleCard key={article.id} article={article}/>)}</div></section></div>;}
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
+import { BookOpen, Star, Users } from "lucide-react";
+import { gamesQuery, logsQuery, meta } from "@/lib/community";
+import { publishedArticlesQuery } from "@/lib/articles";
+import { heroArt, heroLoop } from "@/lib/artwork";
+import { communityOpen } from "@/lib/launch";
+import { GameCard, LogCard, Empty, buttonClass } from "@/components/Community";
+import { ArticleCard } from "@/components/ArticleCard";
+
+export const Route = createFileRoute("/")({
+  staticData: { sitemap: true },
+  head: () => meta("Best-of game lists, ranked by gamers", "Best-of game lists for every mood, ranked by gamers. Rate the picks as you read and find your next favourite."),
+  loader: ({ context }) =>
+    Promise.all([
+      context.queryClient.ensureQueryData(publishedArticlesQuery()),
+      context.queryClient.ensureQueryData(gamesQuery()),
+      communityOpen ? context.queryClient.ensureQueryData(logsQuery({ publicOnly: true })) : null,
+    ]),
+  component: Home,
+  errorComponent: () => <Empty title="Could not load gameode">Try refreshing the page.</Empty>,
+  notFoundComponent: () => <Empty title="Page not found" />,
+});
+
+const benefits = [
+  { icon: BookOpen, title: "Keep your game diary", text: "From your backlog to the end credits." },
+  { icon: Star, title: "Rate it. Review it. Remember it.", text: "The highs, the lows, the one-more-turns." },
+  { icon: Users, title: "Find your kind of gamers", text: "Follow their stories. Share your own." },
+];
+
+function Home() {
+  const { data: articles } = useSuspenseQuery(publishedArticlesQuery());
+  const { data: games } = useSuspenseQuery(gamesQuery());
+  const { data: activity = [] } = useQuery({ ...logsQuery({ publicOnly: true }), enabled: communityOpen });
+  const [lead, ...rest] = articles;
+  return (
+    <div>
+      <section className="relative isolate overflow-hidden border-b border-border">
+        <img src={heroArt} alt="" fetchPriority="high" width={1920} height={1080} className="absolute inset-0 -z-20 size-full object-cover" />
+        <video autoPlay muted loop playsInline poster={heroArt} aria-hidden="true" className="absolute inset-0 -z-20 size-full object-cover motion-reduce:hidden">
+          <source src={heroLoop} type="video/mp4" />
+        </video>
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-r from-background via-background/85 to-background/20" />
+        <div className="mx-auto max-w-6xl px-6 py-20 md:py-28">
+          <p className="text-xs font-bold uppercase tracking-[.25em] text-primary">Lists of games. Ranked by gamers.</p>
+          <h1 className="mt-5 max-w-2xl font-display text-5xl uppercase leading-[1.06] md:text-7xl">
+            Whatever the mood, <span className="text-primary">there's a list for it.</span>
+          </h1>
+          <p className="mt-6 max-w-lg text-base leading-relaxed text-foreground/85">
+            A cosy night in, something tense, a game to share with a partner. Best-of lists from gamers who play too much. Rate the picks as you read, no account needed.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link to="/editorial" className={buttonClass}>Read the lists <span className="ml-3">↗</span></Link>
+            <Link to="/games" className="inline-flex items-center rounded-sm border border-foreground/40 bg-background/60 px-5 py-3 text-sm font-bold">Browse games</Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-6 py-12">
+        <div className="mb-7 flex items-end justify-between gap-4">
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-[.2em] text-secondary">Fresh rankings</p>
+            <h2 className="mt-2 font-display text-3xl uppercase">The latest lists</h2>
+          </div>
+          <Link to="/editorial" className="shrink-0 text-xs text-muted-foreground">All lists ↗</Link>
+        </div>
+        {lead ? (
+          <div className="grid gap-8 lg:grid-cols-[1.4fr_1fr]">
+            <ArticleCard article={lead} large />
+            <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-1">
+              {rest.slice(0, 2).map((article) => <ArticleCard key={article.id} article={article} />)}
+            </div>
+          </div>
+        ) : (
+          <Empty title="The first list is on its way">Our team is ranking right now.</Empty>
+        )}
+        {rest.length > 2 && (
+          <div className="mt-10 grid gap-8 md:grid-cols-3">
+            {rest.slice(2, 5).map((article) => <ArticleCard key={article.id} article={article} />)}
+          </div>
+        )}
+      </section>
+
+      <section className="border-y border-border bg-card/40">
+        <div className="mx-auto max-w-6xl px-6 py-12">
+          <div className="mb-7 flex items-end justify-between gap-4">
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-[.2em] text-primary">The starter collection</p>
+              <h2 className="mt-2 font-display text-3xl uppercase">Worth getting lost in</h2>
+            </div>
+            <Link to="/games" className="shrink-0 text-xs text-muted-foreground">All games ↗</Link>
+          </div>
+          <div className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:grid-cols-6">
+            {games.slice(0, 6).map((game) => <GameCard key={game.id} game={game} />)}
+          </div>
+          <p className="mt-6 text-xs text-muted-foreground">A curated starting point, not a complete catalogue.</p>
+        </div>
+      </section>
+
+      {communityOpen && (
+      <section className="mx-auto max-w-6xl px-6 py-12">
+        <div className="grid gap-10 lg:grid-cols-[1fr_320px]">
+          <div>
+            <div className="mb-6 flex items-center justify-between">
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-[.2em] text-secondary">Beta</p>
+                <h2 className="mt-2 font-display text-3xl uppercase">From the community</h2>
+              </div>
+              <Link to="/community" className="text-xs text-muted-foreground">Explore ↗</Link>
+            </div>
+            {activity.length ? (
+              <div className="space-y-4">{activity.slice(0, 3).map((log) => <LogCard key={log.id} log={log} />)}</div>
+            ) : (
+              <Empty title="The next great recommendation could be yours">
+                This community is just getting started. Share a diary entry and help shape it.
+                <Link to="/diary" className="mt-4 block text-primary">Make your first entry →</Link>
+              </Empty>
+            )}
+          </div>
+          <aside className="rounded-sm border border-border bg-card p-7">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-secondary">More than a backlog</p>
+            <h2 className="mt-4 font-display text-3xl uppercase">Good games.<br />Better company.</h2>
+            <ul className="mt-5 space-y-4">
+              {benefits.map((item) => (
+                <li key={item.title} className="flex items-start gap-3">
+                  <item.icon size={18} className="mt-0.5 shrink-0 text-primary" />
+                  <div>
+                    <p className="text-sm font-bold">{item.title}</p>
+                    <p className="mt-1 text-xs text-muted-foreground">{item.text}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <Link to="/diary" className={buttonClass + " mt-6 w-full"}>Start your game diary</Link>
+          </aside>
+        </div>
+      </section>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,20 @@
+import { z } from "zod";
+
+/** A reader's quick rating of one game inside a published list: whole stars, 1 to 5. */
+export const quickRatingSchema = z.object({
+  articleId: z.string().uuid(),
+  entryTitle: z.string().min(1).max(200),
+  voter: z.string().uuid(),
+  rating: z.number().int().min(1).max(5),
+});
+export type QuickRating = z.infer<typeof quickRatingSchema>;
+
+/** Store links shown to readers must be secure web addresses. */
+export function isStoreLink(value: string | undefined): value is string {
+  if (!value) return false;
+  try {
+    return new URL(value.trim()).protocol === "https:";
+  } catch {
+    return false;
+  }
+}

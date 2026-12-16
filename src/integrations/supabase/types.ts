@@ -14,6 +14,39 @@ export type Database = {
   }
   public: {
     Tables: {
+      article_ratings: {
+        Row: {
+          article_id: string
+          created_at: string
+          entry_title: string
+          rating: number
+          voter: string
+        }
+        ComputedFields: never
+        Insert: {
+          article_id: string
+          created_at?: string
+          entry_title: string
+          rating: number
+          voter: string
+        }
+        Update: {
+          article_id?: string
+          created_at?: string
+          entry_title?: string
+          rating?: number
+          voter?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "article_ratings_article_id_fkey"
+            columns: ["article_id"]
+            isOneToOne: false
+            referencedRelation: "articles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       articles: {
         Row: {
           author_id: string | null
@@ -237,6 +270,7 @@ export type Database = {
           id: string
           release_year: number | null
           slug: string
+          steam_app_id: number | null
           summary: string
           title: string
         }
@@ -247,6 +281,7 @@ export type Database = {
           id?: string
           release_year?: number | null
           slug: string
+          steam_app_id?: number | null
           summary?: string
           title: string
         }
@@ -256,6 +291,7 @@ export type Database = {
           id?: string
           release_year?: number | null
           slug?: string
+          steam_app_id?: number | null
           summary?: string
           title?: string
         }
@@ -388,6 +424,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      article_scores: {
+        Args: { _article: string }
+        Returns: {
+          average: number
+          entry_title: string
+          votes: number
+        }[]
+      }
       blocked_with: { Args: { target: string }; Returns: boolean }
       has_role: {
         Args: {

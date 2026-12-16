@@ -18,3 +18,10 @@
 - [x] Review the uploaded GameOde team brief and launch steps against what is built
 - [ ] Publish the gameode redesign: waits on the owner's go-ahead (live site still shows the old shouldiplay version)
 - [ ] From the brief, not built: chosen angle, keyword map, affiliate links and disclosure, rating from inside articles, community scores in articles, spam limits, cookie consent for ads, Pro tier
+- [ ] Add pictures across the site (original gameode illustrations, owner approved AI-made originals)
+- [ ] Phase 1 from the brief: lists-first home page, reader rating inside lists (no account), store links with affiliate notice
+- [ ] Hide community pages until Phase 2 (owner's choice): visitors see only lists and game pages
+- [ ] Lead with mood-based discovery (owner's chosen angle)
+- [ ] Home page top: short looping video made from the hero picture
+- [ ] Keyword and topic map for the mood angle (step 3 of the brief)
+- [ ] Show each game's own image pulled from Steam and link to its Steam store page (games and list entries); links swappable for affiliate links later

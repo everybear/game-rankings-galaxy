@@ -1,4 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { communityOpen } from "@/lib/launch";
 import {
   Outlet,
   Link,
@@ -85,11 +86,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "gameode" },
-      { name: "description", content: "A home for your gaming life. Track, review and discover games with other gamers." },
+      { name: "description", content: "Best-of game lists, rankings and recommendations made by gamers." },
       { name: "author", content: "Lovable" },
       { name: "google-site-verification", content: "_-KaotNrkHA7CugP6WShnWeMCiNp_EvE0pdg1vroDt4" },
       { property: "og:title", content: "gameode" },
-      { property: "og:description", content: "A home for your gaming life. Track, review and discover games with other gamers." },
+      { property: "og:description", content: "Best-of game lists, rankings and recommendations made by gamers." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@Lovable" },
@@ -145,7 +146,7 @@ function RootComponent() {
         <main><Outlet /></main>
         <footer className="border-t border-border">
           <div className="mx-auto max-w-6xl px-6 py-8 text-sm text-muted-foreground">
-            <div className="flex flex-wrap justify-between gap-5"><p>© 2026 gameode. Your gaming life, collected.</p><div className="flex gap-5"><Link to="/editorial">Editorial</Link><Link to="/dashboard">Writers</Link><Link to="/legal">Community safeguards</Link></div></div>
+            <p className="mb-5 max-w-3xl text-xs">Game names and images belong to their publishers. Images are shown directly from Steam and link to the game's Steam page. gameode is not affiliated with Valve or Steam.</p><div className="flex flex-wrap justify-between gap-5"><p>© 2026 gameode. Lists of games, ranked by gamers.</p><div className="flex gap-5"><Link to="/editorial">Best-of lists</Link><Link to="/dashboard">Writers</Link>{communityOpen && <Link to="/legal">Community safeguards</Link>}</div></div>
           </div>
         </footer>
       </div>
@@ -155,5 +156,5 @@ function RootComponent() {
 
 function CommunityHeader() {
   const viewer = useViewer();
-  return <header className="sticky top-0 z-20 border-b border-border bg-background/95 backdrop-blur"><div className="mx-auto grid max-w-6xl grid-cols-[1fr_auto] items-center gap-5 px-6 py-4 sm:flex sm:justify-between"><Link to="/" className="font-display text-2xl lowercase tracking-wide">game<span className="text-primary">ode</span><span className="ml-2 align-top font-sans text-[9px] uppercase tracking-widest text-muted-foreground">Beta</span></Link><Link to={viewer.data ? "/diary" : "/auth"} className="order-2 rounded-sm bg-primary px-4 py-2 text-xs font-bold text-primary-foreground sm:order-3">{viewer.data ? "My diary" : "Sign in"}</Link><nav aria-label="Main navigation" className="order-3 col-span-2 flex gap-6 overflow-x-auto text-xs font-bold uppercase tracking-widest text-muted-foreground sm:order-2"><Link to="/games" activeProps={{className:"text-primary"}}>Games</Link><Link to="/lists" activeProps={{className:"text-primary"}}>Lists</Link><Link to="/community" activeProps={{className:"text-primary"}}>Community</Link><Link to="/editorial" activeProps={{className:"text-primary"}}>Editorial</Link></nav></div></header>;
+  return <header className="sticky top-0 z-20 border-b border-border bg-background/95 backdrop-blur"><div className="mx-auto grid max-w-6xl grid-cols-[1fr_auto] items-center gap-5 px-6 py-4 sm:flex sm:justify-between"><Link to="/" className="font-display text-2xl lowercase tracking-wide">game<span className="text-primary">ode</span>{communityOpen && <span className="ml-2 align-top font-sans text-[9px] uppercase tracking-widest text-muted-foreground">Beta</span>}</Link>{communityOpen ? <Link to={viewer.data ? "/diary" : "/auth"} className="order-2 rounded-sm bg-primary px-4 py-2 text-xs font-bold text-primary-foreground sm:order-3">{viewer.data ? "My diary" : "Sign in"}</Link> : viewer.data ? <Link to="/dashboard" className="order-2 rounded-sm bg-primary px-4 py-2 text-xs font-bold text-primary-foreground sm:order-3">Dashboard</Link> : <span className="order-2 sm:order-3" />}<nav aria-label="Main navigation" className="order-3 col-span-2 flex gap-6 overflow-x-auto text-xs font-bold uppercase tracking-widest text-muted-foreground sm:order-2"><Link to="/editorial" className="shrink-0" activeProps={{className:"shrink-0 text-primary"}}>Best-of lists</Link><Link to="/games" activeProps={{className:"text-primary"}}>Games</Link>{communityOpen && <><Link to="/community" activeProps={{className:"text-primary"}}>Community</Link><Link to="/lists" className="shrink-0" activeProps={{className:"shrink-0 text-primary"}}>Member lists</Link></>}</nav></div></header>;
 }

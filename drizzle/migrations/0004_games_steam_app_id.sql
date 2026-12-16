@@ -1,0 +1,1 @@
+alter table public.games add column steam_app_id integer check (steam_app_id > 0);

@@ -1,7 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
-export type RankedGame = { title: string; platforms: string; blurb: string };
+export type RankedGame = { title: string; platforms: string; blurb: string; store_url?: string };
 
 export type Article = {
   id: string;
@@ -46,6 +46,16 @@ export const articleBySlugQuery = (slug: string) =>
       const { data, error } = await supabase.from("articles").select("*").eq("slug", slug).maybeSingle();
       if (error) throw new Error(error.message);
       return data ? toArticle(data as Record<string, unknown>) : null;
+    },
+  });
+
+export const articleScoresQuery = (articleId: string) =>
+  queryOptions({
+    queryKey: ["articles", "scores", articleId],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("article_scores", { _article: articleId });
+      if (error) throw new Error(error.message);
+      return (data ?? []).map((r) => ({ title: r.entry_title, average: Number(r.average), votes: Number(r.votes) }));
     },
   });
 
