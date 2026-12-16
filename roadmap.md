@@ -13,3 +13,4 @@
 - [ ] Licensed full game catalogue and final legal policies await provider rights and Latvian legal review
 - [ ] Rename the site to gameode and check connection of the purchased gameode.com domain
 - [ ] Use only original typography or artwork with verified free-use permission
+- [ ] Review the uploaded GameOde team brief and launch steps against what is built
