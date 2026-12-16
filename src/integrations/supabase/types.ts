@@ -433,6 +433,21 @@ export type Database = {
         }[]
       }
       blocked_with: { Args: { target: string }; Returns: boolean }
+      game_genres: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          genre: string
+        }[]
+      }
+      game_lists: {
+        Args: { _game: string }
+        Returns: {
+          category: string
+          dek: string
+          slug: string
+          title: string
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -441,6 +456,7 @@ export type Database = {
         Returns: boolean
       }
       is_writer: { Args: { _user_id: string }; Returns: boolean }
+      sync_list_games: { Args: Record<PropertyKey, never>; Returns: undefined }
     }
     Enums: {
       app_role: "writer"

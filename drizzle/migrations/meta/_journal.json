@@ -36,6 +36,13 @@
       "when": 1797429551621,
       "tag": "0004_games_steam_app_id",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797435690293,
+      "tag": "0005_games_from_lists",
+      "breakpoints": true
     }
   ]
 }

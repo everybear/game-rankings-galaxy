@@ -45,27 +45,22 @@ export const Route = createFileRoute("/sitemap.xml")({
           });
 
           const pageSize = 1000;
-          for (let offset = 0; ; ) {
-            const { data, error } = await supabase
-              .from("articles")
-              .select("slug")
-              .eq("published", true)
-              .order("id")
-              .range(offset, offset + pageSize - 1);
-            if (error) throw error;
-            if (!data || data.length === 0) break;
-            for (const row of data) {
-              const location = router.buildLocation({
-                to: "/articles/$slug",
-                params: { slug: row.slug },
-                search: () => ({}),
-                hash: "",
-              });
-              const path = sitemapPathForLocation(router, location, ARTICLES_ROUTE_ID);
-              if (path) entries.push({ path });
+          const addPages = async (table: "articles" | "games", flag: "published" | "active", to: "/articles/$slug" | "/games/$slug") => {
+            if (!isSitemapRouteIncluded(router.routesById[to])) return;
+            for (let offset = 0; ; ) {
+              const { data, error } = await supabase.from(table).select("slug").eq(flag, true).order("id").range(offset, offset + pageSize - 1);
+              if (error) throw error;
+              if (!data || data.length === 0) break;
+              for (const row of data as { slug: string }[]) {
+                const location = router.buildLocation({ to, params: { slug: row.slug }, search: () => ({}), hash: "" });
+                const path = sitemapPathForLocation(router, location, to);
+                if (path) entries.push({ path });
+              }
+              offset += data.length;
             }
-            offset += data.length;
-          }
+          };
+          await addPages("articles", "published", ARTICLES_ROUTE_ID);
+          await addPages("games", "active", "/games/$slug");
         }
 
         if (entries.length === 0) {
