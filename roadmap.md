@@ -17,11 +17,13 @@
 - [x] Use only original typography or artwork with verified free-use permission
 - [x] Review the uploaded GameOde team brief and launch steps against what is built
 - [ ] Publish the gameode redesign: waits on the owner's go-ahead (live site still shows the old shouldiplay version)
-- [ ] From the brief, not built: chosen angle, keyword map, affiliate links and disclosure, rating from inside articles, community scores in articles, spam limits, cookie consent for ads, Pro tier
-- [ ] Add pictures across the site (original gameode illustrations, owner approved AI-made originals)
-- [ ] Phase 1 from the brief: lists-first home page, reader rating inside lists (no account), store links with affiliate notice
-- [ ] Hide community pages until Phase 2 (owner's choice): visitors see only lists and game pages
-- [ ] Lead with mood-based discovery (owner's chosen angle)
-- [ ] Home page top: short looping video made from the hero picture
-- [ ] Keyword and topic map for the mood angle (step 3 of the brief)
-- [ ] Show each game's own image pulled from Steam and link to its Steam store page (games and list entries); links swappable for affiliate links later
+- [ ] From the brief, not built: licensed game database, community scores in articles (Phase 2), spam limits, cookie consent for ads, Pro tier
+- [x] Phase 1 from the brief: lists-first home page, reader rating inside lists (no account), store links
+- [x] Hide community pages until Phase 2 (owner's choice): visitors see only lists and game pages
+- [x] Lead with mood-based discovery on the home page (owner's chosen angle)
+- [x] Home page top: short looping video made from the hero picture
+- [x] Show each game's own image from Steam, linked to its Steam store page (games and list entries)
+- [ ] Replace Steam links with affiliate links once the owner has joined affiliate programs
+- [ ] Keyword and topic map for the mood angle (step 3 of the brief), then mood-titled lists written by the team
+- [ ] Owner/lawyer to confirm use of publishers' Steam images before public launch
+- [ ] Write 100 more best-of game lists chosen from search demand (Semrush), each game with its Steam image and link

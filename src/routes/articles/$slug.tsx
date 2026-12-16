@@ -60,7 +60,6 @@ function ArticlePage() {
   if (!data) return null;
   const article = data;
   const hasAffiliateLinks = article.entries.some((g) => isStoreLink(g.store_url) && steamAppId(g.store_url) === null);
-  const coverId = article.entries.map((g) => steamAppId(g.store_url)).find((id) => id !== null) ?? null;
   const more = articles.filter((a) => a.slug !== article.slug).slice(0, 3);
   return (
     <article>
@@ -73,13 +72,9 @@ function ArticlePage() {
         </p>
       </header>
       <div className="mx-auto mt-10 max-w-5xl px-6">
-        <div className="relative aspect-[21/9] overflow-hidden rounded-sm border border-border">
-          <GameArt src={coverId ? steamWide(coverId) : artFor(article.category)} fallback={artFor(article.category)} priority width={920} height={430} className="absolute inset-0 size-full object-cover" />
-          <div aria-hidden="true" className="absolute inset-0 bg-linear-to-t from-background via-transparent to-transparent" />
-          <span className="absolute bottom-5 left-5 rounded-sm bg-background/80 px-3 py-2 text-sm text-foreground">{article.entries.length} games · Ranked by gamers</span>
-        </div>
+        <p className="mx-auto max-w-3xl border-y border-border py-3 text-xs uppercase tracking-widest text-muted-foreground">{article.entries.length} games · Ranked by gamers · Rate each pick below</p>
         {hasAffiliateLinks && (
-          <p className="mt-4 text-xs text-muted-foreground">Some links on this page are affiliate links: gameode may earn a commission if you buy through them, at no extra cost to you.</p>
+          <p className="mx-auto mt-4 max-w-3xl text-xs text-muted-foreground">Some links on this page are affiliate links: gameode may earn a commission if you buy through them, at no extra cost to you.</p>
         )}
       </div>
       <ol className="mx-auto max-w-3xl space-y-10 px-6 py-16">

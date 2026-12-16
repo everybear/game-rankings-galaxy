@@ -32,7 +32,6 @@ function Home() {
   const { data: articles } = useSuspenseQuery(publishedArticlesQuery());
   const { data: games } = useSuspenseQuery(gamesQuery());
   const { data: activity = [] } = useQuery({ ...logsQuery({ publicOnly: true }), enabled: communityOpen });
-  const [lead, ...rest] = articles;
   return (
     <div>
       <section className="relative isolate overflow-hidden border-b border-border">
@@ -64,20 +63,12 @@ function Home() {
           </div>
           <Link to="/editorial" className="shrink-0 text-xs text-muted-foreground">All lists ↗</Link>
         </div>
-        {lead ? (
-          <div className="grid gap-8 lg:grid-cols-[1.4fr_1fr]">
-            <ArticleCard article={lead} large />
-            <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-1">
-              {rest.slice(0, 2).map((article) => <ArticleCard key={article.id} article={article} />)}
-            </div>
+        {articles.length ? (
+          <div className="grid gap-x-8 gap-y-10 md:grid-cols-2">
+            {articles.slice(0, 6).map((article) => <ArticleCard key={article.id} article={article} large />)}
           </div>
         ) : (
           <Empty title="The first list is on its way">Our team is ranking right now.</Empty>
-        )}
-        {rest.length > 2 && (
-          <div className="mt-10 grid gap-8 md:grid-cols-3">
-            {rest.slice(2, 5).map((article) => <ArticleCard key={article.id} article={article} />)}
-          </div>
         )}
       </section>
 
