@@ -176,17 +176,18 @@
   }
 }
 
-@layer base {
-  @media (pointer: fine) {
-    html {
-      cursor: url("/cursor.svg") 4 3, auto;
-    }
-    a,
-    button,
-    summary,
-    label,
-    [role="button"] {
-      cursor: url("/cursor-link.svg") 16 16, pointer;
-    }
+/* Unlayered so it wins over Tailwind's cursor utilities; PNG because Safari ignores SVG cursors. */
+@media (pointer: fine) {
+  html {
+    cursor: url("/cursor.png") 4 3, auto;
+  }
+  a,
+  button:not(:disabled),
+  summary,
+  label,
+  select,
+  [role="button"],
+  .cursor-pointer {
+    cursor: url("/cursor-link.png") 16 16, pointer;
   }
 }
