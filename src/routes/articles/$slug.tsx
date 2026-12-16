@@ -80,10 +80,10 @@ function ArticlePage() {
       <ol className="mx-auto max-w-3xl space-y-10 px-6 py-16">
         {article.entries.map((g, i) => (
           <li key={`${i}-${g.title}`} className="grid grid-cols-[auto_minmax(0,1fr)] gap-6 border-b border-border pb-10">
-            <span className="font-display text-6xl leading-none text-primary">{String(i + 1).padStart(2, "0")}</span>
+            <span className="font-display text-6xl leading-none text-primary neon-text">{String(i + 1).padStart(2, "0")}</span>
             <div className="min-w-0">
               {steamAppId(g.store_url) !== null && (
-                <a href={g.store_url} target="_blank" rel="noopener" aria-label={`${g.title} on Steam`} className="mb-4 block overflow-hidden rounded-sm border border-border hover:border-primary">
+                <a href={g.store_url} target="_blank" rel="noopener" aria-label={`${g.title} on Steam`} className="mb-4 block overflow-hidden rounded-sm neon-frame">
                   <GameArt src={steamWide(steamAppId(g.store_url) ?? 0)} fallback={artFor(article.category)} priority={i === 0} width={460} height={215} className="aspect-[460/215] w-full object-cover" />
                 </a>
               )}
@@ -91,7 +91,7 @@ function ArticlePage() {
               <p className="mt-1 text-xs uppercase tracking-widest text-muted-foreground">{g.platforms}</p>
               <p className="mt-3 text-foreground/90">{g.blurb}</p>
               {isStoreLink(g.store_url) && (
-                <a href={g.store_url} target="_blank" rel={steamAppId(g.store_url) !== null ? "noopener" : "sponsored nofollow noopener"} className="mt-4 inline-flex items-center rounded-sm border border-primary px-4 py-2 text-sm font-bold text-primary">{steamAppId(g.store_url) !== null ? "Get it on Steam ↗" : "Check the price ↗"}</a>
+                <a href={g.store_url} target="_blank" rel={steamAppId(g.store_url) !== null ? "noopener" : "sponsored nofollow noopener"} className="mt-4 inline-flex items-center rounded-sm border border-primary px-4 py-2 text-sm font-bold text-primary transition hover:bg-primary hover:text-primary-foreground hover:shadow-[0_0_24px_-4px_var(--primary)]">{steamAppId(g.store_url) !== null ? "Get it on Steam ↗" : "Check the price ↗"}</a>
               )}
               <EntryRating articleId={article.id} title={g.title} score={scores.data?.find((s) => s.title === g.title)} />
             </div>

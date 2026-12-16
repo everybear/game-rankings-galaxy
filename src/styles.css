@@ -120,3 +120,73 @@
     color: var(--color-foreground);
   }
 }
+
+/* Engagement layer: animated neon frames, mood ticker, custom cursor. */
+@property --spin {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes spin-border {
+  to {
+    --spin: 360deg;
+  }
+}
+
+@keyframes ticker {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@utility neon-frame {
+  border: 2px solid transparent;
+  background:
+    linear-gradient(var(--card), var(--card)) padding-box,
+    conic-gradient(from var(--spin), var(--primary), var(--secondary), var(--chart-3), var(--primary)) border-box;
+  transition: box-shadow 0.3s ease;
+  &:hover,
+  .group:hover & {
+    animation: spin-border 2.5s linear infinite;
+    box-shadow:
+      0 0 22px -4px color-mix(in oklab, var(--primary) 65%, transparent),
+      0 0 44px -10px color-mix(in oklab, var(--secondary) 70%, transparent);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    animation: none !important;
+  }
+}
+
+@utility neon-text {
+  text-shadow:
+    0 0 14px color-mix(in oklab, var(--primary) 70%, transparent),
+    3px 3px 0 var(--secondary);
+}
+
+@utility ticker-track {
+  display: flex;
+  width: max-content;
+  animation: ticker 40s linear infinite;
+  &:hover {
+    animation-play-state: paused;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@layer base {
+  @media (pointer: fine) {
+    html {
+      cursor: url("/cursor.svg") 4 3, auto;
+    }
+    a,
+    button,
+    summary,
+    label,
+    [role="button"] {
+      cursor: url("/cursor-link.svg") 16 16, pointer;
+    }
+  }
+}

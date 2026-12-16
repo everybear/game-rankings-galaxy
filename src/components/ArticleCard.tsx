@@ -8,7 +8,7 @@ export function ArticleCard({ article, large = false }: { article: Article; larg
   const cover = article.entries.map((g) => steamAppId(g.store_url)).find((id) => id !== null) ?? null;
   return (
     <Link to="/articles/$slug" params={{ slug: article.slug }} className="group block min-w-0">
-      <div className={`relative overflow-hidden rounded-sm border border-border group-hover:border-primary ${large ? "aspect-[16/9]" : "aspect-[2/1]"}`}>
+      <div className={`relative overflow-hidden rounded-sm neon-frame ${large ? "aspect-[16/9]" : "aspect-[2/1]"}`}>
         <GameArt
           src={cover ? steamWide(cover) : artFor(article.category)}
           fallback={artFor(article.category)}

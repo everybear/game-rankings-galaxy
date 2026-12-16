@@ -43,3 +43,4 @@ use the editor.
 - Reader ratings inside lists need no account: `article_ratings` is written only by the rateEntry server function (service role, validates the entry) and read only through the `article_scores` aggregate. Why: brief requires rating open from articles, without exposing individual votes.
 - `communityOpen` in src/lib/launch.ts gates every community route, nav link and sitemap entry. Why: owner hides the community until Phase 2; one switch reopens it.
 - Rules for what members may save (ratings, usernames, privacy defaults) are zod schemas in src/lib/community.ts with tests in src/test/community-rules.test.ts. Why: one place to change and check them.
+- Decorative effects (`neon-frame`, `neon-text`, `ticker-track`, custom cursors from public/cursor*.svg) are utilities in src/styles.css that honour reduced-motion and fine-pointer checks. Why: one place to tune or switch off the effects.

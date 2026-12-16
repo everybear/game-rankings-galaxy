@@ -54,6 +54,12 @@ function Home() {
           </div>
         </div>
       </section>
+      <div aria-hidden="true" className="overflow-hidden border-b border-border bg-card/60 py-3 font-display text-lg uppercase tracking-widest text-primary">
+        <div className="ticker-track">
+          <div className="flex shrink-0 gap-8 pr-8"><span className="flex items-center gap-8">Cozy nights<span className="text-secondary">✦</span></span><span className="flex items-center gap-8">Co-op chaos<span className="text-secondary">✦</span></span><span className="flex items-center gap-8">Jump scares<span className="text-secondary">✦</span></span><span className="flex items-center gap-8">One more run<span className="text-secondary">✦</span></span><span className="flex items-center gap-8">Big open worlds<span className="text-secondary">✦</span></span><span className="flex items-center gap-8">Brain teasers<span className="text-secondary">✦</span></span><span className="flex items-center gap-8">Couch rivalry<span className="text-secondary">✦</span></span><span className="flex items-center gap-8">Story first<span className="text-secondary">✦</span></span></div>
+          <div className="flex shrink-0 gap-8 pr-8"><span className="flex items-center gap-8">Cozy nights<span className="text-secondary">✦</span></span><span className="flex items-center gap-8">Co-op chaos<span className="text-secondary">✦</span></span><span className="flex items-center gap-8">Jump scares<span className="text-secondary">✦</span></span><span className="flex items-center gap-8">One more run<span className="text-secondary">✦</span></span><span className="flex items-center gap-8">Big open worlds<span className="text-secondary">✦</span></span><span className="flex items-center gap-8">Brain teasers<span className="text-secondary">✦</span></span><span className="flex items-center gap-8">Couch rivalry<span className="text-secondary">✦</span></span><span className="flex items-center gap-8">Story first<span className="text-secondary">✦</span></span></div>
+        </div>
+      </div>
 
       <section className="mx-auto max-w-6xl px-6 py-12">
         <div className="mb-7 flex items-end justify-between gap-4">
