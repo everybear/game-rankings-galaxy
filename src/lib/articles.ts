@@ -1,7 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
-export type RankedGame = { title: string; platforms: string; blurb: string; store_url?: string };
+export type RankedGame = { title: string; platforms: string; blurb: string; store_url?: string; review?: string };
 
 export type Article = {
   id: string;
@@ -20,9 +20,34 @@ export type Article = {
 export const heroImage = "/__l5e/assets-v1/f1e72858-a837-404f-8392-54a049cc674f/hero.jpg";
 export const fallbackImage = heroImage;
 
+// List views leave out the long reviews so they stay light; only a list's own page loads them.
+const listColumns = "id, slug, title, dek, category, image_url, byline, entries, published, published_at, updated_at";
+
+/** Attaches each game's long review (stored per list, keyed by game title) to its entry. */
+export function withReviews(entries: RankedGame[], reviews: unknown): RankedGame[] {
+  if (typeof reviews !== "object" || reviews === null || Array.isArray(reviews)) return entries;
+  const map = reviews as Record<string, unknown>;
+  return entries.map((e) => {
+    const review = map[e.title];
+    return typeof review === "string" && review.trim() ? { ...e, review } : e;
+  });
+}
+
+/** Splits entries back into the stored shape: entries without reviews, plus reviews keyed by title. */
+export function splitReviews(entries: RankedGame[]): { entries: RankedGame[]; reviews: Record<string, string> } {
+  const reviews: Record<string, string> = {};
+  const plain = entries.map(({ review, ...rest }) => {
+    if (review?.trim()) reviews[rest.title] = review.trim();
+    return rest;
+  });
+  return { entries: plain, reviews };
+}
+
 function toArticle(row: Record<string, unknown>): Article {
-  const entries = Array.isArray(row["entries"]) ? (row["entries"] as RankedGame[]) : [];
-  return { ...(row as unknown as Article), entries };
+  const raw = Array.isArray(row["entries"]) ? (row["entries"] as RankedGame[]) : [];
+  const entries = withReviews(raw, row["reviews"]);
+  const { reviews: _reviews, ...rest } = row;
+  return { ...(rest as unknown as Article), entries };
 }
 
 export const publishedArticlesQuery = () =>
@@ -31,7 +56,7 @@ export const publishedArticlesQuery = () =>
     queryFn: async () => {
       const { data, error } = await supabase
         .from("articles")
-        .select("*")
+        .select(listColumns)
         .eq("published", true)
         .order("published_at", { ascending: false });
       if (error) throw new Error(error.message);
@@ -63,7 +88,7 @@ export const allArticlesQuery = () =>
   queryOptions({
     queryKey: ["articles", "all"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("articles").select("*").order("updated_at", { ascending: false });
+      const { data, error } = await supabase.from("articles").select(listColumns).order("updated_at", { ascending: false });
       if (error) throw new Error(error.message);
       return (data ?? []).map((r) => toArticle(r as Record<string, unknown>));
     },

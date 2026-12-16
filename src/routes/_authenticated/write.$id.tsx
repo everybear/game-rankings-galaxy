@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { type RankedGame, slugify } from "@/lib/articles";
+import { type RankedGame, slugify, splitReviews, withReviews } from "@/lib/articles";
 import { myAccessQuery } from "@/lib/writer";
 
 export const Route = createFileRoute("/_authenticated/write/$id")({
@@ -12,7 +12,7 @@ export const Route = createFileRoute("/_authenticated/write/$id")({
 });
 
 const field = "mt-1 w-full rounded-sm border border-input bg-background px-3 py-2 outline-hidden focus:border-primary";
-const empty: RankedGame = { title: "", platforms: "", blurb: "", store_url: "" };
+const empty: RankedGame = { title: "", platforms: "", blurb: "", store_url: "", review: "" };
 
 function Editor() {
   const { id } = Route.useParams();
@@ -44,7 +44,7 @@ function Editor() {
     const d = existing.data;
     if (!d) return;
     setTitle(d.title); setDek(d.dek); setCategory(d.category); setImageUrl(d.image_url); setByline(d.byline);
-    setEntries(Array.isArray(d.entries) && d.entries.length ? (d.entries as unknown as RankedGame[]) : [{ ...empty }]);
+    setEntries(Array.isArray(d.entries) && d.entries.length ? withReviews(d.entries as unknown as RankedGame[], d.reviews) : [{ ...empty }]);
   }, [existing.data]);
 
   useEffect(() => {
@@ -68,10 +68,10 @@ function Editor() {
 
   async function save(publish: boolean) {
     setSaving(true); setError(null);
-    const clean = entries.filter((e) => e.title.trim());
+    const clean = splitReviews(entries.filter((e) => e.title.trim()));
     const payload = {
       title, dek, category: category || "General", image_url: imageUrl, byline,
-      entries: clean, published: publish,
+      entries: clean.entries, reviews: clean.reviews, published: publish,
       published_at: publish ? (existing.data?.published_at ?? new Date().toISOString()) : null,
       updated_at: new Date().toISOString(),
     };
@@ -124,6 +124,7 @@ function Editor() {
             <input className={field} placeholder="Game title" value={g.title} onChange={(e) => updateEntry(i, { title: e.target.value })} />
             <input className={field} placeholder="Platforms" value={g.platforms} onChange={(e) => updateEntry(i, { platforms: e.target.value })} />
             <textarea className={field} rows={3} placeholder="Why it's on the list" value={g.blurb} onChange={(e) => updateEntry(i, { blurb: e.target.value })} />
+            <textarea className={field} rows={8} aria-label={`Review for game ${i + 1}`} placeholder="Full review (about 500 words). Leave a blank line between paragraphs." value={g.review ?? ""} onChange={(e) => updateEntry(i, { review: e.target.value })} />
             <input className={field} type="url" aria-label={`Store link for game ${i + 1}`} placeholder="Steam page link, e.g. https://store.steampowered.com/app/1145360/" value={g.store_url ?? ""} onChange={(e) => updateEntry(i, { store_url: e.target.value })} />
           </li>
         ))}

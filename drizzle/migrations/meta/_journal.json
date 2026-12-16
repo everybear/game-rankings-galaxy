@@ -43,6 +43,13 @@
       "when": 1797435690293,
       "tag": "0005_games_from_lists",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797436266406,
+      "tag": "0006_article_reviews",
+      "breakpoints": true
     }
   ]
 }

@@ -28,3 +28,4 @@
 - [ ] Owner/lawyer to confirm use of publishers' Steam images before public launch
 - [x] Write 100 more best-of game lists chosen from search demand (Semrush), each game with its Steam image and link (590 of 617 games linked)
 - [ ] Team to review and edit the 100 drafted lists (written by the assistant under the byline "gameode team")
+- [ ] Write a ~500-word review under every game on every best-of list, different on each list (owner's choice), dry and funny where it fits

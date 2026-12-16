@@ -90,6 +90,11 @@ function ArticlePage() {
               <h2 className="font-display text-3xl uppercase">{g.title}</h2>
               <p className="mt-1 text-xs uppercase tracking-widest text-muted-foreground">{g.platforms}</p>
               <p className="mt-3 text-foreground/90">{g.blurb}</p>
+              {g.review && (
+                <div className="mt-5 space-y-4 leading-relaxed text-foreground/80">
+                  {g.review.split(/\n{2,}/).map((para, j) => <p key={j}>{para}</p>)}
+                </div>
+              )}
               {isStoreLink(g.store_url) && (
                 <a href={g.store_url} target="_blank" rel={steamAppId(g.store_url) !== null ? "noopener" : "sponsored nofollow noopener"} className="mt-4 inline-flex items-center rounded-sm border border-primary px-4 py-2 text-sm font-bold text-primary transition hover:bg-primary hover:text-primary-foreground hover:shadow-[0_0_24px_-4px_var(--primary)]">{steamAppId(g.store_url) !== null ? "Get it on Steam ↗" : "Check the price ↗"}</a>
               )}

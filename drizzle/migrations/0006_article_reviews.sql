@@ -1,0 +1,2 @@
+ALTER TABLE public.articles ADD COLUMN reviews jsonb NOT NULL DEFAULT '{}'::jsonb;
+COMMENT ON COLUMN public.articles.reviews IS 'Long review per entry, keyed by entry title. Kept out of entries so list pages stay light.';

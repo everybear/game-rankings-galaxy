@@ -59,6 +59,7 @@ export type Database = {
           image_url: string
           published: boolean
           published_at: string | null
+          reviews: NonNullable<Json>
           slug: string
           title: string
           updated_at: string
@@ -75,6 +76,7 @@ export type Database = {
           image_url?: string
           published?: boolean
           published_at?: string | null
+          reviews?: NonNullable<Json>
           slug: string
           title: string
           updated_at?: string
@@ -90,6 +92,7 @@ export type Database = {
           image_url?: string
           published?: boolean
           published_at?: string | null
+          reviews?: NonNullable<Json>
           slug?: string
           title?: string
           updated_at?: string
