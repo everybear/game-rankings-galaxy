@@ -26,4 +26,5 @@
 - [ ] Replace Steam links with affiliate links once the owner has joined affiliate programs
 - [ ] Keyword and topic map for the mood angle (step 3 of the brief), then mood-titled lists written by the team
 - [ ] Owner/lawyer to confirm use of publishers' Steam images before public launch
-- [ ] Write 100 more best-of game lists chosen from search demand (Semrush), each game with its Steam image and link
+- [x] Write 100 more best-of game lists chosen from search demand (Semrush), each game with its Steam image and link (590 of 617 games linked)
+- [ ] Team to review and edit the 100 drafted lists (written by the assistant under the byline "gameode team")
