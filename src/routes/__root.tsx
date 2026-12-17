@@ -146,7 +146,7 @@ function RootComponent() {
         <main><Outlet /></main>
         <footer className="border-t border-border">
           <div className="mx-auto max-w-6xl px-6 py-8 text-sm text-muted-foreground">
-            <p className="mb-5 max-w-3xl text-xs">Game names and images belong to their publishers. Images are shown directly from Steam and link to the game's Steam page. gameode is not affiliated with Valve or Steam.</p><div className="flex flex-wrap justify-between gap-5"><p>© 2026 gameode. Lists of games, ranked by gamers.</p><div className="flex gap-5"><Link to="/editorial">Best-of lists</Link><Link to="/dashboard">Writers</Link>{communityOpen && <Link to="/legal">Community safeguards</Link>}</div></div>
+            <p className="mb-5 max-w-3xl text-xs">Game names and images belong to their publishers. Images are shown directly from official stores and publishers, with links to their game pages. gameode is not affiliated with these stores or publishers.</p><div className="flex flex-wrap justify-between gap-5"><p>© 2026 gameode. Lists of games, ranked by gamers.</p><div className="flex gap-5"><Link to="/editorial">Best-of lists</Link><Link to="/dashboard">Writers</Link>{communityOpen && <Link to="/legal">Community safeguards</Link>}</div></div>
           </div>
         </footer>
       </div>

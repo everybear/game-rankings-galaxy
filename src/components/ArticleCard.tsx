@@ -1,16 +1,16 @@
 import { Link } from "@tanstack/react-router";
 import { type Article, formatDate } from "@/lib/articles";
 import { artFor } from "@/lib/artwork";
-import { steamAppId, steamWide } from "@/lib/steam";
+import { entryImage } from "@/lib/stores";
 import { GameArt } from "@/components/GameArt";
 
 export function ArticleCard({ article, large = false }: { article: Article; large?: boolean }) {
-  const cover = article.entries.map((g) => steamAppId(g.store_url)).find((id) => id !== null) ?? null;
+  const cover = article.entries.map(entryImage).find((src) => src !== null) ?? null;
   return (
     <Link to="/articles/$slug" params={{ slug: article.slug }} className="group block min-w-0">
       <div className={`relative overflow-hidden rounded-sm neon-frame ${large ? "aspect-[16/9]" : "aspect-[2/1]"}`}>
         <GameArt
-          src={cover ? steamWide(cover) : artFor(article.category)}
+          src={cover ?? artFor(article.category)}
           fallback={artFor(article.category)}
           width={920}
           height={430}

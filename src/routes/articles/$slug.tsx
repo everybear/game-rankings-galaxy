@@ -5,7 +5,7 @@ import { artFor } from "@/lib/artwork";
 import { isStoreLink } from "@/lib/rating-rules";
 import { EntryRating } from "@/components/EntryRating";
 import { GameArt } from "@/components/GameArt";
-import { steamAppId, steamWide } from "@/lib/steam";
+import { entryImage, officialStore, storeLabel, affiliateStore } from "@/lib/stores";
 import { ArticleCard } from "@/components/ArticleCard";
 
 export const Route = createFileRoute("/articles/$slug")({
@@ -28,12 +28,12 @@ export const Route = createFileRoute("/articles/$slug")({
         { property: "og:type", content: "article" },
         { name: "twitter:card", content: "summary_large_image" },
         ...a.entries
-          .map((g) => steamAppId(g.store_url))
+          .map(entryImage)
           .filter((id) => id !== null)
           .slice(0, 1)
           .flatMap((id) => [
-            { property: "og:image", content: steamWide(id) },
-            { name: "twitter:image", content: steamWide(id) },
+            { property: "og:image", content: id },
+            { name: "twitter:image", content: id },
           ]),
       ],
     };
@@ -59,7 +59,7 @@ function ArticlePage() {
   const scores = useQuery({ ...articleScoresQuery(data?.id ?? ""), enabled: !!data });
   if (!data) return null;
   const article = data;
-  const hasAffiliateLinks = article.entries.some((g) => isStoreLink(g.store_url) && steamAppId(g.store_url) === null);
+  const hasAffiliateLinks = article.entries.some((g) => affiliateStore(g.store_url));
   const more = articles.filter((a) => a.slug !== article.slug).slice(0, 3);
   return (
     <article>
@@ -82,9 +82,9 @@ function ArticlePage() {
           <li key={`${i}-${g.title}`} className="grid grid-cols-[auto_minmax(0,1fr)] gap-6 border-b border-border pb-10">
             <span className="font-display text-6xl leading-none text-primary neon-text">{String(i + 1).padStart(2, "0")}</span>
             <div className="min-w-0">
-              {steamAppId(g.store_url) !== null && (
-                <a href={g.store_url} target="_blank" rel="noopener" aria-label={`${g.title} on Steam`} className="mb-4 block overflow-hidden rounded-sm neon-frame">
-                  <GameArt src={steamWide(steamAppId(g.store_url) ?? 0)} fallback={artFor(article.category)} priority={i === 0} width={460} height={215} className="aspect-[460/215] w-full object-cover" />
+              {entryImage(g) && isStoreLink(g.store_url) && (
+                <a href={g.store_url} target="_blank" rel="noopener" aria-label={`${g.title} on ${officialStore(g.store_url) ?? "the store"}`} className="mb-4 block overflow-hidden rounded-sm neon-frame">
+                  <GameArt src={entryImage(g)!} fallback={artFor(article.category)} priority={i === 0} width={460} height={215} className="aspect-[460/215] w-full object-cover" />
                 </a>
               )}
               <h2 className="font-display text-3xl uppercase">{g.title}</h2>
@@ -96,7 +96,7 @@ function ArticlePage() {
                 </div>
               )}
               {isStoreLink(g.store_url) && (
-                <a href={g.store_url} target="_blank" rel={steamAppId(g.store_url) !== null ? "noopener" : "sponsored nofollow noopener"} className="mt-4 inline-flex items-center rounded-sm border border-primary px-4 py-2 text-sm font-bold text-primary transition hover:bg-primary hover:text-primary-foreground hover:shadow-[0_0_24px_-4px_var(--primary)]">{steamAppId(g.store_url) !== null ? "Get it on Steam ↗" : "Check the price ↗"}</a>
+                <a href={g.store_url} target="_blank" rel={affiliateStore(g.store_url) ? "sponsored nofollow noopener" : "noopener"} className="mt-4 inline-flex items-center rounded-sm border border-primary px-4 py-2 text-sm font-bold text-primary transition hover:bg-primary hover:text-primary-foreground hover:shadow-[0_0_24px_-4px_var(--primary)]">{storeLabel(g.store_url)}</a>
               )}
               <EntryRating articleId={article.id} title={g.title} score={scores.data?.find((s) => s.title === g.title)} />
             </div>

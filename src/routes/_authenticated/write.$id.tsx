@@ -106,7 +106,7 @@ function Editor() {
           <label className="block text-sm">Gamer username<input className={field} value={byline} onChange={(e) => setByline(e.target.value)} placeholder="Your custom username" /></label>
         </div>
         <label className="block text-sm">Cover image link<input className={field} value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} placeholder="https://…" /></label>
-        <p className="text-xs text-muted-foreground">Cover links are stored but not displayed. Paste each game's Steam page link: the game's own image is shown from Steam and readers get a "Get it on Steam" button. Any other store link shows a "Check the price" button with an affiliate notice.</p>
+        <p className="text-xs text-muted-foreground">Cover links are stored but not displayed. Paste each game’s official store page. Steam images are automatic; for Nintendo and other stores paste the official image link below. Store buttons name the platform; non-official links show an affiliate notice.</p>
       </div>
 
       <h2 className="mt-10 font-display text-2xl uppercase">Ranked games</h2>
@@ -125,6 +125,7 @@ function Editor() {
             <input className={field} placeholder="Platforms" value={g.platforms} onChange={(e) => updateEntry(i, { platforms: e.target.value })} />
             <textarea className={field} rows={3} placeholder="Why it's on the list" value={g.blurb} onChange={(e) => updateEntry(i, { blurb: e.target.value })} />
             <textarea className={field} rows={8} aria-label={`Review for game ${i + 1}`} placeholder="Full review (about 500 words). Leave a blank line between paragraphs." value={g.review ?? ""} onChange={(e) => updateEntry(i, { review: e.target.value })} />
+            <input className={field} type="url" aria-label={`Official image link for game ${i + 1}`} placeholder="Official store image URL (not needed for Steam)" value={g.image_url ?? ""} onChange={(e) => updateEntry(i, { image_url: e.target.value })} />
             <input className={field} type="url" aria-label={`Store link for game ${i + 1}`} placeholder="Steam page link, e.g. https://store.steampowered.com/app/1145360/" value={g.store_url ?? ""} onChange={(e) => updateEntry(i, { store_url: e.target.value })} />
           </li>
         ))}

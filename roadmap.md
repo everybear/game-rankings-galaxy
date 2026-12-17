@@ -28,4 +28,7 @@
 - [ ] Owner/lawyer to confirm use of publishers' Steam images before public launch
 - [x] Write 100 more best-of game lists chosen from search demand (Semrush), each game with its Steam image and link (590 of 617 games linked)
 - [ ] Team to review and edit the 100 drafted lists (written by the assistant under the byline "gameode team")
-- [ ] Write a ~500-word review under every game on every best-of list, different on each list (owner's choice), dry and funny where it fits
+- [ ] Write a ~500-word review under every game on every best-of list, different on each list (owner's choice), dry and funny where it fits. Paused after 310 saved reviews: credits ran out; resume only when the owner asks after restoring credits
+
+- [x] Nintendo and other official store images and links appear on games and best-of lists; verified Nintendo, PlayStation and Epic images in the preview
+- [ ] Official images for Path of Titans, Starsector and Vintage Story: links work, but no suitable store image was found

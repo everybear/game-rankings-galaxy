@@ -1,3 +1,4 @@
+import { officialStore, affiliateStore, entryImage, storeLabel } from "@/lib/stores";
 import { describe, expect, it } from "vitest";
 import { isStoreLink, quickRatingSchema } from "@/lib/rating-rules";
 import { steamAppId } from "@/lib/steam";
@@ -34,5 +35,26 @@ describe("Steam links", () => {
     expect(steamAppId("https://www.greenmangaming.com/games/hades-pc/")).toBeNull();
     expect(steamAppId("https://evil.example/store.steampowered.com/app/620")).toBeNull();
     expect(steamAppId(undefined)).toBeNull();
+  });
+});
+
+
+describe("official store images and links", () => {
+  it("names official platforms without treating them as affiliates", () => {
+    for (const [host,name] of [["www.nintendo.com","Nintendo"],["store.playstation.com","PlayStation"],["store.epicgames.com","Epic Games"],["www.xbox.com","Xbox"]]) {
+      const url = `https://${host}/game`;
+      expect(officialStore(url)).toBe(name);
+      expect(affiliateStore(url)).toBe(false);
+      expect(storeLabel(url)).toBe(`Get it on ${name} ↗`);
+    }
+  });
+  it("does not trust lookalike domains or insecure images", () => {
+    expect(officialStore("https://nintendo.com.evil.example/game")).toBeNull();
+    expect(affiliateStore("https://nintendo.com.evil.example/game")).toBe(true);
+    expect(entryImage({image_url:"javascript:alert(1)"})).toBeNull();
+    expect(entryImage({image_url:"https://assets.nintendo.com/game.jpg"})).toBe("https://assets.nintendo.com/game.jpg");
+  });
+  it("labels a subscription collection rather than promising an individual purchase", () => {
+    expect(storeLabel("https://www.nintendo.com/us/store/products/super-nintendo-entertainment-system-nintendo-switch-online-switch/")).toBe("Nintendo Switch Online ↗");
   });
 });
