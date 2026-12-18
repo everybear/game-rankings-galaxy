@@ -332,6 +332,7 @@ export type Database = {
       games: {
         Row: {
           active: boolean
+          cover_url: string | null
           genre: string
           id: string
           image_url: string | null
@@ -345,6 +346,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           active?: boolean
+          cover_url?: string | null
           genre?: string
           id?: string
           image_url?: string | null
@@ -357,6 +359,7 @@ export type Database = {
         }
         Update: {
           active?: boolean
+          cover_url?: string | null
           genre?: string
           id?: string
           image_url?: string | null

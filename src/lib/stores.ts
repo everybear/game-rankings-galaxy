@@ -29,8 +29,8 @@ export function gameImage(game: {steam_app_id: number | null; image_url: string 
   if (game.image_url && isStoreLink(game.image_url)) return game.image_url;
   return game.steam_app_id ? steamWide(game.steam_app_id) : null;
 }
-/** The tall cover for browse cards: a chosen store image first, since newer Steam pages have no cover at the standard address. */
-export function gameCover(game: {steam_app_id: number | null; image_url: string | null}): string | null {
-  if (game.image_url && isStoreLink(game.image_url)) return game.image_url;
+/** The tall cover for browse cards: a saved store cover first, since newer Steam pages have none at the standard address. Null means only wide artwork exists, which cards show whole instead of cropping. */
+export function gameCover(game: {steam_app_id: number | null; cover_url?: string | null}): string | null {
+  if (game.cover_url && isStoreLink(game.cover_url)) return game.cover_url;
   return game.steam_app_id ? steamTall(game.steam_app_id) : null;
 }

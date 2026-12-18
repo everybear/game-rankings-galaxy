@@ -1,0 +1,1 @@
+ALTER TABLE public.games ADD COLUMN cover_url text CHECK (cover_url IS NULL OR cover_url ~ '^https://');

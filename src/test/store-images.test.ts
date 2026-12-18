@@ -25,10 +25,11 @@ describe('official store images', () => {
     expect(gameImage({ steam_app_id: null, image_url })).toBe(image_url);
     expect(entryImage({})).toBeNull();
   });
-  it('shows a chosen store image on browse cards before the standard Steam cover', () => {
-    expect(gameCover({ steam_app_id: 3768760, image_url: image })).toBe(image);
-    expect(gameCover({ steam_app_id: 374320, image_url: null })).toBe('https://cdn.akamai.steamstatic.com/steam/apps/374320/library_600x900.jpg');
-    expect(gameCover({ steam_app_id: null, image_url: 'https://www.nintendo.com/image.jpg' })).toBe('https://www.nintendo.com/image.jpg');
-    expect(gameCover({ steam_app_id: null, image_url: null })).toBeNull();
+  it('uses a saved tall cover on browse cards and never a wide banner in its place', () => {
+    const cover = 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3768760/1159a696d257cbeb3f4479be3466cfba2ae938a0/library_600x900.jpg';
+    expect(gameCover({ steam_app_id: 3768760, cover_url: cover })).toBe(cover);
+    expect(gameCover({ steam_app_id: 374320, cover_url: null })).toBe('https://cdn.akamai.steamstatic.com/steam/apps/374320/library_600x900.jpg');
+    expect(gameCover({ steam_app_id: null, cover_url: null })).toBeNull();
+    expect(gameCover({ steam_app_id: null, cover_url: 'http://example.com/cover.jpg' })).toBeNull();
   });
 });

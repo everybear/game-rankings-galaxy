@@ -134,6 +134,13 @@
       "when": 1797618460391,
       "tag": "0018_keep_store_artwork_for_steam_games",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797625341184,
+      "tag": "0019_games_cover_url",
+      "breakpoints": true
     }
   ]
 }

@@ -7,7 +7,7 @@ import { inEditorsOrder, rankByReaders, RATINGS_NEEDED_TO_MOVE } from "@/lib/ran
 import { artFor } from "@/lib/artwork";
 import { isStoreLink } from "@/lib/rating-rules";
 import { EntryRating } from "@/components/EntryRating";
-import { GameArt } from "@/components/GameArt";
+import { FittedArt } from "@/components/GameArt";
 import { entryImage, officialStore, storeLabel, affiliateStore } from "@/lib/stores";
 import { ArticleCard } from "@/components/ArticleCard";
 import { ReviewAccordion } from "@/components/ReviewAccordion";
@@ -141,7 +141,7 @@ function RankedList({ article }: { article: Article }) {
             <div className="min-w-0">
               {entryImage(g) && isStoreLink(g.store_url) && (
                 <a href={g.store_url} target="_blank" rel="noopener" aria-label={`${g.title} on ${officialStore(g.store_url) ?? "the store"}`} className="mb-4 block overflow-hidden rounded-sm neon-frame">
-                  <GameArt src={entryImage(g)!} fallback={artFor(article.category)} priority={rank === 1} width={460} height={215} className="aspect-[460/215] w-full object-cover" />
+                  <FittedArt src={entryImage(g)!} fallback={artFor(article.category)} priority={rank === 1} width={460} height={215} className="aspect-[460/215] w-full" />
                 </a>
               )}
               <h2 className="break-words font-display text-2xl uppercase sm:text-3xl">{g.title}</h2>
