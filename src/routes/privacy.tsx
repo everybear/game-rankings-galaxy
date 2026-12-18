@@ -1,0 +1,122 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import type { ReactNode } from "react";
+import { privacyContact } from "@/lib/launch";
+
+const title = "Privacy policy — gameode";
+const description = "What gameode records when you read, rate games or suggest a game, what stays in your browser, and how to ask us to delete it.";
+
+export const Route = createFileRoute("/privacy")({
+  staticData: { sitemap: true },
+  head: () => ({
+    meta: [
+      { title },
+      { name: "description", content: description },
+      { property: "og:title", content: title },
+      { property: "og:description", content: description },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: Privacy,
+});
+
+function Section({ id, heading, children }: { id: string; heading: string; children: ReactNode }) {
+  return (
+    <section aria-labelledby={id} className="mt-10 scroll-mt-32">
+      <h2 id={id} className="font-display text-2xl uppercase">{heading}</h2>
+      <div className="mt-4 space-y-4 text-sm leading-relaxed text-foreground/85">{children}</div>
+    </section>
+  );
+}
+
+const list = "list-disc space-y-2 pl-5";
+const link = "text-link underline visited:text-link-visited";
+
+function Privacy() {
+  return (
+    <div className="mx-auto max-w-3xl px-6 py-12 md:py-16">
+      <p className="text-xs font-bold uppercase tracking-[.25em] text-primary">The small print, kept short</p>
+      <h1 className="mt-3 font-display text-4xl uppercase md:text-5xl">Privacy policy</h1>
+      <p className="mt-3 text-sm text-muted-foreground">Last updated 18 December 2026</p>
+      <p className="mt-6 leading-relaxed text-foreground/85">
+        gameode publishes best-of game lists and is run from Latvia. You can read everything, rate games and suggest games without an account, and we never ask readers for an email address or a real name. This page says what we record anyway, and why.
+      </p>
+
+      <Section id="contact" heading="Who to contact">
+        <p>
+          For any question about your data, or to ask us to show, correct or delete it, write to{" "}
+          <a href={`mailto:${privacyContact}`} className={link}>{privacyContact}</a>.
+        </p>
+      </Section>
+
+      <Section id="ratings" heading="When you rate a game">
+        <ul className={list}>
+          <li>We save your star rating, the game and list it belongs to, and the time.</li>
+          <li>Your browser creates a random number so you can change your rating later. It is saved in your browser and sent with each rating. It says nothing about who you are.</li>
+          <li>We also save a scrambled marker made from your network address. It cannot be turned back into the address, and we use it only to stop one sender from flooding a list with ratings. The address itself is not stored.</li>
+          <li>Nobody sees individual ratings. Lists show only the average and the number of readers who rated.</li>
+        </ul>
+      </Section>
+
+      <Section id="suggestions" heading="When you suggest a game">
+        <ul className={list}>
+          <li>We save what you type: the game, your reason, and the platforms, store link and gamer username if you add them.</li>
+          <li>We save the same random number and scrambled sender marker as for ratings, to limit how many suggestions one sender can make.</li>
+          <li>Our editors read your suggestion. If they approve it, the game appears on the list with the username you gave, or "a reader" if you gave none. Your reason may be edited and shown as the game's description.</li>
+          <li>Please use a gamer username rather than your real name, and don't put personal details in the text.</li>
+        </ul>
+      </Section>
+
+      <Section id="team" heading="Team accounts">
+        <p>Only our writers and editors have accounts. For them we keep an email address, a password that is stored in scrambled form, a username, their permissions, and a record of the changes they make to lists and team access. Signing in saves a sign-in token in the browser until they sign out.</p>
+      </Section>
+
+      <Section id="statistics" heading="Visitor statistics">
+        <p>
+          We use Lovable's built-in visitor analytics. It uses no cookies, stores nothing on your device, doesn't keep IP addresses and doesn't identify visitors. Lovable collects this data for us.{" "}
+          <a href="https://lovable.dev/privacy" target="_blank" rel="noopener" className={link}>Lovable's privacy policy</a> explains how it handles it.
+        </p>
+        <p>On this site it records the pages visited, where visitors came from, their country, browser, operating system and device type, how long they stay, how fast pages load, errors, and which buttons and links are clicked. When someone searches our lists or games, we also record that a search happened, how many characters it had and whether it found nothing. We do not record the search text.</p>
+        <p>We record clicks and other actions for every visitor, unless your browser sends a Global Privacy Control signal. We count basic visit statistics for every visitor: pages visited, time on page, page speed and errors. This uses no cookies and doesn't identify you.</p>
+        <p>Detailed data is kept for 90 days and daily summaries for a year.</p>
+      </Section>
+
+      <Section id="storage" heading="Cookies and what stays in your browser">
+        <ul className={list}>
+          <li>Our hosting provider sets one strictly necessary cookie. It makes sure every page you load comes from the same version of the site. It holds no information about you and expires within 7 days.</li>
+          <li>If you rate or suggest a game, your browser keeps the random number described above and the ratings you gave, so the stars stay filled in when you come back. Clearing your browser's site data removes them.</li>
+          <li>We set no advertising or tracking cookies.</li>
+        </ul>
+      </Section>
+
+      <Section id="others" heading="Other companies that receive data">
+        <ul className={list}>
+          <li><strong>Lovable</strong> hosts the site and the database that holds ratings, suggestions and team accounts.</li>
+          <li><strong>Game stores and publishers.</strong> Game images load directly from the official store or publisher of each game, such as Steam, Nintendo, PlayStation or Epic Games. When your browser fetches an image, that company receives your network address and browser details, as with any website you visit.</li>
+          <li><strong>Google Fonts.</strong> Our typefaces load from Google, which receives your network address and browser details when your browser fetches them.</li>
+          <li><strong>Store links.</strong> Links to buy a game take you to another site with its own privacy policy. Some are affiliate links: the store may record that you arrived from gameode so we can earn a commission. We mark pages that contain them.</li>
+        </ul>
+      </Section>
+
+      <Section id="keeping" heading="How long we keep things">
+        <p>Ratings and suggestions are kept for as long as the list they belong to exists, so that rankings stay stable. They are removed when a list is deleted, or sooner if you ask us. Team accounts are kept until they are removed from the team.</p>
+      </Section>
+
+      <Section id="rights" heading="Your rights">
+        <p>Under EU data protection law you can ask us for a copy of your data, to correct it, to delete it, or to stop using it. Because we don't know who readers are, tell us which game and list you rated or suggested, and roughly when, so we can find the entry.</p>
+        <p>
+          If you think we have handled your data wrongly, you can complain to Latvia's data protection authority, the Data State Inspectorate (Datu valsts inspekcija), at{" "}
+          <a href="https://www.dvi.gov.lv" target="_blank" rel="noopener" className={link}>dvi.gov.lv</a>.
+        </p>
+      </Section>
+
+      <Section id="changes" heading="Changes to this page">
+        <p>When what we record changes, we update this page and the date at the top.</p>
+      </Section>
+
+      <p className="mt-12 text-sm font-bold">
+        <Link to="/editorial" className={link}>← Back to the lists</Link>
+      </p>
+    </div>
+  );
+}

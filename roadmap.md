@@ -42,3 +42,5 @@
 - [x] Best-of lists reorder by reader votes (with an editors' order switch), anyone can suggest a game, editors with publishing permission approve or decline on the dashboard; 44 tests, approval rules and browser checks pass. Approve/decline buttons were not clicked in the preview (rules checked in a trial run that undid itself)
 - [ ] Editors get no email when a suggestion arrives (no email sending is set up); the dashboard shows the waiting count
 - [x] Ranking no longer moves a game on one or two ratings (3 needed, movement is gradual, labels only on rated games); "Suggest a new game" is a button leading to its own page. 45 tests and browser checks pass
+- [x] Privacy policy page at /privacy, linked in the footer and the suggestion form. Contact email privacy@gameode.net is assumed (question open); operator legal name and Latvian legal review still needed
+- [x] List editor refuses a save when the list changed meanwhile, brings in games added since, and asks to save again; checked with two editors in the preview

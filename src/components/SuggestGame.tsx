@@ -86,7 +86,7 @@ export function SuggestGame({ articleId, slug }: { articleId: string; slug: stri
               <button type="submit" disabled={mutation.isPending} className="inline-flex items-center justify-center rounded-sm bg-primary px-5 py-3 text-sm font-bold text-primary-foreground disabled:opacity-50">
                 {mutation.isPending ? "Sending…" : "Send suggestion"}
               </button>
-              <p className="text-xs text-muted-foreground">No email or account needed. If approved, your username is shown next to the game.</p>
+              <p className="text-xs text-muted-foreground">No email or account needed. If approved, your username is shown next to the game. <Link to="/privacy" className="text-link underline visited:text-link-visited">What we store</Link></p>
             </div>
           </form>
         )}

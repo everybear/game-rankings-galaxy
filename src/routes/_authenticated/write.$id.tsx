@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { type RankedGame, slugify, splitReviews, withReviews } from "@/lib/articles";
+import { type RankedGame, mergeAddedGames, slugify, splitReviews, withReviews } from "@/lib/articles";
 import { canChangeList, myAccessQuery } from "@/lib/writer";
 
 export const Route = createFileRoute("/_authenticated/write/$id")({
@@ -39,12 +39,18 @@ function Editor() {
   const [entries, setEntries] = useState<RankedGame[]>([{ ...empty }]);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  // The version this form was filled from; saving is refused if the list changed since.
+  const [loaded, setLoaded] = useState<{ updatedAt: string; entries: RankedGame[] } | null>(null);
 
   useEffect(() => {
     const d = existing.data;
     if (!d) return;
     setTitle(d.title); setDek(d.dek); setCategory(d.category); setImageUrl(d.image_url); setByline(d.byline);
-    setEntries(Array.isArray(d.entries) && d.entries.length ? withReviews(d.entries as unknown as RankedGame[], d.reviews) : [{ ...empty }]);
+    const stored = Array.isArray(d.entries) ? withReviews(d.entries as unknown as RankedGame[], d.reviews) : [];
+    setEntries(stored.length ? stored : [{ ...empty }]);
+    setLoaded({ updatedAt: d.updated_at, entries: stored });
+    setNotice(null);
   }, [existing.data]);
 
   useEffect(() => {
@@ -75,11 +81,29 @@ function Editor() {
       published_at: publish ? (existing.data?.published_at ?? new Date().toISOString()) : null,
       updated_at: new Date().toISOString(),
     };
+    setNotice(null);
     const res = isNew
-      ? await supabase.from("articles").insert({ ...payload, slug: `${slugify(title)}-${Date.now().toString(36)}`, author_id: userId }).select("id").single()
-      : await supabase.from("articles").update(payload).eq("id", id).select("id").single();
+      ? await supabase.from("articles").insert({ ...payload, slug: `${slugify(title)}-${Date.now().toString(36)}`, author_id: userId }).select("id").maybeSingle()
+      : await supabase.from("articles").update(payload).eq("id", id).eq("updated_at", loaded?.updatedAt ?? "").select("id").maybeSingle();
+    if (res.error) { setSaving(false); return setError(res.error.message); }
+    if (!res.data) {
+      // Nothing was saved: the list changed (or was removed) since this form was opened.
+      const latest = await supabase.from("articles").select("entries, reviews, updated_at").eq("id", id).maybeSingle();
+      setSaving(false);
+      if (latest.error) return setError(latest.error.message);
+      if (!latest.data) return setError("This list no longer exists, or you no longer have permission to change it. Nothing was saved.");
+      const theirs = Array.isArray(latest.data.entries) ? withReviews(latest.data.entries as unknown as RankedGame[], latest.data.reviews) : [];
+      const merged = mergeAddedGames(entries, loaded?.entries ?? [], theirs);
+      setEntries(merged.entries);
+      setLoaded({ updatedAt: latest.data.updated_at, entries: theirs });
+      setNotice(
+        merged.added.length
+          ? `Not saved yet: this list changed while you had it open. ${merged.added.length === 1 ? "A game" : `${merged.added.length} games`} added meanwhile (${merged.added.join(", ")}) ${merged.added.length === 1 ? "is" : "are"} now at the bottom of your version. Check the list and save again.`
+          : "Not saved yet: a teammate changed this list while you had it open. Saving again will replace their changes with yours, so check with them first if unsure.",
+      );
+      return;
+    }
     setSaving(false);
-    if (res.error) return setError(res.error.message);
     await qc.invalidateQueries({ queryKey: ["articles"] });
     await qc.invalidateQueries({ queryKey: ["team", "activity"] });
     navigate({ to: "/dashboard" });
@@ -136,7 +160,8 @@ function Editor() {
       </ol>
       <button type="button" onClick={() => setEntries((es) => [...es, { ...empty }])} className="mt-4 rounded-sm border border-border px-4 py-2 text-sm">+ Add game</button>
 
-      {error && <p className="mt-6 text-sm text-destructive">{error}</p>}
+      {error && <p role="alert" className="mt-6 text-sm text-destructive">{error}</p>}
+      {notice && <p role="alert" data-testid="save-conflict" className="mt-6 rounded-sm border border-secondary p-4 text-sm">{notice}</p>}
       {locked ? (
         <p role="status" className="mt-10 rounded-sm border border-border p-4 text-sm text-muted-foreground">This list is published, so only teammates with publishing permission can change it. Your edits here will not be saved.</p>
       ) : (

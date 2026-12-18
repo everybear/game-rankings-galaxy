@@ -2,7 +2,7 @@ import { officialStore, affiliateStore, entryImage, storeLabel } from "@/lib/sto
 import { describe, expect, it } from "vitest";
 import { isStoreLink, quickRatingSchema } from "@/lib/rating-rules";
 import { steamAppId } from "@/lib/steam";
-import { splitOpeningSentence } from "@/lib/articles";
+import { mergeAddedGames, splitOpeningSentence } from "@/lib/articles";
 
 const base = {
   articleId: "11111111-1111-4111-8111-111111111111",
@@ -70,5 +70,26 @@ describe("collapsed reviews", () => {
 
   it("does not invent an accordion for a one-sentence review", () => {
     expect(splitOpeningSentence("Short and sweet.")).toEqual({ opening: "Short and sweet.", remainder: "" });
+  });
+});
+
+describe("saving a list that changed while it was open", () => {
+  const g = (title: string) => ({ title, platforms: "", blurb: "" });
+
+  it("keeps the writer's edits and brings in a game approved meanwhile", () => {
+    const loaded = [g("Alpha"), g("Bravo")];
+    const mine = [g("Bravo"), { ...g("Alpha"), blurb: "edited" }];
+    const latest = [g("Alpha"), g("Bravo"), { ...g("Hollow Knight"), suggested_by: "a reader" }];
+    const merged = mergeAddedGames(mine, loaded, latest);
+    expect(merged.added).toEqual(["Hollow Knight"]);
+    expect(merged.entries.map((e) => e.title)).toEqual(["Bravo", "Alpha", "Hollow Knight"]);
+    expect(merged.entries[1]?.blurb).toBe("edited");
+  });
+
+  it("does not bring back a game the writer removed on purpose", () => {
+    const loaded = [g("Alpha"), g("Bravo")];
+    const merged = mergeAddedGames([g("Alpha")], loaded, [g("Alpha"), g("Bravo")]);
+    expect(merged.added).toEqual([]);
+    expect(merged.entries.map((e) => e.title)).toEqual(["Alpha"]);
   });
 });

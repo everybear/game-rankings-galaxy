@@ -43,6 +43,18 @@ export function splitReviews(entries: RankedGame[]): { entries: RankedGame[]; re
   return { entries: plain, reviews };
 }
 
+/**
+ * When a list changed on the server while a writer had it open, keeps the writer's edits and
+ * brings in the games added meanwhile (such as an approved reader suggestion), so saving
+ * cannot silently drop them.
+ */
+export function mergeAddedGames(mine: RankedGame[], loaded: readonly RankedGame[], latest: readonly RankedGame[]): { entries: RankedGame[]; added: string[] } {
+  const norm = (t: string) => t.trim().toLowerCase();
+  const known = new Set([...mine, ...loaded].map((g) => norm(g.title)));
+  const incoming = latest.filter((g) => g.title.trim() && !known.has(norm(g.title)));
+  return { entries: [...mine, ...incoming], added: incoming.map((g) => g.title) };
+}
+
 /** Keeps the review's opening sentence visible while the rest sits in an accordion. */
 export function splitOpeningSentence(review: string): { opening: string; remainder: string } {
   const text = review.trim();
