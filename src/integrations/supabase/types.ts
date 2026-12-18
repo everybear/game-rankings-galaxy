@@ -431,6 +431,52 @@ export type Database = {
           },
         ]
       }
+      privacy_requests: {
+        Row: {
+          created_at: string
+          device: string | null
+          erased_at: string | null
+          id: string
+          kind: string
+          message: string
+          reply_to: string
+          requester_hash: string | null
+          resolved_at: string | null
+          resolved_by: string | null
+          resolver_name: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          device?: string | null
+          erased_at?: string | null
+          id?: string
+          kind: string
+          message: string
+          reply_to?: string
+          requester_hash?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          resolver_name?: string
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          device?: string | null
+          erased_at?: string | null
+          id?: string
+          kind?: string
+          message?: string
+          reply_to?: string
+          requester_hash?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          resolver_name?: string
+          status?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           bio: string
@@ -565,6 +611,10 @@ export type Database = {
           title: string
         }[]
       }
+      handle_privacy_request: {
+        Args: { _action: string; _id: string }
+        Returns: string
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -573,6 +623,23 @@ export type Database = {
         Returns: boolean
       }
       is_writer: { Args: { _user_id: string }; Returns: boolean }
+      privacy_requests_for_team: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          created_at: string
+          erased_at: string
+          has_device: boolean
+          id: string
+          kind: string
+          message: string
+          rating_count: number
+          reply_to: string
+          resolved_at: string
+          resolver_name: string
+          status: string
+          suggestion_count: number
+        }[]
+      }
       record_team_activity: {
         Args: { _action: string; _details?: string; _subject: string }
         Returns: undefined

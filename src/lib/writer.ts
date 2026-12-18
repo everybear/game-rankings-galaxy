@@ -104,6 +104,32 @@ export const suggestionsQuery = () =>
     },
   });
 
+export type TeamPrivacyRequest = {
+  id: string;
+  kind: string;
+  message: string;
+  reply_to: string;
+  has_device: boolean;
+  rating_count: number;
+  suggestion_count: number;
+  status: string;
+  resolver_name: string;
+  resolved_at: string | null;
+  erased_at: string | null;
+  created_at: string;
+};
+
+/** Privacy requests from readers, for team managers only: everything open, plus the latest handled ones. */
+export const privacyRequestsQuery = () =>
+  queryOptions({
+    queryKey: ["team", "privacy"],
+    queryFn: async (): Promise<TeamPrivacyRequest[]> => {
+      const { data, error } = await supabase.rpc("privacy_requests_for_team");
+      if (error) throw new Error(error.message);
+      return data ?? [];
+    },
+  });
+
 function permissionLabel(role: string): string {
   if (role === "publisher") return "publishing access";
   if (role === "team_manager") return "team management access";
@@ -131,6 +157,10 @@ export function formatTeamActivity(entry: Pick<TeamActivityEntry, "actor_name" |
     case "member_removed": return `${actor} removed ${subject} from the team`;
     case "suggestion_approved": return `${actor} approved the reader suggestion “${subject}”${entry.details ? ` for “${entry.details}”` : ""}`;
     case "suggestion_rejected": return `${actor} declined the reader suggestion “${subject}”${entry.details ? ` for “${entry.details}”` : ""}`;
+    case "privacy_request_resolved": return `${actor} marked a privacy request (${subject}) as handled`;
+    case "privacy_request_reopened": return `${actor} reopened a privacy request (${subject})`;
+    case "privacy_request_deleted": return `${actor} removed a privacy request (${subject})`;
+    case "privacy_data_erased": return `${actor} deleted a reader's data on request (${subject})`;
     case "invite_removed": return `${actor} removed the invitation for ${subject}`;
     default: return `${actor} recorded team activity${entry.subject ? `: ${subject}` : ""}`;
   }

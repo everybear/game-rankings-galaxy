@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import { privacyContact } from "@/lib/launch";
+import { PrivacyRequestForm } from "@/components/PrivacyRequestForm";
 
 const title = "Privacy policy — gameode";
 const description = "What gameode records when you read, rate games or suggest a game, what stays in your browser, and how to ask us to delete it.";
@@ -44,8 +44,8 @@ function Privacy() {
 
       <Section id="contact" heading="Who to contact">
         <p>
-          For any question about your data, or to ask us to show, correct or delete it, write to{" "}
-          <a href={`mailto:${privacyContact}`} className={link}>{privacyContact}</a>.
+          For any question about your data, or to ask us to show, correct or delete it, use the{" "}
+          <a href="#request" className={link}>request form at the bottom of this page</a>. It goes straight to the people who run gameode. We have no privacy email address.
         </p>
       </Section>
 
@@ -64,6 +64,15 @@ function Privacy() {
           <li>We save the same random number and scrambled sender marker as for ratings, to limit how many suggestions one sender can make.</li>
           <li>Our editors read your suggestion. If they approve it, the game appears on the list with the username you gave, or "a reader" if you gave none. Your reason may be edited and shown as the game's description.</li>
           <li>Please use a gamer username rather than your real name, and don't put personal details in the text.</li>
+        </ul>
+      </Section>
+
+      <Section id="requests" heading="When you send a privacy request">
+        <ul className={list}>
+          <li>We save the kind of request, your message, the time, and a way to reply if you give one. We use the reply details only to answer that request.</li>
+          <li>If you leave the box ticked, we also save your browser's random rating number, so we can find and delete the ratings and suggestions made from that browser.</li>
+          <li>We save the same scrambled sender marker as for ratings, to limit how many requests one sender can make.</li>
+          <li>Only the people who manage the gameode team can read requests. Our activity log notes that a request was handled, never what it said.</li>
         </ul>
       </Section>
 
@@ -99,11 +108,11 @@ function Privacy() {
       </Section>
 
       <Section id="keeping" heading="How long we keep things">
-        <p>Ratings and suggestions are kept for as long as the list they belong to exists, so that rankings stay stable. They are removed when a list is deleted, or sooner if you ask us. Team accounts are kept until they are removed from the team.</p>
+        <p>Ratings and suggestions are kept for as long as the list they belong to exists, so that rankings stay stable. They are removed when a list is deleted, or sooner if you ask us. Team accounts are kept until they are removed from the team. Privacy requests are deleted a year after we handle them, or earlier once nothing more needs doing.</p>
       </Section>
 
       <Section id="rights" heading="Your rights">
-        <p>Under EU data protection law you can ask us for a copy of your data, to correct it, to delete it, or to stop using it. Because we don't know who readers are, tell us which game and list you rated or suggested, and roughly when, so we can find the entry.</p>
+        <p>Under EU data protection law you can ask us for a copy of your data, to correct it, to delete it, or to stop using it. Because we don't know who readers are, send the request from the browser you rated with and leave the box ticked that attaches its rating number. If you can't, tell us which game and list you rated or suggested, and roughly when. We answer within one month.</p>
         <p>
           If you think we have handled your data wrongly, you can complain to Latvia's data protection authority, the Data State Inspectorate (Datu valsts inspekcija), at{" "}
           <a href="https://www.dvi.gov.lv" target="_blank" rel="noopener" className={link}>dvi.gov.lv</a>.
@@ -112,6 +121,11 @@ function Privacy() {
 
       <Section id="changes" heading="Changes to this page">
         <p>When what we record changes, we update this page and the date at the top.</p>
+      </Section>
+
+      <Section id="request" heading="Send a privacy request">
+        <p>No account or email address needed.</p>
+        <PrivacyRequestForm />
       </Section>
 
       <p className="mt-12 text-sm font-bold">

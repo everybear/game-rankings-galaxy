@@ -44,3 +44,4 @@
 - [x] Ranking no longer moves a game on one or two ratings (3 needed, movement is gradual, labels only on rated games); "Suggest a new game" is a button leading to its own page. 45 tests and browser checks pass
 - [x] Privacy policy page at /privacy, linked in the footer and the suggestion form. Contact email privacy@gameode.net is assumed (question open); operator legal name and Latvian legal review still needed
 - [x] List editor refuses a save when the list changed meanwhile, brings in games added since, and asks to save again; checked with two editors in the preview
+- [ ] Privacy requests: form on /privacy replaces the contact email and lands in a manager-only dashboard queue (in progress)
