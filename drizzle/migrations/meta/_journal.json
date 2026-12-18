@@ -57,6 +57,13 @@
       "when": 1797436637052,
       "tag": "0007_games_other_stores",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797595162516,
+      "tag": "0008_grant_writer_to_dominykas",
+      "breakpoints": true
     }
   ]
 }

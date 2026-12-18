@@ -35,3 +35,4 @@
 - [ ] Official images for Path of Titans, Starsector and Vintage Story: links work, but no suitable store image was found
 
 - [x] Add writer forgot-password link and public password-reset page; 8 tests and browser checks pass with mocked email/auth responses. Real inbox delivery is not verified.
+- [x] Give dominykaszukas98@gmail.com publishing access as a writer
