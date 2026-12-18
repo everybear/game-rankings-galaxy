@@ -63,7 +63,7 @@ export function EntryRating({ articleId, title, score }: { articleId: string; ti
           ))}
         </div>
       </div>
-      {mutation.isSuccess && <p role="status" className="mt-2 text-xs text-primary">Thanks, your rating is saved.</p>}
+      {mutation.isSuccess && <p role="status" className="mt-2 text-xs text-primary">Thanks, your rating is saved and counts toward the ranking.</p>}
       {mutation.error && <p role="alert" className="mt-2 text-xs text-destructive">{mutation.error.message}</p>}
       <p className="mt-2 text-[11px] text-muted-foreground">No account needed. Your rating is remembered on this device.</p>
     </div>

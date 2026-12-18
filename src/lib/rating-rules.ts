@@ -9,6 +9,9 @@ export const quickRatingSchema = z.object({
 });
 export type QuickRating = z.infer<typeof quickRatingSchema>;
 
+/** One sender may add at most this many new ratings to a single list per day. */
+export const DAILY_RATINGS_PER_LIST = 40;
+
 /** Store links shown to readers must be secure web addresses. */
 export function isStoreLink(value: string | undefined): value is string {
   if (!value) return false;

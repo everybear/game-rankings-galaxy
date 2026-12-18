@@ -1,0 +1,123 @@
+import { useState } from "react";
+import { Link } from "@tanstack/react-router";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { suggestionsQuery, type ReaderSuggestion } from "@/lib/writer";
+import { isStoreLink } from "@/lib/rating-rules";
+
+const field = "mt-1 w-full rounded-sm border border-input bg-background px-3 py-2 text-sm outline-hidden focus:border-link";
+const day = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+
+function PendingCard({ suggestion, canReview }: { suggestion: ReaderSuggestion; canReview: boolean }) {
+  const qc = useQueryClient();
+  const [title, setTitle] = useState(suggestion.title);
+  const [platforms, setPlatforms] = useState(suggestion.platforms);
+  const [blurb, setBlurb] = useState(suggestion.reason);
+  const [storeUrl, setStoreUrl] = useState(suggestion.store_url);
+
+  const review = useMutation({
+    mutationFn: async (approve: boolean) => {
+      const { error } = await supabase.rpc("review_game_suggestion", {
+        _id: suggestion.id,
+        _approve: approve,
+        _title: title,
+        _platforms: platforms,
+        _blurb: blurb,
+        _store_url: storeUrl,
+      });
+      if (error) throw new Error(error.message);
+    },
+    onSuccess: () =>
+      Promise.all([
+        qc.invalidateQueries({ queryKey: ["team", "suggestions"] }),
+        qc.invalidateQueries({ queryKey: ["team", "activity"] }),
+        qc.invalidateQueries({ queryKey: ["articles"] }),
+        qc.invalidateQueries({ queryKey: ["community"] }),
+      ]),
+  });
+
+  return (
+    <li data-testid="suggestion-pending" className="p-4">
+      <div className="grid gap-1 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline sm:gap-4">
+        <p className="min-w-0 text-sm">
+          <strong className="break-words">{suggestion.title}</strong>
+          <span className="text-muted-foreground"> for </span>
+          {suggestion.list ? (
+            <Link to="/articles/$slug" params={{ slug: suggestion.list.slug }} className="text-link underline visited:text-link-visited">{suggestion.list.title}</Link>
+          ) : (
+            "a deleted list"
+          )}
+        </p>
+        <time dateTime={suggestion.created_at} className="shrink-0 text-xs text-muted-foreground">{day.format(new Date(suggestion.created_at))}</time>
+      </div>
+      <p className="mt-1 text-xs text-muted-foreground">Suggested by {suggestion.suggested_by || "a reader"}</p>
+      {!canReview ? (
+        <>
+          <p className="mt-3 whitespace-pre-line break-words text-sm">{suggestion.reason}</p>
+          {isStoreLink(suggestion.store_url) && <a href={suggestion.store_url} target="_blank" rel="noopener nofollow" className="mt-2 inline-block break-all text-xs text-link underline visited:text-link-visited">{suggestion.store_url}</a>}
+        </>
+      ) : (
+        <form className="mt-3 space-y-3" onSubmit={(e) => { e.preventDefault(); review.mutate(true); }}>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="block text-xs font-semibold">Game title<input className={field} required maxLength={120} value={title} onChange={(e) => setTitle(e.target.value)} /></label>
+            <label className="block text-xs font-semibold">Platforms<input className={field} maxLength={120} value={platforms} onChange={(e) => setPlatforms(e.target.value)} placeholder="PC, Switch, PS5…" /></label>
+          </div>
+          <label className="block text-xs font-semibold">Text shown on the list (edit the reader's words as needed)<textarea className={field} rows={3} required maxLength={600} value={blurb} onChange={(e) => setBlurb(e.target.value)} /></label>
+          <label className="block text-xs font-semibold">Store page link<input className={field} type="url" maxLength={500} value={storeUrl} onChange={(e) => setStoreUrl(e.target.value)} placeholder="https://store.steampowered.com/app/…" /></label>
+          {isStoreLink(storeUrl) && <a href={storeUrl} target="_blank" rel="noopener nofollow" className="inline-block text-xs text-link underline visited:text-link-visited">Open the link to check it ↗</a>}
+          {review.error && <p role="alert" className="text-sm text-destructive">{review.error.message}</p>}
+          <div className="flex flex-wrap gap-3">
+            <button type="submit" disabled={review.isPending} className="rounded-sm bg-primary px-4 py-2 text-sm font-bold text-primary-foreground disabled:opacity-50">Approve and add to list</button>
+            <button type="button" disabled={review.isPending} onClick={() => review.mutate(false)} className="rounded-sm border border-border px-4 py-2 text-sm disabled:opacity-50">Decline</button>
+          </div>
+        </form>
+      )}
+    </li>
+  );
+}
+
+export function SuggestionQueue({ canReview }: { canReview: boolean }) {
+  const suggestions = useQuery(suggestionsQuery());
+  const pending = (suggestions.data ?? []).filter((s) => s.status === "pending");
+  const reviewed = (suggestions.data ?? []).filter((s) => s.status !== "pending");
+
+  return (
+    <section aria-labelledby="suggestions-heading" className="mt-8">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4">
+        <h2 id="suggestions-heading" className="font-display text-2xl uppercase">
+          Reader suggestions
+          {pending.length > 0 && <span data-testid="suggestion-count" className="ml-3 rounded-sm bg-secondary px-2 py-1 align-middle font-sans text-xs font-bold text-secondary-foreground">{pending.length} waiting</span>}
+        </h2>
+        <button type="button" onClick={() => suggestions.refetch()} disabled={suggestions.isFetching} className="shrink-0 text-sm text-link underline disabled:opacity-50">
+          {suggestions.isFetching ? "Refreshing…" : "Refresh"}
+        </button>
+      </div>
+      <p className="mt-1 text-sm text-muted-foreground">
+        Games readers want added to published lists. {canReview ? "Approving adds the game to the bottom of the list; reader votes move it from there." : "Teammates with publishing permission approve or decline them."}
+      </p>
+      {suggestions.error && <p role="alert" className="mt-4 rounded-sm border border-destructive p-4 text-sm text-destructive">{suggestions.error.message}</p>}
+      {suggestions.isPending ? (
+        <p className="mt-4 rounded-sm border border-border p-4 text-muted-foreground">Loading suggestions…</p>
+      ) : pending.length === 0 ? (
+        <p className="mt-4 rounded-sm border border-border p-4 text-muted-foreground">Nothing waiting. New suggestions from readers will show up here.</p>
+      ) : (
+        <ul className="mt-4 divide-y divide-border rounded-sm border border-border">
+          {pending.map((s) => <PendingCard key={s.id} suggestion={s} canReview={canReview} />)}
+        </ul>
+      )}
+      {reviewed.length > 0 && (
+        <details className="mt-4 rounded-sm border border-border p-4 text-sm">
+          <summary className="font-semibold">Recently reviewed ({reviewed.length})</summary>
+          <ul className="mt-3 space-y-2 text-muted-foreground">
+            {reviewed.map((s) => (
+              <li key={s.id}>
+                <span className={s.status === "approved" ? "text-primary" : "text-secondary"}>{s.status === "approved" ? "Approved" : "Declined"}</span>
+                {" · "}<span className="text-foreground">{s.title}</span>{s.list ? ` for ${s.list.title}` : ""}{s.reviewer_name ? ` · by ${s.reviewer_name}` : ""}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+    </section>
+  );
+}

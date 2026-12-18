@@ -1,7 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
-export type RankedGame = { title: string; platforms: string; blurb: string; store_url?: string; image_url?: string; review?: string };
+export type RankedGame = { title: string; platforms: string; blurb: string; store_url?: string; image_url?: string; review?: string; suggested_by?: string };
 
 export type Article = {
   id: string;

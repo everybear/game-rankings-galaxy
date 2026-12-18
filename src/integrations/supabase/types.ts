@@ -19,6 +19,7 @@ export type Database = {
           article_id: string
           created_at: string
           entry_title: string
+          rater_hash: string | null
           rating: number
           voter: string
         }
@@ -27,6 +28,7 @@ export type Database = {
           article_id: string
           created_at?: string
           entry_title: string
+          rater_hash?: string | null
           rating: number
           voter: string
         }
@@ -34,6 +36,7 @@ export type Database = {
           article_id?: string
           created_at?: string
           entry_title?: string
+          rater_hash?: string | null
           rating?: number
           voter?: string
         }
@@ -263,6 +266,66 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "community_members"
             referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      game_suggestions: {
+        Row: {
+          article_id: string
+          created_at: string
+          device: string
+          id: string
+          platforms: string
+          reason: string
+          requester_hash: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          reviewer_name: string
+          status: string
+          store_url: string
+          suggested_by: string
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          article_id: string
+          created_at?: string
+          device: string
+          id?: string
+          platforms?: string
+          reason: string
+          requester_hash?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          reviewer_name?: string
+          status?: string
+          store_url?: string
+          suggested_by?: string
+          title: string
+        }
+        Update: {
+          article_id?: string
+          created_at?: string
+          device?: string
+          id?: string
+          platforms?: string
+          reason?: string
+          requester_hash?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          reviewer_name?: string
+          status?: string
+          store_url?: string
+          suggested_by?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "game_suggestions_article_id_fkey"
+            columns: ["article_id"]
+            isOneToOne: false
+            referencedRelation: "articles"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -513,6 +576,17 @@ export type Database = {
       record_team_activity: {
         Args: { _action: string; _details?: string; _subject: string }
         Returns: undefined
+      }
+      review_game_suggestion: {
+        Args: {
+          _approve: boolean
+          _blurb?: string
+          _id: string
+          _platforms?: string
+          _store_url?: string
+          _title?: string
+        }
+        Returns: string
       }
       set_team_permission: {
         Args: {

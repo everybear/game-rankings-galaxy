@@ -29,7 +29,7 @@
 - [ ] Owner/lawyer to confirm use of publishers' Steam images before public launch
 - [x] Write 100 more best-of game lists chosen from search demand (Semrush), each game with its Steam image and link (590 of 617 games linked)
 - [ ] Team to review and edit the 100 drafted lists (written by the assistant under the byline "gameode team")
-- [ ] Write a ~500-word review under every game on every best-of list, different on each list (owner's choice), dry and funny where it fits. Paused after 310 saved reviews: credits ran out; resume only when the owner asks after restoring credits
+- [x] Long reviews: stopped at 310 reviews on 52 lists; the owner does not want more credits spent on this
 
 - [x] Nintendo and other official store images and links appear on games and best-of lists; verified Nintendo, PlayStation and Epic images in the preview
 - [ ] Official images for Path of Titans, Starsector and Vintage Story: links work, but no suitable store image was found
@@ -39,3 +39,5 @@
 - [x] Separate permissions for publishing and managing the team, controlled from the dashboard; access rules checked in the database, signed-in dashboard screen not browser-checked
 - [ ] Forgot-password and collapsed reviews are preview-only (live site last published 17 Dec): waits on the owner publishing
 - [x] Add a manager-only team activity log for list changes, invitations, joins and permission changes; database event checks, 35 tests and signed-in dashboard browser checks pass
+- [x] Best-of lists reorder by reader votes (with an editors' order switch), anyone can suggest a game, editors with publishing permission approve or decline on the dashboard; 44 tests, approval rules and browser checks pass. Approve/decline buttons were not clicked in the preview (rules checked in a trial run that undid itself)
+- [ ] Editors get no email when a suggestion arrives (no email sending is set up); the dashboard shows the waiting count

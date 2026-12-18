@@ -74,6 +74,36 @@ export const teamActivityQuery = () =>
     },
   });
 
+export type ReaderSuggestion = {
+  id: string;
+  title: string;
+  platforms: string;
+  reason: string;
+  store_url: string;
+  suggested_by: string;
+  status: string;
+  reviewer_name: string;
+  reviewed_at: string | null;
+  created_at: string;
+  list: { title: string; slug: string } | null;
+};
+
+/** Reader suggestions for the team: everything still waiting, plus the latest decisions. */
+export const suggestionsQuery = () =>
+  queryOptions({
+    queryKey: ["team", "suggestions"],
+    queryFn: async (): Promise<ReaderSuggestion[]> => {
+      const columns = "id, title, platforms, reason, store_url, suggested_by, status, reviewer_name, reviewed_at, created_at, list:articles(title, slug)";
+      const [waiting, reviewed] = await Promise.all([
+        supabase.from("game_suggestions").select(columns).eq("status", "pending").order("created_at").order("id").limit(200),
+        supabase.from("game_suggestions").select(columns).neq("status", "pending").order("reviewed_at", { ascending: false }).order("id").limit(10),
+      ]);
+      const error = waiting.error ?? reviewed.error;
+      if (error) throw new Error(error.message);
+      return [...(waiting.data ?? []), ...(reviewed.data ?? [])];
+    },
+  });
+
 function permissionLabel(role: string): string {
   if (role === "publisher") return "publishing access";
   if (role === "team_manager") return "team management access";
@@ -99,6 +129,8 @@ export function formatTeamActivity(entry: Pick<TeamActivityEntry, "actor_name" |
     case "member_invited": return `${actor} invited ${subject}${details}`;
     case "member_joined": return `${subject} joined the team`;
     case "member_removed": return `${actor} removed ${subject} from the team`;
+    case "suggestion_approved": return `${actor} approved the reader suggestion “${subject}”${entry.details ? ` for “${entry.details}”` : ""}`;
+    case "suggestion_rejected": return `${actor} declined the reader suggestion “${subject}”${entry.details ? ` for “${entry.details}”` : ""}`;
     case "invite_removed": return `${actor} removed the invitation for ${subject}`;
     default: return `${actor} recorded team activity${entry.subject ? `: ${subject}` : ""}`;
   }

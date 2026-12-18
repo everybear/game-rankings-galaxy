@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { communityOpen } from "@/lib/launch";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -6,6 +7,9 @@ import { allArticlesQuery, formatDate } from "@/lib/articles";
 import { canChangeList, myAccessQuery } from "@/lib/writer";
 import { TeamAccess } from "@/components/TeamAccess";
 import { TeamActivity } from "@/components/TeamActivity";
+import { SuggestionQueue } from "@/components/SuggestionQueue";
+
+const LISTS_SHOWN = 12;
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   staticData: { sitemap: false },
@@ -21,6 +25,12 @@ function Dashboard() {
   const isWriter = me.data?.isWriter ?? false;
   const articles = useQuery({ ...allArticlesQuery(), enabled: isWriter });
   const access = { isWriter, canPublish: me.data?.canPublish ?? false, canManageTeam: me.data?.canManageTeam ?? false };
+  const [filter, setFilter] = useState("");
+  const [showAll, setShowAll] = useState(false);
+  const term = filter.trim().toLowerCase();
+  const all = articles.data ?? [];
+  const matching = term ? all.filter((a) => a.title.toLowerCase().includes(term)) : all;
+  const shown = term || showAll ? matching : matching.slice(0, LISTS_SHOWN);
   async function signOut() {
     await qc.cancelQueries();
     qc.clear();
@@ -45,12 +55,20 @@ function Dashboard() {
         </p>
       ) : (
         <>
-          <div className="mt-8 flex items-center justify-between">
+          <SuggestionQueue canReview={access.canPublish} />
+          <div className="mt-12 flex items-center justify-between">
             <h2 className="font-display text-2xl uppercase">Your lists</h2>
             <Link to="/write/$id" params={{ id: "new" }} className="rounded-sm bg-primary px-4 py-2 font-bold text-primary-foreground">New list</Link>
           </div>
-          <ul className="mt-4 divide-y divide-border rounded-sm border border-border">
-            {(articles.data ?? []).map((a) => (
+          <label className="mt-4 block text-sm">
+            Find a list
+            <input type="search" value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Type part of a title…" className="mt-1 w-full rounded-sm border border-input bg-background px-3 py-2 outline-hidden focus:border-link" />
+          </label>
+          <p role="status" className="mt-2 text-xs text-muted-foreground">
+            {term ? `${matching.length} of ${all.length} lists match` : `Showing ${shown.length} of ${all.length} lists, most recently edited first`}
+          </p>
+          <ul className="mt-3 divide-y divide-border rounded-sm border border-border">
+            {shown.map((a) => (
               <li key={a.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 p-4">
                 <div className="min-w-0">
                   <p className="truncate font-bold">{a.title}</p>
@@ -63,7 +81,13 @@ function Dashboard() {
               </li>
             ))}
             {articles.data?.length === 0 && <li className="p-4 text-muted-foreground">No lists yet.</li>}
+            {articles.data && articles.data.length > 0 && shown.length === 0 && <li className="p-4 text-muted-foreground">No list titles match.</li>}
           </ul>
+          {!term && matching.length > LISTS_SHOWN && (
+            <button type="button" onClick={() => setShowAll((v) => !v)} className="mt-3 text-sm text-link underline">
+              {showAll ? "Show fewer lists" : `Show all ${matching.length} lists`}
+            </button>
+          )}
 
           {!access.canPublish && <p className="mt-3 text-sm text-muted-foreground">You can write and edit drafts. Publishing, and changes to published lists, are done by teammates with publishing permission.</p>}
           {access.canManageTeam && (

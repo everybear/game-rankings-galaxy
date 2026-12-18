@@ -1,5 +1,6 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import type { QuickRating } from "./rating-rules";
+import { DAILY_RATINGS_PER_LIST, type QuickRating } from "./rating-rules";
+import { requesterHash } from "./requester.server";
 
 export async function saveQuickRating(input: QuickRating): Promise<{ ok: boolean }> {
   const { data: article, error } = await supabaseAdmin
@@ -16,10 +17,37 @@ export async function saveQuickRating(input: QuickRating): Promise<{ ok: boolean
     (e) => typeof e === "object" && e !== null && !Array.isArray(e) && e["title"] === input.entryTitle,
   );
   if (!article?.published || !listed) return { ok: false };
+  const sender = await requesterHash();
+  const { data: existing, error: existingError } = await supabaseAdmin
+    .from("article_ratings")
+    .select("rater_hash")
+    .eq("article_id", input.articleId)
+    .eq("entry_title", input.entryTitle)
+    .eq("voter", input.voter)
+    .maybeSingle();
+  if (existingError) {
+    console.error("rating lookup failed", existingError.message);
+    return { ok: false };
+  }
+  // Changing your own rating is always allowed; new ratings from one sender are capped per list per day.
+  if (!existing && sender) {
+    const dayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    const { count, error: countError } = await supabaseAdmin
+      .from("article_ratings")
+      .select("voter", { count: "exact", head: true })
+      .eq("article_id", input.articleId)
+      .eq("rater_hash", sender)
+      .gte("created_at", dayAgo);
+    if (countError) {
+      console.error("rating limit check failed", countError.message);
+      return { ok: false };
+    }
+    if ((count ?? 0) >= DAILY_RATINGS_PER_LIST) return { ok: false };
+  }
   const { error: saveError } = await supabaseAdmin
     .from("article_ratings")
     .upsert(
-      { article_id: input.articleId, entry_title: input.entryTitle, voter: input.voter, rating: input.rating },
+      { article_id: input.articleId, entry_title: input.entryTitle, voter: input.voter, rating: input.rating, rater_hash: existing?.rater_hash ?? sender },
       { onConflict: "article_id,entry_title,voter" },
     );
   if (saveError) {

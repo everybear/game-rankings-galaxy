@@ -1,6 +1,9 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
-import { articleBySlugQuery, articleScoresQuery, publishedArticlesQuery, formatDate } from "@/lib/articles";
+import { z } from "zod";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { articleBySlugQuery, articleScoresQuery, publishedArticlesQuery, formatDate, type Article } from "@/lib/articles";
+import { inEditorsOrder, rankByReaders } from "@/lib/ranking";
+import { SuggestGame } from "@/components/SuggestGame";
 import { artFor } from "@/lib/artwork";
 import { isStoreLink } from "@/lib/rating-rules";
 import { EntryRating } from "@/components/EntryRating";
@@ -11,10 +14,14 @@ import { ReviewAccordion } from "@/components/ReviewAccordion";
 
 export const Route = createFileRoute("/articles/$slug")({
   staticData: { sitemap: true },
+  validateSearch: z.object({ order: z.string().optional() }),
   loader: async ({ params, context }) => {
     const article = await context.queryClient.ensureQueryData(articleBySlugQuery(params.slug));
     if (!article) throw notFound();
-    await context.queryClient.ensureQueryData(publishedArticlesQuery());
+    await Promise.all([
+      context.queryClient.ensureQueryData(publishedArticlesQuery()),
+      context.queryClient.ensureQueryData(articleScoresQuery(article.id)),
+    ]);
     return { article };
   },
   head: ({ loaderData }) => {
@@ -56,10 +63,19 @@ export const Route = createFileRoute("/articles/$slug")({
 function ArticlePage() {
   const { slug } = Route.useParams();
   const { data } = useSuspenseQuery(articleBySlugQuery(slug));
-  const { data: articles } = useSuspenseQuery(publishedArticlesQuery());
-  const scores = useQuery({ ...articleScoresQuery(data?.id ?? ""), enabled: !!data });
   if (!data) return null;
-  const article = data;
+  return <RankedList article={data} />;
+}
+
+const orderTab = "rounded-sm border px-3 py-2 text-xs font-bold uppercase tracking-widest transition";
+
+function RankedList({ article }: { article: Article }) {
+  const { order } = Route.useSearch();
+  const { data: articles } = useSuspenseQuery(publishedArticlesQuery());
+  const { data: scores } = useSuspenseQuery(articleScoresQuery(article.id));
+  const editorsOrder = order === "editors";
+  const ranked = editorsOrder ? inEditorsOrder(article.entries, scores) : rankByReaders(article.entries, scores);
+  const totalVotes = scores.reduce((sum, s) => sum + s.votes, 0);
   const hasAffiliateLinks = article.entries.some((g) => affiliateStore(g.store_url));
   const more = articles.filter((a) => a.slug !== article.slug).slice(0, 3);
   const wordCount = article.entries.reduce((total, game) => total + `${game.blurb} ${game.review ?? ""}`.trim().split(/\s+/).length, 0);
@@ -77,46 +93,70 @@ function ArticlePage() {
       </header>
       <div className="mx-auto mt-10 max-w-5xl px-6">
         <p className="mx-auto max-w-3xl border-y border-border py-3 text-xs uppercase tracking-widest text-muted-foreground">
-          {article.entries.length} games · {readingMinutes} min read · Ranked by gamers
+          {article.entries.length} games · {readingMinutes} min read · {totalVotes} reader {totalVotes === 1 ? "vote" : "votes"}
         </p>
+        <div className="mx-auto mt-6 max-w-3xl rounded-sm border border-border bg-card/40 p-4">
+          <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+            <p data-testid="order-note" className="min-w-0 text-sm text-muted-foreground">
+              {editorsOrder
+                ? "Showing the order our editors picked."
+                : totalVotes > 0
+                  ? "Ranked by reader votes. Rate any game with the stars and the order updates."
+                  : "No votes yet, so this is our editors' order. Rate a game with the stars to move it."}
+            </p>
+            <div role="group" aria-label="List order" className="flex shrink-0 gap-2">
+              <Link from={Route.fullPath} to="." search={{}} replace resetScroll={false} aria-current={editorsOrder ? undefined : "true"} className={`${orderTab} ${editorsOrder ? "border-border text-muted-foreground visited:text-muted-foreground" : "border-primary bg-primary text-primary-foreground visited:text-primary-foreground"}`}>Readers' ranking</Link>
+              <Link from={Route.fullPath} to="." search={{ order: "editors" }} replace resetScroll={false} aria-current={editorsOrder ? "true" : undefined} className={`${orderTab} ${editorsOrder ? "border-primary bg-primary text-primary-foreground visited:text-primary-foreground" : "border-border text-muted-foreground visited:text-muted-foreground"}`}>Editors' order</Link>
+            </div>
+          </div>
+        </div>
         <nav aria-label="Games in this list" className="mx-auto mt-8 max-w-3xl">
           <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Jump to a game</p>
           <ol className="mt-3 grid gap-2 sm:grid-cols-2">
-            {article.entries.map((game, index) => (
-              <li key={game.title}>
-                <a href={`#game-${index + 1}`} className="flex items-baseline gap-3 rounded-sm border border-border bg-card/40 px-4 py-3 text-sm font-semibold text-link transition hover:border-link visited:text-link-visited">
-                  <span className="shrink-0 font-display text-lg text-muted-foreground">{String(index + 1).padStart(2, "0")}</span>
+            {ranked.map(({ game, rank, editorRank }) => (
+              <li key={`${editorRank}-${game.title}`}>
+                <a href={`#game-${rank}`} className="flex items-baseline gap-3 rounded-sm border border-border bg-card/40 px-4 py-3 text-sm font-semibold text-link transition hover:border-link visited:text-link-visited">
+                  <span className="shrink-0 font-display text-lg text-muted-foreground">{String(rank).padStart(2, "0")}</span>
                   <span className="min-w-0">{game.title}</span>
                 </a>
               </li>
             ))}
           </ol>
+          <a href="#suggest" className="mt-4 inline-block text-sm font-bold text-link underline underline-offset-4 visited:text-link-visited">Missing a game? Suggest one ↓</a>
         </nav>
         {hasAffiliateLinks && (
           <p className="mx-auto mt-6 max-w-3xl text-xs leading-relaxed text-muted-foreground">Some links on this page are affiliate links: gameode may earn a commission if you buy through them, at no extra cost to you.</p>
         )}
       </div>
-      <ol className="mx-auto max-w-3xl space-y-10 px-6 py-12 md:py-16">
-        {article.entries.map((g, i) => (
-          <li id={`game-${i + 1}`} key={`${i}-${g.title}`} className="scroll-mt-32 border-b border-border pb-10 sm:grid sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-6">
-            <span className="mb-4 block font-display text-4xl leading-none text-primary neon-text sm:mb-0 sm:text-6xl">{String(i + 1).padStart(2, "0")}</span>
+      <ol data-testid="ranked-games" className="mx-auto max-w-3xl space-y-10 px-6 py-12 md:py-16">
+        {ranked.map(({ game: g, rank, editorRank, score }) => {
+          const moved = editorRank - rank;
+          return (
+          <li id={`game-${rank}`} key={`${editorRank}-${g.title}`} data-testid="ranked-game" className="scroll-mt-32 border-b border-border pb-10 sm:grid sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-6">
+            <span className="mb-4 block font-display text-4xl leading-none text-primary neon-text sm:mb-0 sm:text-6xl">{String(rank).padStart(2, "0")}</span>
             <div className="min-w-0">
               {entryImage(g) && isStoreLink(g.store_url) && (
                 <a href={g.store_url} target="_blank" rel="noopener" aria-label={`${g.title} on ${officialStore(g.store_url) ?? "the store"}`} className="mb-4 block overflow-hidden rounded-sm neon-frame">
-                  <GameArt src={entryImage(g)!} fallback={artFor(article.category)} priority={i === 0} width={460} height={215} className="aspect-[460/215] w-full object-cover" />
+                  <GameArt src={entryImage(g)!} fallback={artFor(article.category)} priority={rank === 1} width={460} height={215} className="aspect-[460/215] w-full object-cover" />
                 </a>
               )}
               <h2 className="break-words font-display text-3xl uppercase">{g.title}</h2>
-              <p className="mt-1 text-xs uppercase tracking-widest text-muted-foreground">{g.platforms}</p>
+              <p className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs uppercase tracking-widest text-muted-foreground">
+                {g.platforms && <span>{g.platforms}</span>}
+                {moved !== 0 && <span className={moved > 0 ? "text-primary" : "text-secondary"}>{moved > 0 ? "▲" : "▼"} Readers moved it {moved > 0 ? "up" : "down"} {Math.abs(moved)}</span>}
+                {g.suggested_by && <span className="text-link">Reader pick · suggested by {g.suggested_by}</span>}
+              </p>
               {g.review ? <ReviewAccordion review={g.review} /> : <p className="mt-4 leading-relaxed text-foreground/90">{g.blurb}</p>}
               {isStoreLink(g.store_url) && (
                 <a href={g.store_url} target="_blank" rel={affiliateStore(g.store_url) ? "sponsored nofollow noopener" : "noopener"} className="mt-5 inline-flex items-center rounded-sm border border-primary px-4 py-2 text-sm font-bold text-link transition hover:bg-primary hover:text-primary-foreground hover:shadow-[0_0_24px_-4px_var(--primary)] visited:text-link-visited">{storeLabel(g.store_url)}</a>
               )}
-              <EntryRating articleId={article.id} title={g.title} score={scores.data?.find((s) => s.title === g.title)} />
+              <EntryRating articleId={article.id} title={g.title} score={score} />
             </div>
           </li>
-        ))}
+          );
+        })}
       </ol>
+      <SuggestGame articleId={article.id} listTitle={article.title} />
       <div className="mx-auto flex max-w-3xl flex-wrap justify-between gap-4 px-6 pb-12 text-sm font-bold">
         <Link to="/editorial" className="text-link underline visited:text-link-visited">← More best-of lists</Link>
         <a href="#top" className="text-link underline visited:text-link-visited">Back to top ↑</a>
