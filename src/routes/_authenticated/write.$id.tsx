@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { type RankedGame, mergeAddedGames, slugify, splitReviews, withReviews } from "@/lib/articles";
 import { canChangeList, myAccessQuery } from "@/lib/writer";
+import { createList } from "@/lib/list-creation";
 
 export const Route = createFileRoute("/_authenticated/write/$id")({
   staticData: { sitemap: false },
@@ -82,9 +83,23 @@ function Editor() {
       updated_at: new Date().toISOString(),
     };
     setNotice(null);
-    const res = isNew
-      ? await supabase.from("articles").insert({ ...payload, slug: `${slugify(title)}-${Date.now().toString(36)}`, author_id: userId }).select("id").maybeSingle()
-      : await supabase.from("articles").update(payload).eq("id", id).eq("updated_at", loaded?.updatedAt ?? "").select("id").maybeSingle();
+    if (isNew) {
+      try {
+        if (!me.data) throw new Error("Please wait for your team permissions to load.");
+        const result = await createList(payload, userId, me.data, (message) => window.confirm(message));
+        setSaving(false);
+        if (result === "cancelled") return;
+        await qc.invalidateQueries({ queryKey: ["articles"] });
+        await qc.invalidateQueries({ queryKey: ["team", "activity"] });
+        await qc.invalidateQueries({ queryKey: ["community"] });
+        navigate({ to: "/dashboard" });
+      } catch (err) {
+        setSaving(false);
+        setError(err instanceof Error ? err.message : "Could not save the list. Please try again.");
+      }
+      return;
+    }
+    const res = await supabase.from("articles").update(payload).eq("id", id).eq("updated_at", loaded?.updatedAt ?? "").select("id").maybeSingle();
     if (res.error) { setSaving(false); return setError(res.error.message); }
     if (!res.data) {
       // Nothing was saved: the list changed (or was removed) since this form was opened.
@@ -128,6 +143,7 @@ function Editor() {
       <h1 className="mt-4 font-display text-4xl uppercase">{isNew ? "New list" : "Edit list"}</h1>
       <div className="mt-8 space-y-4">
         <label className="block text-sm">Title<input className={field} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="The 10 Best Racing Games" /></label>
+        {isNew && <p className="break-all text-xs text-muted-foreground">List URL: /articles/{slugify(title) || "your-list-title"}. If a list already exists, you’ll be asked before replacing it.</p>}
         <label className="block text-sm">Summary<textarea className={field} rows={2} value={dek} onChange={(e) => setDek(e.target.value)} /></label>
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block text-sm">Category<input className={field} value={category} onChange={(e) => setCategory(e.target.value)} placeholder="RPG, Horror, Indie…" /></label>
@@ -166,8 +182,8 @@ function Editor() {
         <p role="status" className="mt-10 rounded-sm border border-border p-4 text-sm text-muted-foreground">This list is published, so only teammates with publishing permission can change it. Your edits here will not be saved.</p>
       ) : (
         <div className="mt-10 flex flex-wrap items-center gap-3">
-          {canPublish && <button disabled={saving || !title} onClick={() => save(true)} className="rounded-sm bg-primary px-5 py-2 font-bold text-primary-foreground disabled:opacity-50">Publish</button>}
-          <button disabled={saving || !title} onClick={() => save(false)} className="rounded-sm border border-border px-5 py-2 disabled:opacity-50">Save as draft</button>
+          {canPublish && <button disabled={saving || !slugify(title) || !me.data} onClick={() => save(true)} className="rounded-sm bg-primary px-5 py-2 font-bold text-primary-foreground disabled:opacity-50">Publish</button>}
+          <button disabled={saving || !slugify(title) || !me.data} onClick={() => save(false)} className="rounded-sm border border-border px-5 py-2 disabled:opacity-50">Save as draft</button>
           {!canPublish && me.data && <p className="text-sm text-muted-foreground">A teammate with publishing permission publishes drafts.</p>}
           {!isNew && <button onClick={remove} className="ml-auto text-sm text-destructive underline">Delete</button>}
         </div>

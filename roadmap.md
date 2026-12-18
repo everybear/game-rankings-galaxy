@@ -45,3 +45,5 @@
 - [x] Privacy policy page at /privacy, linked in the footer and the suggestion form. Contact email privacy@gameode.net is assumed (question open); operator legal name and Latvian legal review still needed
 - [x] List editor refuses a save when the list changed meanwhile, brings in games added since, and asks to save again; checked with two editors in the preview
 - [ ] Privacy requests: form on /privacy replaces the contact email and lands in a manager-only dashboard queue (in progress)
+
+- [x] Clean URLs for new lists and confirmation before replacing duplicates; preserve permissions, existing URLs and concurrent-edit protection. 61 tests pass; signed-in preview checked with simulated saves, cancellations, replacement and concurrent-change refusal
