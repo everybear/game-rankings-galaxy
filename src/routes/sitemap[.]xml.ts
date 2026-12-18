@@ -8,7 +8,7 @@ import {
   type SitemapEntry,
 } from "@/lib/sitemap";
 
-const BASE_URL = "https://game-rankings-galaxy.lovable.app";
+const BASE_URL = "https://gameode.net";
 const ARTICLES_ROUTE_ID = "/articles/$slug";
 
 export const Route = createFileRoute("/sitemap.xml")({
