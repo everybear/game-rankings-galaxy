@@ -78,6 +78,13 @@
       "when": 1797597764652,
       "tag": "0010_separate_team_permissions",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797599119777,
+      "tag": "0011_team_activity_log",
+      "breakpoints": true
     }
   ]
 }

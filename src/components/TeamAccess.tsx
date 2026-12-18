@@ -14,7 +14,11 @@ export function TeamAccess({ userId }: { userId: string }) {
   const [publish, setPublish] = useState(true);
   const [manage, setManage] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
-  const refresh = () => Promise.all([qc.invalidateQueries({ queryKey: ["team"] }), qc.invalidateQueries({ queryKey: ["me"] })]);
+  const refresh = () => Promise.all([
+    qc.invalidateQueries({ queryKey: ["team"] }),
+    qc.invalidateQueries({ queryKey: ["me"] }),
+    qc.invalidateQueries({ queryKey: ["team", "activity"] }),
+  ]);
 
   const setPermission = useMutation({
     mutationFn: async (input: { user: string; role: Role; enabled: boolean }) => {

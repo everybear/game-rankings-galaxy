@@ -81,6 +81,7 @@ function Editor() {
     setSaving(false);
     if (res.error) return setError(res.error.message);
     await qc.invalidateQueries({ queryKey: ["articles"] });
+    await qc.invalidateQueries({ queryKey: ["team", "activity"] });
     navigate({ to: "/dashboard" });
   }
 
@@ -88,6 +89,7 @@ function Editor() {
     if (!confirm("Delete this list for good?")) return;
     await supabase.from("articles").delete().eq("id", id);
     await qc.invalidateQueries({ queryKey: ["articles"] });
+    await qc.invalidateQueries({ queryKey: ["team", "activity"] });
     navigate({ to: "/dashboard" });
   }
 

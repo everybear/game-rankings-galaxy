@@ -38,3 +38,4 @@
 - [x] Give dominykaszukas98@gmail.com publishing access as a writer
 - [x] Separate permissions for publishing and managing the team, controlled from the dashboard; access rules checked in the database, signed-in dashboard screen not browser-checked
 - [ ] Forgot-password and collapsed reviews are preview-only (live site last published 17 Dec): waits on the owner publishing
+- [x] Add a manager-only team activity log for list changes, invitations, joins and permission changes; database event checks, 35 tests and signed-in dashboard browser checks pass

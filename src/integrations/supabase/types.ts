@@ -393,6 +393,37 @@ export type Database = {
         }
         Relationships: []
       }
+      team_activity: {
+        Row: {
+          action: string
+          actor_id: string | null
+          actor_name: string
+          created_at: string
+          details: string
+          id: string
+          subject: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_id?: string | null
+          actor_name?: string
+          created_at?: string
+          details?: string
+          id?: string
+          subject?: string
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          actor_name?: string
+          created_at?: string
+          details?: string
+          id?: string
+          subject?: string
+        }
+        Relationships: []
+      }
       team_invites: {
         Row: {
           can_manage_team: boolean
@@ -479,6 +510,10 @@ export type Database = {
         Returns: boolean
       }
       is_writer: { Args: { _user_id: string }; Returns: boolean }
+      record_team_activity: {
+        Args: { _action: string; _details?: string; _subject: string }
+        Returns: undefined
+      }
       set_team_permission: {
         Args: {
           _enabled: boolean

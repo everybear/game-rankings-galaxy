@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { allArticlesQuery, formatDate } from "@/lib/articles";
 import { canChangeList, myAccessQuery } from "@/lib/writer";
 import { TeamAccess } from "@/components/TeamAccess";
+import { TeamActivity } from "@/components/TeamActivity";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   staticData: { sitemap: false },
@@ -65,7 +66,12 @@ function Dashboard() {
           </ul>
 
           {!access.canPublish && <p className="mt-3 text-sm text-muted-foreground">You can write and edit drafts. Publishing, and changes to published lists, are done by teammates with publishing permission.</p>}
-          {access.canManageTeam && <TeamAccess userId={userId} />}
+          {access.canManageTeam && (
+            <>
+              <TeamAccess userId={userId} />
+              <TeamActivity />
+            </>
+          )}
         </>
       )}
     </div>
