@@ -18,12 +18,14 @@ export function storeLabel(url: string): string {
   return name ? name === 'Official site' ? 'Visit official site ↗' : `Get it on ${name} ↗` : 'Check the price ↗';
 }
 export function entryImage(entry: {store_url?: string; image_url?: string}): string | null {
+  if (entry.image_url && isStoreLink(entry.image_url)) return entry.image_url;
   const id = steamAppId(entry.store_url);
-  return id ? steamWide(id) : entry.image_url && isStoreLink(entry.image_url) ? entry.image_url : null;
+  return id ? steamWide(id) : null;
 }
 export function gameStore(game: {steam_app_id: number | null; store_url: string | null}): string | null {
   return game.steam_app_id ? steamStoreUrl(game.steam_app_id) : game.store_url && isStoreLink(game.store_url) ? game.store_url : null;
 }
 export function gameImage(game: {steam_app_id: number | null; image_url: string | null}): string | null {
-  return game.steam_app_id ? steamWide(game.steam_app_id) : game.image_url && isStoreLink(game.image_url) ? game.image_url : null;
+  if (game.image_url && isStoreLink(game.image_url)) return game.image_url;
+  return game.steam_app_id ? steamWide(game.steam_app_id) : null;
 }

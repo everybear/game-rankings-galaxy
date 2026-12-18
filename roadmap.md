@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Fix 007 First Light artwork on lists and its game page using the official Steam image, with secure explicit images taking priority; both pages browser-verified and 69 tests pass
+
 - [x] Best Spy Games: clean public URL with permanent redirects from the old list and suggestion addresses; preserve stored content and keep the current live URL working until publication
 - [ ] Publish the Best Spy Games redirect to gameode.net: awaiting the owner's publishing approval
 
