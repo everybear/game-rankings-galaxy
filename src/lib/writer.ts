@@ -1,5 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import type { ImageUse } from "./image-check-rules";
 
 export type TeamPermissions = { isWriter: boolean; canPublish: boolean; canManageTeam: boolean };
 
@@ -165,3 +166,30 @@ export function formatTeamActivity(entry: Pick<TeamActivityEntry, "actor_name" |
     default: return `${actor} recorded team activity${entry.subject ? `: ${subject}` : ""}`;
   }
 }
+
+export type BrokenImage = { url: string; result: string; http_status: number | null; failing_since: string | null; uses: ImageUse[] };
+
+/** The broken-image report for the writing team: flagged images (longest-broken first) and how far the check has got. */
+export const imageHealthQuery = () =>
+  queryOptions({
+    queryKey: ["team", "images"],
+    queryFn: async () => {
+      const count = () => supabase.from("image_checks").select("url", { count: "exact", head: true });
+      const [problems, flagged, total, waiting, latest] = await Promise.all([
+        supabase.from("image_checks").select("url, result, http_status, failing_since, uses").eq("flagged", true).order("failing_since").order("url").limit(100),
+        count().eq("flagged", true),
+        count(),
+        count().is("checked_at", null),
+        supabase.from("image_checks").select("checked_at").not("checked_at", "is", null).order("checked_at", { ascending: false }).limit(1),
+      ]);
+      const error = problems.error ?? flagged.error ?? total.error ?? waiting.error ?? latest.error;
+      if (error) throw new Error(error.message);
+      return {
+        problems: (problems.data ?? []).map((p): BrokenImage => ({ ...p, uses: Array.isArray(p.uses) ? (p.uses as unknown as ImageUse[]) : [] })),
+        flagged: flagged.count ?? 0,
+        total: total.count ?? 0,
+        waiting: waiting.count ?? 0,
+        lastChecked: latest.data?.[0]?.checked_at ?? null,
+      };
+    },
+  });

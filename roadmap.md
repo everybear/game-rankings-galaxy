@@ -52,3 +52,4 @@
 - [ ] Privacy requests: form on /privacy replaces the contact email and lands in a manager-only dashboard queue (in progress)
 
 - [x] Clean URLs for new lists and confirmation before replacing duplicates; preserve permissions, existing URLs and concurrent-edit protection. 61 tests pass; signed-in preview checked with simulated saves, cancellations, replacement and concurrent-change refusal
+- [x] Automated broken-image check: hourly batches test every game image on published lists and game pages (1,052 images); writers see flagged images on the dashboard and can run a full check. 74 tests pass; full pass and dashboard button checked in the preview. First pass flagged 16 Steam images that no longer exist (not yet fixed). The hourly schedule calls the published site, so it starts working after the next publish

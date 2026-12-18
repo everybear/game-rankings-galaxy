@@ -369,6 +369,43 @@ export type Database = {
         }
         Relationships: []
       }
+      image_checks: {
+        Row: {
+          checked_at: string | null
+          failing_since: string | null
+          failures: number
+          flagged: boolean
+          http_status: number | null
+          result: string
+          seen_at: string
+          url: string
+          uses: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          checked_at?: string | null
+          failing_since?: string | null
+          failures?: number
+          flagged?: boolean
+          http_status?: number | null
+          result?: string
+          seen_at?: string
+          url: string
+          uses?: NonNullable<Json>
+        }
+        Update: {
+          checked_at?: string | null
+          failing_since?: string | null
+          failures?: number
+          flagged?: boolean
+          http_status?: number | null
+          result?: string
+          seen_at?: string
+          url?: string
+          uses?: NonNullable<Json>
+        }
+        Relationships: []
+      }
       member_blocks: {
         Row: {
           blocked_id: string
@@ -621,6 +658,19 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      image_check_sources: {
+        Args: { _limit: number; _offset: number }
+        Returns: {
+          game_title: string
+          image_url: string
+          page_slug: string
+          page_title: string
+          place: number
+          source: string
+          steam_app_id: number
+          store_url: string
+        }[]
       }
       is_writer: { Args: { _user_id: string }; Returns: boolean }
       privacy_requests_for_team: {

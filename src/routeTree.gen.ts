@@ -27,6 +27,7 @@ import { Route as GamesIndexRouteImport } from './routes/games/index'
 import { Route as GamesSlugRouteImport } from './routes/games/$slug'
 import { Route as MembersUsernameRouteImport } from './routes/members/$username'
 import { Route as AuthenticatedWriteIdRouteImport } from './routes/_authenticated/write.$id'
+import { Route as ApiPublicImageCheckRouteImport } from './routes/api/public/image-check'
 import { Route as ArticlesSlugSuggestRouteImport } from './routes/articles/$slug_.suggest'
 
 const IndexRoute = IndexRouteImport.update({
@@ -118,6 +119,11 @@ const AuthenticatedWriteIdRoute = AuthenticatedWriteIdRouteImport.update({
   path: '/write/$id',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const ApiPublicImageCheckRoute = ApiPublicImageCheckRouteImport.update({
+  id: '/api/public/image-check',
+  path: '/api/public/image-check',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ArticlesSlugSuggestRoute = ArticlesSlugSuggestRouteImport.update({
   id: '/articles/$slug_/suggest',
   path: '/articles/$slug/suggest',
@@ -142,6 +148,7 @@ export interface FileRoutesByFullPath {
   '/members/$username': typeof MembersUsernameRoute
   '/games/': typeof GamesIndexRoute
   '/write/$id': typeof AuthenticatedWriteIdRoute
+  '/api/public/image-check': typeof ApiPublicImageCheckRoute
   '/articles/$slug/suggest': typeof ArticlesSlugSuggestRoute
 }
 export interface FileRoutesByTo {
@@ -162,6 +169,7 @@ export interface FileRoutesByTo {
   '/members/$username': typeof MembersUsernameRoute
   '/games': typeof GamesIndexRoute
   '/write/$id': typeof AuthenticatedWriteIdRoute
+  '/api/public/image-check': typeof ApiPublicImageCheckRoute
   '/articles/$slug/suggest': typeof ArticlesSlugSuggestRoute
 }
 export interface FileRoutesById {
@@ -184,6 +192,7 @@ export interface FileRoutesById {
   '/members/$username': typeof MembersUsernameRoute
   '/games/': typeof GamesIndexRoute
   '/_authenticated/write/$id': typeof AuthenticatedWriteIdRoute
+  '/api/public/image-check': typeof ApiPublicImageCheckRoute
   '/articles/$slug_/suggest': typeof ArticlesSlugSuggestRoute
 }
 export interface FileRouteTypes {
@@ -206,6 +215,7 @@ export interface FileRouteTypes {
     | '/members/$username'
     | '/games/'
     | '/write/$id'
+    | '/api/public/image-check'
     | '/articles/$slug/suggest'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -226,6 +236,7 @@ export interface FileRouteTypes {
     | '/members/$username'
     | '/games'
     | '/write/$id'
+    | '/api/public/image-check'
     | '/articles/$slug/suggest'
   id:
     | '__root__'
@@ -247,6 +258,7 @@ export interface FileRouteTypes {
     | '/members/$username'
     | '/games/'
     | '/_authenticated/write/$id'
+    | '/api/public/image-check'
     | '/articles/$slug_/suggest'
   fileRoutesById: FileRoutesById
 }
@@ -265,6 +277,7 @@ export interface RootRouteChildren {
   GamesSlugRoute: typeof GamesSlugRoute
   MembersUsernameRoute: typeof MembersUsernameRoute
   GamesIndexRoute: typeof GamesIndexRoute
+  ApiPublicImageCheckRoute: typeof ApiPublicImageCheckRoute
   ArticlesSlugSuggestRoute: typeof ArticlesSlugSuggestRoute
 }
 
@@ -396,6 +409,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedWriteIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/public/image-check': {
+      id: '/api/public/image-check'
+      path: '/api/public/image-check'
+      fullPath: '/api/public/image-check'
+      preLoaderRoute: typeof ApiPublicImageCheckRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/articles/$slug_/suggest': {
       id: '/articles/$slug_/suggest'
       path: '/articles/$slug/suggest'
@@ -438,6 +458,7 @@ const rootRouteChildren: RootRouteChildren = {
   GamesSlugRoute: GamesSlugRoute,
   MembersUsernameRoute: MembersUsernameRoute,
   GamesIndexRoute: GamesIndexRoute,
+  ApiPublicImageCheckRoute: ApiPublicImageCheckRoute,
   ArticlesSlugSuggestRoute: ArticlesSlugSuggestRoute,
 }
 export const routeTree = rootRouteImport

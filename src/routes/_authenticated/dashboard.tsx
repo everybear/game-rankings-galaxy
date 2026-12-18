@@ -9,6 +9,7 @@ import { TeamAccess } from "@/components/TeamAccess";
 import { TeamActivity } from "@/components/TeamActivity";
 import { SuggestionQueue } from "@/components/SuggestionQueue";
 import { PrivacyRequests } from "@/components/PrivacyRequests";
+import { ImageHealth } from "@/components/ImageHealth";
 
 const LISTS_SHOWN = 12;
 
@@ -58,6 +59,7 @@ function Dashboard() {
         <>
           <SuggestionQueue canReview={access.canPublish} />
           {access.canManageTeam && <PrivacyRequests />}
+          <ImageHealth />
           <div className="mt-12 flex items-center justify-between">
             <h2 className="font-display text-2xl uppercase">Your lists</h2>
             <Link to="/write/$id" params={{ id: "new" }} className="rounded-sm bg-primary px-4 py-2 font-bold text-primary-foreground">New list</Link>
