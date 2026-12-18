@@ -8,10 +8,14 @@ const AT_ONCE = 6;
 // One call stops testing after this long and leaves the rest to the next call.
 const TIME_BUDGET_MS = 40_000;
 
+// Asks the way a reader's browser does: some stores refuse anything that names itself a checker,
+// which flagged images that load fine for readers.
+const BROWSER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+
 async function probe(url: string): Promise<{ outcome: ImageOutcome; status: number | null }> {
   try {
     const res = await fetch(url, {
-      headers: { accept: "image/avif,image/webp,image/*,*/*;q=0.8", "user-agent": "Mozilla/5.0 (compatible; gameode-image-check/1.0; +https://gameode.net)" },
+      headers: { accept: "image/avif,image/webp,image/*,*/*;q=0.8", "user-agent": BROWSER_AGENT, referer: "https://gameode.net/" },
       signal: AbortSignal.timeout(8000),
     });
     const type = res.headers.get("content-type") ?? "";

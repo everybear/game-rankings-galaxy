@@ -127,6 +127,13 @@
       "when": 1797606086126,
       "tag": "0017_image_check_safe_writes",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797618460391,
+      "tag": "0018_keep_store_artwork_for_steam_games",
+      "breakpoints": true
     }
   ]
 }

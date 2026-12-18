@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { entryImage, gameImage, gameStore } from '../lib/stores';
+import { entryImage, gameCover, gameImage, gameStore } from '../lib/stores';
 
 const image = 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3768760/02b4d5a10e71ab41ed0258064800f9414852e90d/header_alt_assets_6.jpg?t=1796919836';
 const store = 'https://store.steampowered.com/app/3768760/';
@@ -24,5 +24,11 @@ describe('official store images', () => {
     expect(entryImage({ store_url: 'https://www.nintendo.com/', image_url })).toBe(image_url);
     expect(gameImage({ steam_app_id: null, image_url })).toBe(image_url);
     expect(entryImage({})).toBeNull();
+  });
+  it('shows a chosen store image on browse cards before the standard Steam cover', () => {
+    expect(gameCover({ steam_app_id: 3768760, image_url: image })).toBe(image);
+    expect(gameCover({ steam_app_id: 374320, image_url: null })).toBe('https://cdn.akamai.steamstatic.com/steam/apps/374320/library_600x900.jpg');
+    expect(gameCover({ steam_app_id: null, image_url: 'https://www.nintendo.com/image.jpg' })).toBe('https://www.nintendo.com/image.jpg');
+    expect(gameCover({ steam_app_id: null, image_url: null })).toBeNull();
   });
 });

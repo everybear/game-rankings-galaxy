@@ -1,4 +1,4 @@
-import { steamAppId, steamStoreUrl, steamWide } from './steam';
+import { steamAppId, steamStoreUrl, steamTall, steamWide } from './steam';
 import { isStoreLink } from './rating-rules';
 
 /** Known official stores are ordinary links, not affiliate links. Match hosts, never substrings. */
@@ -28,4 +28,9 @@ export function gameStore(game: {steam_app_id: number | null; store_url: string 
 export function gameImage(game: {steam_app_id: number | null; image_url: string | null}): string | null {
   if (game.image_url && isStoreLink(game.image_url)) return game.image_url;
   return game.steam_app_id ? steamWide(game.steam_app_id) : null;
+}
+/** The tall cover for browse cards: a chosen store image first, since newer Steam pages have no cover at the standard address. */
+export function gameCover(game: {steam_app_id: number | null; image_url: string | null}): string | null {
+  if (game.image_url && isStoreLink(game.image_url)) return game.image_url;
+  return game.steam_app_id ? steamTall(game.steam_app_id) : null;
 }

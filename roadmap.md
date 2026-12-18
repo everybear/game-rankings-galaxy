@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Replace the 17 flagged broken game images: 14 got current Steam artwork, Dark Souls III and Jedi: Fallen Order got their real Steam pages, Minecraft was a false alarm fixed in the check; full check of 1,052 images now flags none
+- [ ] Tall covers on the Games browse page are not covered by the image check; games with a chosen image show it cropped there
+
 - [x] Fix 007 First Light artwork on lists and its game page using the official Steam image, with secure explicit images taking priority; both pages browser-verified and 69 tests pass
 
 - [x] Best Spy Games: clean public URL with permanent redirects from the old list and suggestion addresses; preserve stored content and keep the current live URL working until publication
