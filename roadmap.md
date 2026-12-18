@@ -36,3 +36,5 @@
 
 - [x] Add writer forgot-password link and public password-reset page; 8 tests and browser checks pass with mocked email/auth responses. Real inbox delivery is not verified.
 - [x] Give dominykaszukas98@gmail.com publishing access as a writer
+- [x] Separate permissions for publishing and managing the team, controlled from the dashboard; access rules checked in the database, signed-in dashboard screen not browser-checked
+- [ ] Forgot-password and collapsed reviews are preview-only (live site last published 17 Dec): waits on the owner publishing

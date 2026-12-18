@@ -395,15 +395,21 @@ export type Database = {
       }
       team_invites: {
         Row: {
+          can_manage_team: boolean
+          can_publish: boolean
           created_at: string
           email: string
         }
         ComputedFields: never
         Insert: {
+          can_manage_team?: boolean
+          can_publish?: boolean
           created_at?: string
           email: string
         }
         Update: {
+          can_manage_team?: boolean
+          can_publish?: boolean
           created_at?: string
           email?: string
         }
@@ -433,6 +439,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      add_team_member: {
+        Args: {
+          _can_manage_team: boolean
+          _can_publish: boolean
+          _email: string
+        }
+        Returns: string
+      }
       article_scores: {
         Args: { _article: string }
         Returns: {
@@ -465,10 +479,28 @@ export type Database = {
         Returns: boolean
       }
       is_writer: { Args: { _user_id: string }; Returns: boolean }
+      set_team_permission: {
+        Args: {
+          _enabled: boolean
+          _role: Database["public"]["Enums"]["app_role"]
+          _user: string
+        }
+        Returns: undefined
+      }
       sync_list_games: { Args: Record<PropertyKey, never>; Returns: undefined }
+      team_members: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          can_manage_team: boolean
+          can_publish: boolean
+          display_name: string
+          email: string
+          user_id: string
+        }[]
+      }
     }
     Enums: {
-      app_role: "writer"
+      app_role: "writer" | "publisher" | "team_manager"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -596,7 +628,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["writer"],
+      app_role: ["writer", "publisher", "team_manager"],
     },
   },
 } as const

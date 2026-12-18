@@ -1,10 +1,10 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { communityOpen } from "@/lib/launch";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { allArticlesQuery, formatDate } from "@/lib/articles";
-import { invitesQuery, myAccessQuery } from "@/lib/writer";
+import { canChangeList, myAccessQuery } from "@/lib/writer";
+import { TeamAccess } from "@/components/TeamAccess";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   staticData: { sitemap: false },
@@ -19,21 +19,7 @@ function Dashboard() {
   const me = useQuery(myAccessQuery(userId));
   const isWriter = me.data?.isWriter ?? false;
   const articles = useQuery({ ...allArticlesQuery(), enabled: isWriter });
-  const invites = useQuery({ ...invitesQuery(), enabled: isWriter });
-  const [email, setEmail] = useState("");
-
-  const addInvite = useMutation({
-    mutationFn: async (e: string) => {
-      const { error } = await supabase.from("team_invites").insert({ email: e.trim().toLowerCase() });
-      if (error) throw new Error(error.message);
-    },
-    onSuccess: () => { setEmail(""); qc.invalidateQueries({ queryKey: ["invites"] }); },
-  });
-  const removeInvite = useMutation({
-    mutationFn: async (e: string) => { await supabase.from("team_invites").delete().eq("email", e); },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["invites"] }),
-  });
-
+  const access = { isWriter, canPublish: me.data?.canPublish ?? false, canManageTeam: me.data?.canManageTeam ?? false };
   async function signOut() {
     await qc.cancelQueries();
     qc.clear();
@@ -54,7 +40,7 @@ function Dashboard() {
 
       {!isWriter ? (
         <p className="mt-8 rounded-sm border border-border p-6 text-muted-foreground">
-          You're signed in, but you don't have publishing access yet. Ask a teammate to add your email in their dashboard, then sign up again with it.
+          You're signed in, but you don't have publishing access yet. Ask whoever manages the team to add your email in their dashboard.
         </p>
       ) : (
         <>
@@ -72,27 +58,14 @@ function Dashboard() {
                     {" · "}{a.byline}{a.published_at ? ` · ${formatDate(a.published_at)}` : ""}
                   </p>
                 </div>
-                <Link to="/write/$id" params={{ id: a.id }} className="text-sm underline">Edit</Link>
+                <Link to="/write/$id" params={{ id: a.id }} className="text-sm underline">{canChangeList(access, a.published) ? "Edit" : "View"}</Link>
               </li>
             ))}
             {articles.data?.length === 0 && <li className="p-4 text-muted-foreground">No lists yet.</li>}
           </ul>
 
-          <h2 className="mt-12 font-display text-2xl uppercase">Team access</h2>
-          <p className="mt-1 text-sm text-muted-foreground">Add a teammate's email. They get publishing access when they sign up with it.</p>
-          <form onSubmit={(e) => { e.preventDefault(); if (email) addInvite.mutate(email); }} className="mt-4 flex gap-2">
-            <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="teammate@email.com" className="min-w-0 flex-1 rounded-sm border border-input bg-background px-3 py-2" />
-            <button className="rounded-sm bg-secondary px-4 py-2 font-bold text-secondary-foreground">Add</button>
-          </form>
-          {addInvite.error && <p className="mt-2 text-sm text-destructive">{addInvite.error.message}</p>}
-          <ul className="mt-4 space-y-2">
-            {(invites.data ?? []).map((i) => (
-              <li key={i.email} className="flex items-center justify-between rounded-sm border border-border px-4 py-2 text-sm">
-                <span className="truncate">{i.email}</span>
-                <button onClick={() => removeInvite.mutate(i.email)} className="text-muted-foreground underline">Remove</button>
-              </li>
-            ))}
-          </ul>
+          {!access.canPublish && <p className="mt-3 text-sm text-muted-foreground">You can write and edit drafts. Publishing, and changes to published lists, are done by teammates with publishing permission.</p>}
+          {access.canManageTeam && <TeamAccess userId={userId} />}
         </>
       )}
     </div>

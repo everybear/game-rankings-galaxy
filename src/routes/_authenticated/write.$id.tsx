@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { type RankedGame, slugify, splitReviews, withReviews } from "@/lib/articles";
-import { myAccessQuery } from "@/lib/writer";
+import { canChangeList, myAccessQuery } from "@/lib/writer";
 
 export const Route = createFileRoute("/_authenticated/write/$id")({
   staticData: { sitemap: false },
@@ -91,7 +91,9 @@ function Editor() {
     navigate({ to: "/dashboard" });
   }
 
-  if (me.data && !me.data.isWriter) return <p className="p-12 text-center">You don't have publishing access.</p>;
+  if (me.data && !me.data.isWriter) return <p className="p-12 text-center">You're not on the gameode team yet.</p>;
+  const canPublish = me.data?.canPublish ?? false;
+  const locked = !isNew && !!existing.data && !!me.data && !canChangeList(me.data, existing.data.published);
   if (!isNew && existing.isLoading) return <p className="p-12 text-center text-muted-foreground">Loading…</p>;
 
   return (
@@ -133,11 +135,16 @@ function Editor() {
       <button type="button" onClick={() => setEntries((es) => [...es, { ...empty }])} className="mt-4 rounded-sm border border-border px-4 py-2 text-sm">+ Add game</button>
 
       {error && <p className="mt-6 text-sm text-destructive">{error}</p>}
-      <div className="mt-10 flex flex-wrap gap-3">
-        <button disabled={saving || !title} onClick={() => save(true)} className="rounded-sm bg-primary px-5 py-2 font-bold text-primary-foreground disabled:opacity-50">Publish</button>
-        <button disabled={saving || !title} onClick={() => save(false)} className="rounded-sm border border-border px-5 py-2 disabled:opacity-50">Save as draft</button>
-        {!isNew && <button onClick={remove} className="ml-auto text-sm text-destructive underline">Delete</button>}
-      </div>
+      {locked ? (
+        <p role="status" className="mt-10 rounded-sm border border-border p-4 text-sm text-muted-foreground">This list is published, so only teammates with publishing permission can change it. Your edits here will not be saved.</p>
+      ) : (
+        <div className="mt-10 flex flex-wrap items-center gap-3">
+          {canPublish && <button disabled={saving || !title} onClick={() => save(true)} className="rounded-sm bg-primary px-5 py-2 font-bold text-primary-foreground disabled:opacity-50">Publish</button>}
+          <button disabled={saving || !title} onClick={() => save(false)} className="rounded-sm border border-border px-5 py-2 disabled:opacity-50">Save as draft</button>
+          {!canPublish && me.data && <p className="text-sm text-muted-foreground">A teammate with publishing permission publishes drafts.</p>}
+          {!isNew && <button onClick={remove} className="ml-auto text-sm text-destructive underline">Delete</button>}
+        </div>
+      )}
     </div>
   );
 }
