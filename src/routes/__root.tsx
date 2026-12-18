@@ -157,5 +157,32 @@ function RootComponent() {
 
 function CommunityHeader() {
   const viewer = useViewer();
-  return <header className="sticky top-0 z-20 border-b border-border bg-background/95 backdrop-blur"><div className="mx-auto grid max-w-6xl grid-cols-[1fr_auto] items-center gap-5 px-6 py-4 sm:flex sm:justify-between"><Link to="/" className="font-display text-2xl lowercase tracking-wide text-foreground visited:text-foreground">game<span className="text-primary">ode</span>{communityOpen && <span className="ml-2 align-top font-sans text-[9px] uppercase tracking-widest text-muted-foreground">Beta</span>}</Link>{communityOpen ? <Link to={viewer.data ? "/diary" : "/auth"} className="order-2 rounded-sm bg-primary px-4 py-2 text-xs font-bold text-primary-foreground sm:order-3">{viewer.data ? "My diary" : "Sign in"}</Link> : viewer.data ? <Link to="/dashboard" className="order-2 rounded-sm bg-primary px-4 py-2 text-xs font-bold text-primary-foreground sm:order-3">Dashboard</Link> : <span className="order-2 sm:order-3" />}<nav aria-label="Main navigation" className="order-3 col-span-2 flex gap-6 overflow-x-auto text-xs font-bold uppercase tracking-widest text-muted-foreground sm:order-2"><Link to="/editorial" className="shrink-0" activeProps={{className:"shrink-0 text-link underline underline-offset-8"}}>Best-of lists</Link><Link to="/games" activeProps={{className:"text-link underline underline-offset-8"}}>Games</Link>{communityOpen && <><Link to="/community" activeProps={{className:"text-link underline underline-offset-8"}}>Community</Link><Link to="/lists" className="shrink-0" activeProps={{className:"shrink-0 text-link underline underline-offset-8"}}>Member lists</Link></>}</nav></div></header>;
+  const navLink = "shrink-0 py-2";
+  const active = { className: "shrink-0 py-2 text-link underline underline-offset-8" };
+  const action = "shrink-0 rounded-sm bg-primary px-3 py-2 text-xs font-bold text-primary-foreground visited:text-primary-foreground sm:px-4";
+  return (
+    <header className="sticky top-0 z-20 border-b border-border bg-background/95 backdrop-blur">
+      <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-2 sm:gap-8 sm:px-6 sm:py-4">
+        <Link to="/" className="shrink-0 font-display text-2xl lowercase tracking-wide text-foreground visited:text-foreground">
+          game<span className="text-primary">ode</span>
+          {communityOpen && <span className="ml-2 align-top font-sans text-[9px] uppercase tracking-widest text-muted-foreground">Beta</span>}
+        </Link>
+        <nav aria-label="Main navigation" className="flex min-w-0 flex-1 justify-end gap-4 overflow-x-auto text-[11px] font-bold uppercase tracking-wider text-muted-foreground sm:justify-center sm:gap-6 sm:text-xs sm:tracking-widest">
+          <Link to="/editorial" className={navLink} activeProps={active}>Best-of lists</Link>
+          <Link to="/games" className={navLink} activeProps={active}>Games</Link>
+          {communityOpen && (
+            <>
+              <Link to="/community" className={navLink} activeProps={active}>Community</Link>
+              <Link to="/lists" className={navLink} activeProps={active}>Member lists</Link>
+            </>
+          )}
+        </nav>
+        {communityOpen ? (
+          <Link to={viewer.data ? "/diary" : "/auth"} className={action}>{viewer.data ? "My diary" : "Sign in"}</Link>
+        ) : viewer.data ? (
+          <Link to="/dashboard" className={action}>Dashboard</Link>
+        ) : null}
+      </div>
+    </header>
+  );
 }

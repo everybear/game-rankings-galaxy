@@ -40,17 +40,17 @@ function Home() {
           <source src={heroLoop} type="video/mp4" />
         </video>
         <div aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-r from-background via-background/85 to-background/20" />
-        <div className="mx-auto max-w-6xl px-6 py-20 md:py-28">
+        <div className="mx-auto max-w-6xl px-6 py-12 sm:py-20 md:py-28">
           <p className="text-xs font-bold uppercase tracking-[.25em] text-primary">Lists of games. Ranked by gamers.</p>
-          <h1 className="mt-5 max-w-2xl font-display text-5xl uppercase leading-[1.06] md:text-7xl">
+          <h1 className="mt-5 max-w-2xl font-display text-4xl uppercase leading-[1.08] sm:text-5xl md:text-7xl">
             Whatever the mood, <span className="text-primary">there's a list for it.</span>
           </h1>
           <p className="mt-6 max-w-lg text-base leading-relaxed text-foreground/85">
             A cosy night in, something tense, a game to share with a partner. Best-of lists from gamers who play too much. Rate the picks as you read, no account needed.
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link to="/editorial" className={buttonClass}>Read the lists <span className="ml-3">↗</span></Link>
-            <Link to="/games" className="inline-flex items-center rounded-sm border border-foreground/40 bg-background/60 px-5 py-3 text-sm font-bold">Browse games</Link>
+          <div className="mt-8 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
+            <Link to="/editorial" className={buttonClass}>Read the lists <span className="ml-2">↗</span></Link>
+            <Link to="/games" className="inline-flex items-center justify-center rounded-sm border border-foreground/40 bg-background/60 px-5 py-3 text-sm font-bold">Browse games</Link>
           </div>
         </div>
       </section>
@@ -87,8 +87,8 @@ function Home() {
             </div>
             <Link to="/games" className="shrink-0 text-xs font-bold text-link underline visited:text-link-visited">All games ↗</Link>
           </div>
-          <div className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:grid-cols-6">
-            {games.slice(0, 6).map((game) => <GameCard key={game.id} game={game} />)}
+          <div className="-mx-6 flex snap-x snap-mandatory scroll-px-6 gap-4 overflow-x-auto px-6 pb-3 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-x-5 sm:gap-y-8 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-6">
+            {games.slice(0, 6).map((game) => <div key={game.id} className="w-36 shrink-0 snap-start sm:w-auto"><GameCard game={game} /></div>)}
           </div>
           <p className="mt-6 text-xs text-muted-foreground">A curated starting point, not a complete catalogue.</p>
         </div>

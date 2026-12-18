@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { z } from "zod";
 import { publishedArticlesQuery } from "@/lib/articles";
@@ -8,7 +8,7 @@ import { ArticleCard } from "@/components/ArticleCard";
 
 export const Route = createFileRoute("/editorial")({
   staticData: { sitemap: true },
-  validateSearch: z.object({ q: z.string().optional() }),
+  validateSearch: z.object({ q: z.string().optional(), page: z.number().optional().catch(undefined) }),
   head: () => meta("Best-of game lists", "Best-of game lists and rankings by the gameode team. Rate every pick as you read."),
   loader: ({ context }) => context.queryClient.ensureQueryData(publishedArticlesQuery()),
   component: Editorial,
@@ -16,16 +16,22 @@ export const Route = createFileRoute("/editorial")({
   notFoundComponent: () => <Empty title="Page not found" />,
 });
 
+const LISTS_PER_PAGE = 24;
+const pageLink = "rounded-sm border border-border px-4 py-3 text-sm font-bold";
+
 function Editorial() {
   const { data: articles } = useSuspenseQuery(publishedArticlesQuery());
-  const { q = "" } = Route.useSearch();
+  const { q = "", page = 1 } = Route.useSearch();
   const navigate = Route.useNavigate();
   const term = q.trim().toLowerCase();
   const matches = term
     ? articles.filter((a) => `${a.title} ${a.category} ${a.entries.map((e) => e.title).join(" ")}`.toLowerCase().includes(term))
     : articles;
+  const pages = Math.max(1, Math.ceil(matches.length / LISTS_PER_PAGE));
+  const current = Math.min(pages, Math.max(1, Math.floor(page)));
+  const shown = matches.slice((current - 1) * LISTS_PER_PAGE, current * LISTS_PER_PAGE);
   return (
-    <div className="mx-auto max-w-6xl px-6 py-12">
+    <div className="mx-auto max-w-6xl px-6 py-8 sm:py-12">
       <PageHeading eyebrow="From our team" title="Best-of lists" description="Lists of games. Ranked by gamers. Find one for whatever you're in the mood for." />
       <label className="mb-3 block max-w-md text-xs font-bold uppercase tracking-widest">
         Search lists
@@ -61,10 +67,17 @@ function Editorial() {
       </div>
       {matches.length ? (
         <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-          {matches.map((article) => <ArticleCard key={article.id} article={article} />)}
+          {shown.map((article) => <ArticleCard key={article.id} article={article} />)}
         </div>
       ) : (
         <Empty title="No lists found">Try another mood, genre or game.</Empty>
+      )}
+      {pages > 1 && (
+        <nav aria-label="List pages" className="mt-10 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+          {current > 1 ? <Link from={Route.fullPath} to="." search={(prev) => ({ ...prev, page: current - 1 === 1 ? undefined : current - 1 })} className={`${pageLink} justify-self-start`}>← Previous</Link> : <span />}
+          <span className="text-xs text-muted-foreground">Page {current} of {pages}</span>
+          {current < pages ? <Link from={Route.fullPath} to="." search={(prev) => ({ ...prev, page: current + 1 })} className={`${pageLink} justify-self-end`}>Next →</Link> : <span />}
+        </nav>
       )}
     </div>
   );

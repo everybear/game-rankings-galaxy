@@ -36,7 +36,7 @@ export function EntryRating({ articleId, title, score }: { articleId: string; ti
 
   return (
     <div className="mt-5 rounded-sm border border-border bg-card/60 p-4">
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4">
+      <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-4">
         <p className="min-w-0 text-sm text-muted-foreground">
           {score ? (
             <>
@@ -47,7 +47,7 @@ export function EntryRating({ articleId, title, score }: { articleId: string; ti
             "No ratings yet. Be the first."
           )}
         </p>
-        <div role="group" aria-label={`Rate ${title}`} className="flex shrink-0 gap-1">
+        <div role="group" aria-label={`Rate ${title}`} className="-ml-2 flex shrink-0 sm:ml-0">
           {[1, 2, 3, 4, 5].map((n) => (
             <button
               key={n}
@@ -56,7 +56,7 @@ export function EntryRating({ articleId, title, score }: { articleId: string; ti
               aria-label={`${n} out of 5 stars`}
               aria-pressed={mine === n}
               onClick={() => mutation.mutate(n)}
-              className={`text-2xl leading-none transition hover:scale-110 ${mine !== null && n <= mine ? "text-primary" : "text-muted-foreground"}`}
+              className={`grid size-11 place-items-center text-3xl leading-none transition hover:scale-110 sm:size-9 sm:text-2xl ${mine !== null && n <= mine ? "text-primary" : "text-muted-foreground"}`}
             >
               {mine !== null && n <= mine ? "★" : "☆"}
             </button>

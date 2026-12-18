@@ -72,7 +72,7 @@ function ArticlePage() {
   return <RankedList article={data} />;
 }
 
-const orderTab = "rounded-sm border px-3 py-2 text-xs font-bold uppercase tracking-widest transition";
+const orderTab = "rounded-sm border px-3 py-3 sm:py-2 text-xs font-bold uppercase tracking-widest transition";
 
 function RankedList({ article }: { article: Article }) {
   const { order } = Route.useSearch();
@@ -87,16 +87,16 @@ function RankedList({ article }: { article: Article }) {
   const readingMinutes = Math.max(1, Math.ceil(wordCount / 200));
   return (
     <article id="top" className="scroll-mt-24">
-      <header className="mx-auto max-w-3xl px-6 pt-10 md:pt-16">
+      <header className="mx-auto max-w-3xl px-6 pt-6 sm:pt-10 md:pt-16">
         <Link to="/editorial" className="text-sm font-bold text-link underline visited:text-link-visited">← All best-of lists</Link>
-        <p className="mt-8 text-xs font-bold uppercase tracking-widest text-secondary">{article.category}</p>
+        <p className="mt-5 text-xs font-bold uppercase tracking-widest text-secondary sm:mt-8">{article.category}</p>
         <h1 className="mt-3 break-words font-display text-4xl uppercase leading-tight sm:text-5xl md:text-6xl md:leading-none">{article.title}</h1>
-        <p className="mt-4 text-lg leading-relaxed text-muted-foreground">{article.dek}</p>
+        <p className="mt-4 text-base leading-relaxed text-muted-foreground sm:text-lg">{article.dek}</p>
         <p className="mt-4 text-sm text-muted-foreground">
           By <span className="text-foreground">{article.byline}</span> · {formatDate(article.published_at)}
         </p>
       </header>
-      <div className="mx-auto mt-10 max-w-5xl px-6">
+      <div className="mx-auto mt-6 max-w-5xl px-6 sm:mt-10">
         <p className="mx-auto max-w-3xl border-y border-border py-3 text-xs uppercase tracking-widest text-muted-foreground">
           {article.entries.length} games · {readingMinutes} min read · {totalVotes} reader {totalVotes === 1 ? "vote" : "votes"}
         </p>
@@ -109,7 +109,7 @@ function RankedList({ article }: { article: Article }) {
                   ? `Ranked by reader votes. A game moves once ${RATINGS_NEEDED_TO_MOVE} readers have rated it; until then it stays where our editors put it.`
                   : `No votes yet, so this is our editors' order. A game starts moving once ${RATINGS_NEEDED_TO_MOVE} readers have rated it.`}
             </p>
-            <div role="group" aria-label="List order" className="flex shrink-0 gap-2">
+            <div role="group" aria-label="List order" className="grid shrink-0 grid-cols-2 gap-2 text-center sm:flex">
               <Link from={Route.fullPath} to="." search={{}} replace resetScroll={false} aria-current={editorsOrder ? undefined : "true"} className={`${orderTab} ${editorsOrder ? "border-border text-muted-foreground visited:text-muted-foreground" : "border-primary bg-primary text-primary-foreground visited:text-primary-foreground"}`}>Readers' ranking</Link>
               <Link from={Route.fullPath} to="." search={{ order: "editors" }} replace resetScroll={false} aria-current={editorsOrder ? "true" : undefined} className={`${orderTab} ${editorsOrder ? "border-primary bg-primary text-primary-foreground visited:text-primary-foreground" : "border-border text-muted-foreground visited:text-muted-foreground"}`}>Editors' order</Link>
             </div>
@@ -117,12 +117,12 @@ function RankedList({ article }: { article: Article }) {
         </div>
         <nav aria-label="Games in this list" className="mx-auto mt-8 max-w-3xl">
           <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Jump to a game</p>
-          <ol className="mt-3 grid gap-2 sm:grid-cols-2">
+          <ol className="-mx-6 mt-3 flex snap-x scroll-px-6 gap-2 overflow-x-auto px-6 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0">
             {ranked.map(({ game, rank, editorRank }) => (
-              <li key={`${editorRank}-${game.title}`}>
+              <li key={`${editorRank}-${game.title}`} className="max-w-[75%] shrink-0 snap-start sm:max-w-none">
                 <a href={`#game-${rank}`} className="flex items-baseline gap-3 rounded-sm border border-border bg-card/40 px-4 py-3 text-sm font-semibold text-link transition hover:border-link visited:text-link-visited">
                   <span className="shrink-0 font-display text-lg text-muted-foreground">{String(rank).padStart(2, "0")}</span>
-                  <span className="min-w-0">{game.title}</span>
+                  <span className="min-w-0 truncate sm:whitespace-normal">{game.title}</span>
                 </a>
               </li>
             ))}
@@ -132,11 +132,11 @@ function RankedList({ article }: { article: Article }) {
           <p className="mx-auto mt-6 max-w-3xl text-xs leading-relaxed text-muted-foreground">Some links on this page are affiliate links: gameode may earn a commission if you buy through them, at no extra cost to you.</p>
         )}
       </div>
-      <ol data-testid="ranked-games" className="mx-auto max-w-3xl space-y-10 px-6 py-12 md:py-16">
+      <ol data-testid="ranked-games" className="mx-auto max-w-3xl space-y-10 px-6 py-8 sm:py-12 md:py-16">
         {ranked.map(({ game: g, rank, editorRank, score, counted }) => {
           const moved = counted ? editorRank - rank : 0;
           return (
-          <li id={`game-${rank}`} key={`${editorRank}-${g.title}`} data-testid="ranked-game" className="scroll-mt-32 border-b border-border pb-10 sm:grid sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-6">
+          <li id={`game-${rank}`} key={`${editorRank}-${g.title}`} data-testid="ranked-game" className="scroll-mt-20 border-b border-border pb-10 sm:grid sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-6">
             <span className="mb-4 block font-display text-4xl leading-none text-primary neon-text sm:mb-0 sm:text-6xl">{String(rank).padStart(2, "0")}</span>
             <div className="min-w-0">
               {entryImage(g) && isStoreLink(g.store_url) && (
@@ -144,7 +144,7 @@ function RankedList({ article }: { article: Article }) {
                   <GameArt src={entryImage(g)!} fallback={artFor(article.category)} priority={rank === 1} width={460} height={215} className="aspect-[460/215] w-full object-cover" />
                 </a>
               )}
-              <h2 className="break-words font-display text-3xl uppercase">{g.title}</h2>
+              <h2 className="break-words font-display text-2xl uppercase sm:text-3xl">{g.title}</h2>
               <p className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs uppercase tracking-widest text-muted-foreground">
                 {g.platforms && <span>{g.platforms}</span>}
                 {moved !== 0 && <span className={moved > 0 ? "text-primary" : "text-secondary"}>{moved > 0 ? "▲" : "▼"} Readers moved it {moved > 0 ? "up" : "down"} {Math.abs(moved)} {Math.abs(moved) === 1 ? "place" : "places"}</span>}
@@ -152,7 +152,7 @@ function RankedList({ article }: { article: Article }) {
               </p>
               {g.review ? <ReviewAccordion review={g.review} /> : <p className="mt-4 leading-relaxed text-foreground/90">{g.blurb}</p>}
               {isStoreLink(g.store_url) && (
-                <a href={g.store_url} target="_blank" rel={affiliateStore(g.store_url) ? "sponsored nofollow noopener" : "noopener"} className="mt-5 inline-flex items-center rounded-sm border border-primary px-4 py-2 text-sm font-bold text-link transition hover:bg-primary hover:text-primary-foreground hover:shadow-[0_0_24px_-4px_var(--primary)] visited:text-link-visited">{storeLabel(g.store_url)}</a>
+                <a href={g.store_url} target="_blank" rel={affiliateStore(g.store_url) ? "sponsored nofollow noopener" : "noopener"} className="mt-5 flex items-center justify-center rounded-sm border border-primary px-4 py-3 text-sm sm:inline-flex sm:py-2 font-bold text-link transition hover:bg-primary hover:text-primary-foreground hover:shadow-[0_0_24px_-4px_var(--primary)] visited:text-link-visited">{storeLabel(g.store_url)}</a>
               )}
               <EntryRating articleId={article.id} title={g.title} score={score} />
             </div>
