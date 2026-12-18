@@ -1,13 +1,14 @@
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
+import { Link } from "@tanstack/react-router";
 import { suggestGame } from "@/lib/suggestions.functions";
 import { gameSuggestionSchema, suggestionMessage } from "@/lib/suggestion-rules";
 
 const field = "mt-2 w-full rounded-sm border border-input bg-background px-3 py-3 text-sm outline-hidden focus:border-link";
 const blank = { title: "", platforms: "", reason: "", storeUrl: "", suggestedBy: "", website: "" };
 
-export function SuggestGame({ articleId, listTitle }: { articleId: string; listTitle: string }) {
+export function SuggestGame({ articleId, slug }: { articleId: string; slug: string }) {
   const send = useServerFn(suggestGame);
   const [form, setForm] = useState(blank);
   const [sentTitle, setSentTitle] = useState<string | null>(null);
@@ -33,23 +34,19 @@ export function SuggestGame({ articleId, listTitle }: { articleId: string; listT
   });
 
   return (
-    <section id="suggest" aria-labelledby="suggest-heading" className="mx-auto max-w-3xl scroll-mt-32 px-6 pb-12">
-      <div className="rounded-sm border border-border bg-card/60 p-6 neon-frame">
-        <p className="text-[10px] font-bold uppercase tracking-[.2em] text-secondary">Your turn</p>
-        <h2 id="suggest-heading" className="mt-2 font-display text-3xl uppercase">Missing a game?</h2>
-        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-          Suggest one for “{listTitle}”. An editor reads every suggestion, and approved games join the list where readers can vote them up. No account needed.
-        </p>
-
+    <div className="rounded-sm border border-border bg-card/60 p-6 neon-frame">
         {sentTitle ? (
-          <div role="status" className="mt-6 rounded-sm border border-primary p-4">
+          <div role="status" className="rounded-sm border border-primary p-4">
             <p className="font-bold">Thanks! “{sentTitle}” is with our editors.</p>
             <p className="mt-1 text-sm text-muted-foreground">If it's approved, it will appear on this list.</p>
-            <button type="button" onClick={() => { setSentTitle(null); mutation.reset(); }} className="mt-3 text-sm font-bold text-link underline underline-offset-4">Suggest another game</button>
+            <div className="mt-4 flex flex-wrap gap-x-6 gap-y-3 text-sm font-bold">
+              <Link to="/articles/$slug" params={{ slug }} className="text-link underline underline-offset-4 visited:text-link-visited">← Back to the list</Link>
+              <button type="button" onClick={() => { setSentTitle(null); mutation.reset(); }} className="text-link underline underline-offset-4">Suggest another game</button>
+            </div>
           </div>
         ) : (
           <form
-            className="mt-6 space-y-4"
+            className="space-y-4"
             onSubmit={(e) => {
               e.preventDefault();
               mutation.mutate();
@@ -93,7 +90,6 @@ export function SuggestGame({ articleId, listTitle }: { articleId: string; listT
             </div>
           </form>
         )}
-      </div>
-    </section>
+    </div>
   );
 }

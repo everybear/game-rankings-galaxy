@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { inEditorsOrder, rankByReaders } from "@/lib/ranking";
+import { inEditorsOrder, rankByReaders, RATINGS_NEEDED_TO_MOVE } from "@/lib/ranking";
 import { DAILY_SUGGESTION_LIMIT, gameSuggestionSchema, sameGame, suggestionMessage } from "@/lib/suggestion-rules";
 import { formatTeamActivity } from "@/lib/writer";
 
@@ -11,21 +11,34 @@ describe("lists rearranged by reader votes", () => {
     expect(titles(rankByReaders(games, []))).toEqual(["Alpha", "Bravo", "Charlie", "Delta"]);
   });
 
-  it("moves well-rated games up and poorly rated games down", () => {
+  it("never moves anything on one or two ratings, however high or low", () => {
+    for (const votes of [1, 2]) {
+      const ranked = rankByReaders(games, [
+        { title: "Alpha", average: 1, votes },
+        { title: "Delta", average: 5, votes },
+      ]);
+      expect(titles(ranked)).toEqual(["Alpha", "Bravo", "Charlie", "Delta"]);
+      expect(ranked.every((e) => e.rank === e.editorRank && !e.counted)).toBe(true);
+    }
+    expect(RATINGS_NEEDED_TO_MOVE).toBe(3);
+  });
+
+  it("moves well-rated games up and poorly rated games down once enough readers rate them", () => {
     const ranked = rankByReaders(games, [
       { title: "Delta", average: 4.8, votes: 20 },
       { title: "Alpha", average: 1.5, votes: 10 },
     ]);
     expect(titles(ranked)).toEqual(["Delta", "Bravo", "Charlie", "Alpha"]);
-    expect(ranked[0]).toMatchObject({ rank: 1, editorRank: 4 });
+    expect(ranked[0]).toMatchObject({ rank: 1, editorRank: 4, counted: true });
+    expect(ranked[1]).toMatchObject({ counted: false });
   });
 
-  it("does not let one five-star vote beat a game many readers rated highly", () => {
+  it("does not let three five-star votes beat a game many readers rated highly", () => {
     const ranked = rankByReaders(games, [
-      { title: "Charlie", average: 5, votes: 1 },
+      { title: "Charlie", average: 5, votes: 3 },
       { title: "Bravo", average: 4.6, votes: 40 },
     ]);
-    expect(titles(ranked)).toEqual(["Bravo", "Charlie", "Alpha", "Delta"]);
+    expect(titles(ranked)).toEqual(["Bravo", "Alpha", "Charlie", "Delta"]);
   });
 
   it("can still show the editors' order with the scores attached", () => {

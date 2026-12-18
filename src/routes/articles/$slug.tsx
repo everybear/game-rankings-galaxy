@@ -2,8 +2,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { z } from "zod";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { articleBySlugQuery, articleScoresQuery, publishedArticlesQuery, formatDate, type Article } from "@/lib/articles";
-import { inEditorsOrder, rankByReaders } from "@/lib/ranking";
-import { SuggestGame } from "@/components/SuggestGame";
+import { inEditorsOrder, rankByReaders, RATINGS_NEEDED_TO_MOVE } from "@/lib/ranking";
 import { artFor } from "@/lib/artwork";
 import { isStoreLink } from "@/lib/rating-rules";
 import { EntryRating } from "@/components/EntryRating";
@@ -101,8 +100,8 @@ function RankedList({ article }: { article: Article }) {
               {editorsOrder
                 ? "Showing the order our editors picked."
                 : totalVotes > 0
-                  ? "Ranked by reader votes. Rate any game with the stars and the order updates."
-                  : "No votes yet, so this is our editors' order. Rate a game with the stars to move it."}
+                  ? `Ranked by reader votes. A game moves once ${RATINGS_NEEDED_TO_MOVE} readers have rated it; until then it stays where our editors put it.`
+                  : `No votes yet, so this is our editors' order. A game starts moving once ${RATINGS_NEEDED_TO_MOVE} readers have rated it.`}
             </p>
             <div role="group" aria-label="List order" className="flex shrink-0 gap-2">
               <Link from={Route.fullPath} to="." search={{}} replace resetScroll={false} aria-current={editorsOrder ? undefined : "true"} className={`${orderTab} ${editorsOrder ? "border-border text-muted-foreground visited:text-muted-foreground" : "border-primary bg-primary text-primary-foreground visited:text-primary-foreground"}`}>Readers' ranking</Link>
@@ -122,15 +121,14 @@ function RankedList({ article }: { article: Article }) {
               </li>
             ))}
           </ol>
-          <a href="#suggest" className="mt-4 inline-block text-sm font-bold text-link underline underline-offset-4 visited:text-link-visited">Missing a game? Suggest one ↓</a>
         </nav>
         {hasAffiliateLinks && (
           <p className="mx-auto mt-6 max-w-3xl text-xs leading-relaxed text-muted-foreground">Some links on this page are affiliate links: gameode may earn a commission if you buy through them, at no extra cost to you.</p>
         )}
       </div>
       <ol data-testid="ranked-games" className="mx-auto max-w-3xl space-y-10 px-6 py-12 md:py-16">
-        {ranked.map(({ game: g, rank, editorRank, score }) => {
-          const moved = editorRank - rank;
+        {ranked.map(({ game: g, rank, editorRank, score, counted }) => {
+          const moved = counted ? editorRank - rank : 0;
           return (
           <li id={`game-${rank}`} key={`${editorRank}-${g.title}`} data-testid="ranked-game" className="scroll-mt-32 border-b border-border pb-10 sm:grid sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-6">
             <span className="mb-4 block font-display text-4xl leading-none text-primary neon-text sm:mb-0 sm:text-6xl">{String(rank).padStart(2, "0")}</span>
@@ -143,7 +141,7 @@ function RankedList({ article }: { article: Article }) {
               <h2 className="break-words font-display text-3xl uppercase">{g.title}</h2>
               <p className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs uppercase tracking-widest text-muted-foreground">
                 {g.platforms && <span>{g.platforms}</span>}
-                {moved !== 0 && <span className={moved > 0 ? "text-primary" : "text-secondary"}>{moved > 0 ? "▲" : "▼"} Readers moved it {moved > 0 ? "up" : "down"} {Math.abs(moved)}</span>}
+                {moved !== 0 && <span className={moved > 0 ? "text-primary" : "text-secondary"}>{moved > 0 ? "▲" : "▼"} Readers moved it {moved > 0 ? "up" : "down"} {Math.abs(moved)} {Math.abs(moved) === 1 ? "place" : "places"}</span>}
                 {g.suggested_by && <span className="text-link">Reader pick · suggested by {g.suggested_by}</span>}
               </p>
               {g.review ? <ReviewAccordion review={g.review} /> : <p className="mt-4 leading-relaxed text-foreground/90">{g.blurb}</p>}
@@ -156,7 +154,16 @@ function RankedList({ article }: { article: Article }) {
           );
         })}
       </ol>
-      <SuggestGame articleId={article.id} listTitle={article.title} />
+      <section aria-labelledby="suggest-heading" className="mx-auto max-w-3xl px-6 pb-12">
+        <div className="grid gap-5 rounded-sm border border-border bg-card/60 p-6 neon-frame sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+          <div className="min-w-0">
+            <p className="text-[10px] font-bold uppercase tracking-[.2em] text-secondary">Your turn</p>
+            <h2 id="suggest-heading" className="mt-2 font-display text-3xl uppercase">Missing a game?</h2>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Tell our editors which game belongs here. No account needed.</p>
+          </div>
+          <Link to="/articles/$slug/suggest" params={{ slug: article.slug }} className="inline-flex shrink-0 items-center justify-center rounded-sm bg-primary px-5 py-3 text-sm font-bold text-primary-foreground visited:text-primary-foreground">Suggest a new game ↗</Link>
+        </div>
+      </section>
       <div className="mx-auto flex max-w-3xl flex-wrap justify-between gap-4 px-6 pb-12 text-sm font-bold">
         <Link to="/editorial" className="text-link underline visited:text-link-visited">← More best-of lists</Link>
         <a href="#top" className="text-link underline visited:text-link-visited">Back to top ↑</a>

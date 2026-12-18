@@ -7,29 +7,45 @@ export type RankedEntry<T> = {
   /** Position after reader votes, starting at 1. */
   rank: number;
   score: ReaderScore | undefined;
+  /** True once the game has enough ratings for readers to have moved it. */
+  counted: boolean;
 };
 
-// A game with no votes counts as a neutral 3 out of 5, and every game starts with two such
-// neutral votes, so one early vote nudges a game without letting it leap over well-rated ones.
-const NEUTRAL = 3;
-const NEUTRAL_VOTES = 2;
+/** A game stays where the editors put it until this many readers have rated it. */
+export const RATINGS_NEEDED_TO_MOVE = 3;
 
-export function readerWeight(score: ReaderScore | undefined): number {
-  if (!score || score.votes <= 0) return NEUTRAL;
-  return (NEUTRAL * NEUTRAL_VOTES + score.average * score.votes) / (NEUTRAL_VOTES + score.votes);
+// Every game starts from the editors' placing: the top pick counts as a 4.0, the last as a 3.0,
+// each backed by five imaginary ratings. Real ratings then pull a game up or down gradually.
+const TOP_START = 4;
+const BOTTOM_START = 3;
+const START_WEIGHT = 5;
+
+function startingScore(index: number, total: number): number {
+  if (total <= 1) return TOP_START;
+  return TOP_START - ((TOP_START - BOTTOM_START) * index) / (total - 1);
 }
 
-/** Reorders a list by reader votes; games that tie keep the editors' order. */
+function hasEnoughRatings(score: ReaderScore | undefined): score is ReaderScore {
+  return !!score && score.votes >= RATINGS_NEEDED_TO_MOVE;
+}
+
+/** Reorders a list by reader votes; games without enough ratings keep the editors' order. */
 export function rankByReaders<T extends { title: string }>(entries: readonly T[], scores: readonly ReaderScore[]): RankedEntry<T>[] {
   const byTitle = new Map(scores.map((s) => [s.title, s]));
   return entries
-    .map((game, index) => ({ game, editorRank: index + 1, score: byTitle.get(game.title) }))
-    .sort((a, b) => readerWeight(b.score) - readerWeight(a.score) || a.editorRank - b.editorRank)
-    .map((entry, index) => ({ ...entry, rank: index + 1 }));
+    .map((game, index) => {
+      const score = byTitle.get(game.title);
+      const start = startingScore(index, entries.length);
+      const counted = hasEnoughRatings(score);
+      const weight = counted ? (start * START_WEIGHT + score.average * score.votes) / (START_WEIGHT + score.votes) : start;
+      return { game, editorRank: index + 1, score, counted, weight };
+    })
+    .sort((a, b) => b.weight - a.weight || a.editorRank - b.editorRank)
+    .map(({ weight: _weight, ...entry }, index) => ({ ...entry, rank: index + 1 }));
 }
 
 /** Keeps the editors' order, still attaching each game's reader score. */
 export function inEditorsOrder<T extends { title: string }>(entries: readonly T[], scores: readonly ReaderScore[]): RankedEntry<T>[] {
   const byTitle = new Map(scores.map((s) => [s.title, s]));
-  return entries.map((game, index) => ({ game, editorRank: index + 1, rank: index + 1, score: byTitle.get(game.title) }));
+  return entries.map((game, index) => ({ game, editorRank: index + 1, rank: index + 1, score: byTitle.get(game.title), counted: false }));
 }
