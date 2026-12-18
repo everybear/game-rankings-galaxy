@@ -1,4 +1,5 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
+import { canonicalArticleSlug } from "@/lib/article-urls";
 import { z } from "zod";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { articleBySlugQuery, articleScoresQuery, publishedArticlesQuery, formatDate, type Article } from "@/lib/articles";
@@ -14,6 +15,10 @@ import { ReviewAccordion } from "@/components/ReviewAccordion";
 export const Route = createFileRoute("/articles/$slug")({
   staticData: { sitemap: true },
   validateSearch: z.object({ order: z.string().optional() }),
+  beforeLoad: ({ params, location }) => {
+    const slug = canonicalArticleSlug(params.slug);
+    if (slug !== params.slug) throw redirect({ to: "/articles/$slug", params: { slug }, search: true, hash: location.hash, statusCode: 301 });
+  },
   loader: async ({ params, context }) => {
     const article = await context.queryClient.ensureQueryData(articleBySlugQuery(params.slug));
     if (!article) throw notFound();
@@ -27,6 +32,7 @@ export const Route = createFileRoute("/articles/$slug")({
     const a = loaderData?.article;
     if (!a) return { meta: [{ title: "Article not found — gameode" }, { name: "robots", content: "noindex" }] };
     return {
+      links: [{ rel: "canonical", href: `https://gameode.net/articles/${a.slug}` }],
       meta: [
         { title: `${a.title} — gameode` },
         { name: "description", content: a.dek },

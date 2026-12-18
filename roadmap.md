@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Best Spy Games: clean public URL with permanent redirects from the old list and suggestion addresses; preserve stored content and keep the current live URL working until publication
+- [ ] Publish the Best Spy Games redirect to gameode.net: awaiting the owner's publishing approval
+
 - [x] Google Search Console: live tag confirmed, ownership verified, site added, five-page sitemap submitted
 - [x] Home page copy: make it clear these are lists of games, made by gamers
 - [x] Replace fictional sample bylines with custom usernames; keep everybear unchanged and label author fields as usernames

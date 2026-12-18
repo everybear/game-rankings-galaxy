@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { getRouterInstance } from "@tanstack/react-start";
+import { canonicalArticleSlug } from "@/lib/article-urls";
 import {
   isSitemapRouteIncluded,
   sitemapPathForLocation,
@@ -52,7 +53,8 @@ export const Route = createFileRoute("/sitemap.xml")({
               if (error) throw error;
               if (!data || data.length === 0) break;
               for (const row of data as { slug: string }[]) {
-                const location = router.buildLocation({ to, params: { slug: row.slug }, search: () => ({}), hash: "" });
+                const slug = table === "articles" ? canonicalArticleSlug(row.slug) : row.slug;
+                const location = router.buildLocation({ to, params: { slug }, search: () => ({}), hash: "" });
                 const path = sitemapPathForLocation(router, location, to);
                 if (path) entries.push({ path });
               }

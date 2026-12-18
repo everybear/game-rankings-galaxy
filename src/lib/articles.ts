@@ -1,5 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { canonicalArticleSlug, legacyArticleSlug } from "@/lib/article-urls";
 
 export type RankedGame = { title: string; platforms: string; blurb: string; store_url?: string; image_url?: string; review?: string; suggested_by?: string };
 
@@ -67,7 +68,7 @@ function toArticle(row: Record<string, unknown>): Article {
   const raw = Array.isArray(row["entries"]) ? (row["entries"] as RankedGame[]) : [];
   const entries = withReviews(raw, row["reviews"]);
   const { reviews: _reviews, ...rest } = row;
-  return { ...(rest as unknown as Article), entries };
+  return { ...(rest as unknown as Article), slug: canonicalArticleSlug(String(row["slug"])), entries };
 }
 
 export const publishedArticlesQuery = () =>
@@ -88,9 +89,16 @@ export const articleBySlugQuery = (slug: string) =>
   queryOptions({
     queryKey: ["articles", "slug", slug],
     queryFn: async () => {
-      const { data, error } = await supabase.from("articles").select("*").eq("slug", slug).maybeSingle();
+      const canonical = canonicalArticleSlug(slug);
+      const { data, error } = await supabase.from("articles").select("*").eq("slug", canonical).maybeSingle();
       if (error) throw new Error(error.message);
-      return data ? toArticle(data as Record<string, unknown>) : null;
+      if (data) return toArticle(data as Record<string, unknown>);
+      // Keep the current published site working until the URL redirect is published.
+      const legacy = legacyArticleSlug(canonical);
+      if (!legacy) return null;
+      const fallback = await supabase.from("articles").select("*").eq("slug", legacy).maybeSingle();
+      if (fallback.error) throw new Error(fallback.error.message);
+      return fallback.data ? toArticle(fallback.data as Record<string, unknown>) : null;
     },
   });
 

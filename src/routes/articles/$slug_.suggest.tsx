@@ -1,10 +1,15 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
+import { canonicalArticleSlug } from "@/lib/article-urls";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { articleBySlugQuery } from "@/lib/articles";
 import { SuggestGame } from "@/components/SuggestGame";
 
 export const Route = createFileRoute("/articles/$slug_/suggest")({
   staticData: { sitemap: false },
+  beforeLoad: ({ params, location }) => {
+    const slug = canonicalArticleSlug(params.slug);
+    if (slug !== params.slug) throw redirect({ to: "/articles/$slug/suggest", params: { slug }, search: true, hash: location.hash, statusCode: 301 });
+  },
   loader: async ({ params, context }) => {
     const article = await context.queryClient.ensureQueryData(articleBySlugQuery(params.slug));
     if (!article || !article.published) throw notFound();
