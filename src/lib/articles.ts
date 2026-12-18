@@ -43,6 +43,14 @@ export function splitReviews(entries: RankedGame[]): { entries: RankedGame[]; re
   return { entries: plain, reviews };
 }
 
+/** Keeps the review's opening sentence visible while the rest sits in an accordion. */
+export function splitOpeningSentence(review: string): { opening: string; remainder: string } {
+  const text = review.trim();
+  const firstSentence = /^[\s\S]*?[.!?](?:["'”’)\]]+)?(?=\s|$)/.exec(text);
+  if (!firstSentence) return { opening: text, remainder: "" };
+  return { opening: firstSentence[0], remainder: text.slice(firstSentence[0].length).trim() };
+}
+
 function toArticle(row: Record<string, unknown>): Article {
   const raw = Array.isArray(row["entries"]) ? (row["entries"] as RankedGame[]) : [];
   const entries = withReviews(raw, row["reviews"]);

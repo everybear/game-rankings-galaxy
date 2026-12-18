@@ -2,6 +2,7 @@ import { officialStore, affiliateStore, entryImage, storeLabel } from "@/lib/sto
 import { describe, expect, it } from "vitest";
 import { isStoreLink, quickRatingSchema } from "@/lib/rating-rules";
 import { steamAppId } from "@/lib/steam";
+import { splitOpeningSentence } from "@/lib/articles";
 
 const base = {
   articleId: "11111111-1111-4111-8111-111111111111",
@@ -56,5 +57,18 @@ describe("official store images and links", () => {
   });
   it("labels a subscription collection rather than promising an individual purchase", () => {
     expect(storeLabel("https://www.nintendo.com/us/store/products/super-nintendo-entertainment-system-nintendo-switch-online-switch/")).toBe("Nintendo Switch Online ↗");
+  });
+});
+
+describe("collapsed reviews", () => {
+  it("leaves exactly the first sentence visible and keeps the rest for the accordion", () => {
+    expect(splitOpeningSentence("The first hour is quiet. The second is not.\n\nBring snacks.")).toEqual({
+      opening: "The first hour is quiet.",
+      remainder: "The second is not.\n\nBring snacks.",
+    });
+  });
+
+  it("does not invent an accordion for a one-sentence review", () => {
+    expect(splitOpeningSentence("Short and sweet.")).toEqual({ opening: "Short and sweet.", remainder: "" });
   });
 });

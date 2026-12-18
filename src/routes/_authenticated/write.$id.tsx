@@ -96,7 +96,7 @@ function Editor() {
 
   return (
     <div className="mx-auto max-w-3xl px-6 py-12">
-      <Link to="/dashboard" className="text-sm text-muted-foreground underline">← Dashboard</Link>
+      <Link to="/dashboard" className="text-sm text-link underline visited:text-link-visited">← Dashboard</Link>
       <h1 className="mt-4 font-display text-4xl uppercase">{isNew ? "New list" : "Edit list"}</h1>
       <div className="mt-8 space-y-4">
         <label className="block text-sm">Title<input className={field} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="The 10 Best Racing Games" /></label>

@@ -50,7 +50,7 @@ function Dashboard() {
         <button onClick={signOut} className="text-sm text-muted-foreground underline">Sign out</button>
       </div>
       <p className="mt-3 text-muted-foreground">Game lists by gamers. Share your picks under your custom username, not your real name.</p>
-      {communityOpen && <div className="mt-4 flex gap-5 text-sm"><Link to="/diary" className="text-primary">My game diary →</Link>{isWriter && <Link to="/moderation" className="text-primary">Community moderation →</Link>}</div>}
+      {communityOpen && <div className="mt-4 flex gap-5 text-sm"><Link to="/diary" className="text-link visited:text-link-visited">My game diary →</Link>{isWriter && <Link to="/moderation" className="text-link visited:text-link-visited">Community moderation →</Link>}</div>}
 
       {!isWriter ? (
         <p className="mt-8 rounded-sm border border-border p-6 text-muted-foreground">

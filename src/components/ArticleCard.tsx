@@ -20,7 +20,7 @@ export function ArticleCard({ article, large = false }: { article: Article; larg
         <span className="absolute left-4 top-4 rounded-sm bg-primary px-2 py-1 text-[10px] font-bold uppercase tracking-widest text-primary-foreground">{article.category}</span>
         <span className="absolute bottom-4 right-4 text-xs uppercase tracking-widest text-foreground">{article.entries.length} games ↗</span>
       </div>
-      <h3 className={`mt-4 font-display uppercase leading-tight group-hover:text-primary ${large ? "text-3xl md:text-4xl" : "text-2xl"}`}>{article.title}</h3>
+      <h3 className={`mt-4 font-display uppercase leading-tight group-hover:text-link ${large ? "text-3xl md:text-4xl" : "text-2xl"}`}>{article.title}</h3>
       <p className="mt-2 text-sm text-muted-foreground">{article.dek}</p>
       <p className="mt-3 text-xs text-muted-foreground">{article.byline} · {formatDate(article.published_at)}</p>
     </Link>

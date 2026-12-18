@@ -67,7 +67,7 @@ function Home() {
             <p className="text-[10px] font-bold uppercase tracking-[.2em] text-secondary">Fresh rankings</p>
             <h2 className="mt-2 font-display text-3xl uppercase">The latest lists</h2>
           </div>
-          <Link to="/editorial" className="shrink-0 text-xs text-muted-foreground">All lists ↗</Link>
+          <Link to="/editorial" className="shrink-0 text-xs font-bold text-link underline visited:text-link-visited">All lists ↗</Link>
         </div>
         {articles.length ? (
           <div className="grid gap-x-8 gap-y-10 md:grid-cols-2">
@@ -85,7 +85,7 @@ function Home() {
               <p className="text-[10px] font-bold uppercase tracking-[.2em] text-primary">The starter collection</p>
               <h2 className="mt-2 font-display text-3xl uppercase">Worth getting lost in</h2>
             </div>
-            <Link to="/games" className="shrink-0 text-xs text-muted-foreground">All games ↗</Link>
+            <Link to="/games" className="shrink-0 text-xs font-bold text-link underline visited:text-link-visited">All games ↗</Link>
           </div>
           <div className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:grid-cols-6">
             {games.slice(0, 6).map((game) => <GameCard key={game.id} game={game} />)}
@@ -103,14 +103,14 @@ function Home() {
                 <p className="text-[10px] font-bold uppercase tracking-[.2em] text-secondary">Beta</p>
                 <h2 className="mt-2 font-display text-3xl uppercase">From the community</h2>
               </div>
-              <Link to="/community" className="text-xs text-muted-foreground">Explore ↗</Link>
+              <Link to="/community" className="text-xs font-bold text-link underline visited:text-link-visited">Explore ↗</Link>
             </div>
             {activity.length ? (
               <div className="space-y-4">{activity.slice(0, 3).map((log) => <LogCard key={log.id} log={log} />)}</div>
             ) : (
               <Empty title="The next great recommendation could be yours">
                 This community is just getting started. Share a diary entry and help shape it.
-                <Link to="/diary" className="mt-4 block text-primary">Make your first entry →</Link>
+                <Link to="/diary" className="mt-4 block text-link underline visited:text-link-visited">Make your first entry →</Link>
               </Empty>
             )}
           </div>

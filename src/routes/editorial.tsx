@@ -34,10 +34,20 @@ function Editorial() {
           className={inputClass}
           value={q}
           placeholder="Try cozy, co-op, or a game you love…"
+          aria-describedby="list-results"
           onChange={(e) => navigate({ to: ".", search: e.target.value ? { q: e.target.value } : {}, replace: true })}
         />
       </label>
-      <p className="mb-8 text-xs text-muted-foreground">{matches.length} {matches.length === 1 ? "list" : "lists"}</p>
+      <div className="mb-8 flex min-h-6 items-center justify-between gap-4">
+        <p id="list-results" role="status" aria-live="polite" className="text-xs text-muted-foreground">
+          {matches.length} {matches.length === 1 ? "list" : "lists"}{term ? ` matching “${q.trim()}”` : ""}
+        </p>
+        {q && (
+          <button type="button" onClick={() => navigate({ to: ".", search: {}, replace: true })} className="shrink-0 text-xs font-bold text-link underline underline-offset-4">
+            Clear search
+          </button>
+        )}
+      </div>
       {matches.length ? (
         <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
           {matches.map((article) => <ArticleCard key={article.id} article={article} />)}
