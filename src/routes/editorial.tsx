@@ -35,6 +35,17 @@ function Editorial() {
           value={q}
           placeholder="Try cozy, co-op, or a game you love…"
           aria-describedby="list-results"
+          onKeyDown={(e) => {
+            if (e.key !== "Enter" || e.repeat || e.nativeEvent.isComposing) return;
+            const submittedTerm = e.currentTarget.value.trim().toLowerCase();
+            if (!submittedTerm) return;
+            const properties = { search_area: "lists", query_length: submittedTerm.length, has_genre_filter: false };
+            window.__lovableEvents?.track?.("project.search_submitted", properties);
+            const resultCount = articles.filter((a) => `${a.title} ${a.category} ${a.entries.map((entry) => entry.title).join(" ")}`.toLowerCase().includes(submittedTerm)).length;
+            if (resultCount === 0) {
+              window.__lovableEvents?.track?.("project.search_no_results", { ...properties, result_count: 0 });
+            }
+          }}
           onChange={(e) => navigate({ to: ".", search: e.target.value ? { q: e.target.value } : {}, replace: true })}
         />
       </label>

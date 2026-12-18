@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "events": {
+    "project.search_no_results": {
+      "event_schema_version": 1,
+      "description": "A submitted non-empty search successfully resolves with zero matching lists or games.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "has_genre_filter": {
+            "type": "boolean"
+          },
+          "query_length": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "result_count": {
+            "const": 0,
+            "type": "integer"
+          },
+          "search_area": {
+            "enum": [
+              "lists",
+              "games"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "search_area",
+          "query_length",
+          "has_genre_filter",
+          "result_count"
+        ],
+        "type": "object"
+      }
+    },
+    "project.search_submitted": {
+      "event_schema_version": 1,
+      "description": "Reader presses Enter to submit a non-empty search in lists or games.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "has_genre_filter": {
+            "type": "boolean"
+          },
+          "query_length": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "search_area": {
+            "enum": [
+              "lists",
+              "games"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "search_area",
+          "query_length",
+          "has_genre_filter"
+        ],
+        "type": "object"
+      }
+    }
+  }
+}
