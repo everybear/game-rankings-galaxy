@@ -32,7 +32,12 @@ describe("broken image check", () => {
   });
 
   it("flags a missing image at once", () => {
-    expect(nextImageState({ failures: 0, failing_since: null }, "broken", "t1")).toEqual({ result: "broken", failures: 1, flagged: true, failing_since: "t1" });
+    expect(nextImageState({ failures: 0, flagged: false, failing_since: null }, "broken", "t1")).toEqual({ result: "broken", failures: 1, flagged: true, failing_since: "t1" });
+  });
+
+  it("keeps a missing image flagged through a later timeout", () => {
+    const missing = nextImageState({ failures: 0, flagged: false, failing_since: null }, "broken", "t1");
+    expect(nextImageState(missing, "unsure", "t2")).toEqual({ result: "unsure", failures: 2, flagged: true, failing_since: "t1" });
   });
 
   it("flags an unreachable image only after several checks in a row, and one good check clears it", () => {

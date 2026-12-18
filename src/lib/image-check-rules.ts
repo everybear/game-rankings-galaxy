@@ -6,7 +6,7 @@ export const IMAGES_PER_RUN = 150;
 /** An image that can't be reached (timeout, server error, blocked) is flagged only after this many checks in a row. */
 export const UNSURE_CHECKS_TO_FLAG = 3;
 /** At most this many pages are remembered per image. */
-export const USES_PER_IMAGE = 25;
+const USES_PER_IMAGE = 25;
 
 export type ImageOutcome = "ok" | "broken" | "unsure";
 export type ImageUse = { source: "list" | "game"; slug: string; page: string; game: string };
@@ -50,16 +50,16 @@ export function classifyImageResponse(status: number, contentType: string): Imag
   return status >= 400 ? "broken" : "unsure";
 }
 
-export type ImageState = { result: ImageOutcome; failures: number; flagged: boolean; failing_since: string | null };
+type ImageState = { result: ImageOutcome; failures: number; flagged: boolean; failing_since: string | null };
 
-/** A certain failure is flagged at once; an unsure one only after several checks in a row; one good check clears it. */
-export function nextImageState(previous: { failures: number; failing_since: string | null }, outcome: ImageOutcome, now: string): ImageState {
+/** A certain failure is flagged at once; an unsure one only after several checks in a row; only a good check clears a flag. */
+export function nextImageState(previous: { failures: number; flagged: boolean; failing_since: string | null }, outcome: ImageOutcome, now: string): ImageState {
   if (outcome === "ok") return { result: "ok", failures: 0, flagged: false, failing_since: null };
   const failures = previous.failures + 1;
   return {
     result: outcome,
     failures,
-    flagged: outcome === "broken" || failures >= UNSURE_CHECKS_TO_FLAG,
+    flagged: previous.flagged || outcome === "broken" || failures >= UNSURE_CHECKS_TO_FLAG,
     failing_since: previous.failing_since ?? now,
   };
 }
@@ -69,4 +69,4 @@ export function imageProblemLabel(result: string, status: number | null): string
   return status ? `Couldn't be loaded ${UNSURE_CHECKS_TO_FLAG} checks in a row (error ${status})` : `Didn't answer ${UNSURE_CHECKS_TO_FLAG} checks in a row`;
 }
 
-export type ImageCheckProgress = { checked: number; remaining: number; flagged: number; total: number };
+export type ImageCheckProgress = { checked: number; remaining: number; flagged: number; total: number; since: string };

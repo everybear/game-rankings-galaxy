@@ -19,12 +19,14 @@ export function ImageHealth() {
 
   async function checkAll() {
     setFailed("");
-    const since = new Date().toISOString();
+    // The server names the start of the pass, so a wrong clock on this device cannot skew it.
+    let since: string | undefined;
     let done = 0;
     setProgress({ done: 0, total: health.data?.total ?? 0 });
     try {
       for (let i = 0; i < MAX_BATCHES; i++) {
-        const step = await check({ data: { since } });
+        const step = await check({ data: since ? { since } : {} });
+        since = step.since;
         done += step.checked;
         setProgress({ done, total: done + step.remaining });
         if (step.remaining === 0 || step.checked === 0) break;

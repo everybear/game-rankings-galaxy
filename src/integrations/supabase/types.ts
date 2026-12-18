@@ -690,6 +690,7 @@ export type Database = {
           suggestion_count: number
         }[]
       }
+      record_image_results: { Args: { _rows: Json }; Returns: undefined }
       record_team_activity: {
         Args: { _action: string; _details?: string; _subject: string }
         Returns: undefined
@@ -711,6 +712,10 @@ export type Database = {
           _role: Database["public"]["Enums"]["app_role"]
           _user: string
         }
+        Returns: undefined
+      }
+      sync_image_uses: {
+        Args: { _rows: Json; _seen: string }
         Returns: undefined
       }
       sync_list_games: { Args: Record<PropertyKey, never>; Returns: undefined }
