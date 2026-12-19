@@ -11,6 +11,7 @@ import { FittedArt } from "@/components/GameArt";
 import { entryImage, officialStore, storeLabel, affiliateStore } from "@/lib/stores";
 import { ArticleCard } from "@/components/ArticleCard";
 import { ReviewAccordion } from "@/components/ReviewAccordion";
+import { relatedLists, relatedListSlugs } from "@/lib/related-lists";
 
 export const Route = createFileRoute("/articles/$slug")({
   staticData: { sitemap: true },
@@ -82,7 +83,8 @@ function RankedList({ article }: { article: Article }) {
   const ranked = editorsOrder ? inEditorsOrder(article.entries, scores) : rankByReaders(article.entries, scores);
   const totalVotes = scores.reduce((sum, s) => sum + s.votes, 0);
   const hasAffiliateLinks = article.entries.some((g) => affiliateStore(g.store_url));
-  const more = articles.filter((a) => a.slug !== article.slug).slice(0, 3);
+  const showRelated = relatedListSlugs.has(article.slug);
+  const more = showRelated ? relatedLists(article, articles) : articles.filter((a) => a.slug !== article.slug).slice(0, 3);
   const wordCount = article.entries.reduce((total, game) => total + `${game.blurb} ${game.review ?? ""}`.trim().split(/\s+/).length, 0);
   const readingMinutes = Math.max(1, Math.ceil(wordCount / 200));
   return (
@@ -174,9 +176,9 @@ function RankedList({ article }: { article: Article }) {
         <Link to="/editorial" className="text-link underline visited:text-link-visited">← More best-of lists</Link>
         <a href="#top" className="text-link underline visited:text-link-visited">Back to top ↑</a>
       </div>
-      <section className="border-t border-border">
+      <section aria-labelledby="more-lists-heading" className="border-t border-border">
         <div className="mx-auto max-w-6xl px-6 py-16">
-          <h2 className="mb-8 font-display text-3xl uppercase">More lists</h2>
+          <h2 id="more-lists-heading" className="mb-8 font-display text-3xl uppercase">{showRelated ? "Related game lists" : "More lists"}</h2>
           <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
             {more.map((a) => <ArticleCard key={a.slug} article={a} />)}
           </div>
