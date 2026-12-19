@@ -59,7 +59,7 @@ function SuggestPage() {
   if (!article) return null;
   return (
     <div className="mx-auto max-w-3xl px-6 py-10 md:py-16">
-      <Link to="/articles/$slug" params={{ slug }} className="text-sm font-bold text-link underline visited:text-link-visited">← Back to {article.title}</Link>
+      <Link to="/articles/$slug" params={{ slug }} className="text-sm font-bold text-link underline visited:text-link-visited">Back to {article.title}</Link>
       <p className="mt-8 text-xs font-bold uppercase tracking-widest text-secondary">Suggest a game</p>
       <h1 className="mt-3 break-words font-display text-4xl uppercase leading-tight sm:text-5xl">What's missing from {article.title}?</h1>
       <p className="mt-4 text-lg leading-relaxed text-muted-foreground">Know a game that belongs on this list? Send it to our editors. No account and no email needed.</p>

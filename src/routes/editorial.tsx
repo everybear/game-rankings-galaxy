@@ -35,7 +35,7 @@ function Editorial() {
     <div className="mx-auto max-w-6xl px-6 py-8 sm:py-12">
       <PageHeading eyebrow="From our team" title="Best-of lists" description="Lists of games. Ranked by gamers. Find one for whatever you're in the mood for." />
       <section aria-label="Browse lists by theme" className="mb-10">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3"><h2 className="font-display text-2xl uppercase">Explore by theme</h2><Link to="/topics" className="py-2 text-sm font-bold text-link underline visited:text-link-visited">All themes ↗</Link></div>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3"><h2 className="font-display text-2xl uppercase">Explore by theme</h2><Link to="/topics" className="py-2 text-sm font-bold text-link underline visited:text-link-visited">All themes</Link></div>
         <TopicLinks articles={articles} />
       </section>
       <label className="mb-3 block max-w-md text-xs font-bold uppercase tracking-widest">
@@ -79,9 +79,9 @@ function Editorial() {
       )}
       {pages > 1 && (
         <nav aria-label="List pages" className="mt-10 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
-          {current > 1 ? <Link from={Route.fullPath} to="." search={(prev) => ({ ...prev, page: current - 1 === 1 ? undefined : current - 1 })} className={`${pageLink} justify-self-start`}>← Previous</Link> : <span />}
+          {current > 1 ? <Link from={Route.fullPath} to="." search={(prev) => ({ ...prev, page: current - 1 === 1 ? undefined : current - 1 })} className={`${pageLink} justify-self-start`}>Previous</Link> : <span />}
           <span className="text-xs text-muted-foreground">Page {current} of {pages}</span>
-          {current < pages ? <Link from={Route.fullPath} to="." search={(prev) => ({ ...prev, page: current + 1 })} className={`${pageLink} justify-self-end`}>Next →</Link> : <span />}
+          {current < pages ? <Link from={Route.fullPath} to="." search={(prev) => ({ ...prev, page: current + 1 })} className={`${pageLink} justify-self-end`}>Next</Link> : <span />}
         </nav>
       )}
     </div>

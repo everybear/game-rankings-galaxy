@@ -19,6 +19,6 @@ function Topics() {
   return <div className="mx-auto max-w-6xl px-6 py-8 sm:py-12">
     <PageHeading eyebrow="Find your next mood" title="Explore by theme" description="Less scrolling, more playing. Pick a theme to discover related game lists, from broad starting points to specific recommendations." />
     <TopicLinks articles={articles} />
-    <Link to="/editorial" className="mt-8 inline-block py-3 text-sm font-bold text-link underline visited:text-link-visited">Browse all best-of lists ↗</Link>
+    <Link to="/editorial" className="mt-8 inline-block py-3 text-sm font-bold text-link underline visited:text-link-visited">Browse all best-of lists</Link>
   </div>;
 }

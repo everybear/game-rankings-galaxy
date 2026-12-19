@@ -17,7 +17,7 @@ export function ArticleCard({ article, large = false }: { article: Article; larg
       </div>
       <p className="mt-4 flex items-center justify-between gap-3 text-[10px] font-bold uppercase tracking-widest">
         <span className="rounded-sm bg-primary px-2 py-1 text-primary-foreground">{article.category}</span>
-        <span className="text-muted-foreground">{article.entries.length} games ↗</span>
+        <span className="text-muted-foreground">{article.entries.length} games</span>
       </p>
       <h3 className={`mt-3 font-display uppercase leading-tight group-hover:text-link ${large ? "text-2xl sm:text-3xl md:text-4xl" : "text-2xl"}`}>{article.title}</h3>
       <p className="mt-2 line-clamp-3 text-sm text-muted-foreground">{article.dek}</p>

@@ -129,7 +129,7 @@ function Privacy() {
       </Section>
 
       <p className="mt-12 text-sm font-bold">
-        <Link to="/editorial" className={link}>← Back to the lists</Link>
+        <Link to="/editorial" className={link}>Back to the lists</Link>
       </p>
     </div>
   );

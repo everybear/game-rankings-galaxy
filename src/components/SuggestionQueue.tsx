@@ -64,7 +64,7 @@ function PendingCard({ suggestion, canReview }: { suggestion: ReaderSuggestion; 
           </div>
           <label className="block text-xs font-semibold">Text shown on the list (edit the reader's words as needed)<textarea className={field} rows={3} required maxLength={600} value={blurb} onChange={(e) => setBlurb(e.target.value)} /></label>
           <label className="block text-xs font-semibold">Store page link<input className={field} type="url" maxLength={500} value={storeUrl} onChange={(e) => setStoreUrl(e.target.value)} placeholder="https://store.steampowered.com/app/…" /></label>
-          {isStoreLink(storeUrl) && <a href={storeUrl} target="_blank" rel="noopener nofollow" className="inline-block text-xs text-link underline visited:text-link-visited">Open the link to check it ↗</a>}
+          {isStoreLink(storeUrl) && <a href={storeUrl} target="_blank" rel="noopener nofollow" className="inline-block text-xs text-link underline visited:text-link-visited">Open the link to check it</a>}
           {review.error && <p role="alert" className="text-sm text-destructive">{review.error.message}</p>}
           <div className="flex flex-wrap gap-3">
             <button type="submit" disabled={review.isPending} className="rounded-sm bg-primary px-4 py-2 text-sm font-bold text-primary-foreground disabled:opacity-50">Approve and add to list</button>

@@ -90,7 +90,7 @@ function RankedList({ article }: { article: Article }) {
   return (
     <article id="top" className="scroll-mt-24">
       <header className="mx-auto max-w-3xl px-6 pt-6 sm:pt-10 md:pt-16">
-        <Link to="/editorial" className="text-sm font-bold text-link underline visited:text-link-visited">← All best-of lists</Link>
+        <Link to="/editorial" className="text-sm font-bold text-link underline visited:text-link-visited">All best-of lists</Link>
         <p className="mt-5 text-xs font-bold uppercase tracking-widest text-secondary sm:mt-8">{article.category}</p>
         <h1 className="mt-3 break-words font-display text-4xl uppercase leading-tight sm:text-5xl md:text-6xl md:leading-none">{article.title}</h1>
         <p className="mt-4 text-base leading-relaxed text-muted-foreground sm:text-lg">{article.dek}</p>
@@ -169,12 +169,12 @@ function RankedList({ article }: { article: Article }) {
             <h2 id="suggest-heading" className="mt-2 font-display text-3xl uppercase">Missing a game?</h2>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Tell our editors which game belongs here. No account needed.</p>
           </div>
-          <Link to="/articles/$slug/suggest" params={{ slug: article.slug }} className="inline-flex shrink-0 items-center justify-center rounded-sm bg-primary px-5 py-3 text-sm font-bold text-primary-foreground visited:text-primary-foreground">Suggest a new game ↗</Link>
+          <Link to="/articles/$slug/suggest" params={{ slug: article.slug }} className="inline-flex shrink-0 items-center justify-center rounded-sm bg-primary px-5 py-3 text-sm font-bold text-primary-foreground visited:text-primary-foreground">Suggest a new game</Link>
         </div>
       </section>
       <div className="mx-auto flex max-w-3xl flex-wrap justify-between gap-4 px-6 pb-12 text-sm font-bold">
-        <Link to="/editorial" className="text-link underline visited:text-link-visited">← More best-of lists</Link>
-        <a href="#top" className="text-link underline visited:text-link-visited">Back to top ↑</a>
+        <Link to="/editorial" className="text-link underline visited:text-link-visited">More best-of lists</Link>
+        <a href="#top" className="text-link underline visited:text-link-visited">Back to top</a>
       </div>
       <section aria-labelledby="more-lists-heading" className="border-t border-border">
         <div className="mx-auto max-w-6xl px-6 py-16">

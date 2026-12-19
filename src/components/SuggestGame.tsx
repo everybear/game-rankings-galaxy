@@ -40,7 +40,7 @@ export function SuggestGame({ articleId, slug }: { articleId: string; slug: stri
             <p className="font-bold">Thanks! “{sentTitle}” is with our editors.</p>
             <p className="mt-1 text-sm text-muted-foreground">If it's approved, it will appear on this list.</p>
             <div className="mt-4 flex flex-wrap gap-x-6 gap-y-3 text-sm font-bold">
-              <Link to="/articles/$slug" params={{ slug }} className="text-link underline underline-offset-4 visited:text-link-visited">← Back to the list</Link>
+              <Link to="/articles/$slug" params={{ slug }} className="text-link underline underline-offset-4 visited:text-link-visited">Back to the list</Link>
               <button type="button" onClick={() => { setSentTitle(null); mutation.reset(); }} className="text-link underline underline-offset-4">Suggest another game</button>
             </div>
           </div>
