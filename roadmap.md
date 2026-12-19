@@ -68,3 +68,5 @@
 - [x] Add compact platform, genre and player-count filters to all topic hubs; selections survive reload and browser history, combinations and empty results pass tests, phone layout and list navigation checked. Player counts use stated list focus, not inferred game limits.
 
 - [x] Expand to seven curated themes and automatic hubs for all 35 published categories; add genre chips with combined search and pagination, check all hubs/counts/canonical and sitemap links plus phone filtering.
+
+- [x] Add related-genre links to all 35 genre hubs: up to five neighbours using editorial families and shared games, published list counts, compact phone links and clean filter state on navigation; all 162 destinations/counts browser-checked and 97 tests pass. Ready in preview; publishing awaits owner approval.

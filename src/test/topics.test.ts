@@ -1,12 +1,37 @@
 import { describe, expect, it } from "vitest";
 import type { Article } from "@/lib/articles";
-import { findTopic, topicLists, matchesTopicFilters, listPlayers, topicFilterOptions, genreTopics, matchesList } from "@/lib/topics";
+import { findTopic, topicLists, matchesTopicFilters, listPlayers, topicFilterOptions, genreTopics, matchesList, relatedGenres } from "@/lib/topics";
 
 const list = (title: string, category = "Other", published = true): Article => ({
   id: title, slug: title, title, category, published, dek: "", image_url: "", byline: "", published_at: null, updated_at: "",
   entries: [{ title: "Cozy Puzzle Co-op", blurb: "relaxing", platforms: "PC" }],
 });
 describe("theme discovery", () => {
+  it("links editorial neighbours without requiring shared games, excluding self, drafts and unrelated genres", () => {
+    const articles = [list("RPG pick", "RPG"), list("Action pick", "Action RPG"), list("Story pick", "Adventure"), list("Hidden", "JRPG", false), list("Sport", "Sports")];
+    articles.forEach((article) => { article.entries[0]!.title = article.title; });
+    const related = relatedGenres(findTopic("genre-rpg", articles)!, articles);
+    expect(related.map((topic) => topic.category)).toEqual(["action rpg", "adventure"]);
+    expect(related.map((topic) => topic.count)).toEqual([1, 1]);
+  });
+  it("finds niche neighbours by unique shared games and counts all published lists", () => {
+    const articles = [list("Deep dive", "Underwater"), list("A", "Exploration"), list("B", "Exploration"), list("C", "Survival"), list("Draft", "Exploration", false)];
+    articles[3]!.entries[0]!.title = "Different game";
+    const related = relatedGenres(findTopic("genre-underwater", articles)!, articles);
+    expect(related.map((topic) => [topic.category, topic.count, topic.score])).toEqual([["exploration", 2, 10]]);
+  });
+  it("connects stealth action to action genres even when the games differ", () => {
+    const articles = [list("Spy games", "Stealth Action"), list("Action games", "Action"), list("Shooters", "Shooter")];
+    articles.forEach((article) => { article.entries[0]!.title = article.title; });
+    expect(relatedGenres(findTopic("genre-stealth%20action", articles)!, articles).map((item) => item.category)).toEqual(["action", "shooter"]);
+  });
+  it("caps related genres at five with deterministic ties and never invents a neighbour", () => {
+    const articles = [list("Base", "New category"), ...["G", "F", "E", "D", "C", "B"].map((category) => list(category, category))];
+    const topic = findTopic("genre-new%20category", articles)!;
+    expect(relatedGenres(topic, articles).map((item) => item.category)).toEqual(["b", "c", "d", "e", "f"]);
+    articles.slice(1).forEach((article) => { article.entries[0]!.title = "Other"; });
+    expect(relatedGenres(topic, articles)).toEqual([]);
+  });
   it("provides a genre hub for every published category, including new categories", () => {
     const articles = [list("RPG pick", "RPG"), list("Another", " rpg "), list("New category", "Space / Flight"), list("Draft", "Secret", false)];
     const genres = genreTopics(articles);

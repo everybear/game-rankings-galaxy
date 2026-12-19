@@ -27,6 +27,33 @@ export function genreTopics(articles: readonly Pick<Article, "category" | "publi
 }
 export const findTopic = (slug: string, articles: readonly Pick<Article, "category" | "published">[] = []): Topic | undefined => topics.find((topic) => topic.slug === slug) ?? genreTopics(articles).find((topic) => topic.slug === slug);
 
+// Editorial neighbours complement shared games; never fill gaps with unrelated categories.
+const genreFamilies = [
+  ["rpg", "action rpg", "jrpg", "adventure", "story", "open world", "soulslike"],
+  ["action", "action rpg", "stealth action", "stealth", "shooter", "fighting", "soulslike", "roguelike", "roguelite"],
+  ["horror", "survival", "survival horror", "stealth"],
+  ["strategy", "simulation", "management", "city builder", "city building", "tactics", "turn-based"],
+  ["cozy", "puzzle", "simulation", "exploration", "adventure"],
+  ["co-op", "multiplayer", "party", "mmo", "mmorpg"],
+  ["racing", "sports", "simulation"],
+  ["platformer", "metroidvania", "action", "adventure"],
+] as const;
+
+/** Only published genre hubs, with unique shared games and unfiltered list counts. */
+export function relatedGenres(topic: Topic, articles: readonly Article[]) {
+  const sourceCategory = normalizeCategory(topic.category);
+  const games = new Set(topicLists(topic, articles).flatMap((article) => article.entries.map((entry) => entry.title.trim().toLowerCase())).filter(Boolean));
+  const families = genreFamilies.filter((family) => family.some((category) => category === sourceCategory));
+  return genreTopics(articles).filter((candidate) => candidate.category !== sourceCategory).map((candidate) => {
+    const lists = topicLists(candidate, articles);
+    const shared = new Set(lists.flatMap((article) => article.entries.map((entry) => entry.title.trim().toLowerCase())).filter((title) => title && games.has(title))).size;
+    const neighbour = families.some((family) => family.some((category) => category === candidate.category));
+    return { ...candidate, count: lists.length, score: shared * 10 + (neighbour ? 5 : 0) };
+  }).filter((candidate) => candidate.score > 0)
+    .sort((a, b) => b.score - a.score || a.slug.localeCompare(b.slug))
+    .slice(0, 5);
+}
+
 /** Shared by the visible results and submitted-search measurement. */
 export function matchesList(article: Article, query = "", genre = ""): boolean {
   return article.published && (!genre || normalizeCategory(article.category) === normalizeCategory(genre))

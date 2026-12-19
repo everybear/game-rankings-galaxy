@@ -3,7 +3,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { z } from "zod";
 import { publishedArticlesQuery } from "@/lib/articles";
 import { meta } from "@/lib/community";
-import { findTopic, topics, topicLists, matchesTopicFilters, topicFilterOptions } from "@/lib/topics";
+import { findTopic, topics, topicLists, matchesTopicFilters, topicFilterOptions, relatedGenres } from "@/lib/topics";
 import { ArticleCard } from "@/components/ArticleCard";
 import { PageHeading, Empty } from "@/components/Community";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -31,6 +31,7 @@ function TopicPage() {
   const topic = findTopic(slug, articles);
   if (!topic) return null;
   const lists = topicLists(topic, articles);
+  const related = slug.startsWith("genre-") ? relatedGenres(topic, articles) : [];
   const options = topicFilterOptions(lists);
   const shown = lists.filter((article) => matchesTopicFilters(article, filters));
   const filtered = !!(filters.platform || filters.genre || filters.players);
@@ -64,6 +65,16 @@ function TopicPage() {
       {filtered && <button type="button" disabled={!hydrated} onClick={() => navigate({ to: ".", search: {}, resetScroll: false })} className="min-h-11 shrink-0 text-sm font-bold text-link underline disabled:opacity-50">Clear filters</button>}
     </div>
     {shown.length ? <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">{shown.map((article) => <ArticleCard key={article.id} article={article} />)}</div> : filtered ? <Empty title="No lists match these filters">Try a different combination or <button type="button" disabled={!hydrated} onClick={() => navigate({ to: ".", search: {}, resetScroll: false })} className="min-h-11 text-link underline disabled:opacity-50">Show all lists in this theme</button>.</Empty> : <Empty title="More recommendations are on their way"><Link to="/editorial" className="text-link underline">See all lists</Link></Empty>}
+    {slug.startsWith("genre-") && <section aria-labelledby="related-genres-heading" className="mt-10 border-t border-border pt-6">
+      <h2 id="related-genres-heading" className="font-display text-2xl uppercase">Related genres & categories</h2>
+      <p className="mt-2 text-sm text-muted-foreground">Keep exploring categories with similar themes or games in common.</p>
+      {related.length > 0 && <nav aria-label="Related genres" className="mt-4 flex flex-wrap gap-2">
+        {related.map((item) => <Link key={item.slug} to="/topics/$slug" params={{ slug: item.slug }} search={{}} className="inline-flex min-h-11 max-w-full flex-wrap items-center gap-x-2 rounded-sm border border-border bg-card px-3 py-2 text-sm font-bold text-link visited:text-link-visited focus-visible:outline-2 focus-visible:outline-ring">
+          <span>{item.title}</span><span className="text-xs font-normal text-muted-foreground">{item.count} {item.count === 1 ? "list" : "lists"}</span>
+        </Link>)}
+      </nav>}
+      <Link to="/topics" className="mt-3 inline-block min-h-11 py-3 text-sm font-bold text-link underline visited:text-link-visited">Explore all genres & categories</Link>
+    </section>}
     <Link to="/editorial" className="mt-10 inline-block py-3 text-sm font-bold text-link underline visited:text-link-visited">Browse all best-of lists</Link>
   </div>;
 }
