@@ -11,6 +11,8 @@ import { FittedArt } from "@/components/GameArt";
 import { entryImage, officialStore, storeLabel, affiliateStore } from "@/lib/stores";
 import { ArticleCard } from "@/components/ArticleCard";
 import { ReviewAccordion } from "@/components/ReviewAccordion";
+import { RichText } from "@/components/RichText";
+import { countWords } from "@/lib/rich-text";
 import { relatedLists, relatedListSlugs } from "@/lib/related-lists";
 
 export const Route = createFileRoute("/articles/$slug")({
@@ -85,7 +87,7 @@ function RankedList({ article }: { article: Article }) {
   const hasAffiliateLinks = article.entries.some((g) => affiliateStore(g.store_url));
   const showRelated = relatedListSlugs.has(article.slug);
   const more = showRelated ? relatedLists(article, articles) : articles.filter((a) => a.slug !== article.slug).slice(0, 3);
-  const wordCount = article.entries.reduce((total, game) => total + `${game.blurb} ${game.review ?? ""}`.trim().split(/\s+/).length, 0);
+  const wordCount = article.entries.reduce((total, game) => total + countWords(`${game.blurb}\n\n${game.review ?? ""}`), 0);
   const readingMinutes = Math.max(1, Math.ceil(wordCount / 200));
   return (
     <article id="top" className="scroll-mt-24">
@@ -152,7 +154,7 @@ function RankedList({ article }: { article: Article }) {
                 {moved !== 0 && <span className={moved > 0 ? "text-primary" : "text-secondary"}>{moved > 0 ? "▲" : "▼"} Readers moved it {moved > 0 ? "up" : "down"} {Math.abs(moved)} {Math.abs(moved) === 1 ? "place" : "places"}</span>}
                 {g.suggested_by && <span className="text-link">Reader pick · suggested by {g.suggested_by}</span>}
               </p>
-              {g.review ? <ReviewAccordion review={g.review} /> : <p className="mt-4 leading-relaxed text-foreground/90">{g.blurb}</p>}
+              {g.review ? <ReviewAccordion review={g.review} /> : <RichText text={g.blurb} className="mt-4 leading-relaxed text-foreground/90" />}
               {isStoreLink(g.store_url) && (
                 <a href={g.store_url} target="_blank" rel={affiliateStore(g.store_url) ? "sponsored nofollow noopener" : "noopener"} className="mt-5 flex items-center justify-center rounded-sm border border-primary px-4 py-3 text-sm sm:inline-flex sm:py-2 font-bold text-link transition hover:bg-primary hover:text-primary-foreground hover:shadow-[0_0_24px_-4px_var(--primary)] visited:text-link-visited">{storeLabel(g.store_url)}</a>
               )}

@@ -141,6 +141,13 @@
       "when": 1797625341184,
       "tag": "0019_games_cover_url",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797701382361,
+      "tag": "0020_writer_dashboard_accent",
+      "breakpoints": true
     }
   ]
 }

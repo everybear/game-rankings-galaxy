@@ -70,3 +70,6 @@
 - [x] Expand to seven curated themes and automatic hubs for all 35 published categories; add genre chips with combined search and pagination, check all hubs/counts/canonical and sitemap links plus phone filtering.
 
 - [x] Add related-genre links to all 35 genre hubs: up to five neighbours using editorial families and shared games, published list counts, compact phone links and clean filter state on navigation; all 162 destinations/counts browser-checked and 97 tests pass. Ready in preview; publishing awaits owner approval.
+
+- [ ] Writer dashboard refresh: welcoming overview, list tabs and richer rows; formatting tools (bold, italic, underline, links, headings, bullets, quotes) and coloured words in game write-ups, shown safely to readers
+- [ ] Personal dashboard accent colour that each writer picks and that is remembered for them

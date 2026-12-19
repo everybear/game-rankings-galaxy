@@ -521,6 +521,7 @@ export type Database = {
         Row: {
           bio: string
           created_at: string
+          dashboard_accent: string
           display_name: string
           id: string
           role_title: string
@@ -529,6 +530,7 @@ export type Database = {
         Insert: {
           bio?: string
           created_at?: string
+          dashboard_accent?: string
           display_name?: string
           id: string
           role_title?: string
@@ -536,6 +538,7 @@ export type Database = {
         Update: {
           bio?: string
           created_at?: string
+          dashboard_accent?: string
           display_name?: string
           id?: string
           role_title?: string
