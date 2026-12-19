@@ -1,13 +1,16 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, useHydrated } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
+import { z } from "zod";
 import { publishedArticlesQuery } from "@/lib/articles";
 import { meta } from "@/lib/community";
-import { findTopic, topics, topicLists } from "@/lib/topics";
+import { findTopic, topics, topicLists, matchesTopicFilters, topicFilterOptions } from "@/lib/topics";
 import { ArticleCard } from "@/components/ArticleCard";
 import { PageHeading, Empty } from "@/components/Community";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export const Route = createFileRoute("/topics/$slug")({
   staticData: { sitemap: true },
+  validateSearch: z.object({ platform: z.string().optional(), genre: z.string().optional(), players: z.string().optional() }),
   beforeLoad: ({ params }) => { if (!findTopic(params.slug)) throw notFound(); },
   head: ({ params }) => {
     const topic = findTopic(params.slug);
@@ -22,16 +25,46 @@ export const Route = createFileRoute("/topics/$slug")({
 
 function TopicPage() {
   const { slug } = Route.useParams();
+  const filters = Route.useSearch();
+  const hydrated = useHydrated();
+  const navigate = Route.useNavigate();
   const topic = findTopic(slug);
   const { data: articles } = useSuspenseQuery(publishedArticlesQuery());
   if (!topic) return null;
   const lists = topicLists(topic, articles);
+  const options = topicFilterOptions(lists);
+  const shown = lists.filter((article) => matchesTopicFilters(article, filters));
+  const filtered = !!(filters.platform || filters.genre || filters.players);
+  const updateFilter = (key: "platform" | "genre" | "players", value: string) => {
+    void navigate({ to: ".", search: (previous) => ({ ...previous, [key]: value === "all" ? undefined : value }), resetScroll: false });
+  };
   return <div className="mx-auto max-w-6xl px-6 py-8 sm:py-12">
     <Link to="/topics" className="mb-6 inline-block py-2 text-sm font-bold text-link underline visited:text-link-visited">All themes</Link>
     <PageHeading eyebrow={topic.kicker} title={topic.title} description={topic.description} />
     <nav aria-label="Explore themes" className="mb-8 flex flex-wrap gap-3">{topics.map((item) => <Link key={item.slug} to="/topics/$slug" params={{ slug: item.slug }} aria-current={item.slug === slug ? "page" : undefined} className="rounded-sm border border-border px-4 py-3 text-sm font-bold text-link visited:text-link-visited aria-[current=page]:border-primary aria-[current=page]:bg-primary/10">{item.title}</Link>)}</nav>
-    <p className="mb-6 text-sm text-muted-foreground">{lists.length} {lists.length === 1 ? "list" : "lists"} to explore · A list can belong to more than one theme.</p>
-    {lists.length ? <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">{lists.map((article) => <ArticleCard key={article.id} article={article} />)}</div> : <Empty title="More recommendations are on their way"><Link to="/editorial" className="text-link underline">See all lists</Link></Empty>}
+    <section aria-label="Filter game lists" className="mb-6 rounded-sm border border-border bg-card p-3 sm:p-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        {([
+          { key: "platform", label: "Platform", all: "All platforms", items: options.platforms },
+          { key: "genre", label: "Genre", all: "All genres", items: options.genres.map((genre) => ({ value: genre, label: genre })) },
+          { key: "players", label: "Player count", all: "Any player count", items: options.players },
+        ] as const).map(({ key, label, all, items }) => <div key={key} className={`min-w-0 ${key === "players" ? "col-span-2 sm:col-span-1" : ""}`}>
+          <span id={`topic-${key}-label`} className="mb-2 block text-xs font-bold uppercase tracking-wider">{label}</span>
+          <Select disabled={!hydrated} value={filters[key] || "all"} onValueChange={(value) => updateFilter(key, value)}>
+            <SelectTrigger aria-labelledby={`topic-${key}-label`} aria-describedby="topic-filter-help" className="h-11 rounded-sm bg-background"><SelectValue>{filters[key] ? items.find((item) => item.value === filters[key])?.label ?? "Unavailable selection" : all}</SelectValue></SelectTrigger>
+            <SelectContent><SelectItem value="all" className="min-h-11">{all}</SelectItem>{items.map((item) => <SelectItem key={item.value} value={item.value} className="min-h-11">{item.label}</SelectItem>)}
+              {filters[key] && !items.some((item) => item.value === filters[key]) && <SelectItem value={filters[key]} className="min-h-11">Unavailable selection</SelectItem>}
+            </SelectContent>
+          </Select>
+        </div>)}
+      </div>
+      <p id="topic-filter-help" className="mt-3 text-xs leading-relaxed text-muted-foreground">Platform matches at least one listed game. Genre uses the list category; player count uses its stated focus, not every game's supported modes. Check store pages before playing together.</p>
+    </section>
+    <div className="mb-6 flex items-center justify-between gap-3">
+      <p role="status" aria-live="polite" className="text-sm text-muted-foreground">{shown.length} of {lists.length} lists{filtered ? " match your filters" : " to explore"}</p>
+      {filtered && <button type="button" disabled={!hydrated} onClick={() => navigate({ to: ".", search: {}, resetScroll: false })} className="min-h-11 shrink-0 text-sm font-bold text-link underline disabled:opacity-50">Clear filters</button>}
+    </div>
+    {shown.length ? <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">{shown.map((article) => <ArticleCard key={article.id} article={article} />)}</div> : filtered ? <Empty title="No lists match these filters">Try a different combination or <button type="button" disabled={!hydrated} onClick={() => navigate({ to: ".", search: {}, resetScroll: false })} className="min-h-11 text-link underline disabled:opacity-50">Show all lists in this theme</button>.</Empty> : <Empty title="More recommendations are on their way"><Link to="/editorial" className="text-link underline">See all lists</Link></Empty>}
     <Link to="/editorial" className="mt-10 inline-block py-3 text-sm font-bold text-link underline visited:text-link-visited">Browse all best-of lists</Link>
   </div>;
 }

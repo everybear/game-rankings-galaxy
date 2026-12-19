@@ -64,3 +64,5 @@
 - [x] Show store artwork whole on list previews, list entries, game pages and game cards; 25 games got their real tall Steam cover (`games.cover_url`)
 
 - [x] Add theme hubs for cozy games (18 lists), puzzles (12) and co-op (19); linked from home and Best-of lists, grouping tests and mobile navigation pass, all three hub URLs included in sitemap. Ready in preview; publishing waits on owner approval.
+
+- [x] Add compact platform, genre and player-count filters to all topic hubs; selections survive reload and browser history, combinations and empty results pass tests, phone layout and list navigation checked. Player counts use stated list focus, not inferred game limits.

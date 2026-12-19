@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Article } from "@/lib/articles";
-import { findTopic, topicLists } from "@/lib/topics";
+import { findTopic, topicLists, matchesTopicFilters, listPlayers, topicFilterOptions } from "@/lib/topics";
 
 const list = (title: string, category = "Other", published = true): Article => ({
   id: title, slug: title, title, category, published, dek: "", image_url: "", byline: "", published_at: null, updated_at: "",
@@ -21,5 +21,43 @@ describe("theme discovery", () => {
   it("never promotes unpublished lists and rejects unknown topics", () => {
     expect(topicLists(findTopic("cozy-games")!, [list("Best Cozy Games", "Cozy", false)])).toEqual([]);
     expect(findTopic("unknown")).toBeUndefined();
+  });
+  it("matches platform aliases from games rather than guessing from titles or all-platform claims", () => {
+    const article = list("Best PC Cozy Games");
+    article.entries[0]!.platforms = "PS5, Nintendo Switch, iPad";
+    expect(matchesTopicFilters(article, { platform: "playstation" })).toBe(true);
+    expect(matchesTopicFilters(article, { platform: "switch" })).toBe(true);
+    expect(matchesTopicFilters(article, { platform: "mobile" })).toBe(true);
+    expect(matchesTopicFilters(article, { platform: "pc" })).toBe(false);
+    article.entries[0]!.platforms = "All platforms";
+    expect(matchesTopicFilters(article, { platform: "pc" })).toBe(false);
+  });
+  it("combines all filters and clearing them restores the full hub", () => {
+    const article = list("Best Two-Player Co-op Puzzle Games", "Puzzle");
+    expect(matchesTopicFilters(article, { platform: "pc", genre: "Puzzle", players: "two" })).toBe(true);
+    expect(matchesTopicFilters(article, { platform: "pc", genre: "Co-op", players: "two" })).toBe(false);
+    expect(matchesTopicFilters(article, { platform: "switch", genre: "Puzzle", players: "two" })).toBe(false);
+    expect(matchesTopicFilters(article, { platform: "pc", genre: "Puzzle", players: "solo" })).toBe(false);
+    expect(matchesTopicFilters(article, {})).toBe(true);
+    expect(matchesTopicFilters(article, { platform: "unknown" })).toBe(false);
+  });
+  it("uses explicit list-level player focus, without treating cozy or incidental game blurbs as solo", () => {
+    expect(listPlayers(list("Best Cozy Games", "Cozy"))).toEqual([]);
+    expect(listPlayers(list("Best Solo Puzzle Games"))).toEqual(["solo"]);
+    expect(listPlayers(list("Best Co-op Games", "Co-op"))).toEqual(["multiplayer"]);
+    const article = list("Games Like Left 4 Dead", "Co-op");
+    article.dek = "Four players, one horde.";
+    expect(listPlayers(article)).toEqual(["group"]);
+    article.dek = "Story games built for exactly two players.";
+    expect(listPlayers(article)).toEqual(["two"]);
+    article.dek = "";
+    article.entries[0]!.blurb = "Two players, two radios.";
+    expect(listPlayers(article)).toEqual(["multiplayer"]);
+  });
+  it("only offers values found within the hub and keeps genres unique", () => {
+    const options = topicFilterOptions([list("Best Two-Player Puzzle Games", "Puzzle"), list("Best Co-op Games", "Co-op"), list("More Puzzles", "Puzzle")]);
+    expect(options.platforms.map((item) => item.value)).toEqual(["pc"]);
+    expect(options.genres).toEqual(["Co-op", "Puzzle"]);
+    expect(options.players.map((item) => item.value)).toEqual(["two", "multiplayer"]);
   });
 });
