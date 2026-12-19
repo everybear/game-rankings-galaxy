@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { getRouterInstance } from "@tanstack/react-start";
 import { canonicalArticleSlug } from "@/lib/article-urls";
+import { topics } from "@/lib/topics";
 import {
   isSitemapRouteIncluded,
   sitemapPathForLocation,
@@ -26,6 +27,13 @@ export const Route = createFileRoute("/sitemap.xml")({
 
         const router = await getRouterInstance();
         const entries: SitemapEntry[] = sitemapStaticPaths(router).map((path) => ({ path }));
+        if (isSitemapRouteIncluded(router.routesById["/topics/$slug"])) {
+          for (const topic of topics) {
+            const location = router.buildLocation({ to: "/topics/$slug", params: { slug: topic.slug }, search: () => ({}), hash: "" });
+            const path = sitemapPathForLocation(router, location, "/topics/$slug");
+            if (path) entries.push({ path });
+          }
+        }
 
         if (isSitemapRouteIncluded(router.routesById[ARTICLES_ROUTE_ID])) {
           const { createClient } = await import("@supabase/supabase-js");

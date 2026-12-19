@@ -62,3 +62,5 @@
 - [x] Submit the gameode.net sitemap in Google Search Console (owner: it is not updating)
 - [x] Improve UI/UX across the site, especially on phones
 - [x] Show store artwork whole on list previews, list entries, game pages and game cards; 25 games got their real tall Steam cover (`games.cover_url`)
+
+- [x] Add theme hubs for cozy games (18 lists), puzzles (12) and co-op (19); linked from home and Best-of lists, grouping tests and mobile navigation pass, all three hub URLs included in sitemap. Ready in preview; publishing waits on owner approval.

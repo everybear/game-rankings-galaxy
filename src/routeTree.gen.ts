@@ -26,6 +26,8 @@ import { Route as ArticlesSlugRouteImport } from './routes/articles/$slug'
 import { Route as GamesIndexRouteImport } from './routes/games/index'
 import { Route as GamesSlugRouteImport } from './routes/games/$slug'
 import { Route as MembersUsernameRouteImport } from './routes/members/$username'
+import { Route as TopicsIndexRouteImport } from './routes/topics.index'
+import { Route as TopicsSlugRouteImport } from './routes/topics.$slug'
 import { Route as AuthenticatedWriteIdRouteImport } from './routes/_authenticated/write.$id'
 import { Route as ApiPublicImageCheckRouteImport } from './routes/api/public/image-check'
 import { Route as ArticlesSlugSuggestRouteImport } from './routes/articles/$slug_.suggest'
@@ -114,6 +116,16 @@ const MembersUsernameRoute = MembersUsernameRouteImport.update({
   path: '/members/$username',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TopicsIndexRoute = TopicsIndexRouteImport.update({
+  id: '/topics/',
+  path: '/topics/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TopicsSlugRoute = TopicsSlugRouteImport.update({
+  id: '/topics/$slug',
+  path: '/topics/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedWriteIdRoute = AuthenticatedWriteIdRouteImport.update({
   id: '/write/$id',
   path: '/write/$id',
@@ -146,7 +158,9 @@ export interface FileRoutesByFullPath {
   '/articles/$slug': typeof ArticlesSlugRoute
   '/games/$slug': typeof GamesSlugRoute
   '/members/$username': typeof MembersUsernameRoute
+  '/topics/$slug': typeof TopicsSlugRoute
   '/games/': typeof GamesIndexRoute
+  '/topics/': typeof TopicsIndexRoute
   '/write/$id': typeof AuthenticatedWriteIdRoute
   '/api/public/image-check': typeof ApiPublicImageCheckRoute
   '/articles/$slug/suggest': typeof ArticlesSlugSuggestRoute
@@ -167,7 +181,9 @@ export interface FileRoutesByTo {
   '/articles/$slug': typeof ArticlesSlugRoute
   '/games/$slug': typeof GamesSlugRoute
   '/members/$username': typeof MembersUsernameRoute
+  '/topics/$slug': typeof TopicsSlugRoute
   '/games': typeof GamesIndexRoute
+  '/topics': typeof TopicsIndexRoute
   '/write/$id': typeof AuthenticatedWriteIdRoute
   '/api/public/image-check': typeof ApiPublicImageCheckRoute
   '/articles/$slug/suggest': typeof ArticlesSlugSuggestRoute
@@ -190,7 +206,9 @@ export interface FileRoutesById {
   '/articles/$slug': typeof ArticlesSlugRoute
   '/games/$slug': typeof GamesSlugRoute
   '/members/$username': typeof MembersUsernameRoute
+  '/topics/$slug': typeof TopicsSlugRoute
   '/games/': typeof GamesIndexRoute
+  '/topics/': typeof TopicsIndexRoute
   '/_authenticated/write/$id': typeof AuthenticatedWriteIdRoute
   '/api/public/image-check': typeof ApiPublicImageCheckRoute
   '/articles/$slug_/suggest': typeof ArticlesSlugSuggestRoute
@@ -213,7 +231,9 @@ export interface FileRouteTypes {
     | '/articles/$slug'
     | '/games/$slug'
     | '/members/$username'
+    | '/topics/$slug'
     | '/games/'
+    | '/topics/'
     | '/write/$id'
     | '/api/public/image-check'
     | '/articles/$slug/suggest'
@@ -234,7 +254,9 @@ export interface FileRouteTypes {
     | '/articles/$slug'
     | '/games/$slug'
     | '/members/$username'
+    | '/topics/$slug'
     | '/games'
+    | '/topics'
     | '/write/$id'
     | '/api/public/image-check'
     | '/articles/$slug/suggest'
@@ -256,7 +278,9 @@ export interface FileRouteTypes {
     | '/articles/$slug'
     | '/games/$slug'
     | '/members/$username'
+    | '/topics/$slug'
     | '/games/'
+    | '/topics/'
     | '/_authenticated/write/$id'
     | '/api/public/image-check'
     | '/articles/$slug_/suggest'
@@ -276,7 +300,9 @@ export interface RootRouteChildren {
   ArticlesSlugRoute: typeof ArticlesSlugRoute
   GamesSlugRoute: typeof GamesSlugRoute
   MembersUsernameRoute: typeof MembersUsernameRoute
+  TopicsSlugRoute: typeof TopicsSlugRoute
   GamesIndexRoute: typeof GamesIndexRoute
+  TopicsIndexRoute: typeof TopicsIndexRoute
   ApiPublicImageCheckRoute: typeof ApiPublicImageCheckRoute
   ArticlesSlugSuggestRoute: typeof ArticlesSlugSuggestRoute
 }
@@ -402,6 +428,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MembersUsernameRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/topics/': {
+      id: '/topics/'
+      path: '/topics'
+      fullPath: '/topics/'
+      preLoaderRoute: typeof TopicsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/topics/$slug': {
+      id: '/topics/$slug'
+      path: '/topics/$slug'
+      fullPath: '/topics/$slug'
+      preLoaderRoute: typeof TopicsSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/write/$id': {
       id: '/_authenticated/write/$id'
       path: '/write/$id'
@@ -457,7 +497,9 @@ const rootRouteChildren: RootRouteChildren = {
   ArticlesSlugRoute: ArticlesSlugRoute,
   GamesSlugRoute: GamesSlugRoute,
   MembersUsernameRoute: MembersUsernameRoute,
+  TopicsSlugRoute: TopicsSlugRoute,
   GamesIndexRoute: GamesIndexRoute,
+  TopicsIndexRoute: TopicsIndexRoute,
   ApiPublicImageCheckRoute: ApiPublicImageCheckRoute,
   ArticlesSlugSuggestRoute: ArticlesSlugSuggestRoute,
 }

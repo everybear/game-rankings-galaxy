@@ -5,6 +5,7 @@ import { publishedArticlesQuery } from "@/lib/articles";
 import { meta } from "@/lib/community";
 import { PageHeading, Empty, inputClass } from "@/components/Community";
 import { ArticleCard } from "@/components/ArticleCard";
+import { TopicLinks } from "@/components/TopicLinks";
 
 export const Route = createFileRoute("/editorial")({
   staticData: { sitemap: true },
@@ -33,6 +34,10 @@ function Editorial() {
   return (
     <div className="mx-auto max-w-6xl px-6 py-8 sm:py-12">
       <PageHeading eyebrow="From our team" title="Best-of lists" description="Lists of games. Ranked by gamers. Find one for whatever you're in the mood for." />
+      <section aria-label="Browse lists by theme" className="mb-10">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3"><h2 className="font-display text-2xl uppercase">Explore by theme</h2><Link to="/topics" className="py-2 text-sm font-bold text-link underline visited:text-link-visited">All themes ↗</Link></div>
+        <TopicLinks articles={articles} />
+      </section>
       <label className="mb-3 block max-w-md text-xs font-bold uppercase tracking-widest">
         Search lists
         <input

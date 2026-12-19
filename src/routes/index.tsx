@@ -7,6 +7,7 @@ import { heroArt, heroLoop } from "@/lib/artwork";
 import { communityOpen } from "@/lib/launch";
 import { GameCard, LogCard, Empty, buttonClass } from "@/components/Community";
 import { ArticleCard } from "@/components/ArticleCard";
+import { TopicLinks } from "@/components/TopicLinks";
 
 export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
@@ -61,6 +62,10 @@ function Home() {
         </div>
       </div>
 
+      <section aria-label="Browse lists by theme" className="mx-auto max-w-6xl px-6 pt-10">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><h2 className="font-display text-3xl uppercase">Explore by theme</h2><Link to="/topics" className="py-2 text-sm font-bold text-link underline visited:text-link-visited">All themes ↗</Link></div>
+        <TopicLinks articles={articles} />
+      </section>
       <section className="mx-auto max-w-6xl px-6 py-12">
         <div className="mb-7 flex items-end justify-between gap-4">
           <div>
