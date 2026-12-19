@@ -11,13 +11,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 export const Route = createFileRoute("/topics/$slug")({
   staticData: { sitemap: true },
   validateSearch: z.object({ platform: z.string().optional(), genre: z.string().optional(), players: z.string().optional() }),
-  beforeLoad: ({ params }) => { if (!findTopic(params.slug)) throw notFound(); },
-  head: ({ params }) => {
-    const topic = findTopic(params.slug);
+  head: ({ params, loaderData }) => {
+    const topic = findTopic(params.slug, loaderData);
     if (!topic) return { meta: [{ title: "Topic not found — gameode" }, { name: "robots", content: "noindex" }] };
-    return { ...meta(`${topic.title}: lists and recommendations`, topic.description), links: [{ rel: "canonical", href: `https://gameode.net/topics/${topic.slug}` }] };
+    return { ...meta(`${topic.title}: lists and recommendations`, topic.description), links: [{ rel: "canonical", href: `https://gameode.net/topics/${encodeURIComponent(topic.slug)}` }] };
   },
-  loader: ({ context }) => context.queryClient.ensureQueryData(publishedArticlesQuery()),
+  loader: async ({ context, params }) => { const articles = await context.queryClient.ensureQueryData(publishedArticlesQuery()); if (!findTopic(params.slug, articles)) throw notFound(); return articles; },
   component: TopicPage,
   errorComponent: () => <Empty title="Could not load this topic">Try refreshing the page.</Empty>,
   notFoundComponent: () => <div className="mx-auto max-w-3xl px-6 py-12"><Empty title="Topic not found"><Link to="/topics" className="text-link underline visited:text-link-visited">Explore all themes</Link></Empty></div>,
@@ -28,8 +27,8 @@ function TopicPage() {
   const filters = Route.useSearch();
   const hydrated = useHydrated();
   const navigate = Route.useNavigate();
-  const topic = findTopic(slug);
   const { data: articles } = useSuspenseQuery(publishedArticlesQuery());
+  const topic = findTopic(slug, articles);
   if (!topic) return null;
   const lists = topicLists(topic, articles);
   const options = topicFilterOptions(lists);

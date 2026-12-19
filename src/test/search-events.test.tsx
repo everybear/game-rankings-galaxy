@@ -9,6 +9,7 @@ const state = vi.hoisted(() => ({
   navigate: vi.fn(),
 }));
 vi.mock("@tanstack/react-router", () => ({
+  useHydrated: () => true,
   createFileRoute: (path: string) => (config: { component: ComponentType }) => {
     state.components[path] = config.component;
     return { useSearch: () => state.search, useNavigate: () => state.navigate };
@@ -20,7 +21,7 @@ vi.mock("@tanstack/react-query", async (original) => ({
   useQueryClient: () => ({ ensureQueryData: state.ensureQueryData }),
   useSuspenseQuery: (options: { queryKey: string[] }) => ({
     data: options.queryKey[0] === "articles"
-      ? [{ id: "1", title: "Cozy games", category: "Indie", entries: [{ title: "Stardew Valley" }] }]
+      ? [{ id: "1", title: "Cozy games", category: "Indie", published: true, entries: [{ title: "Stardew Valley" }] }]
       : options.queryKey[1] === "genres" ? [] : { games: [], total: 0 },
   }),
 }));
@@ -48,6 +49,18 @@ function open(path: string) {
 }
 
 describe("Search analytics", () => {
+  it("counts no results when a matching game is excluded by the selected genre", () => {
+    state.search = { q: "Stardew", genre: "Horror" };
+    fireEvent.keyDown(open("/editorial"), { key: "Enter" });
+    expect(track).toHaveBeenLastCalledWith("project.search_no_results", { search_area: "lists", query_length: 7, has_genre_filter: true, result_count: 0 });
+    expect(screen.getByRole("status").textContent).toContain("0 lists in Horror");
+  });
+  it("does not count no-results when search and genre both match", () => {
+    state.search = { q: "Stardew", genre: "indie" };
+    fireEvent.keyDown(open("/editorial"), { key: "Enter" });
+    expect(track.mock.calls).toEqual([["project.search_submitted", { search_area: "lists", query_length: 7, has_genre_filter: true }]]);
+    expect(screen.getByRole("status").textContent).toContain("1 list in Indie");
+  });
   it("counts an Enter submission with matches, without recording the search text", () => {
     state.search.q = "Stardew";
     const input = open("/editorial");

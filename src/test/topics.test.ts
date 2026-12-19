@@ -1,12 +1,40 @@
 import { describe, expect, it } from "vitest";
 import type { Article } from "@/lib/articles";
-import { findTopic, topicLists, matchesTopicFilters, listPlayers, topicFilterOptions } from "@/lib/topics";
+import { findTopic, topicLists, matchesTopicFilters, listPlayers, topicFilterOptions, genreTopics, matchesList } from "@/lib/topics";
 
 const list = (title: string, category = "Other", published = true): Article => ({
   id: title, slug: title, title, category, published, dek: "", image_url: "", byline: "", published_at: null, updated_at: "",
   entries: [{ title: "Cozy Puzzle Co-op", blurb: "relaxing", platforms: "PC" }],
 });
 describe("theme discovery", () => {
+  it("provides a genre hub for every published category, including new categories", () => {
+    const articles = [list("RPG pick", "RPG"), list("Another", " rpg "), list("New category", "Space / Flight"), list("Draft", "Secret", false)];
+    const genres = genreTopics(articles);
+    expect(genres.map((topic) => topic.category)).toEqual(["rpg", "space / flight"]);
+    for (const topic of genres) {
+      expect(findTopic(topic.slug, articles)).toEqual(topic);
+      expect(topicLists(topic, articles).length).toBeGreaterThan(0);
+    }
+    expect(topicLists(genres[0]!, articles)).toHaveLength(2);
+    expect(findTopic("genre-secret", articles)).toBeUndefined();
+  });
+  it("groups broader themes by genre and explicit titles, allowing overlap", () => {
+    const articles = [list("Character stories", "Action RPG"), list("Quiet city", "Simulation"), list("Best Survival Games", "Other"), list("Runs", "Roguelike")];
+    expect(topicLists(findTopic("rpg-story-games")!, articles)).toHaveLength(1);
+    expect(topicLists(findTopic("strategy-building-games")!, articles)).toHaveLength(1);
+    expect(topicLists(findTopic("horror-survival-games")!, articles)).toHaveLength(1);
+    expect(topicLists(findTopic("action-roguelike-games")!, articles)).toHaveLength(2);
+  });
+  it("combines genre and search consistently across titles, genres and game names", () => {
+    const article = list("Best Adventures", " RPG ");
+    expect(matchesList(article, " cozy ", "rpg")).toBe(true);
+    expect(matchesList(article, "adventure", "RPG")).toBe(true);
+    expect(matchesList(article, "rpg", "rpg")).toBe(true);
+    expect(matchesList(article, "cozy", "Horror")).toBe(false);
+    expect(matchesList(article, "missing", "rpg")).toBe(false);
+    expect(matchesList(article, "", "")).toBe(true);
+    expect(matchesList({ ...article, published: false })).toBe(false);
+  });
   it("groups cozy categories and peaceful themes without incidental game-name matches", () => {
     expect(topicLists(findTopic("cozy-games")!, [list("Games Like Stardew Valley", "Cozy"), list("Best Relaxing City Building Games"), list("Best Shooters")]).map(a => a.title)).toEqual(["Best Relaxing City Building Games", "Games Like Stardew Valley"]);
   });

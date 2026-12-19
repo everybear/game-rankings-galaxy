@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { getRouterInstance } from "@tanstack/react-start";
 import { canonicalArticleSlug } from "@/lib/article-urls";
-import { topics } from "@/lib/topics";
+import { topics, genreTopics } from "@/lib/topics";
 import {
   isSitemapRouteIncluded,
   sitemapPathForLocation,
@@ -35,7 +35,7 @@ export const Route = createFileRoute("/sitemap.xml")({
           }
         }
 
-        if (isSitemapRouteIncluded(router.routesById[ARTICLES_ROUTE_ID])) {
+        if (([ARTICLES_ROUTE_ID, "/games/$slug", "/topics/$slug"] as const).some((id) => isSitemapRouteIncluded(router.routesById[id]))) {
           const { createClient } = await import("@supabase/supabase-js");
           const key = process.env["SUPABASE_PUBLISHABLE_KEY"]!;
           const supabase = createClient(process.env["SUPABASE_URL"]!, key, {
@@ -54,6 +54,21 @@ export const Route = createFileRoute("/sitemap.xml")({
           });
 
           const pageSize = 1000;
+          if (isSitemapRouteIncluded(router.routesById["/topics/$slug"])) {
+            const categories: { category: string; published: boolean }[] = [];
+            for (let offset = 0; ; ) {
+              const { data, error } = await supabase.from("articles").select("category,published").eq("published", true).order("id").range(offset, offset + pageSize - 1);
+              if (error) throw error;
+              if (!data?.length) break;
+              categories.push(...data);
+              offset += data.length;
+            }
+            for (const topic of genreTopics(categories)) {
+              const location = router.buildLocation({ to: "/topics/$slug", params: { slug: topic.slug }, search: () => ({}), hash: "" });
+              const path = sitemapPathForLocation(router, location, "/topics/$slug");
+              if (path) entries.push({ path });
+            }
+          }
           const addPages = async (table: "articles" | "games", flag: "published" | "active", to: "/articles/$slug" | "/games/$slug") => {
             if (!isSitemapRouteIncluded(router.routesById[to])) return;
             for (let offset = 0; ; ) {

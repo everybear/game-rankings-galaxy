@@ -4,15 +4,39 @@ export const topics = [
   { slug: "cozy-games", title: "Cozy games", kicker: "Take it slow", description: "Find a quieter kind of play: cozy favourites, peaceful exploration and relaxing builders. Start with a broad list, then find your own corner of calm.", category: "cozy", pattern: /\b(cozy|cosy|relaxing|peaceful)\b/i },
   { slug: "puzzle-games", title: "Puzzle games", kicker: "Follow your curiosity", description: "From compact brain teasers to escape rooms and puzzle adventures, these lists help you find your next satisfying solution. Prefer company? Explore puzzles built for two.", category: "puzzle", pattern: /\b(puzzles?|escape rooms?|brain teasers?|logic)\b/i },
   { slug: "co-op-games", title: "Co-op games", kicker: "Better together", description: "Find games to tackle together, from two-player puzzles to shared adventures. Browse the lists, then check each game's player and platform details before planning your next session.", category: "co-op", pattern: /\b(co[\s-]?op|cooperative)\b/i },
+  { slug: "rpg-story-games", title: "RPGs & story", kicker: "Stay for the story", description: "Discover role-playing adventures and story-led games. Find your next character, world or difficult decision.", category: "rpg", categories: ["action rpg", "story", "adventure"], pattern: /\b(rpg|role[ -]playing|story|narrative)\b/i },
+  { slug: "horror-survival-games", title: "Horror & survival", kicker: "Keep the lights on", description: "Explore frightening games and survival challenges. Pick your next tense night, from eerie mysteries to hostile worlds.", category: "horror", categories: ["survival"], pattern: /\b(horror|survival|scary|zombie)\b/i },
+  { slug: "strategy-building-games", title: "Strategy & builders", kicker: "Make a plan", description: "Find strategy games, management sims and city builders. Plan your next campaign or build something worth defending.", category: "strategy", categories: ["simulation"], pattern: /\b(strategy|management|city[ -]build|building|builder|tycoon)\b/i },
+  { slug: "action-roguelike-games", title: "Action & roguelikes", kicker: "One more run", description: "Browse action games and roguelike recommendations. Find fast fights, fresh runs and challenges worth another attempt.", category: "action", categories: ["action rpg", "roguelike", "soulslike", "shooter", "fighting"], pattern: /\b(action|roguelike|roguelite|soulslike|shooter|fighting)\b/i },
 ] as const;
 
-export type Topic = (typeof topics)[number];
-export const findTopic = (slug: string) => topics.find((topic) => topic.slug === slug);
+export type Topic = { slug: string; title: string; kicker: string; description: string; category: string; categories?: readonly string[]; pattern?: RegExp };
+const normalizeCategory = (category: string) => category.trim().toLowerCase();
+
+/** Derived from published lists, so every category gets a hub without a maintained whitelist. */
+export function genreTopics(articles: readonly Pick<Article, "category" | "published">[]): Topic[] {
+  const categories = new Map<string, string>();
+  for (const article of articles) {
+    const key = normalizeCategory(article.category);
+    if (article.published && key) categories.set(key, categories.get(key) ?? article.category.trim());
+  }
+  return [...categories].sort(([a], [b]) => a.localeCompare(b)).map(([key, title]) => ({
+    slug: `genre-${encodeURIComponent(key)}`, title, kicker: "Browse by genre & category", category: key,
+    description: `Discover ${title} game lists and recommendations from gameode. Narrow your choices by platform or player count and find your next game.`,
+  }));
+}
+export const findTopic = (slug: string, articles: readonly Pick<Article, "category" | "published">[] = []): Topic | undefined => topics.find((topic) => topic.slug === slug) ?? genreTopics(articles).find((topic) => topic.slug === slug);
+
+/** Shared by the visible results and submitted-search measurement. */
+export function matchesList(article: Article, query = "", genre = ""): boolean {
+  return article.published && (!genre || normalizeCategory(article.category) === normalizeCategory(genre))
+    && `${article.title} ${article.category} ${article.entries.map((entry) => entry.title).join(" ")}`.toLowerCase().includes(query.trim().toLowerCase());
+}
 
 /** Use editorial themes, not incidental game names or blurbs; a list may belong to multiple hubs. */
 export function topicLists(topic: Topic, articles: readonly Article[]): Article[] {
   return articles.filter((article) => article.published && (
-    article.category.trim().toLowerCase() === topic.category || topic.pattern.test(article.title)
+    normalizeCategory(article.category) === topic.category || topic.categories?.includes(normalizeCategory(article.category)) || topic.pattern?.test(article.title)
   )).sort((a, b) => a.title.localeCompare(b.title) || a.slug.localeCompare(b.slug));
 }
 

@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useHydrated } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { z } from "zod";
 import { publishedArticlesQuery } from "@/lib/articles";
@@ -6,10 +6,11 @@ import { meta } from "@/lib/community";
 import { PageHeading, Empty, inputClass } from "@/components/Community";
 import { ArticleCard } from "@/components/ArticleCard";
 import { TopicLinks } from "@/components/TopicLinks";
+import { genreTopics, matchesList } from "@/lib/topics";
 
 export const Route = createFileRoute("/editorial")({
   staticData: { sitemap: true },
-  validateSearch: z.object({ q: z.string().optional(), page: z.number().optional().catch(undefined) }),
+  validateSearch: z.object({ q: z.string().optional(), genre: z.string().optional(), page: z.number().optional().catch(undefined) }),
   head: () => meta("Best-of game lists", "Best-of game lists and rankings by the gameode team. Rate every pick as you read."),
   loader: ({ context }) => context.queryClient.ensureQueryData(publishedArticlesQuery()),
   component: Editorial,
@@ -22,12 +23,12 @@ const pageLink = "rounded-sm border border-border px-4 py-3 text-sm font-bold";
 
 function Editorial() {
   const { data: articles } = useSuspenseQuery(publishedArticlesQuery());
-  const { q = "", page = 1 } = Route.useSearch();
+  const { q = "", genre = "", page = 1 } = Route.useSearch();
   const navigate = Route.useNavigate();
+  const hydrated = useHydrated();
   const term = q.trim().toLowerCase();
-  const matches = term
-    ? articles.filter((a) => `${a.title} ${a.category} ${a.entries.map((e) => e.title).join(" ")}`.toLowerCase().includes(term))
-    : articles;
+  const matches = articles.filter((article) => matchesList(article, term, genre));
+  const genres = genreTopics(articles);
   const pages = Math.max(1, Math.ceil(matches.length / LISTS_PER_PAGE));
   const current = Math.min(pages, Math.max(1, Math.floor(page)));
   const shown = matches.slice((current - 1) * LISTS_PER_PAGE, current * LISTS_PER_PAGE);
@@ -42,6 +43,7 @@ function Editorial() {
         Search lists
         <input
           type="search"
+          disabled={!hydrated}
           className={inputClass}
           value={q}
           placeholder="Try cozy, co-op, or a game you love…"
@@ -50,23 +52,27 @@ function Editorial() {
             if (e.key !== "Enter" || e.repeat || e.nativeEvent.isComposing) return;
             const submittedTerm = e.currentTarget.value.trim().toLowerCase();
             if (!submittedTerm) return;
-            const properties = { search_area: "lists", query_length: submittedTerm.length, has_genre_filter: false };
+            const properties = { search_area: "lists", query_length: submittedTerm.length, has_genre_filter: !!genre };
             window.__lovableEvents?.track?.("project.search_submitted", properties);
-            const resultCount = articles.filter((a) => `${a.title} ${a.category} ${a.entries.map((entry) => entry.title).join(" ")}`.toLowerCase().includes(submittedTerm)).length;
+            const resultCount = articles.filter((article) => matchesList(article, submittedTerm, genre)).length;
             if (resultCount === 0) {
               window.__lovableEvents?.track?.("project.search_no_results", { ...properties, result_count: 0 });
             }
           }}
-          onChange={(e) => navigate({ to: ".", search: e.target.value ? { q: e.target.value } : {}, replace: true })}
+          onChange={(e) => { const value = e.currentTarget.value; void navigate({ to: ".", search: (previous) => ({ ...previous, q: value || undefined, page: undefined }), replace: true, resetScroll: false }); }}
         />
       </label>
+      <nav aria-label="Filter lists by genre" className="mb-4 flex gap-2 overflow-x-auto pb-2 sm:flex-wrap">
+        <Link from={Route.fullPath} to="." search={(previous) => ({ ...previous, genre: undefined, page: undefined })} resetScroll={false} aria-current={!genre ? "page" : undefined} className={`${pageLink} shrink-0 whitespace-nowrap text-link aria-[current=page]:border-primary aria-[current=page]:bg-primary/10`}>All genres</Link>
+        {genres.map((item) => <Link key={item.slug} from={Route.fullPath} to="." search={(previous) => ({ ...previous, genre: item.category, page: undefined })} resetScroll={false} aria-current={genre.toLowerCase().trim() === item.category ? "page" : undefined} className={`${pageLink} shrink-0 whitespace-nowrap text-link visited:text-link-visited aria-[current=page]:border-primary aria-[current=page]:bg-primary/10`}>{item.title} <span className="text-muted-foreground">({articles.filter((article) => matchesList(article, "", item.category)).length})</span></Link>)}
+      </nav>
       <div className="mb-8 flex min-h-6 items-center justify-between gap-4">
         <p id="list-results" role="status" aria-live="polite" className="text-xs text-muted-foreground">
-          {matches.length} {matches.length === 1 ? "list" : "lists"}{term ? ` matching “${q.trim()}”` : ""}
+          {matches.length} {matches.length === 1 ? "list" : "lists"}{genre ? ` in ${genres.find((item) => item.category === genre.toLowerCase().trim())?.title ?? genre}` : ""}{term ? ` matching “${q.trim()}”` : ""}
         </p>
-        {q && (
-          <button type="button" onClick={() => navigate({ to: ".", search: {}, replace: true })} className="shrink-0 text-xs font-bold text-link underline underline-offset-4">
-            Clear search
+        {(q || genre) && (
+          <button type="button" disabled={!hydrated} onClick={() => navigate({ to: ".", search: {}, replace: true })} className="min-h-11 shrink-0 text-xs font-bold text-link underline underline-offset-4 disabled:opacity-50">
+            Clear filters
           </button>
         )}
       </div>
