@@ -1,7 +1,5 @@
 # gameode
 
-This project was built with [Lovable](https://lovable.dev).
-
 **Live app**: https://gameode.net
 
 Continue developing this project in the [Lovable editor](https://lovable.dev/projects/a57fbcaa-4a0d-5afc-a2cb-122502f662ff).
