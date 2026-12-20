@@ -1,7 +1,5 @@
 # gameode
 
-I have a team of 4 writers and editors and I want to create a website that covers gaming content, like best of games listicles
-
 This project was built with [Lovable](https://lovable.dev).
 
 **Live app**: https://game-rankings-galaxy.lovable.app
