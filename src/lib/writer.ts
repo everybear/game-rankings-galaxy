@@ -25,9 +25,9 @@ export const myAccessQuery = (userId: string) =>
     queryFn: async () => {
       const [{ data: roles }, { data: profile }] = await Promise.all([
         supabase.from("user_roles").select("role").eq("user_id", userId),
-        supabase.from("profiles").select("display_name").eq("id", userId).maybeSingle(),
+        supabase.from("profiles").select("display_name, dashboard_accent").eq("id", userId).maybeSingle(),
       ]);
-      return { ...permissionsFromRoles((roles ?? []).map((r) => r.role)), displayName: profile?.display_name ?? "" };
+      return { ...permissionsFromRoles((roles ?? []).map((r) => r.role)), displayName: profile?.display_name ?? "", dashboardAccent: profile?.dashboard_accent ?? "green" };
     },
   });
 

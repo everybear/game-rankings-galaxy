@@ -52,3 +52,5 @@ use the editor.
 - The list editor saves only if `articles.updated_at` still matches the loaded version; on a mismatch it merges games added meanwhile with `mergeAddedGames` and asks to save again. Why: approvals and teammates change `entries` while a writer has the list open.
 - /privacy describes everything the site records; update it in the same change as any new data collection, third-party script or embed. Why: Latvia/EU launch.
 - Broken game images are found by `runImageCheck` (src/lib/image-check.server.ts), run in batches by the hourly schedule on /api/public/image-check and by the writers' dashboard button; it resolves addresses with the same src/lib/stores.ts functions the pages use and records results in `image_checks`, which only it writes. Why: one request cannot test every image, and the check must test exactly what readers load.
+
+- Write-up formatting is a parsed tree from the existing string fields (src/lib/rich-text.ts), rendered by RichText, never raw HTML; game summaries use the same renderer and plainText for metadata. Why: keep the existing list and catalogue shapes without running typed markup.

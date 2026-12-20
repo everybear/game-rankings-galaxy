@@ -1,6 +1,9 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
+import { ChevronDown, Plus } from "lucide-react";
+import { FormatField } from "@/components/FormatField";
+import { countWords, inkColor } from "@/lib/rich-text";
 import { supabase } from "@/integrations/supabase/client";
 import { type RankedGame, mergeAddedGames, slugify, splitReviews, withReviews } from "@/lib/articles";
 import { canChangeList, myAccessQuery } from "@/lib/writer";
@@ -12,7 +15,7 @@ export const Route = createFileRoute("/_authenticated/write/$id")({
   component: Editor,
 });
 
-const field = "mt-1 w-full rounded-sm border border-input bg-background px-3 py-2 outline-hidden focus:border-primary";
+const field = "mt-1 w-full rounded-sm border border-input bg-background px-3 py-2 outline-hidden focus:border-dash";
 const empty: RankedGame = { title: "", platforms: "", blurb: "", store_url: "", review: "" };
 
 function Editor() {
@@ -121,6 +124,7 @@ function Editor() {
     setSaving(false);
     await qc.invalidateQueries({ queryKey: ["articles"] });
     await qc.invalidateQueries({ queryKey: ["team", "activity"] });
+    await qc.invalidateQueries({ queryKey: ["community"] });
     navigate({ to: "/dashboard" });
   }
 
@@ -129,19 +133,31 @@ function Editor() {
     await supabase.from("articles").delete().eq("id", id);
     await qc.invalidateQueries({ queryKey: ["articles"] });
     await qc.invalidateQueries({ queryKey: ["team", "activity"] });
+    await qc.invalidateQueries({ queryKey: ["community"] });
     navigate({ to: "/dashboard" });
   }
 
   if (me.data && !me.data.isWriter) return <p className="p-12 text-center">You're not on the gameode team yet.</p>;
   const canPublish = me.data?.canPublish ?? false;
   const locked = !isNew && !!existing.data && !!me.data && !canChangeList(me.data, existing.data.published);
+  const live = !isNew && !!existing.data?.published;
+  const accent = inkColor(me.data?.dashboardAccent);
+  const words = entries.reduce((n, g) => n + countWords(g.blurb) + countWords(g.review ?? ""), 0);
+  if (!isNew && existing.error) return <p role="alert" className="p-12">This list could not be loaded. Refresh to try again.</p>;
+  if (!isNew && !existing.isPending && !existing.data) return <p className="p-12">This list no longer exists.</p>;
   if (!isNew && existing.isLoading) return <p className="p-12 text-center text-muted-foreground">Loading…</p>;
 
   return (
-    <div className="mx-auto max-w-3xl px-6 py-12">
+    <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-10" style={{ "--dash-accent": accent.token } as CSSProperties}>
       <Link to="/dashboard" className="text-sm text-link underline visited:text-link-visited">Dashboard</Link>
-      <h1 className="mt-4 font-display text-4xl uppercase">{isNew ? "New list" : "Edit list"}</h1>
-      <div className="mt-8 space-y-4">
+      <header className="mt-4 rounded-sm border border-border border-t-2 border-t-dash bg-card/40 p-5 sm:p-6">
+        <p className="text-xs font-bold uppercase tracking-widest text-dash">{live ? "Live list / editing" : "Your next recommendation"}</p>
+        <h1 className="mt-3 break-words font-display text-3xl uppercase sm:text-4xl">{isNew ? "Make a great list." : "Make it even better."}</h1>
+        <p className="mt-2 text-sm text-muted-foreground">{entries.filter((g) => g.title.trim()).length} games · {words} words · {live ? "Changes go live when you save." : "Save a draft when you're ready."}</p>
+        <p className="mt-3 text-xs text-muted-foreground">Select words, then choose bold, italic, underline or a colour. The preview shows how readers will see your write-up.</p>
+      </header>
+      <fieldset disabled={locked || saving || !me.data} className="mt-6 space-y-4 rounded-sm border border-border bg-card/20 p-4 sm:p-6">
+        <legend className="px-2 text-sm font-bold">The list essentials</legend>
         <label className="block text-sm">Title<input className={field} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="The 10 Best Racing Games" /></label>
         {isNew && <p className="break-all text-xs text-muted-foreground">List URL: /articles/{slugify(title) || "your-list-title"}. If a list already exists, you’ll be asked before replacing it.</p>}
         <label className="block text-sm">Summary<textarea className={field} rows={2} value={dek} onChange={(e) => setDek(e.target.value)} /></label>
@@ -149,43 +165,68 @@ function Editor() {
           <label className="block text-sm">Category<input className={field} value={category} onChange={(e) => setCategory(e.target.value)} placeholder="RPG, Horror, Indie…" /></label>
           <label className="block text-sm">Gamer username<input className={field} value={byline} onChange={(e) => setByline(e.target.value)} placeholder="Your custom username" /></label>
         </div>
-        <label className="block text-sm">Cover image link<input className={field} value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} placeholder="https://…" /></label>
-        <p className="text-xs text-muted-foreground">Cover links are stored but not displayed. Paste each game’s official store page. Steam images are automatic; for Nintendo and other stores paste the official image link below. Store buttons name the platform; non-official links show an affiliate notice.</p>
-      </div>
+        <details className="border-t border-border pt-3">
+          <summary className="cursor-pointer text-xs text-muted-foreground">Cover image setting (not shown publicly)</summary>
+          <label className="mt-3 block text-sm">Cover image link<input className={field} value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} placeholder="https://…" /></label>
+          <p className="mt-2 text-xs text-muted-foreground">This link is kept but not displayed. Public list previews use the games' artwork.</p>
+        </details>
+      </fieldset>
 
-      <h2 className="mt-10 font-display text-2xl uppercase">Ranked games</h2>
+      <div className="mt-8 flex items-center justify-between gap-3">
+        <h2 className="font-display text-2xl uppercase">Your ranked games</h2>
+        <span className="text-xs text-muted-foreground">Editors' order</span>
+      </div>
+      <p className="mt-2 text-sm text-muted-foreground">Open a game to work on its write-up. Add its official store page; Steam artwork loads automatically.</p>
       <ol className="mt-4 space-y-4">
         {entries.map((g, i) => (
-          <li key={i} className="rounded-sm border border-border p-4">
-            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
-              <span className="font-display text-3xl text-primary">#{i + 1}</span>
-              <div className="flex gap-2 text-sm">
-                <button type="button" onClick={() => move(i, -1)} aria-label="Move up" className="rounded-sm border border-border px-2">↑</button>
-                <button type="button" onClick={() => move(i, 1)} aria-label="Move down" className="rounded-sm border border-border px-2">↓</button>
-                <button type="button" onClick={() => setEntries((es) => es.filter((_, j) => j !== i))} className="rounded-sm border border-border px-2">Remove</button>
-              </div>
-            </div>
-            <input className={field} placeholder="Game title" value={g.title} onChange={(e) => updateEntry(i, { title: e.target.value })} />
-            <input className={field} placeholder="Platforms" value={g.platforms} onChange={(e) => updateEntry(i, { platforms: e.target.value })} />
-            <textarea className={field} rows={3} placeholder="Why it's on the list" value={g.blurb} onChange={(e) => updateEntry(i, { blurb: e.target.value })} />
-            <textarea className={field} rows={8} aria-label={`Review for game ${i + 1}`} placeholder="Full review (about 500 words). Leave a blank line between paragraphs." value={g.review ?? ""} onChange={(e) => updateEntry(i, { review: e.target.value })} />
-            <input className={field} type="url" aria-label={`Official image link for game ${i + 1}`} placeholder="Official store image URL (not needed for Steam)" value={g.image_url ?? ""} onChange={(e) => updateEntry(i, { image_url: e.target.value })} />
-            <input className={field} type="url" aria-label={`Store link for game ${i + 1}`} placeholder="Steam page link, e.g. https://store.steampowered.com/app/1145360/" value={g.store_url ?? ""} onChange={(e) => updateEntry(i, { store_url: e.target.value })} />
+          <li key={i} data-testid="editor-game" className="rounded-sm border border-border bg-card/20">
+            <details open={i === 0} className="group">
+              <summary className="grid cursor-pointer list-none grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 p-4 sm:p-5">
+                <span className="font-display text-3xl text-dash">#{i + 1}</span>
+                <span className="min-w-0"><span className="block break-words font-bold">{g.title || "Untitled game"}</span><span className="mt-1 block text-xs text-muted-foreground">{countWords(g.blurb)} words in description{g.review ? " · Review added" : ""}</span></span>
+                <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-muted-foreground group-open:rotate-180" />
+              </summary>
+              <fieldset disabled={locked || saving || !me.data} className="border-t border-border p-4 sm:p-5">
+                <div className="flex flex-wrap items-center gap-2 text-xs">
+                  <button type="button" disabled={i === 0} onClick={() => move(i, -1)} aria-label="Move up" className="min-h-10 rounded-sm border border-border px-3 disabled:opacity-40">Move up</button>
+                  <button type="button" disabled={i === entries.length - 1} onClick={() => move(i, 1)} aria-label="Move down" className="min-h-10 rounded-sm border border-border px-3 disabled:opacity-40">Move down</button>
+                  <button type="button" onClick={() => { if (confirm(`Remove ${g.title || "this game"} from the list?`)) setEntries((es) => es.filter((_, j) => j !== i)); }} className="ml-auto min-h-10 px-3 text-destructive underline">Remove</button>
+                </div>
+                <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                  <label className="block text-sm">Game title<input className={field} value={g.title} onChange={(e) => updateEntry(i, { title: e.target.value })} /></label>
+                  <label className="block text-sm">Platforms<input className={field} placeholder="PC, PlayStation…" value={g.platforms} onChange={(e) => updateEntry(i, { platforms: e.target.value })} /></label>
+                </div>
+                <FormatField label={`Description for game ${i + 1}`} rows={3} placeholder="Why does this game belong here?" value={g.blurb} onChange={(value) => updateEntry(i, { blurb: value })} disabled={locked || saving} />
+                <details className="mt-4 rounded-sm border border-border p-3">
+                  <summary className="cursor-pointer text-sm font-semibold">Full review (optional){g.review ? " · Added" : ""}</summary>
+                  <p className="mt-2 text-xs text-muted-foreground">When a full review is added, it replaces the short description on the list. Readers see its opening, with the rest tucked behind “Read full review”.</p>
+                  <FormatField label={`Review for game ${i + 1}`} rows={8} placeholder="Go deeper, if the game needs it. Leave a blank line between paragraphs." value={g.review ?? ""} onChange={(value) => updateEntry(i, { review: value })} disabled={locked || saving} />
+                </details>
+                <label className="mt-4 block text-sm">Store link<input className={field} type="url" aria-label={`Store link for game ${i + 1}`} placeholder="https://store.steampowered.com/app/…" value={g.store_url ?? ""} onChange={(e) => updateEntry(i, { store_url: e.target.value })} /></label>
+                <details className="mt-3 text-sm">
+                  <summary className="cursor-pointer text-muted-foreground">Custom official artwork (optional)</summary>
+                  <label className="mt-2 block text-xs">Official image link<input className={field} type="url" aria-label={`Official image link for game ${i + 1}`} placeholder="https://…" value={g.image_url ?? ""} onChange={(e) => updateEntry(i, { image_url: e.target.value })} /></label>
+                  <p className="mt-2 text-xs text-muted-foreground">Use an image from the game's official store. Not needed for most Steam games.</p>
+                </details>
+              </fieldset>
+            </details>
           </li>
         ))}
       </ol>
-      <button type="button" onClick={() => setEntries((es) => [...es, { ...empty }])} className="mt-4 rounded-sm border border-border px-4 py-2 text-sm">+ Add game</button>
+      <button type="button" disabled={locked || saving || !me.data} onClick={() => setEntries((es) => [...es, { ...empty }])} className="mt-4 flex min-h-11 w-full items-center justify-center gap-2 rounded-sm border border-dashed border-dash/50 px-4 py-3 text-sm font-bold text-dash"><Plus aria-hidden="true" className="size-4" />Add game</button>
 
       {error && <p role="alert" className="mt-6 text-sm text-destructive">{error}</p>}
       {notice && <p role="alert" data-testid="save-conflict" className="mt-6 rounded-sm border border-secondary p-4 text-sm">{notice}</p>}
       {locked ? (
         <p role="status" className="mt-10 rounded-sm border border-border p-4 text-sm text-muted-foreground">This list is published, so only teammates with publishing permission can change it. Your edits here will not be saved.</p>
       ) : (
-        <div className="mt-10 flex flex-wrap items-center gap-3">
-          {canPublish && <button disabled={saving || !slugify(title) || !me.data} onClick={() => save(true)} className="rounded-sm bg-primary px-5 py-2 font-bold text-primary-foreground disabled:opacity-50">Publish</button>}
-          <button disabled={saving || !slugify(title) || !me.data} onClick={() => save(false)} className="rounded-sm border border-border px-5 py-2 disabled:opacity-50">Save as draft</button>
-          {!canPublish && me.data && <p className="text-sm text-muted-foreground">A teammate with publishing permission publishes drafts.</p>}
-          {!isNew && <button onClick={remove} className="ml-auto text-sm text-destructive underline">Delete</button>}
+        <div className="sticky bottom-3 z-10 mt-8 rounded-sm border border-border bg-background/95 p-3 shadow-lg backdrop-blur-sm sm:p-4">
+          <div className="flex flex-wrap items-center gap-3">
+            {canPublish && <button disabled={saving || !slugify(title) || !me.data} onClick={() => save(true)} className="min-h-11 rounded-sm bg-dash px-5 py-2 font-bold text-primary-foreground disabled:opacity-50">{saving ? "Saving…" : live ? "Save changes" : "Publish"}</button>}
+            <button disabled={saving || !slugify(title) || !me.data} onClick={() => { if (!live || confirm("Move this published list back to drafts? Readers will no longer see it.")) save(false); }} className="min-h-11 rounded-sm border border-border px-4 py-2 text-sm disabled:opacity-50">{live ? "Move to drafts" : "Save as draft"}</button>
+            {!isNew && <button disabled={saving} onClick={remove} className="ml-auto min-h-11 px-2 text-xs text-destructive underline">Delete list</button>}
+          </div>
+          <p className="mt-2 text-xs text-muted-foreground">{saving ? "Saving your work…" : !canPublish ? "A teammate with publishing access can publish your draft." : live ? "Save changes updates the live list. Move to drafts takes it offline." : "Save as draft keeps the list private. Publish makes it public."}</p>
         </div>
       )}
     </div>

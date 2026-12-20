@@ -77,7 +77,7 @@ function Privacy() {
       </Section>
 
       <Section id="team" heading="Team accounts">
-        <p>Only our writers and editors have accounts. For them we keep an email address, a password that is stored in scrambled form, a username, their permissions, and a record of the changes they make to lists and team access. Signing in saves a sign-in token in the browser until they sign out.</p>
+        <p>Only our writers and editors have accounts. For them we keep an email address, a password that is stored in scrambled form, a username, their permissions, their chosen dashboard colour, and a record of the changes they make to lists and team access. Signing in saves a sign-in token in the browser until they sign out.</p>
       </Section>
 
       <Section id="statistics" heading="Visitor statistics">

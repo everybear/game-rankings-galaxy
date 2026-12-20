@@ -1,107 +1,153 @@
-import { useState } from "react";
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { communityOpen } from "@/lib/launch";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useState, type CSSProperties } from "react";
+import { createFileRoute, Link, useHydrated, useNavigate } from "@tanstack/react-router";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { BookOpen, FilePenLine, Plus, Search, Settings2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { allArticlesQuery, formatDate } from "@/lib/articles";
+import { communityOpen } from "@/lib/launch";
+import { formatDate } from "@/lib/articles";
 import { canChangeList, myAccessQuery } from "@/lib/writer";
+import { dashboardFilters, dashboardListsQuery, dashboardStatsQuery } from "@/lib/dashboard";
+import { inkColor, inkColors, type InkColor } from "@/lib/rich-text";
 import { TeamAccess } from "@/components/TeamAccess";
 import { TeamActivity } from "@/components/TeamActivity";
 import { SuggestionQueue } from "@/components/SuggestionQueue";
 import { PrivacyRequests } from "@/components/PrivacyRequests";
 import { ImageHealth } from "@/components/ImageHealth";
 
-const LISTS_SHOWN = 12;
-
 export const Route = createFileRoute("/_authenticated/dashboard")({
   staticData: { sitemap: false },
-  head: () => ({ meta: [{ title: "Dashboard — gameode" }, { name: "robots", content: "noindex" }] }),
+  validateSearch: (s: Record<string, unknown>): { q?: string | undefined; tab?: string | undefined; sort?: string | undefined; page?: number | undefined } => ({
+    ...(typeof s["q"] === "string" && s["q"] ? { q: s["q"] } : {}),
+    ...(typeof s["tab"] === "string" ? { tab: s["tab"] } : {}),
+    ...(typeof s["sort"] === "string" ? { sort: s["sort"] } : {}),
+    ...(s["page"] !== undefined && Number.isFinite(Number(s["page"])) ? { page: Number(s["page"]) } : {}),
+  }),
+  head: () => ({ meta: [{ title: "Writer dashboard — gameode" }, { name: "description", content: "Your writing home: find a draft, shape your next game list and work with the gameode team." }, { name: "robots", content: "noindex" }] }),
   component: Dashboard,
 });
 
+const action = "inline-flex min-h-11 items-center justify-center gap-2 rounded-sm border border-border px-4 py-2 text-sm font-bold hover:border-dash";
+
 function Dashboard() {
   const { userId } = Route.useRouteContext();
+  const search = Route.useSearch();
+  const f = dashboardFilters(search);
+  const navigate = Route.useNavigate();
+  const globalNavigate = useNavigate();
+  const hydrated = useHydrated();
   const qc = useQueryClient();
-  const navigate = useNavigate();
   const me = useQuery(myAccessQuery(userId));
   const isWriter = me.data?.isWriter ?? false;
-  const articles = useQuery({ ...allArticlesQuery(), enabled: isWriter });
+  const stats = useQuery({ ...dashboardStatsQuery(userId), enabled: isWriter });
+  const lists = useQuery({ ...dashboardListsQuery(userId, f), enabled: isWriter });
+  const [text, setText] = useState(search.q ?? "");
+  useEffect(() => { setText(search.q ?? ""); }, [search.q]);
   const access = { isWriter, canPublish: me.data?.canPublish ?? false, canManageTeam: me.data?.canManageTeam ?? false };
-  const [filter, setFilter] = useState("");
-  const [showAll, setShowAll] = useState(false);
-  const term = filter.trim().toLowerCase();
-  const all = articles.data ?? [];
-  const matching = term ? all.filter((a) => a.title.toLowerCase().includes(term)) : all;
-  const shown = term || showAll ? matching : matching.slice(0, LISTS_SHOWN);
+  const accent = inkColor(me.data?.dashboardAccent);
+  const colour = useMutation({
+    mutationFn: async (value: InkColor) => {
+      const { data, error } = await supabase.from("profiles").update({ dashboard_accent: value }).eq("id", userId).select("dashboard_accent").single();
+      if (error || !data) throw new Error("Your colour could not be saved. Please try again.");
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["me", userId] }),
+  });
   async function signOut() {
-    await qc.cancelQueries();
-    qc.clear();
+    await qc.cancelQueries(); qc.clear();
     await supabase.auth.signOut();
-    navigate({ to: "/auth", replace: true });
+    globalNavigate({ to: "/auth", replace: true });
   }
+  const pages = lists.data?.pages ?? 1;
+  const tabs = [{ value: "all", title: "All lists" }, { value: "drafts", title: "Drafts" }, { value: "published", title: "Published" }, { value: "mine", title: "My lists" }] as const;
 
-  if (me.isLoading) return <p className="p-12 text-center text-muted-foreground">Loading…</p>;
+  if (me.isPending) return <p className="p-12 text-center text-muted-foreground">Opening your workspace…</p>;
+  if (me.error) return <p role="alert" className="p-12 text-center">Your team access could not be loaded. Please refresh.</p>;
 
   return (
-    <div className="mx-auto max-w-5xl px-6 py-12">
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4">
-        <h1 className="truncate font-display text-4xl uppercase">Writer dashboard</h1>
-        <button onClick={signOut} className="text-sm text-muted-foreground underline">Sign out</button>
-      </div>
-      <p className="mt-3 text-muted-foreground">Game lists by gamers. Share your picks under your custom username, not your real name.</p>
-      {communityOpen && <div className="mt-4 flex gap-5 text-sm"><Link to="/diary" className="text-link visited:text-link-visited">My game diary</Link>{isWriter && <Link to="/moderation" className="text-link visited:text-link-visited">Community moderation</Link>}</div>}
-
-      {!isWriter ? (
-        <p className="mt-8 rounded-sm border border-border p-6 text-muted-foreground">
-          You're signed in, but you don't have publishing access yet. Ask whoever manages the team to add your email in their dashboard.
-        </p>
-      ) : (
-        <>
-          <SuggestionQueue canReview={access.canPublish} />
-          {access.canManageTeam && <PrivacyRequests />}
-          <ImageHealth />
-          <div className="mt-12 flex items-center justify-between">
-            <h2 className="font-display text-2xl uppercase">Your lists</h2>
-            <Link to="/write/$id" params={{ id: "new" }} className="rounded-sm bg-primary px-4 py-2 font-bold text-primary-foreground">New list</Link>
+    <div data-testid="writer-workspace" className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10" style={{ "--dash-accent": accent.token } as CSSProperties}>
+      <header className="rounded-sm border border-border border-t-2 border-t-dash bg-card/60 p-5 sm:p-8">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4">
+          <div className="min-w-0">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-dash">gameode / writer workspace</p>
+            <h1 className="mt-3 break-words font-display text-3xl uppercase sm:text-5xl">Hey, {me.data?.displayName || "gamer"}.</h1>
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground">Good lists start with strong opinions. Pick up a draft, sharpen a recommendation, or make something new.</p>
           </div>
-          <label className="mt-4 block text-sm">
-            Find a list
-            <input type="search" value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Type part of a title…" className="mt-1 w-full rounded-sm border border-input bg-background px-3 py-2 outline-hidden focus:border-link" />
-          </label>
-          <p role="status" className="mt-2 text-xs text-muted-foreground">
-            {term ? `${matching.length} of ${all.length} lists match` : `Showing ${shown.length} of ${all.length} lists, most recently edited first`}
-          </p>
-          <ul className="mt-3 divide-y divide-border rounded-sm border border-border">
-            {shown.map((a) => (
-              <li key={a.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 p-4">
+          <button disabled={!hydrated} onClick={signOut} className="min-h-11 shrink-0 text-xs text-muted-foreground underline">Sign out</button>
+        </div>
+        {isWriter && <div className="mt-5 flex flex-wrap gap-3">
+          <Link to="/write/$id" params={{ id: "new" }} className={`${action} border-dash bg-dash text-primary-foreground`}><Plus aria-hidden="true" className="size-4" />New list</Link>
+          <Link to="/editorial" className={action}><BookOpen aria-hidden="true" className="size-4" />Read the site</Link>
+        </div>}
+        <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-border pt-4">
+          <span className="mr-1 text-xs text-muted-foreground">Make it yours</span>
+          <div role="group" aria-label="Dashboard accent colour" className="flex gap-2">
+            {inkColors.map((c) => <button key={c.value} type="button" aria-label={`${c.label} dashboard`} title={`${c.label} dashboard`} aria-pressed={accent.value === c.value}
+              disabled={!hydrated || !isWriter || colour.isPending} onClick={() => colour.mutate(c.value)}
+              className="flex size-11 items-center justify-center rounded-sm border border-border aria-pressed:border-dash aria-pressed:bg-muted disabled:opacity-50">
+              <span aria-hidden="true" className="size-5 rounded-full" style={{ backgroundColor: c.token }} />
+            </button>)}
+          </div>
+          {colour.isSuccess && <span role="status" className="text-xs text-muted-foreground">Your colour is saved.</span>}
+          {colour.error && <span role="alert" className="text-xs text-destructive">{colour.error.message}</span>}
+        </div>
+      </header>
+      {!isWriter ? <p className="mt-8 rounded-sm border border-border p-6 text-muted-foreground">You're signed in, but you don't have writing access yet. Ask whoever manages the team to add you.</p> : <>
+        <div aria-label="Your writing at a glance" className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {tabs.map((tab) => <Link key={tab.value} from={Route.fullPath} to="." search={{ tab: tab.value }} className="group rounded-sm border border-border bg-card/40 p-4 transition hover:border-dash">
+            <p className="font-display text-3xl text-dash">{stats.data?.[tab.value] ?? "—"}</p>
+            <p className="mt-1 text-xs font-bold uppercase tracking-widest text-foreground">{tab.title}</p>
+          </Link>)}
+        </div>
+        {stats.error && <p role="alert" className="mt-2 text-sm text-destructive">List counts could not be loaded. Refresh to try again.</p>}
+        <section aria-labelledby="lists-heading" className="mt-9">
+          <h2 id="lists-heading" className="font-display text-2xl uppercase">Your next edit</h2>
+          <p className="mt-1 text-sm text-muted-foreground">All team lists in one place. Your own work is one tap away.</p>
+          <nav aria-label="List views" className="mt-5 flex flex-wrap gap-2">
+            {tabs.map((tab) => <Link key={tab.value} from={Route.fullPath} to="." search={(prev) => ({ ...prev, tab: tab.value, page: undefined })} aria-current={f.tab === tab.value ? "page" : undefined}
+              className={`${action} ${f.tab === tab.value ? "border-dash bg-dash/10 text-dash" : "text-muted-foreground"}`}>{tab.title}</Link>)}
+          </nav>
+          <div className="mt-4 grid gap-3 sm:grid-cols-[minmax(0,1fr)_220px]">
+            <form onSubmit={(e) => { e.preventDefault(); navigate({ to: ".", search: (prev) => ({ ...prev, q: text.trim() || undefined, page: undefined }) }); }} className="flex min-w-0 gap-2">
+              <label className="min-w-0 grow"><span className="sr-only">Find a list</span><input type="search" disabled={!hydrated} value={text} onChange={(e) => setText(e.target.value)} placeholder="Find a list by title…" className="h-11 w-full rounded-sm border border-input bg-background px-3 text-sm outline-hidden focus:border-dash" /></label>
+              <button disabled={!hydrated} className={`${action} px-3`} aria-label="Search lists"><Search aria-hidden="true" className="size-4" /></button>
+            </form>
+            <label className="flex items-center gap-2 text-xs text-muted-foreground">Sort by<select aria-label="Sort lists" disabled={!hydrated} value={f.sort} onChange={(e) => { const sort = e.target.value; navigate({ to: ".", search: (prev) => ({ ...prev, sort, page: undefined }) }); }} className="h-11 min-w-0 grow rounded-sm border border-input bg-background px-3 text-sm text-foreground"><option value="recent">Recently edited</option><option value="title">Title A–Z</option></select></label>
+          </div>
+          <div className="mt-3 flex items-center justify-between gap-3">
+            <p role="status" className="text-xs text-muted-foreground">{lists.isPending ? "Finding your lists…" : `${lists.data?.total ?? 0} lists · Page ${Math.min(f.page, pages)} of ${pages}`}</p>
+            {(f.q || f.tab !== "all" || f.sort !== "recent") && <Link from={Route.fullPath} to="." search={{}} className="min-h-11 content-center text-xs underline">Clear filters</Link>}
+          </div>
+          {lists.error ? <p role="alert" className="rounded-sm border border-border p-5 text-sm">Your lists could not be loaded. Refresh to try again.</p> : lists.isPending ? <div className="mt-3 rounded-sm border border-border p-6 text-muted-foreground">Opening your lists…</div> : lists.data?.rows.length ?
+            <ul className="mt-3 divide-y divide-border rounded-sm border border-border bg-card/30">
+              {lists.data.rows.map((a) => <li key={a.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 p-4 sm:p-5">
                 <div className="min-w-0">
-                  <p className="truncate font-bold">{a.title}</p>
-                  <p className="text-xs text-muted-foreground">
-                    <span className={a.published ? "text-primary" : "text-secondary"}>{a.published ? "Published" : "Draft"}</span>
-                    {" · "}{a.byline}{a.published_at ? ` · ${formatDate(a.published_at)}` : ""}
-                  </p>
+                  <div className="mb-2 flex flex-wrap items-center gap-2 text-xs"><span className={`rounded-sm border px-2 py-1 font-bold ${a.published ? "border-primary/30 text-primary" : "border-secondary/40 text-secondary"}`}>{a.published ? "Published" : "Draft"}</span><span className="text-muted-foreground">{a.category}</span></div>
+                  <Link to="/write/$id" params={{ id: a.id }} className="break-words text-base font-bold text-foreground visited:text-foreground sm:text-lg">{a.title}</Link>
+                  <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{a.byline || "gameode team"} · Edited {formatDate(a.updated_at)}</p>
+                  {a.published && <Link to="/articles/$slug" params={{ slug: a.slug }} className="mt-2 inline-block min-h-6 text-xs underline">Open published list</Link>}
                 </div>
-                <Link to="/write/$id" params={{ id: a.id }} className="text-sm underline">{canChangeList(access, a.published) ? "Edit" : "View"}</Link>
-              </li>
-            ))}
-            {articles.data?.length === 0 && <li className="p-4 text-muted-foreground">No lists yet.</li>}
-            {articles.data && articles.data.length > 0 && shown.length === 0 && <li className="p-4 text-muted-foreground">No list titles match.</li>}
-          </ul>
-          {!term && matching.length > LISTS_SHOWN && (
-            <button type="button" onClick={() => setShowAll((v) => !v)} className="mt-3 text-sm text-link underline">
-              {showAll ? "Show fewer lists" : `Show all ${matching.length} lists`}
-            </button>
-          )}
-
-          {!access.canPublish && <p className="mt-3 text-sm text-muted-foreground">You can write and edit drafts. Publishing, and changes to published lists, are done by teammates with publishing permission.</p>}
-          {access.canManageTeam && (
-            <>
-              <TeamAccess userId={userId} />
-              <TeamActivity />
-            </>
-          )}
-        </>
-      )}
+                <Link to="/write/$id" params={{ id: a.id }} className={`${action} border-dash/40 text-dash`}><FilePenLine aria-hidden="true" className="size-4" />{canChangeList(access, a.published) ? "Edit" : "View"}</Link>
+              </li>)}
+            </ul> : <div className="mt-3 rounded-sm border border-dashed border-border p-8 text-center"><h3 className="font-display text-xl uppercase">{f.q ? "No lists match" : f.tab === "drafts" ? "A clean slate" : "Nothing here yet"}</h3><p className="mt-2 text-sm text-muted-foreground">{f.q ? "Try another title or clear the filters." : "Start a new list and give your next recommendation a home."}</p><Link to="/write/$id" params={{ id: "new" }} className={`${action} mt-4`}>New list</Link>{f.page > pages && <Link from={Route.fullPath} to="." search={(prev) => ({ ...prev, page: pages })} className={`${action} ml-2 mt-4`}>Last page</Link>}</div>}
+          {pages > 1 && <nav aria-label="Writer list pages" className="mt-4 flex items-center justify-between gap-3">
+            {f.page > 1 ? <Link from={Route.fullPath} to="." search={(prev) => ({ ...prev, page: Math.max(1, f.page - 1) })} className={action}>Previous</Link> : <span />}
+            <span className="text-xs text-muted-foreground">Page {Math.min(f.page, pages)} of {pages}</span>
+            {f.page < pages ? <Link from={Route.fullPath} to="." search={(prev) => ({ ...prev, page: f.page + 1 })} className={action}>Next</Link> : <span />}
+          </nav>}
+          {!access.canPublish && <p className="mt-4 text-sm text-muted-foreground">You can edit drafts. Published lists need a teammate with publishing access.</p>}
+        </section>
+        <section aria-labelledby="reader-picks-heading" className="mt-10 border-t border-border pt-6">
+          <h2 id="reader-picks-heading" className="font-display text-2xl uppercase">Fresh picks from readers</h2>
+          <p className="mt-1 text-sm text-muted-foreground">Someone thinks a game deserves a spot. Give their suggestion a look.</p>
+          <SuggestionQueue canReview={access.canPublish} />
+        </section>
+        <details className="mt-8 rounded-sm border border-border bg-card/30 p-5">
+          <summary className="flex cursor-pointer items-center gap-3 text-sm font-bold"><Settings2 aria-hidden="true" className="size-4 text-dash" />Site health & team tools</summary>
+          <p className="mt-3 text-sm text-muted-foreground">Image checks{access.canManageTeam ? ", privacy requests, team access and recent activity" : " for the whole site"}. Kept out of your way while you write.</p>
+          <ImageHealth />
+          {access.canManageTeam && <><PrivacyRequests /><TeamAccess userId={userId} /><TeamActivity /></>}
+        </details>
+        {communityOpen && <div className="mt-6 flex gap-5 text-sm"><Link to="/diary">My game diary</Link><Link to="/moderation">Community moderation</Link></div>}
+      </>}
     </div>
   );
 }
