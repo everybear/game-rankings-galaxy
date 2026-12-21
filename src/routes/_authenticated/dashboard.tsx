@@ -1,13 +1,13 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { createFileRoute, Link, useHydrated, useNavigate } from "@tanstack/react-router";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { BookOpen, FilePenLine, Plus, Search, Settings2 } from "lucide-react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { BookOpen, FilePenLine, Plus, Search, Settings2, UserCog } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { communityOpen } from "@/lib/launch";
 import { formatDate } from "@/lib/articles";
 import { canChangeList, myAccessQuery } from "@/lib/writer";
 import { dashboardFilters, dashboardListsQuery, dashboardStatsQuery } from "@/lib/dashboard";
-import { inkColor, inkColors, type InkColor } from "@/lib/rich-text";
+import { inkColor } from "@/lib/rich-text";
 import { TeamAccess } from "@/components/TeamAccess";
 import { TeamActivity } from "@/components/TeamActivity";
 import { SuggestionQueue } from "@/components/SuggestionQueue";
@@ -45,13 +45,6 @@ function Dashboard() {
   useEffect(() => { setText(search.q ?? ""); }, [search.q]);
   const access = { isWriter, canPublish: me.data?.canPublish ?? false, canManageTeam: me.data?.canManageTeam ?? false };
   const accent = inkColor(me.data?.dashboardAccent);
-  const color = useMutation({
-    mutationFn: async (value: InkColor) => {
-      const { data, error } = await supabase.from("profiles").update({ dashboard_accent: value }).eq("id", userId).select("dashboard_accent").single();
-      if (error || !data) throw new Error("Your color could not be saved. Please try again.");
-    },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["me", userId] }),
-  });
   async function signOut() {
     await qc.cancelQueries(); qc.clear();
     await supabase.auth.signOut();
@@ -77,19 +70,8 @@ function Dashboard() {
         {isWriter && <div className="mt-5 flex flex-wrap gap-3">
           <Link to="/write/$id" params={{ id: "new" }} className={`${action} border-dash bg-dash text-primary-foreground`}><Plus aria-hidden="true" className="size-4" />New list</Link>
           <Link to="/editorial" className={action}><BookOpen aria-hidden="true" className="size-4" />Read the site</Link>
+          <Link to="/profile" className={action}><UserCog aria-hidden="true" className="size-4" />Profile settings</Link>
         </div>}
-        <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-border pt-4">
-          <span className="mr-1 text-xs text-muted-foreground">Make it yours</span>
-          <div role="group" aria-label="Dashboard accent color" className="flex flex-wrap gap-2">
-            {inkColors.map((c) => <button key={c.value} type="button" aria-label={`${c.label} dashboard`} title={`${c.label} dashboard`} aria-pressed={accent.value === c.value}
-              disabled={!hydrated || !isWriter || color.isPending} onClick={() => color.mutate(c.value)}
-              className="flex size-11 items-center justify-center rounded-sm border border-border aria-pressed:border-dash aria-pressed:bg-muted disabled:opacity-50">
-              <span aria-hidden="true" className="size-5 rounded-full" style={{ backgroundColor: c.token }} />
-            </button>)}
-          </div>
-          {color.isSuccess && <span role="status" className="text-xs text-muted-foreground">Your color is saved.</span>}
-          {color.error && <span role="alert" className="text-xs text-destructive">{color.error.message}</span>}
-        </div>
       </header>
       {!isWriter ? <p className="mt-8 rounded-sm border border-border p-6 text-muted-foreground">You're signed in, but you don't have writing access yet. Ask whoever manages the team to add you.</p> : <>
         <nav aria-label="Workspace tabs" className="mt-7 flex flex-wrap gap-2">
