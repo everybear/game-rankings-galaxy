@@ -79,10 +79,10 @@ export function SeasonalSnow() {
             left: `${f.left}%`,
             width: `${f.size}px`,
             height: `${f.size}px`,
-            opacity: f.opacity,
+            "--snow-opacity": f.opacity,
             animationDuration: `${f.duration}s`,
             animationDelay: `${f.delay}s`,
-          }}
+          } as CSSProperties}
         >
           <span
             className="snow-flake-sway"
@@ -104,49 +104,59 @@ export function SeasonalSnow() {
   );
 }
 
-// Uneven heaps of settled snow: lumpy, deeper in the corners, lit from above.
-function drift(lift: number, phase: number) {
-  const points: [number, number][] = [];
-  for (let x = -40; x <= 1240; x += 32) {
-    const corner = ((x - 600) / 600) ** 2;
-    const height =
-      lift +
-      30 * corner +
-      13 * Math.sin(x * 0.013 + phase) +
-      8 * Math.sin(x * 0.041 + phase * 2.3) +
-      4 * Math.sin(x * 0.107 + phase * 4.1);
-    points.push([x, 100 - height]);
-  }
-  let d = `M-40 100L-40 ${(points[0]?.[1] ?? 60).toFixed(1)}`;
-  for (let i = 1; i < points.length; i++) {
-    const prev = points[i - 1];
-    const next = points[i];
-    if (!prev || !next) continue;
-    d += `Q${prev[0]} ${prev[1].toFixed(1)} ${(prev[0] + next[0]) / 2} ${((prev[1] + next[1]) / 2).toFixed(1)}`;
-  }
-  return `${d}L1240 100Z`;
+// Settled snow built from many overlapping round puffs, blurred together and
+// dusted with fine grain so it reads as soft powder rather than a smooth shape.
+type Puff = { x: number; y: number; r: number };
+
+function puffs(count: number, phase: number, lift: number): Puff[] {
+  return Array.from({ length: count }, (_, i) => {
+    const x = (i / (count - 1)) * 104 - 2;
+    const corner = ((x - 50) / 50) ** 2;
+    const wave = Math.sin(i * 0.9 + phase) + 0.6 * Math.sin(i * 2.3 + phase * 1.7);
+    return {
+      x,
+      y: 78 - lift - 12 * corner - 7 * wave,
+      r: 15 + ((i * 7 + Math.round(phase * 10)) % 5) * 2.5,
+    };
+  });
 }
 
-const BACK_DRIFT = drift(46, 2.1);
-const FRONT_DRIFT = drift(34, 0.4);
+const BACK_PUFFS = puffs(46, 2.1, 12);
+const FRONT_PUFFS = puffs(58, 0.4, 0);
 
 function SnowPile() {
   return (
-    <svg
-      data-testid="snow-pile"
-      viewBox="0 0 1200 100"
-      preserveAspectRatio="none"
-      className="snow-pile absolute inset-x-0 bottom-0 h-9 w-full sm:h-14"
-    >
+    <svg data-testid="snow-pile" className="absolute inset-x-0 bottom-0 h-10 w-full overflow-visible sm:h-14">
       <defs>
-        <linearGradient id="snow-pile-front" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="oklch(0.99 0.004 250)" />
-          <stop offset="0.45" stopColor="oklch(0.94 0.012 250)" />
-          <stop offset="1" stopColor="oklch(0.84 0.03 255)" />
-        </linearGradient>
+        <filter id="snow-powder" x="-5%" y="-80%" width="110%" height="260%">
+          <feGaussianBlur in="SourceGraphic" stdDeviation="2.4" result="soft" />
+          <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="7" result="noise" />
+          <feColorMatrix
+            in="noise"
+            type="matrix"
+            values="0 0 0 0 0.62  0 0 0 0 0.64  0 0 0 0 0.7  0 0 0 1.3 -0.5"
+            result="grain"
+          />
+          <feComposite in="grain" in2="soft" operator="in" result="dust" />
+          <feMerge>
+            <feMergeNode in="soft" />
+            <feMergeNode in="dust" />
+          </feMerge>
+        </filter>
       </defs>
-      <path d={BACK_DRIFT} fill="oklch(0.8 0.035 255)" />
-      <path d={FRONT_DRIFT} fill="url(#snow-pile-front)" />
+      <g filter="url(#snow-powder)">
+        <g fill="oklch(0.87 0.008 250)">
+          {BACK_PUFFS.map((p, i) => (
+            <circle key={i} cx={`${p.x}%`} cy={`${p.y}%`} r={p.r} />
+          ))}
+        </g>
+        <g fill="oklch(0.975 0.004 90)">
+          {FRONT_PUFFS.map((p, i) => (
+            <circle key={i} cx={`${p.x}%`} cy={`${p.y}%`} r={p.r} />
+          ))}
+          <rect x="-2%" y="70%" width="104%" height="80%" />
+        </g>
+      </g>
     </svg>
   );
 }

@@ -175,12 +175,18 @@
   }
 }
 
+/* Flakes land on the snow pile and melt into it instead of passing behind. */
 @keyframes snow-fall {
   from {
     transform: translate3d(0, -56px, 0);
+    opacity: var(--snow-opacity, 0.4);
+  }
+  88% {
+    opacity: var(--snow-opacity, 0.4);
   }
   to {
-    transform: translate3d(0, calc(100vh + 56px), 0);
+    transform: translate3d(0, calc(100vh - 4.5rem), 0);
+    opacity: 0;
   }
 }
 
@@ -206,11 +212,6 @@
   color: oklch(0.95 0.03 80);
   will-change: transform;
   animation: snow-fall 24s linear infinite;
-}
-
-@utility snow-pile {
-  /* Slight blur softens the top edge so it reads as powder, not a shape. */
-  filter: blur(0.7px);
 }
 
 @utility snow-flake-sway {
