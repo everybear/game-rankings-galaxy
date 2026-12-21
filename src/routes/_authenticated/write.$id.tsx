@@ -187,7 +187,7 @@ function Editor() {
           {duplicate && (
             <div role="alert" className="rounded-sm border border-destructive bg-destructive/10 p-3 text-sm">
               <p className="break-words font-bold text-destructive">A list named “{duplicate.title}” already exists{duplicate.published ? "" : " as a draft"}.</p>
-              <p className="mt-1 break-all text-xs text-muted-foreground">
+              <p className="mt-1 break-words text-xs text-muted-foreground">
                 It lives at /articles/{canonicalArticleSlug(duplicate.slug)}. Saving with this title will ask you to confirm first — pick a different title to keep both lists as they are.
               </p>
               <div className="mt-2 flex flex-wrap gap-2">
