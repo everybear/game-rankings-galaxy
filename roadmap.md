@@ -91,3 +91,5 @@
 - [x] Rebuild the snow as part of the page (sticky, not fixed) so the pile continues behind phone browsers' floating bottom search bar; unconfirmed on a real iPhone.
 - [x] Put the snowflakes and snow pile back on screen-fixed layers: the in-page (sticky) version vanished and doubled when scrolling up on phones.
 - [x] Combined genre filters on Best-of lists and Discover games ("Any of these" / "All of these"), lists can carry extra genres, and the list editor quietly suggests genres from the title. Checked on a phone-sized screen and in the signed-in editor; saving a list with extra genres was not exercised. 12 lists whose titles name a second genre were given it.
+
+- [x] Writer sign-up is invite-only, reader accounts are open (hearts for games and lists, own lists as posts on public profiles, private until shared), and team managers have the invite tool in Profile settings. Reader flow checked in the preview at phone size with a test account; access review clean. Not exercised: a real email registration, the invite tool as a manager, a manager removing a reader's list

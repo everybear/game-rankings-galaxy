@@ -7,6 +7,7 @@ import { inEditorsOrder, rankByReaders, RATINGS_NEEDED_TO_MOVE } from "@/lib/ran
 import { artFor } from "@/lib/artwork";
 import { isStoreLink } from "@/lib/rating-rules";
 import { EntryRating } from "@/components/EntryRating";
+import { HeartButton } from "@/components/HeartButton";
 import { FittedArt } from "@/components/GameArt";
 import { entryImage, officialStore, storeLabel, affiliateStore } from "@/lib/stores";
 import { ArticleCard } from "@/components/ArticleCard";
@@ -99,6 +100,7 @@ function RankedList({ article }: { article: Article }) {
         <p className="mt-4 text-sm text-muted-foreground">
           By <span className="text-foreground">{article.byline}</span> · {formatDate(article.published_at)}
         </p>
+        <HeartButton kind="list" id={article.id} className="mt-4 block" />
       </header>
       <div className="mx-auto mt-6 max-w-5xl px-6 sm:mt-10">
         <p className="mx-auto max-w-3xl border-y border-border py-3 text-xs uppercase tracking-widest text-muted-foreground">

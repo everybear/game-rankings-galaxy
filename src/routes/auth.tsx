@@ -1,16 +1,14 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { communityOpen } from "@/lib/launch";
-
-const home = communityOpen ? "/diary" : "/dashboard";
+import { accountHome } from "@/lib/community";
 
 export const Route = createFileRoute("/auth")({
   staticData: { sitemap: false },
   head: () => ({
     meta: [
       { title: "Sign in — gameode" },
-      { name: "description", content: "Sign in to gameode." },
+      { name: "description", content: "Sign in or create a free gameode account to save favorite games and lists and make your own." },
       { property: "og:title", content: "Sign in — gameode" },
       { property: "og:description", content: "Sign in to gameode." },
       { property: "og:type", content: "website" },
@@ -32,6 +30,21 @@ function AuthPage() {
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
+  // Invited writers land in their workspace, everyone else on their own page.
+  const goHome = useCallback(async () => {
+    try {
+      const { data } = await supabase.auth.getUser();
+      if (!data.user) return false;
+      const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", data.user.id);
+      navigate({ to: accountHome((roles ?? []).some((r) => r.role === "writer")), replace: true });
+      return true;
+    } catch {
+      return false;
+    }
+  }, [navigate]);
+  // Already signed in, or arriving from the confirmation email: skip the form.
+  useEffect(() => { void goHome(); }, [goHome]);
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
@@ -51,33 +64,34 @@ function AuthPage() {
     }
     if (mode === "signin") {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) { setBusy(false); return setMsg(error.message); }
+      const went = await goHome();
       setBusy(false);
-      if (error) return setMsg(error.message);
-      navigate({ to: home });
+      if (!went) setMsg("You're signed in, but your page could not be opened. Please refresh.");
     } else {
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
-        options: { emailRedirectTo: window.location.origin + home, data: { display_name: name } },
+        options: { emailRedirectTo: `${window.location.origin}/auth`, data: { display_name: name.trim() } },
       });
-      setBusy(false);
-      if (error) return setMsg(error.message);
-      if (data.session) navigate({ to: home });
+      if (error) { setBusy(false); return setMsg(error.message); }
+      if (data.session) await goHome();
       else setMsg("Check your email to confirm your account, then sign in.");
+      setBusy(false);
     }
   }
 
   return (
     <div className="mx-auto max-w-sm px-6 py-20">
-      <h1 className="font-display text-4xl uppercase">{mode === "recovery" ? "Forgot password?" : communityOpen ? (mode === "signin" ? "Welcome back, gamer" : "Join gameode") : (mode === "signin" ? "Writer sign in" : "Create a writer account")}</h1>
-      <p className="mt-3 text-sm text-muted-foreground">{mode === "recovery" ? "Enter your account email to request a link to set a new password." : communityOpen ? "Your diary, your lists, your gaming community. Writers use the same account." : "For the gameode team. Sign in to write and publish game lists."}</p>
+      <h1 className="font-display text-4xl uppercase">{mode === "recovery" ? "Forgot password?" : mode === "signin" ? "Sign in" : "Join gameode"}</h1>
+      <p className="mt-3 text-sm text-muted-foreground">{mode === "recovery" ? "Enter your account email to request a link to set a new password." : mode === "signin" ? "Sign in to heart your favorite games and lists, and to make your own." : "A free account lets you heart your favorite games and lists, and post your own game lists on your profile."}</p>
       <form onSubmit={submit} className="mt-8 space-y-4">
         {mode === "signup" && (
           <label className="block text-sm">Gamer username
             <input className={input + " mt-1"} value={name} onChange={(e) => setName(e.target.value)} required />
           </label>
         )}
-        {mode === "signup" && <p className="text-xs text-muted-foreground">Choose a custom username, not your real name. It will appear on your game lists.</p>}
+        {mode === "signup" && <p className="text-xs text-muted-foreground">Choose a custom username, not your real name. We use your email only to sign you in; see our privacy policy.</p>}
         <label className="block text-sm">Email
           <input type="email" className={input + " mt-1"} value={email} onChange={(e) => setEmail(e.target.value)} required />
         </label>
@@ -93,6 +107,7 @@ function AuthPage() {
       <button disabled={busy} onClick={() => { setMode(mode === "signin" ? "signup" : "signin"); setMsg(null); }} className="mt-4 text-sm text-link underline">
         {mode === "recovery" ? "Back to sign in" : mode === "signin" ? "New here? Create an account" : "Already have an account? Sign in"}
       </button>
+      <p className="mt-8 border-t border-border pt-4 text-xs text-muted-foreground">Writing for gameode is by invitation only. New accounts are reader accounts; a team manager adds writers by email.</p>
     </div>
   );
 }

@@ -169,6 +169,13 @@
       "when": 1797878611401,
       "tag": "0023_combined_genre_filters",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1797892969438,
+      "tag": "0024_reader_favorites",
+      "breakpoints": true
     }
   ]
 }

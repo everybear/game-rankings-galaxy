@@ -1,0 +1,119 @@
+import { useEffect, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import type { Database } from "@/integrations/supabase/types";
+import { gamesByIdsQuery, gamesPageQuery, listSchema, type Game } from "@/lib/community";
+import { formatDate } from "@/lib/articles";
+import { GameCard, buttonClass, inputClass } from "@/components/Community";
+
+export type ReaderList = Database["public"]["Tables"]["community_lists"]["Row"];
+
+/** One reader-made list shown as a post: title, date, note and its games in the reader's order. */
+export function ListPost({ list, games, own = false, children }: { list: ReaderList; games: Game[]; own?: boolean; children?: React.ReactNode }) {
+  const picks = list.game_ids.flatMap((id) => { const g = games.find((x) => x.id === id); return g ? [g] : []; });
+  return (
+    <article className="rounded-sm border border-border bg-card p-5 sm:p-6">
+      <p className="text-xs text-muted-foreground">{formatDate(list.updated_at)} · {picks.length} {picks.length === 1 ? "game" : "games"}{own ? ` · ${list.is_public ? "On your profile" : "Private"}` : ""}</p>
+      <h3 className="mt-2 break-words font-display text-2xl uppercase leading-tight">{list.title}</h3>
+      {list.description && <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">{list.description}</p>}
+      {picks.length > 0 && (
+        <ol className="mt-5 grid grid-cols-3 gap-3 sm:grid-cols-5">
+          {picks.map((g, index) => <li key={g.id} className="min-w-0"><p className="mb-1 text-xs font-bold text-primary">{index + 1}</p><GameCard game={g} /></li>)}
+        </ol>
+      )}
+      {children && <div className="mt-4 flex flex-wrap gap-5 text-sm">{children}</div>}
+    </article>
+  );
+}
+
+type Pick = { id: string; title: string };
+
+export function ReaderListEditor({ userId, existing, onClose }: { userId: string; existing: ReaderList | null; onClose: () => void }) {
+  const qc = useQueryClient();
+  const [title, setTitle] = useState(existing?.title ?? "");
+  const [description, setDescription] = useState(existing?.description ?? "");
+  const [isPublic, setPublic] = useState(existing?.is_public ?? false);
+  const [picks, setPicks] = useState<Pick[] | null>(existing ? null : []);
+  const [text, setText] = useState("");
+  const [term, setTerm] = useState("");
+  useEffect(() => { const t = setTimeout(() => setTerm(text.trim()), 250); return () => clearTimeout(t); }, [text]);
+  const saved = useQuery({ ...gamesByIdsQuery(existing?.game_ids ?? []), enabled: !!existing });
+  useEffect(() => {
+    if (!existing || picks !== null || !saved.data) return;
+    setPicks(existing.game_ids.flatMap((id) => { const g = saved.data.find((x) => x.id === id); return g ? [{ id, title: g.title }] : []; }));
+  }, [existing, picks, saved.data]);
+  const found = useQuery({ ...gamesPageQuery({ q: term, genres: [], all: false, page: 1 }), enabled: term.length >= 2 });
+  const chosen = picks ?? [];
+  const full = chosen.length >= 50;
+  const save = useMutation({
+    mutationFn: async () => {
+      const values = listSchema.parse({ title, description, game_ids: chosen.map((p) => p.id), is_public: isPublic });
+      const result = existing
+        ? await supabase.from("community_lists").update({ ...values, updated_at: new Date().toISOString() }).eq("id", existing.id).eq("user_id", userId)
+        : await supabase.from("community_lists").insert({ ...values, user_id: userId });
+      if (result.error) throw new Error("Your list could not be saved. Please try again.");
+    },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["community"] }); onClose(); },
+  });
+  function move(index: number, dir: number) {
+    const next = index + dir;
+    setPicks((list) => {
+      const copy = [...(list ?? [])];
+      const a = copy[index], b = copy[next];
+      if (a && b) { copy[index] = b; copy[next] = a; }
+      return copy;
+    });
+  }
+  const small = "min-h-11 min-w-11 rounded-sm border border-border px-2 text-sm disabled:opacity-30";
+
+  return (
+    <form onSubmit={(e) => { e.preventDefault(); save.mutate(); }} className="space-y-5 rounded-sm border border-primary/40 bg-card p-5 sm:p-6">
+      <h3 className="font-display text-2xl uppercase">{existing ? "Edit your list" : "New list"}</h3>
+      <label className="block text-sm">List title<input required maxLength={120} className={inputClass} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Games I replay every winter" /></label>
+      <label className="block text-sm">What is this list about? (optional)<textarea rows={3} maxLength={1000} className={inputClass} value={description} onChange={(e) => setDescription(e.target.value)} /></label>
+      <div>
+        <label className="block text-sm">Find a game to add<input type="search" className={inputClass} value={text} onChange={(e) => setText(e.target.value)} placeholder="Type a game title" /></label>
+        {term.length >= 2 && (
+          <ul aria-label="Matching games" className="mt-2 divide-y divide-border rounded-sm border border-border">
+            {found.isPending ? <li className="p-3 text-sm text-muted-foreground">Searching…</li>
+              : found.error ? <li role="alert" className="p-3 text-sm text-destructive">Games could not be searched. Please try again.</li>
+              : found.data.games.length === 0 ? <li className="p-3 text-sm text-muted-foreground">No game with that title is in our directory yet.</li>
+              : found.data.games.slice(0, 8).map((g) => {
+                const added = chosen.some((p) => p.id === g.id);
+                return (
+                  <li key={g.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 p-2 pl-3 text-sm">
+                    <span className="min-w-0 truncate">{g.title}{g.release_year ? <span className="text-muted-foreground"> · {g.release_year}</span> : null}</span>
+                    <button type="button" disabled={added || full} onClick={() => setPicks((list) => [...(list ?? []), { id: g.id, title: g.title }])} className={small}>{added ? "Added" : "Add"}</button>
+                  </li>
+                );
+              })}
+          </ul>
+        )}
+      </div>
+      <div>
+        <p className="text-sm">Games on this list ({chosen.length} of 50)</p>
+        {picks === null ? <p className="mt-2 text-sm text-muted-foreground">Loading your games…</p> : chosen.length === 0 ? <p className="mt-2 text-sm text-muted-foreground">Nothing added yet. Search above to add your first game.</p> : (
+          <ol className="mt-2 space-y-2">
+            {chosen.map((p, index) => (
+              <li key={p.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 text-sm">
+                <span className="min-w-0 truncate"><span className="mr-2 font-bold text-primary">{index + 1}.</span>{p.title}</span>
+                <span className="flex gap-1">
+                  <button type="button" aria-label={`Move ${p.title} up`} disabled={index === 0} onClick={() => move(index, -1)} className={small}>↑</button>
+                  <button type="button" aria-label={`Move ${p.title} down`} disabled={index === chosen.length - 1} onClick={() => move(index, 1)} className={small}>↓</button>
+                  <button type="button" aria-label={`Remove ${p.title}`} onClick={() => setPicks((list) => (list ?? []).filter((x) => x.id !== p.id))} className={small}>Remove</button>
+                </span>
+              </li>
+            ))}
+          </ol>
+        )}
+      </div>
+      <label className="flex min-h-11 items-center gap-3 text-sm"><input type="checkbox" checked={isPublic} onChange={(e) => setPublic(e.target.checked)} className="size-5" />Show this list on my public profile</label>
+      <p className="text-xs text-muted-foreground">Private unless you tick the box. A shown list appears as a post on your profile for everyone to see.</p>
+      <div className="flex flex-wrap items-center gap-4">
+        <button disabled={save.isPending || picks === null} className={buttonClass}>{save.isPending ? "Saving…" : "Save list"}</button>
+        <button type="button" onClick={onClose} className="min-h-11 text-sm text-muted-foreground underline">Cancel</button>
+      </div>
+      {save.error && <p role="alert" className="text-sm text-destructive">{save.error.message}</p>}
+    </form>
+  );
+}

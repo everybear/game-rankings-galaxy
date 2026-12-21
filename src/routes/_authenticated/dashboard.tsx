@@ -1,7 +1,7 @@
 import { useEffect, useState, type CSSProperties } from "react";
-import { createFileRoute, Link, useHydrated, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, Navigate, useHydrated, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { BookOpen, FilePenLine, Plus, Search, Settings2, UserCog } from "lucide-react";
+import { BookOpen, FilePenLine, Heart, Plus, Search, Settings2, UserCog } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { communityOpen } from "@/lib/launch";
 import { formatDate } from "@/lib/articles";
@@ -59,6 +59,8 @@ function Dashboard() {
 
   if (me.isPending) return <p className="p-12 text-center text-muted-foreground">Opening your workspace…</p>;
   if (me.error) return <p role="alert" className="p-12 text-center">Your team access could not be loaded. Please refresh.</p>;
+  // The workspace is for invited writers only; reader accounts go to their own page.
+  if (!isWriter) return <Navigate to="/me" replace />;
 
   return (
     <div data-testid="writer-workspace" className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10" style={{ "--dash-accent": accent.token } as CSSProperties}>
@@ -75,6 +77,7 @@ function Dashboard() {
           <Link to="/write/$id" params={{ id: "new" }} className={`${action} border-dash bg-dash text-primary-foreground`}><Plus aria-hidden="true" className="size-4" />New list</Link>
           <Link to="/editorial" className={action}><BookOpen aria-hidden="true" className="size-4" />Read the site</Link>
           <Link to="/profile" className={action}><UserCog aria-hidden="true" className="size-4" />Profile settings</Link>
+          <Link to="/me" className={action}><Heart aria-hidden="true" className="size-4" />My favorites and lists</Link>
         </div>}
       </header>
       {!isWriter ? <p className="mt-8 rounded-sm border border-border p-6 text-muted-foreground">You're signed in, but you don't have writing access yet. Ask whoever manages the team to add you.</p> : <>

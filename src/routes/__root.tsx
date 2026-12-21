@@ -12,7 +12,9 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import { supabase } from "@/integrations/supabase/client";
-import { useViewer } from "@/lib/community";
+import { useQuery } from "@tanstack/react-query";
+import { accountHome, useViewer } from "@/lib/community";
+import { myAccessQuery } from "@/lib/writer";
 import { SeasonalSnow } from "@/components/SeasonalSnow";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -150,7 +152,7 @@ function RootComponent() {
         <main id="main-content" tabIndex={-1}><Outlet /></main>
         <footer className="border-t border-border">
           <div className="mx-auto max-w-6xl px-6 py-8 text-sm text-muted-foreground">
-            <p className="mb-5 max-w-3xl text-xs">Game names and images belong to their publishers. Images are shown directly from official stores and publishers, with links to their game pages. gameode is not affiliated with these stores or publishers.</p><div className="flex flex-wrap justify-between gap-5"><p>© 2026 gameode. Lists of games, ranked by gamers.</p><div className="flex flex-wrap gap-5"><Link to="/editorial">Best-of lists</Link><Link to="/contact">Contact</Link><Link to="/privacy">Privacy</Link><Link to="/dashboard">Writers</Link>{communityOpen && <Link to="/legal">Community safeguards</Link>}</div></div>
+            <p className="mb-5 max-w-3xl text-xs">Game names and images belong to their publishers. Images are shown directly from official stores and publishers, with links to their game pages. gameode is not affiliated with these stores or publishers.</p><div className="flex flex-wrap justify-between gap-5"><p>© 2026 gameode. Lists of games, ranked by gamers.</p><div className="flex flex-wrap gap-5"><Link to="/editorial">Best-of lists</Link><Link to="/contact">Contact</Link><Link to="/privacy">Privacy</Link>{communityOpen && <Link to="/legal">Community safeguards</Link>}</div></div>
           </div>
         </footer>
       </div>
@@ -160,6 +162,8 @@ function RootComponent() {
 
 function CommunityHeader() {
   const viewer = useViewer();
+  const viewerId = viewer.data?.id ?? "";
+  const access = useQuery({ ...myAccessQuery(viewerId), enabled: !!viewerId });
   const navLink = "shrink-0 py-2";
   const active = { className: "shrink-0 py-2 text-link underline underline-offset-8" };
   const action = "shrink-0 rounded-sm bg-primary px-3 py-2 text-xs font-bold text-primary-foreground visited:text-primary-foreground sm:px-4";
@@ -180,10 +184,10 @@ function CommunityHeader() {
             </>
           )}
         </nav>
-        {communityOpen ? (
-          <Link to={viewer.data ? "/diary" : "/auth"} className={action}>{viewer.data ? "My diary" : "Sign in"}</Link>
-        ) : viewer.data ? (
-          <Link to="/dashboard" className={action}>Dashboard</Link>
+        {viewer.isPending ? null : !viewerId ? (
+          <Link to="/auth" className={action}>Sign in</Link>
+        ) : access.data ? (
+          <Link to={accountHome(access.data.isWriter)} className={action}>{access.data.isWriter ? "Dashboard" : "My profile"}</Link>
         ) : null}
       </div>
     </header>

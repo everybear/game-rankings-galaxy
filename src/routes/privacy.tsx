@@ -39,7 +39,7 @@ function Privacy() {
       <h1 className="mt-3 font-display text-4xl uppercase md:text-5xl">Privacy policy</h1>
       <p className="mt-3 text-sm text-muted-foreground">Last updated December 21, 2026</p>
       <p className="mt-6 leading-relaxed text-foreground/85">
-        gameode publishes best-of game lists and is run from Latvia. You can read everything, rate games and suggest games without an account or a real name. The Contact form requires a reply email; the privacy request form does not. This page says what we record, and why.
+        gameode publishes best-of game lists and is run from Latvia. You can read everything, rate games and suggest games without an account or a real name. A free account is optional and only needed to save favorites and make your own lists. The Contact form requires a reply email; the privacy request form does not. This page says what we record, and why.
       </p>
 
       <Section id="contact" heading="Who to contact">
@@ -81,8 +81,17 @@ function Privacy() {
         </ul>
       </Section>
 
+      <Section id="accounts" heading="Reader accounts">
+        <p>Creating an account is optional. If you register, we keep your email address, a password that is stored in scrambled form, and the name you typed when registering. We use the email only to sign you in, confirm the account and send password-reset links you ask for. Signing in saves a sign-in token in your browser until you sign out.</p>
+        <ul className={list}>
+          <li>The games and best-of lists you heart are saved with the time. Until you choose a username they are visible only to you.</li>
+          <li>Choosing a gamer username creates a public profile. It shows your username, your bio, your favorites and the lists you tick to show. Lists stay private unless you tick that box. Please use a custom username, not your real name.</li>
+          <li>You can delete your profile, lists and favorites yourself, at once, from your own page. To delete the account itself, including your email, use the request form below. Team managers may remove a public list that breaks the law or abuses others.</li>
+        </ul>
+      </Section>
+
       <Section id="team" heading="Team accounts">
-        <p>Only our writers and editors have accounts. For them we keep an email address, a password that is stored in scrambled form, a username, their permissions, their chosen dashboard color, and a record of the changes they make to lists and team access. Signing in saves a sign-in token in the browser until they sign out.</p>
+        <p>Writers and editors join by invitation only. For them we keep an email address, a password that is stored in scrambled form, a username, their permissions, their chosen dashboard color, and a record of the changes they make to lists and team access. Signing in saves a sign-in token in the browser until they sign out.</p>
       </Section>
 
       <Section id="statistics" heading="Visitor statistics">
@@ -113,7 +122,7 @@ function Privacy() {
       </Section>
 
       <Section id="keeping" heading="How long we keep things">
-        <p>Ratings and suggestions are kept for as long as the list they belong to exists, so that rankings stay stable. They are removed when a list is deleted, or sooner if you ask us. Team accounts are kept until they are removed from the team. Privacy requests are deleted a year after we handle them, or earlier once nothing more needs doing.</p>
+        <p>Ratings and suggestions are kept for as long as the list they belong to exists, so that rankings stay stable. They are removed when a list is deleted, or sooner if you ask us. Reader accounts, favorites and lists are kept until you delete them or ask us to. Team accounts are kept until they are removed from the team. Privacy requests are deleted a year after we handle them, or earlier once nothing more needs doing.</p>
       </Section>
 
       <Section id="rights" heading="Your rights">

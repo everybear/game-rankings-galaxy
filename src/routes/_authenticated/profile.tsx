@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { myAccessQuery } from "@/lib/writer";
 import { inkColor, inkColors, type InkColor } from "@/lib/rich-text";
+import { TeamAccess } from "@/components/TeamAccess";
 
 export const Route = createFileRoute("/_authenticated/profile")({
   staticData: { sitemap: false },
@@ -48,7 +49,7 @@ function ProfileSettings() {
         <p className="mt-2 text-sm text-muted-foreground">Choose how your writer workspace looks when you sign in.</p>
       </header>
       {!isWriter ? (
-        <p className="mt-6 rounded-sm border border-border p-6 text-muted-foreground">You're signed in, but you don't have writing access yet. Ask whoever manages the team to add you.</p>
+        <p className="mt-6 rounded-sm border border-border p-6 text-muted-foreground">These settings are for the writing team, which is by invitation only. <Link to="/me" className="text-link underline visited:text-link-visited">Go to my favorites and lists</Link></p>
       ) : (
         <section aria-labelledby="make-it-yours-heading" className="mt-6 rounded-sm border border-border bg-card/30 p-5 sm:p-6">
           <h2 id="make-it-yours-heading" className="font-display text-2xl uppercase">Make it yours</h2>
@@ -72,6 +73,12 @@ function ProfileSettings() {
           {color.isSuccess && <p role="status" className="mt-3 text-xs text-muted-foreground">Your color is saved.</p>}
           {color.error && <p role="alert" className="mt-3 text-xs text-destructive">{color.error.message}</p>}
         </section>
+      )}
+      {me.data?.canManageTeam && (
+        <>
+          <TeamAccess userId={userId} />
+          <p className="mt-3 text-xs text-muted-foreground">Writing for gameode is by invitation only. An invited person gets writing access when they register with the email you add here; anyone else who registers gets a reader account.</p>
+        </>
       )}
     </div>
   );

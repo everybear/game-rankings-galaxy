@@ -1,8 +1,142 @@
-import {createFileRoute,Link,notFound,redirect} from '@tanstack/react-router';
-import {communityOpen} from '@/lib/launch';
-import {useSuspenseQuery,useQuery,useMutation,useQueryClient} from '@tanstack/react-query';
-import {supabase} from '@/integrations/supabase/client';
-import {memberQuery,ownMemberQuery,logsQuery,listsQuery,followsQuery,blocksQuery,useViewer,meta} from '@/lib/community';
-import {LogCard,Empty,buttonClass} from '@/components/Community';
-export const Route=createFileRoute('/members/$username')({staticData:{sitemap:false},beforeLoad:()=>{if(!communityOpen)throw redirect({to:'/'});},loader:async({context,params})=>{const m=await context.queryClient.ensureQueryData(memberQuery(params.username));if(!m)throw notFound();return m;},head:({loaderData})=>meta(loaderData?`@${loaderData.username}`:'Gamer profile','Discover a gamer’s public diary, reviews and lists.'),component:Profile,errorComponent:()=> <Empty title="Could not load profile"/>,notFoundComponent:()=> <Empty title="Profile unavailable">This member may not exist or may not be visible to you.</Empty>});
-function Profile(){const {username}=Route.useParams();const {data:member}=useSuspenseQuery(memberQuery(username));const viewer=useViewer();const id=viewer.data?.id??'';const qc=useQueryClient();const own=useQuery({...ownMemberQuery(id),enabled:!!id});const follows=useQuery({...followsQuery(id),enabled:!!id});const blocks=useQuery({...blocksQuery(id),enabled:!!id});const logs=useQuery(logsQuery({userId:member?.user_id??'',publicOnly:true}));const lists=useQuery(listsQuery(member?.user_id));const following=follows.data?.some(f=>f.followed_id===member?.user_id)??false;const blocked=blocks.data?.some(b=>b.blocked_id===member?.user_id)??false;const change=useMutation({mutationFn:async(kind:'follow'|'block')=>{if(!member)throw Error('No member');if(kind==='follow'){const result=following?await supabase.from('member_follows').delete().eq('user_id',id).eq('followed_id',member.user_id):await supabase.from('member_follows').insert({user_id:id,followed_id:member.user_id});if(result.error)throw Error(result.error.message);}else{const result=await supabase.from('member_blocks').insert({user_id:id,blocked_id:member.user_id});if(result.error)throw Error(result.error.message);}},onSuccess:()=>qc.invalidateQueries({queryKey:['community']})});if(!member)return null;return <div className="mx-auto max-w-5xl px-6 py-12"><div className="rounded-sm border border-border bg-linear-to-br from-card to-background p-8"><div className="flex size-16 items-center justify-center rounded-full bg-primary font-display text-3xl text-primary-foreground">{username.charAt(0).toUpperCase()}</div><h1 className="mt-5 font-display text-4xl">@{username}</h1><p className="mt-3 max-w-xl text-muted-foreground">{member.bio||'One game at a time.'}</p><p className="mt-4 text-xs text-muted-foreground">Public gamer profile · Only shared diary entries and lists are shown.</p>{id===member.user_id?<Link to="/diary" className={buttonClass+' mt-5'}>Edit my profile</Link>:own.data?<div className="mt-5 flex gap-3"><button disabled={change.isPending||blocked} onClick={()=>change.mutate('follow')} className={buttonClass}>{following?'Unfollow':'Follow gamer'}</button><button disabled={change.isPending||blocked} onClick={()=>change.mutate('block')} className="px-4 text-sm text-muted-foreground underline">{blocked?'Blocked':'Block gamer'}</button></div>:<Link to={id?'/diary':'/auth'} className={buttonClass+' mt-5'}>{id?'Set up a profile to follow':'Sign in to follow'}</Link>}{change.error&&<p role="alert" className="mt-3 text-destructive">{change.error.message}</p>}{change.isSuccess&&blocked&&<p role="status" className="mt-3 text-sm">Gamer blocked. Manage blocks in your diary. Blocking applies while signed in; public content is still visible to signed-out visitors.</p>}</div><h2 className="mt-10 font-display text-2xl uppercase">Public diary</h2><div className="mt-5 space-y-4">{logs.isPending?<p>Loading diary…</p>:logs.error?<p role="alert">Could not load diary.</p>:logs.data?.length?logs.data.map(l=><LogCard key={l.id} log={l}/>):<Empty title="No shared entries yet"/>}</div><h2 className="mt-10 font-display text-2xl uppercase">Public lists</h2><div className="mt-5 grid gap-4 sm:grid-cols-2">{lists.data?.filter(l=>l.is_public).map(l=><div key={l.id} className="rounded-sm border border-border bg-card p-5"><h3 className="font-bold">{l.title}</h3><p className="mt-2 text-sm text-muted-foreground">{l.description}</p><Link to="/lists" className="mt-4 inline-block text-sm text-link visited:text-link-visited">Explore community lists</Link></div>)}</div></div>;}
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { communityOpen } from "@/lib/launch";
+import { blocksQuery, favoritesQuery, followsQuery, gamesByIdsQuery, listsQuery, logsQuery, memberQuery, meta, ownMemberQuery, useViewer } from "@/lib/community";
+import { myAccessQuery } from "@/lib/writer";
+import { formatDate } from "@/lib/articles";
+import { Empty, GameCard, LogCard, buttonClass } from "@/components/Community";
+import { ListPost } from "@/components/ReaderLists";
+
+export const Route = createFileRoute("/members/$username")({
+  staticData: { sitemap: false },
+  loader: async ({ context, params }) => {
+    const m = await context.queryClient.ensureQueryData(memberQuery(params.username));
+    if (!m) throw notFound();
+    return m;
+  },
+  head: ({ loaderData }) => {
+    const base = meta(loaderData ? `@${loaderData.username}` : "Gamer profile", "A gamer’s favorite games, favorite lists and their own game lists on gameode.");
+    return { meta: [...base.meta, { name: "robots", content: "noindex" }] };
+  },
+  component: Profile,
+  errorComponent: () => <div className="mx-auto max-w-3xl px-6 py-12"><Empty title="Could not load profile">Please refresh and try again.</Empty></div>,
+  notFoundComponent: () => <div className="mx-auto max-w-3xl px-6 py-12"><Empty title="Profile unavailable">This gamer may not exist or may not be visible to you.</Empty></div>,
+});
+
+const h2 = "mt-12 font-display text-2xl uppercase";
+
+function Profile() {
+  const { username } = Route.useParams();
+  const { data: member } = useSuspenseQuery(memberQuery(username));
+  const viewer = useViewer();
+  const id = viewer.data?.id ?? "";
+  const qc = useQueryClient();
+  const memberId = member?.user_id ?? "";
+  const access = useQuery({ ...myAccessQuery(id), enabled: !!id });
+  const lists = useQuery({ ...listsQuery(memberId), enabled: !!memberId });
+  const shown = (lists.data ?? []).filter((l) => l.is_public);
+  const listGames = useQuery({ ...gamesByIdsQuery([...new Set(shown.flatMap((l) => l.game_ids))]), enabled: !!lists.data });
+  const favorites = useQuery({ ...favoritesQuery(memberId), enabled: !!memberId });
+  const removeList = useMutation({
+    mutationFn: async (listId: string) => {
+      const { error } = await supabase.from("community_lists").delete().eq("id", listId);
+      if (error) throw new Error("The list could not be removed. Please try again.");
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["community"] }),
+  });
+  if (!member) return null;
+  const mine = id === member.user_id;
+
+  return (
+    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
+      <header className="rounded-sm border border-border bg-linear-to-br from-card to-background p-6 sm:p-8">
+        <div className="flex size-16 items-center justify-center rounded-full bg-primary font-display text-3xl text-primary-foreground">{username.charAt(0).toUpperCase()}</div>
+        <h1 className="mt-5 break-words font-display text-4xl">@{username}</h1>
+        <p className="mt-3 max-w-xl whitespace-pre-wrap text-muted-foreground">{member.bio || "One game at a time."}</p>
+        <p className="mt-4 text-xs text-muted-foreground">Gamer since {formatDate(member.created_at)}</p>
+        {mine ? <Link to="/me" className={buttonClass + " mt-5"}>Edit my profile</Link> : <Link to="/contact" className="mt-4 inline-flex min-h-11 items-center text-xs text-muted-foreground underline">Report this profile</Link>}
+        {communityOpen && !mine && <Social memberId={member.user_id} viewerId={id} />}
+      </header>
+
+      <h2 className={h2}>Lists by @{username}</h2>
+      <div className="mt-5 space-y-5">
+        {lists.isPending ? <p className="text-sm text-muted-foreground">Loading lists…</p>
+          : lists.error ? <p role="alert">Lists could not be loaded.</p>
+          : shown.length === 0 ? <Empty title="No lists posted yet">{mine ? "Make a list and choose to show it on your profile." : "Check back later."}</Empty>
+          : shown.map((l) => (
+            <ListPost key={l.id} list={l} games={listGames.data ?? []}>
+              {!mine && access.data?.canManageTeam ? <button disabled={removeList.isPending} onClick={() => { if (confirm(`Remove “${l.title}” from gameode? This cannot be undone.`)) removeList.mutate(l.id); }} className="min-h-11 text-destructive underline">Remove this list (team)</button> : null}
+            </ListPost>
+          ))}
+        {removeList.error && <p role="alert" className="text-sm text-destructive">{removeList.error.message}</p>}
+      </div>
+
+      <h2 className={h2}>Favorite games</h2>
+      {favorites.isPending ? <p className="mt-4 text-sm text-muted-foreground">Loading favorites…</p> : favorites.error ? <p role="alert" className="mt-4">Favorites could not be loaded.</p> : favorites.data.games.length ? (
+        <div className="mt-5 grid grid-cols-3 gap-4 sm:grid-cols-4 md:grid-cols-6">{favorites.data.games.map((g) => <GameCard key={g.id} game={g} />)}</div>
+      ) : <div className="mt-5"><Empty title="No favorite games yet" /></div>}
+
+      <h2 className={h2}>Favorite best-of lists</h2>
+      {favorites.data?.lists.length ? (
+        <ul className="mt-5 grid gap-4 sm:grid-cols-2">
+          {favorites.data.lists.map((l) => (
+            <li key={l.slug}>
+              <Link to="/articles/$slug" params={{ slug: l.slug }} className="group block h-full rounded-sm neon-frame p-5">
+                <p className="text-[10px] font-bold uppercase tracking-[.18em] text-primary">{l.category}</p>
+                <p className="mt-2 font-display text-xl uppercase leading-tight group-hover:text-primary">{l.title}</p>
+                <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">{l.dek}</p>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : !favorites.isPending && !favorites.error ? <div className="mt-5"><Empty title="No favorite lists yet" /></div> : null}
+
+      {communityOpen && <Diary memberId={member.user_id} />}
+    </div>
+  );
+}
+
+/** Phase 2 only: follow and block. */
+function Social({ memberId, viewerId }: { memberId: string; viewerId: string }) {
+  const qc = useQueryClient();
+  const own = useQuery({ ...ownMemberQuery(viewerId), enabled: !!viewerId });
+  const follows = useQuery({ ...followsQuery(viewerId), enabled: !!viewerId });
+  const blocks = useQuery({ ...blocksQuery(viewerId), enabled: !!viewerId });
+  const following = follows.data?.some((f) => f.followed_id === memberId) ?? false;
+  const blocked = blocks.data?.some((b) => b.blocked_id === memberId) ?? false;
+  const change = useMutation({
+    mutationFn: async (kind: "follow" | "block") => {
+      const result = kind === "block"
+        ? await supabase.from("member_blocks").insert({ user_id: viewerId, blocked_id: memberId })
+        : following
+          ? await supabase.from("member_follows").delete().eq("user_id", viewerId).eq("followed_id", memberId)
+          : await supabase.from("member_follows").insert({ user_id: viewerId, followed_id: memberId });
+      if (result.error) throw new Error(result.error.message);
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["community"] }),
+  });
+  if (!own.data) return <Link to={viewerId ? "/me" : "/auth"} className={buttonClass + " mt-5"}>{viewerId ? "Set up a profile to follow" : "Sign in to follow"}</Link>;
+  return (
+    <div className="mt-5">
+      <div className="flex gap-3">
+        <button disabled={change.isPending || blocked} onClick={() => change.mutate("follow")} className={buttonClass}>{following ? "Unfollow" : "Follow gamer"}</button>
+        <button disabled={change.isPending || blocked} onClick={() => change.mutate("block")} className="px-4 text-sm text-muted-foreground underline">{blocked ? "Blocked" : "Block gamer"}</button>
+      </div>
+      {change.error && <p role="alert" className="mt-3 text-destructive">{change.error.message}</p>}
+    </div>
+  );
+}
+
+/** Phase 2 only: shared diary entries. */
+function Diary({ memberId }: { memberId: string }) {
+  const logs = useQuery(logsQuery({ userId: memberId, publicOnly: true }));
+  return (
+    <>
+      <h2 className={h2}>Public diary</h2>
+      <div className="mt-5 space-y-4">
+        {logs.isPending ? <p>Loading diary…</p> : logs.error ? <p role="alert">Could not load diary.</p> : logs.data.length ? logs.data.map((l) => <LogCard key={l.id} log={l} />) : <Empty title="No shared entries yet" />}
+      </div>
+    </>
+  );
+}
