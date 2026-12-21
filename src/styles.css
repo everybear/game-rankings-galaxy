@@ -173,13 +173,13 @@
 
 @keyframes snow-fall {
   0% {
-    transform: translate3d(0, -12px, 0);
+    transform: translate3d(0, -28px, 0) rotate(0deg);
   }
   50% {
-    transform: translate3d(var(--snow-drift, 18px), 50vh, 0);
+    transform: translate3d(var(--snow-drift, 20px), 50vh, 0) rotate(calc(var(--snow-spin, 240deg) * 0.5));
   }
   100% {
-    transform: translate3d(0, calc(100vh + 16px), 0);
+    transform: translate3d(0, calc(100vh + 32px), 0) rotate(var(--snow-spin, 240deg));
   }
 }
 
@@ -191,10 +191,9 @@
 
 @utility snow-flake {
   position: absolute;
-  top: -12px;
-  border-radius: 9999px;
-  background-color: var(--foreground);
-  box-shadow: 0 0 6px color-mix(in oklab, var(--foreground) 55%, transparent);
+  top: -28px;
+  color: var(--foreground);
+  filter: drop-shadow(0 0 4px color-mix(in oklab, var(--foreground) 45%, transparent));
   will-change: transform;
   animation: snow-fall 12s linear infinite;
 }
