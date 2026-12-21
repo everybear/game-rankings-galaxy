@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 
 export const contactSchema = z.object({
   username: z.string().trim().max(80, "Keep your username under 80 characters").default(""),
-  replyEmail: z.union([z.literal(""), z.string().email("Enter a valid email address").max(254)]).default(""),
+  replyEmail: z.string().trim().min(1, "Enter your email address").email("Enter a valid email address").max(254),
   subject: z.string().trim().min(3, "Add a subject of at least 3 characters").max(150),
   message: z.string().trim().min(10, "Write a message of at least 10 characters").max(3000),
   website: z.string().max(200).default(""),

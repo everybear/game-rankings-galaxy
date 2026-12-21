@@ -39,7 +39,7 @@ function Privacy() {
       <h1 className="mt-3 font-display text-4xl uppercase md:text-5xl">Privacy policy</h1>
       <p className="mt-3 text-sm text-muted-foreground">Last updated December 21, 2026</p>
       <p className="mt-6 leading-relaxed text-foreground/85">
-        gameode publishes best-of game lists and is run from Latvia. You can read everything, rate games and suggest games without an account or a real name. An email address is optional when you contact us. This page says what we record, and why.
+        gameode publishes best-of game lists and is run from Latvia. You can read everything, rate games and suggest games without an account or a real name. The Contact form requires a reply email; the privacy request form does not. This page says what we record, and why.
       </p>
 
       <Section id="contact" heading="Who to contact">
@@ -50,7 +50,7 @@ function Privacy() {
       </Section>
 
       <Section id="contact-messages" heading="When you contact us">
-        <p>The <Link to="/contact" className={link}>Contact form</Link> saves your subject, message, the time, and a gamer username and reply email only if you provide them. We use this information to read and handle your message, and to reply if you ask. Only teammates with team-management access can read it in our private dashboard. It is not published, and no automatic email notification or confirmation is sent.</p>
+        <p>The <Link to="/contact" className={link}>Contact form</Link> requires and saves your reply email along with your subject, message and the time. A gamer username is optional. We use this information to read and handle your message, and to reply. Only teammates with team-management access can read it in our private dashboard. It is not published, and no automatic email notification or confirmation is sent.</p>
         <p>Messages stay in the dashboard until a team manager removes them. You can use the privacy request form below to ask us to correct or delete a contact message; tell us enough to identify it without sharing sensitive information.</p>
       </Section>
 
