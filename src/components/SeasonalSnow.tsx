@@ -77,48 +77,50 @@ export function SeasonalSnow() {
   const hydrated = useHydrated();
   if (!hydrated || !isSnowSeason()) return null;
 
-  // Nothing here is "fixed": phone browsers stop fixed layers at the edge of a floating bottom search bar,
-  // while page content carries on underneath it. A sticky row inside the page behaves like page content.
+  // Two layers fixed to the screen, independent of page scrolling. A layer that travels with the page (sticky)
+  // drops out or shows twice on phones when the browser's bars slide in while scrolling up.
   return (
-    <div aria-hidden="true" className="snow-scene pointer-events-none absolute inset-0 z-40">
-      <div className="sticky top-0 h-0">
-        <div data-testid="seasonal-snow" className="snow-layer absolute inset-x-0 top-0 h-lvh overflow-hidden">
-          {FLAKES.map((f, i) => (
+    <>
+      <div
+        aria-hidden="true"
+        data-testid="seasonal-snow"
+        className="snow-layer pointer-events-none fixed inset-x-0 top-0 z-40 h-lvh overflow-hidden"
+      >
+        {FLAKES.map((f, i) => (
+          <span
+            key={i}
+            className={i % 2 === 1 ? "snow-flake max-sm:hidden" : "snow-flake"}
+            style={
+              {
+                left: `${f.left}%`,
+                width: `${f.size}px`,
+                height: `${f.size}px`,
+                "--snow-opacity": f.opacity,
+                animationDuration: `${f.duration}s`,
+                animationDelay: `${f.delay}s`,
+              } as CSSProperties
+            }
+          >
             <span
-              key={i}
-              className={i % 2 === 1 ? "snow-flake max-sm:hidden" : "snow-flake"}
+              className="snow-flake-sway"
               style={
                 {
-                  left: `${f.left}%`,
-                  width: `${f.size}px`,
-                  height: `${f.size}px`,
-                  "--snow-opacity": f.opacity,
-                  animationDuration: `${f.duration}s`,
-                  animationDelay: `${f.delay}s`,
+                  animationDuration: `${f.swayDuration}s`,
+                  animationDelay: `${f.swayDelay}s`,
+                  "--snow-drift": `${f.drift}px`,
+                  "--snow-drift-start": `${-f.drift}px`,
+                  "--snow-sway": `${f.sway}deg`,
+                  "--snow-sway-start": `${-f.sway}deg`,
                 } as CSSProperties
               }
             >
-              <span
-                className="snow-flake-sway"
-                style={
-                  {
-                    animationDuration: `${f.swayDuration}s`,
-                    animationDelay: `${f.swayDelay}s`,
-                    "--snow-drift": `${f.drift}px`,
-                    "--snow-drift-start": `${-f.drift}px`,
-                    "--snow-sway": `${f.sway}deg`,
-                    "--snow-sway-start": `${-f.sway}deg`,
-                  } as CSSProperties
-                }
-              >
-                <SnowflakeGlyph variant={f.variant} />
-              </span>
+              <SnowflakeGlyph variant={f.variant} />
             </span>
-          ))}
-        </div>
-        <SnowPile />
+          </span>
+        ))}
       </div>
-    </div>
+      <SnowPile />
+    </>
   );
 }
 
@@ -190,8 +192,12 @@ const FRONT_PATH = driftPath(FRONT_DRIFT);
 
 function SnowPile() {
   return (
-    <div data-testid="snow-pile" className="snow-pile h-12 sm:h-[4.5rem]">
-      {/* Solid snow carrying on below the ridge: it fills the strip under a floating bottom search bar. */}
+    <div
+      aria-hidden="true"
+      data-testid="snow-pile"
+      className="snow-pile pointer-events-none z-40 h-12 sm:h-[4.5rem]"
+    >
+      {/* Solid snow carrying on below the ridge: it covers any strip under the screen edge or a floating search bar. */}
       <div className="absolute inset-x-0 top-full h-48 bg-(--snow-drift)" />
       <svg
         viewBox={`0 0 ${PILE_WIDTH} ${PILE_HEIGHT}`}

@@ -213,23 +213,16 @@
   }
 }
 
-/* Spans the whole page so the sticky snow row inside it can follow the screen; clip (not hidden) keeps sticky working. */
-@utility snow-scene {
-  overflow: clip;
+/* The ridge is fixed to the bottom edge of the screen, so page scrolling never moves it; the solid snow under it
+   (see SnowPile) runs on past the edge. Fixed on purpose: a sticky in-page version vanished and doubled on phones. */
+@utility snow-pile {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
   @media (prefers-reduced-motion: reduce) {
     display: none;
   }
-}
-
-/* The ridge rests on the bottom of the visible screen (dvh follows sliding browser bars) and the solid snow under it
-   runs on to the true screen edge, behind a floating bottom search bar. Not fixed: see SeasonalSnow. */
-@utility snow-pile {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 100vh;
-  top: 100dvh;
-  transform: translate3d(0, -100%, 0);
 }
 
 @utility snow-flake {

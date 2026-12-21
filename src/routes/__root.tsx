@@ -143,7 +143,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <div className="relative min-h-screen bg-background font-sans text-foreground">
+      <div className="min-h-screen bg-background font-sans text-foreground">
         <SeasonalSnow />
         <a href="#main-content" className="fixed left-4 top-4 z-50 -translate-y-24 rounded-sm bg-link px-4 py-2 text-sm font-bold text-background transition-transform focus:translate-y-0">Skip to content</a>
         <CommunityHeader />
