@@ -209,14 +209,15 @@
   }
 }
 
-/* Anchored by its bottom edge only, on its own layer, so phones keep it glued to the screen bottom while the address bar slides. */
+/* Anchored at 100lvh so mobile browsers with a floating bottom search bar place the drifts behind the bar instead of floating above it. */
 @utility snow-pile {
   position: fixed;
   left: 0;
   right: 0;
-  bottom: 0;
+  top: 100vh;
+  top: 100lvh;
   will-change: transform;
-  transform: translate3d(0, 0, 0);
+  transform: translate3d(0, -100%, 0);
   @media (prefers-reduced-motion: reduce) {
     display: none;
   }
