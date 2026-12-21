@@ -7,7 +7,7 @@ import { countWords, inkColor } from "@/lib/rich-text";
 import { supabase } from "@/integrations/supabase/client";
 import { type RankedGame, mergeAddedGames, slugify, splitReviews, withReviews } from "@/lib/articles";
 import { canChangeList, myAccessQuery } from "@/lib/writer";
-import { createList } from "@/lib/list-creation";
+import { createList, findListWithTitle } from "@/lib/list-creation";
 
 export const Route = createFileRoute("/_authenticated/write/$id")({
   staticData: { sitemap: false },
@@ -46,6 +46,22 @@ function Editor() {
   const [notice, setNotice] = useState<string | null>(null);
   // The version this form was filled from; saving is refused if the list changed since.
   const [loaded, setLoaded] = useState<{ updatedAt: string; entries: RankedGame[] } | null>(null);
+
+  // Checked shortly after the writer stops typing, so the warning appears before any games are added.
+  const [checkedTitle, setCheckedTitle] = useState("");
+  useEffect(() => {
+    const timer = setTimeout(() => setCheckedTitle(title.trim()), 350);
+    return () => clearTimeout(timer);
+  }, [title]);
+  const titleSlug = slugify(checkedTitle);
+  const sameName = useQuery({
+    queryKey: ["articles", "same-name", titleSlug, isNew ? "new" : id],
+    enabled: !!titleSlug && (isNew || !!existing.data),
+    queryFn: () => findListWithTitle(checkedTitle, isNew ? undefined : id),
+    staleTime: 30_000,
+    retry: false,
+  });
+  const duplicate = slugify(title) === titleSlug ? (sameName.data ?? null) : null;
 
   useEffect(() => {
     const d = existing.data;
@@ -158,8 +174,25 @@ function Editor() {
       </header>
       <fieldset disabled={locked || saving || !me.data} className="mt-6 space-y-4 rounded-sm border border-border bg-card/20 p-4 sm:p-6">
         <legend className="px-2 text-sm font-bold">The list essentials</legend>
-        <label className="block text-sm">Title<input className={field} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="The 10 Best Racing Games" /></label>
-        {isNew && <p className="break-all text-xs text-muted-foreground">List URL: /articles/{slugify(title) || "your-list-title"}. If a list already exists, you’ll be asked before replacing it.</p>}
+        <label className="block text-sm">Title<input className={`${field} ${duplicate ? "border-destructive" : ""}`} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="The 10 Best Racing Games" aria-invalid={duplicate ? true : undefined} aria-describedby="title-status" /></label>
+        <div id="title-status" className="space-y-2">
+          {duplicate && (
+            <div role="alert" className="rounded-sm border border-destructive bg-destructive/10 p-3 text-sm">
+              <p className="break-words font-bold text-destructive">A list named “{duplicate.title}” already exists{duplicate.published ? "" : " as a draft"}.</p>
+              <p className="mt-1 break-all text-xs text-muted-foreground">
+                {isNew
+                  ? `It lives at /articles/${duplicate.slug}. Saving this one will ask whether to replace it — pick a different title to keep both.`
+                  : `It lives at /articles/${duplicate.slug}. Readers would see two lists with the same name, so pick a different title.`}
+              </p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                <Link to="/write/$id" params={{ id: duplicate.id }} target="_blank" className="inline-flex min-h-11 items-center rounded-sm border border-border px-3 font-bold hover:border-dash">Edit the existing list</Link>
+                {duplicate.published && <Link to="/articles/$slug" params={{ slug: duplicate.slug }} target="_blank" className="inline-flex min-h-11 items-center rounded-sm border border-border px-3 font-bold hover:border-dash">View it</Link>}
+              </div>
+            </div>
+          )}
+          {!duplicate && sameName.isError && <p className="text-xs text-muted-foreground">Could not check whether this title is already used. You’ll still be asked before anything is replaced.</p>}
+          {isNew && <p className="break-all text-xs text-muted-foreground">List URL: /articles/{slugify(title) || "your-list-title"}.{duplicate ? "" : " If a list with this name exists, you’ll see a warning here right away."}</p>}
+        </div>
         <label className="block text-sm">Summary<textarea className={field} rows={2} value={dek} onChange={(e) => setDek(e.target.value)} /></label>
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block text-sm">Category<input className={field} value={category} onChange={(e) => setCategory(e.target.value)} placeholder="RPG, Horror, Indie…" /></label>

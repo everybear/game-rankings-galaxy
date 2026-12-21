@@ -6,8 +6,14 @@ import { canChangeList, type TeamPermissions } from "@/lib/writer";
 type Draft = Omit<Database["public"]["Tables"]["articles"]["Insert"], "slug" | "author_id" | "id" | "created_at">;
 type ExistingList = Pick<Database["public"]["Tables"]["articles"]["Row"], "id" | "title" | "slug" | "updated_at" | "published" | "published_at">;
 
+/** The list a title would collide with, if any; `exceptId` leaves out the list being edited. */
+export async function findListWithTitle(title: string, exceptId?: string): Promise<ExistingList | null> {
+  const slug = slugify(title);
+  return slug ? findExistingList(slug, exceptId) : null;
+}
+
 // Also recognizes lists created by the older editor with timestamp-suffixed URLs.
-async function findExistingList(slug: string): Promise<ExistingList | null> {
+async function findExistingList(slug: string, exceptId?: string): Promise<ExistingList | null> {
   let offset = 0;
   let match: ExistingList | null = null;
   while (true) {
@@ -17,6 +23,7 @@ async function findExistingList(slug: string): Promise<ExistingList | null> {
     if (error) throw new Error("Could not check for an existing list. Nothing was saved. Please try again.");
     if (!data?.length) return match;
     for (const row of data) {
+      if (row.id === exceptId) continue;
       if (row.slug === slug) return row;
       if (!match && slugify(row.title) === slug) match = row;
     }

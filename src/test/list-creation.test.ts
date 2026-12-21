@@ -14,7 +14,7 @@ vi.mock("@/integrations/supabase/client", () => ({ supabase: {
     },
   }),
 } }));
-import { createList } from "@/lib/list-creation";
+import { createList, findListWithTitle } from "@/lib/list-creation";
 import { slugify } from "@/lib/articles";
 
 const permissions = { isWriter: true, canPublish: true, canManageTeam: false };
@@ -88,5 +88,24 @@ describe("clean URLs and confirmed replacement", () => {
     await expect(createList(draft, "writer", permissions, confirm)).rejects.toThrow("Nothing was saved");
     expect(mocks.insert).not.toHaveBeenCalled();
     expect(mocks.update).not.toHaveBeenCalled();
+  });
+});
+
+describe("immediate same-name warning in the title field", () => {
+  it("finds a list with the same name, ignoring capitals and punctuation", async () => {
+    mocks.read.mockResolvedValueOnce({ data: [existing], error: null });
+    expect(await findListWithTitle("  best spy GAMES! ")).toMatchObject({ id: "original-list" });
+  });
+  it("does not warn about the list being edited itself", async () => {
+    mocks.read.mockResolvedValueOnce({ data: [existing], error: null });
+    expect(await findListWithTitle("Best Spy Games", "original-list")).toBeNull();
+  });
+  it("does not warn for a different title that only starts the same", async () => {
+    mocks.read.mockResolvedValueOnce({ data: [{ ...existing, id: "other", title: "Best Spy Games on Switch", slug: "best-spy-games-on-switch" }], error: null });
+    expect(await findListWithTitle("Best Spy Games")).toBeNull();
+  });
+  it("skips the check for a title with no letters or numbers", async () => {
+    expect(await findListWithTitle("!!!")).toBeNull();
+    expect(mocks.read).not.toHaveBeenCalled();
   });
 });
