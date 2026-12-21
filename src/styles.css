@@ -171,6 +171,34 @@
   }
 }
 
+@keyframes snow-fall {
+  0% {
+    transform: translate3d(0, -12px, 0);
+  }
+  50% {
+    transform: translate3d(var(--snow-drift, 18px), 50vh, 0);
+  }
+  100% {
+    transform: translate3d(0, calc(100vh + 16px), 0);
+  }
+}
+
+@utility snow-layer {
+  @media (prefers-reduced-motion: reduce) {
+    display: none;
+  }
+}
+
+@utility snow-flake {
+  position: absolute;
+  top: -12px;
+  border-radius: 9999px;
+  background-color: var(--foreground);
+  box-shadow: 0 0 6px color-mix(in oklab, var(--foreground) 55%, transparent);
+  will-change: transform;
+  animation: snow-fall 12s linear infinite;
+}
+
 @utility neon-frame {
   border: 2px solid transparent;
   background:

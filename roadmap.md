@@ -75,3 +75,6 @@
 - [x] Personal dashboard accent color: selection, confirmation and reload checked with simulated profile responses, without changing the owner's preference. Real profile-saving behavior was not exercised.
 
 - [x] Add game-directory dashboard tab with genre/keyword list suggestions and unchecked-by-default choices; preserve publishing permissions and prevent duplicates/stale saves. Desktop/phone checks and simulated confirmation passed; rollback-only Cloud checks exercised actual directory-only saves, selected-list additions, duplicates and stale-write rollback.
+
+- [x] Add falling snow across the entire website automatically for December through February every year (honoring reduced-motion and non-blocking interaction).
+- [x] Add 10 unique, holiday-themed published game lists with verified official Steam links and artwork (no long reviews).
