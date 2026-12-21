@@ -54,7 +54,7 @@ function Home() {
               <span className="relative inline-block">
                 d
                 {showChristmasHat && (
-                  <ChristmasHat testId="banner-christmas-hat" className="bottom-[0.78em] left-[-0.2em] h-[0.58em] w-[0.76em] rotate-[8deg] drop-shadow-md" />
+                  <ChristmasHat testId="banner-christmas-hat" className="bottom-[0.66em] left-[-0.12em] h-[0.84em] w-[1.1em] rotate-[24deg] drop-shadow-md" />
                 )}
               </span>
               ,
