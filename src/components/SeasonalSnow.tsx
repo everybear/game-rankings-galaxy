@@ -8,7 +8,9 @@ type Flake = {
   duration: number;
   delay: number;
   drift: number;
-  spin: number;
+  sway: number;
+  swayDuration: number;
+  swayDelay: number;
   opacity: number;
   variant: 0 | 1 | 2;
 };
@@ -17,12 +19,14 @@ const ANGLES = [0, 60, 120, 180, 240, 300] as const;
 
 const FLAKES: readonly Flake[] = Array.from({ length: 34 }, (_, i) => ({
   left: ((i * 29 + 5) % 98) + ((i % 3) * 0.4),
-  size: 12 + (i % 5) * 3,
-  duration: 11 + (i % 7) * 2.4,
-  delay: -((i * 1.97) % 22),
-  drift: (i % 2 === 0 ? 1 : -1) * (18 + (i % 5) * 10),
-  spin: (i % 2 === 0 ? 1 : -1) * (180 + (i % 4) * 60),
-  opacity: 0.24 + (i % 5) * 0.09,
+  size: 8 + (i % 5) * 2,
+  duration: 18 + (i % 7) * 3.2,
+  delay: -((i * 3.17) % 36),
+  drift: (i % 2 === 0 ? 1 : -1) * (10 + (i % 5) * 5),
+  sway: (i % 2 === 0 ? 1 : -1) * (8 + (i % 4) * 4),
+  swayDuration: 4.8 + (i % 5) * 0.9,
+  swayDelay: -((i * 0.73) % 7),
+  opacity: 0.2 + (i % 5) * 0.055,
   variant: (i % 3) as 0 | 1 | 2,
 }));
 
@@ -74,11 +78,21 @@ export function SeasonalSnow() {
             opacity: f.opacity,
             animationDuration: `${f.duration}s`,
             animationDelay: `${f.delay}s`,
-            "--snow-drift": `${f.drift}px`,
-            "--snow-spin": `${f.spin}deg`,
-          } as CSSProperties}
+          }}
         >
-          <SnowflakeGlyph variant={f.variant} />
+          <span
+            className="snow-flake-sway"
+            style={{
+              animationDuration: `${f.swayDuration}s`,
+              animationDelay: `${f.swayDelay}s`,
+              "--snow-drift": `${f.drift}px`,
+              "--snow-drift-start": `${-f.drift}px`,
+              "--snow-sway": `${f.sway}deg`,
+              "--snow-sway-start": `${-f.sway}deg`,
+            } as CSSProperties}
+          >
+            <SnowflakeGlyph variant={f.variant} />
+          </span>
         </span>
       ))}
     </div>

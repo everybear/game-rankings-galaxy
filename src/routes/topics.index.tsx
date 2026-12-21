@@ -8,18 +8,18 @@ import { genreTopics, topicLists } from "@/lib/topics";
 
 export const Route = createFileRoute("/topics/")({
   staticData: { sitemap: true },
-  head: () => meta("Game themes and genre directory", "Explore gameode's curated game themes and every genre: RPG, horror, strategy, cozy, puzzles, co-op and more."),
+  head: () => meta("Game genres & categories", "Explore gameode's curated genres and every category: RPG, horror, strategy, cozy, puzzles, co-op and more."),
   loader: ({ context }) => context.queryClient.ensureQueryData(publishedArticlesQuery()),
   component: Topics,
-  errorComponent: () => <Empty title="Could not load topics">Try refreshing the page.</Empty>,
-  notFoundComponent: () => <Empty title="Topic not found" />,
+  errorComponent: () => <Empty title="Could not load genres">Try refreshing the page.</Empty>,
+  notFoundComponent: () => <Empty title="Genre not found" />,
 });
 
 function Topics() {
   const { data: articles } = useSuspenseQuery(publishedArticlesQuery());
   return <div className="mx-auto max-w-6xl px-6 py-8 sm:py-12">
-    <PageHeading eyebrow="Find your next mood" title="Explore by theme" description="Less scrolling, more playing. Pick a theme to discover related game lists, from broad starting points to specific recommendations." />
-    <section aria-labelledby="curated-themes"><h2 id="curated-themes" className="mb-4 font-display text-2xl uppercase">Featured themes</h2><TopicLinks articles={articles} expanded /></section>
+    <PageHeading eyebrow="Find your next mood" title="Explore by genre" description="Less scrolling, more playing. Pick a genre to discover related game lists, from broad starting points to specific recommendations." />
+    <section aria-labelledby="curated-genres"><h2 id="curated-genres" className="mb-4 font-display text-2xl uppercase">Featured genres</h2><TopicLinks articles={articles} expanded /></section>
     <section aria-labelledby="genre-directory" className="mt-8">
       <h2 id="genre-directory" className="font-display text-2xl uppercase">All genres & categories</h2>
       <p className="mt-2 mb-4 text-sm text-muted-foreground">Every category from our published lists, including platforms and play styles.</p>

@@ -49,7 +49,7 @@ export function DirectoryGames({ userId, canPublish }: { userId: string; canPubl
       <div className="grid gap-5 sm:grid-cols-2">{input("title", "Game title", 120, "The game's official title")}{input("genre", "Genre", 80, "Puzzle, RPG, Cozy…")}{input("platforms", "Platforms", 120, "PC, PS5, Switch…")}{input("store_url", "Official store link", 500, "https://store.steampowered.com/app/…")}</div>
       <label className="block text-sm font-semibold">Short description<textarea className={field} required maxLength={600} rows={4} value={form.summary} onChange={(e) => setForm({ ...form, summary: e.target.value })} disabled={!hydrated} /><span className="mt-1 block text-xs font-normal text-muted-foreground">Shown on the game page and checked lists. Keep it accurate; tailor it afterward in the list editor.</span></label>
       {input("keywords", "Matching keywords (optional)", 300, "co-op, time loop, relaxing", false)}
-      <p className="text-xs text-muted-foreground">Separate themes with commas. Suggestions match the genre and these phrases against list titles and descriptions; they are starting points, not verified recommendations.</p>
+      <p className="text-xs text-muted-foreground">Separate keywords with commas. Suggestions match the genre and these phrases against list titles and descriptions; they are starting points, not verified recommendations.</p>
       {input("image_url", "Official artwork link (optional)", 1000, "https://…", false)}
       <p className="text-xs text-muted-foreground">Steam artwork is resolved from the store link. For other stores, paste an official image link you have permission to use. Images are linked, not uploaded.</p>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}

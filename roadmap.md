@@ -80,3 +80,6 @@
 - [x] Add 10 unique, holiday-themed published game lists with verified official Steam links and artwork (no long reviews).
 
 - [x] December Christmas hat: fluffy redraw resting on the last letter of "mood" in the homepage banner only; no hat on the gameode logo.
+- [x] Rename visitor-facing theme labels to genres consistently across the homepage, Best-of lists and genre directory.
+- [x] Remove the yellow-cream tint from the banner Christmas hat's fur while keeping it distinct from the white lettering.
+- [x] Make the seasonal snowfall feel smoother with smaller flakes, slower falling and gently eased drifting instead of sharp reversals and full spins.

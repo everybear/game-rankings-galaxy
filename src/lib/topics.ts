@@ -60,7 +60,7 @@ export function matchesList(article: Article, query = "", genre = ""): boolean {
     && `${article.title} ${article.category} ${article.entries.map((entry) => entry.title).join(" ")}`.toLowerCase().includes(query.trim().toLowerCase());
 }
 
-/** Use editorial themes, not incidental game names or blurbs; a list may belong to multiple hubs. */
+/** Use editorial genres, not incidental game names or blurbs; a list may belong to multiple hubs. */
 export function topicLists(topic: Topic, articles: readonly Article[]): Article[] {
   return articles.filter((article) => article.published && (
     normalizeCategory(article.category) === topic.category || topic.categories?.includes(normalizeCategory(article.category)) || topic.pattern?.test(article.title)

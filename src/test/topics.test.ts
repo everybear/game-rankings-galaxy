@@ -6,7 +6,7 @@ const list = (title: string, category = "Other", published = true): Article => (
   id: title, slug: title, title, category, published, dek: "", image_url: "", byline: "", published_at: null, updated_at: "",
   entries: [{ title: "Cozy Puzzle Co-op", blurb: "relaxing", platforms: "PC" }],
 });
-describe("theme discovery", () => {
+describe("genre discovery", () => {
   it("links editorial neighbors without requiring shared games, excluding self, drafts and unrelated genres", () => {
     const articles = [list("RPG pick", "RPG"), list("Action pick", "Action RPG"), list("Story pick", "Adventure"), list("Hidden", "JRPG", false), list("Sport", "Sports")];
     articles.forEach((article) => { article.entries[0]!.title = article.title; });

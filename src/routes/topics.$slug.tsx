@@ -13,13 +13,13 @@ export const Route = createFileRoute("/topics/$slug")({
   validateSearch: z.object({ platform: z.string().optional(), genre: z.string().optional(), players: z.string().optional() }),
   head: ({ params, loaderData }) => {
     const topic = findTopic(params.slug, loaderData);
-    if (!topic) return { meta: [{ title: "Topic not found — gameode" }, { name: "robots", content: "noindex" }] };
+    if (!topic) return { meta: [{ title: "Genre not found — gameode" }, { name: "robots", content: "noindex" }] };
     return { ...meta(`${topic.title}: lists and recommendations`, topic.description), links: [{ rel: "canonical", href: `https://gameode.net/topics/${encodeURIComponent(topic.slug)}` }] };
   },
   loader: async ({ context, params }) => { const articles = await context.queryClient.ensureQueryData(publishedArticlesQuery()); if (!findTopic(params.slug, articles)) throw notFound(); return articles; },
   component: TopicPage,
-  errorComponent: () => <Empty title="Could not load this topic">Try refreshing the page.</Empty>,
-  notFoundComponent: () => <div className="mx-auto max-w-3xl px-6 py-12"><Empty title="Topic not found"><Link to="/topics" className="text-link underline visited:text-link-visited">Explore all themes</Link></Empty></div>,
+  errorComponent: () => <Empty title="Could not load this genre">Try refreshing the page.</Empty>,
+  notFoundComponent: () => <div className="mx-auto max-w-3xl px-6 py-12"><Empty title="Genre not found"><Link to="/topics" className="text-link underline visited:text-link-visited">Explore all genres</Link></Empty></div>,
 });
 
 function TopicPage() {
@@ -39,9 +39,9 @@ function TopicPage() {
     void navigate({ to: ".", search: (previous) => ({ ...previous, [key]: value === "all" ? undefined : value }), resetScroll: false });
   };
   return <div className="mx-auto max-w-6xl px-6 py-8 sm:py-12">
-    <Link to="/topics" className="mb-6 inline-block py-2 text-sm font-bold text-link underline visited:text-link-visited">All themes</Link>
+    <Link to="/topics" className="mb-6 inline-block py-2 text-sm font-bold text-link underline visited:text-link-visited">All genres</Link>
     <PageHeading eyebrow={topic.kicker} title={topic.title} description={topic.description} />
-    <nav aria-label="Explore themes" className="mb-8 flex flex-wrap gap-3">{topics.map((item) => <Link key={item.slug} to="/topics/$slug" params={{ slug: item.slug }} aria-current={item.slug === slug ? "page" : undefined} className="rounded-sm border border-border px-4 py-3 text-sm font-bold text-link visited:text-link-visited aria-[current=page]:border-primary aria-[current=page]:bg-primary/10">{item.title}</Link>)}</nav>
+    <nav aria-label="Explore genres" className="mb-8 flex flex-wrap gap-3">{topics.map((item) => <Link key={item.slug} to="/topics/$slug" params={{ slug: item.slug }} aria-current={item.slug === slug ? "page" : undefined} className="rounded-sm border border-border px-4 py-3 text-sm font-bold text-link visited:text-link-visited aria-[current=page]:border-primary aria-[current=page]:bg-primary/10">{item.title}</Link>)}</nav>
     <section aria-label="Filter game lists" className="mb-6 rounded-sm border border-border bg-card p-3 sm:p-4">
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {([
@@ -64,10 +64,10 @@ function TopicPage() {
       <p role="status" aria-live="polite" className="text-sm text-muted-foreground">{shown.length} of {lists.length} lists{filtered ? " match your filters" : " to explore"}</p>
       {filtered && <button type="button" disabled={!hydrated} onClick={() => navigate({ to: ".", search: {}, resetScroll: false })} className="min-h-11 shrink-0 text-sm font-bold text-link underline disabled:opacity-50">Clear filters</button>}
     </div>
-    {shown.length ? <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">{shown.map((article) => <ArticleCard key={article.id} article={article} />)}</div> : filtered ? <Empty title="No lists match these filters">Try a different combination or <button type="button" disabled={!hydrated} onClick={() => navigate({ to: ".", search: {}, resetScroll: false })} className="min-h-11 text-link underline disabled:opacity-50">Show all lists in this theme</button>.</Empty> : <Empty title="More recommendations are on their way"><Link to="/editorial" className="text-link underline">See all lists</Link></Empty>}
+    {shown.length ? <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">{shown.map((article) => <ArticleCard key={article.id} article={article} />)}</div> : filtered ? <Empty title="No lists match these filters">Try a different combination or <button type="button" disabled={!hydrated} onClick={() => navigate({ to: ".", search: {}, resetScroll: false })} className="min-h-11 text-link underline disabled:opacity-50">Show all lists in this genre</button>.</Empty> : <Empty title="More recommendations are on their way"><Link to="/editorial" className="text-link underline">See all lists</Link></Empty>}
     {slug.startsWith("genre-") && <section aria-labelledby="related-genres-heading" className="mt-10 border-t border-border pt-6">
       <h2 id="related-genres-heading" className="font-display text-2xl uppercase">Related genres & categories</h2>
-      <p className="mt-2 text-sm text-muted-foreground">Keep exploring categories with similar themes or games in common.</p>
+      <p className="mt-2 text-sm text-muted-foreground">Keep exploring genres with similar games or categories in common.</p>
       {related.length > 0 && <nav aria-label="Related genres" className="mt-4 flex flex-wrap gap-2">
         {related.map((item) => <Link key={item.slug} to="/topics/$slug" params={{ slug: item.slug }} search={{}} className="inline-flex min-h-11 max-w-full flex-wrap items-center gap-x-2 rounded-sm border border-border bg-card px-3 py-2 text-sm font-bold text-link visited:text-link-visited focus-visible:outline-2 focus-visible:outline-ring">
           <span>{item.title}</span><span className="text-xs font-normal text-muted-foreground">{item.count} {item.count === 1 ? "list" : "lists"}</span>

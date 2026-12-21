@@ -77,8 +77,8 @@ function Home() {
         </div>
       </div>
 
-      <section aria-label="Browse lists by theme" className="mx-auto max-w-6xl px-6 pt-10">
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><h2 className="font-display text-3xl uppercase">Explore by theme</h2><Link to="/topics" className="py-2 text-sm font-bold text-link underline visited:text-link-visited">All themes</Link></div>
+      <section aria-label="Browse lists by genre" className="mx-auto max-w-6xl px-6 pt-10">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><h2 className="font-display text-3xl uppercase">Explore by genre</h2><Link to="/topics" className="py-2 text-sm font-bold text-link underline visited:text-link-visited">All genres</Link></div>
         <TopicLinks articles={articles} />
       </section>
       <section className="mx-auto max-w-6xl px-6 py-12">
