@@ -17,22 +17,26 @@ type Flake = {
 
 const ANGLES = [0, 60, 120, 180, 240, 300] as const;
 
-const FLAKES: readonly Flake[] = Array.from({ length: 34 }, (_, i) => ({
-  left: ((i * 29 + 5) % 98) + ((i % 3) * 0.4),
-  size: 8 + (i % 5) * 2,
-  duration: 18 + (i % 7) * 3.2,
-  delay: -((i * 3.17) % 36),
-  drift: (i % 2 === 0 ? 1 : -1) * (10 + (i % 5) * 5),
-  sway: (i % 2 === 0 ? 1 : -1) * (8 + (i % 4) * 4),
-  swayDuration: 4.8 + (i % 5) * 0.9,
-  swayDelay: -((i * 0.73) % 7),
-  opacity: 0.2 + (i % 5) * 0.055,
-  variant: (i % 3) as 0 | 1 | 2,
-}));
+// Few, large, faint flakes: the bigger a flake is, the fainter and slower it falls.
+const FLAKES: readonly Flake[] = Array.from({ length: 16 }, (_, i) => {
+  const step = i % 5;
+  return {
+    left: ((i * 37 + 4) % 94) + 1,
+    size: 22 + step * 5,
+    duration: 28 + step * 4 + (i % 3) * 3,
+    delay: -((i * 5.3) % 48),
+    drift: (i % 2 === 0 ? 1 : -1) * (12 + (i % 4) * 5),
+    sway: (i % 2 === 0 ? 1 : -1) * (6 + (i % 3) * 3),
+    swayDuration: 7 + (i % 4) * 1.2,
+    swayDelay: -((i * 0.9) % 9),
+    opacity: 0.2 - step * 0.025,
+    variant: (i % 3) as 0 | 1 | 2,
+  };
+});
 
 function SnowflakeGlyph({ variant }: { variant: 0 | 1 | 2 }) {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round" className="size-full">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="0.9" strokeLinecap="round" strokeLinejoin="round" className="size-full">
       {ANGLES.map((angle) => (
         <g key={angle} transform={`rotate(${angle} 12 12)`}>
           <line x1="12" y1="12" x2="12" y2="2" />
@@ -70,7 +74,7 @@ export function SeasonalSnow() {
       {FLAKES.map((f, i) => (
         <span
           key={i}
-          className="snow-flake"
+          className={i % 2 === 1 ? "snow-flake max-sm:hidden" : "snow-flake"}
           style={{
             left: `${f.left}%`,
             width: `${f.size}px`,

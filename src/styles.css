@@ -177,10 +177,10 @@
 
 @keyframes snow-fall {
   from {
-    transform: translate3d(0, -32px, 0);
+    transform: translate3d(0, -56px, 0);
   }
   to {
-    transform: translate3d(0, calc(100vh + 32px), 0);
+    transform: translate3d(0, calc(100vh + 56px), 0);
   }
 }
 
@@ -202,7 +202,8 @@
 @utility snow-flake {
   position: absolute;
   top: 0;
-  color: var(--foreground);
+  /* Warm candle-lit white rather than a cold bright one. */
+  color: oklch(0.95 0.03 80);
   will-change: transform;
   animation: snow-fall 24s linear infinite;
 }
