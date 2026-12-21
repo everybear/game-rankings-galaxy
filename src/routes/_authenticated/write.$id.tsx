@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState, type CSSProperties } from "react";
-import { ChevronDown, Plus } from "lucide-react";
+import { ChevronDown, Plus, X } from "lucide-react";
 import { FormatField } from "@/components/FormatField";
 import { countWords, inkColor } from "@/lib/rich-text";
 import { supabase } from "@/integrations/supabase/client";
@@ -9,6 +9,8 @@ import { type RankedGame, mergeAddedGames, slugify, splitReviews, withReviews } 
 import { canChangeList, myAccessQuery } from "@/lib/writer";
 import { confirmSameName, createList, findListWithTitle } from "@/lib/list-creation";
 import { canonicalArticleSlug } from "@/lib/article-urls";
+import { genresQuery } from "@/lib/community";
+import { suggestGenres } from "@/lib/topics";
 
 export const Route = createFileRoute("/_authenticated/write/$id")({
   staticData: { sitemap: false },
@@ -39,6 +41,9 @@ function Editor() {
   const [title, setTitle] = useState("");
   const [dek, setDek] = useState("");
   const [category, setCategory] = useState("");
+  const [genres, setGenres] = useState<string[]>([]);
+  const [genreText, setGenreText] = useState("");
+  const knownGenres = useQuery(genresQuery());
   const [imageUrl, setImageUrl] = useState("");
   const [byline, setByline] = useState("");
   const [entries, setEntries] = useState<RankedGame[]>([{ ...empty }]);
@@ -67,7 +72,7 @@ function Editor() {
   useEffect(() => {
     const d = existing.data;
     if (!d) return;
-    setTitle(d.title); setDek(d.dek); setCategory(d.category); setImageUrl(d.image_url); setByline(d.byline);
+    setTitle(d.title); setDek(d.dek); setCategory(d.category); setGenres(d.genres ?? []); setImageUrl(d.image_url); setByline(d.byline);
     const stored = Array.isArray(d.entries) ? withReviews(d.entries as unknown as RankedGame[], d.reviews) : [];
     setEntries(stored.length ? stored : [{ ...empty }]);
     setLoaded({ updatedAt: d.updated_at, entries: stored });
@@ -93,11 +98,22 @@ function Editor() {
     });
   }
 
+  // Quiet offers only: nothing is added unless the writer taps one.
+  const genreIdeas = suggestGenres(title, knownGenres.data ?? [], [category, ...genres]);
+  function addGenre(name: string) {
+    const genre = name.trim().replace(/,+$/, "").slice(0, 40);
+    setGenreText("");
+    if (!genre) return;
+    if (!category.trim()) return setCategory(genre);
+    const taken = [category, ...genres].map((item) => item.trim().toLowerCase());
+    if (!taken.includes(genre.toLowerCase()) && genres.length < 8) setGenres((all) => [...all, genre]);
+  }
+
   async function save(publish: boolean) {
     setSaving(true); setError(null);
     const clean = splitReviews(entries.filter((e) => e.title.trim()));
     const payload = {
-      title, dek, category: category || "General", image_url: imageUrl, byline,
+      title, dek, category: category || "General", genres: genres.filter((genre) => genre.toLowerCase() !== category.trim().toLowerCase()), image_url: imageUrl, byline,
       entries: clean.entries, reviews: clean.reviews, published: publish,
       published_at: publish ? (existing.data?.published_at ?? new Date().toISOString()) : null,
       updated_at: new Date().toISOString(),
@@ -203,6 +219,25 @@ function Editor() {
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block text-sm">Category<input className={field} value={category} onChange={(e) => setCategory(e.target.value)} placeholder="RPG, Horror, Indie…" /></label>
           <label className="block text-sm">Gamer username<input className={field} value={byline} onChange={(e) => setByline(e.target.value)} placeholder="Your custom username" /></label>
+        </div>
+        <div className="text-sm">
+          <label className="block">More genres <span className="text-xs text-muted-foreground">(optional) Readers can combine genres to find this list.</span>
+            <input className={field} value={genreText} list="known-genres" maxLength={40} placeholder={genres.length >= 8 ? "Up to 8 extra genres" : "Type a genre and press Enter"} disabled={genres.length >= 8}
+              onChange={(e) => setGenreText(e.target.value)} onBlur={() => addGenre(genreText)}
+              onKeyDown={(e) => { if (e.key === "Enter" || e.key === ",") { e.preventDefault(); addGenre(genreText); } }} />
+          </label>
+          <datalist id="known-genres">{(knownGenres.data ?? []).map((genre) => <option key={genre} value={genre} />)}</datalist>
+          {genres.length > 0 && (
+            <ul aria-label="Extra genres" className="mt-2 flex flex-wrap gap-2">
+              {genres.map((genre) => <li key={genre}><button type="button" aria-label={`Remove ${genre}`} onClick={() => setGenres((all) => all.filter((item) => item !== genre))} className="inline-flex min-h-9 items-center gap-1 rounded-sm border border-dash/50 px-3 text-xs font-bold">{genre}<X aria-hidden="true" className="size-3" /></button></li>)}
+            </ul>
+          )}
+          {genreIdeas.length > 0 && (
+            <div role="group" aria-label="Genre suggestions from the title" className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+              <span>From the title:</span>
+              {genreIdeas.map((genre) => <button key={genre} type="button" onClick={() => addGenre(genre)} className="min-h-9 rounded-sm border border-dashed border-border px-3 hover:border-dash hover:text-foreground">+ {genre}</button>)}
+            </div>
+          )}
         </div>
         <details className="border-t border-border pt-3">
           <summary className="cursor-pointer text-xs text-muted-foreground">Cover image setting (not shown publicly)</summary>

@@ -90,3 +90,4 @@
 - [x] Pin the snow pile to the visible bottom edge in every browser and let it continue under Safari's floating bottom search bar.
 - [x] Rebuild the snow as part of the page (sticky, not fixed) so the pile continues behind phone browsers' floating bottom search bar; unconfirmed on a real iPhone.
 - [x] Put the snowflakes and snow pile back on screen-fixed layers: the in-page (sticky) version vanished and doubled when scrolling up on phones.
+- [x] Combined genre filters on Best-of lists and Discover games ("Any of these" / "All of these"), lists can carry extra genres, and the list editor quietly suggests genres from the title. Checked on a phone-sized screen and in the signed-in editor; saving a list with extra genres was not exercised. 12 lists whose titles name a second genre were given it.

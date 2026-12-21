@@ -6,11 +6,12 @@ import { meta } from "@/lib/community";
 import { PageHeading, Empty, inputClass } from "@/components/Community";
 import { ArticleCard } from "@/components/ArticleCard";
 import { TopicLinks } from "@/components/TopicLinks";
-import { genreTopics, matchesList } from "@/lib/topics";
+import { genreTopics, genreList, matchesList } from "@/lib/topics";
+import { GenreChips, genreSummary } from "@/components/GenreChips";
 
 export const Route = createFileRoute("/editorial")({
   staticData: { sitemap: true },
-  validateSearch: z.object({ q: z.string().optional(), genre: z.string().optional(), page: z.number().optional().catch(undefined) }),
+  validateSearch: z.object({ q: z.string().optional(), genre: z.union([z.string(), z.string().array()]).optional(), match: z.string().optional(), page: z.number().optional().catch(undefined) }),
   head: () => meta("Best-of game lists", "Best-of game lists and rankings by the gameode team. Rate every pick as you read."),
   loader: ({ context }) => context.queryClient.ensureQueryData(publishedArticlesQuery()),
   component: Editorial,
@@ -23,12 +24,18 @@ const pageLink = "rounded-sm border border-border px-4 py-3 text-sm font-bold";
 
 function Editorial() {
   const { data: articles } = useSuspenseQuery(publishedArticlesQuery());
-  const { q = "", genre = "", page = 1 } = Route.useSearch();
+  const { q = "", genre, match, page = 1 } = Route.useSearch();
+  const chosen = genreList(genre);
+  const matchAll = match === "all";
   const navigate = Route.useNavigate();
   const hydrated = useHydrated();
   const term = q.trim().toLowerCase();
-  const matches = articles.filter((article) => matchesList(article, term, genre));
+  // One rule for the results on screen and for counting a submitted search as empty.
+  const found = (text: string) => articles.filter((article) => matchesList(article, text, chosen, matchAll));
+  const matches = found(term);
   const genres = genreTopics(articles);
+  const typed = typeof genre === "string" ? [genre] : genre ?? [];
+  const labels = chosen.map((value) => genres.find((item) => item.category === value)?.title ?? typed.find((item) => item.trim().toLowerCase() === value)?.trim() ?? value);
   const pages = Math.max(1, Math.ceil(matches.length / LISTS_PER_PAGE));
   const current = Math.min(pages, Math.max(1, Math.floor(page)));
   const shown = matches.slice((current - 1) * LISTS_PER_PAGE, current * LISTS_PER_PAGE);
@@ -52,9 +59,9 @@ function Editorial() {
             if (e.key !== "Enter" || e.repeat || e.nativeEvent.isComposing) return;
             const submittedTerm = e.currentTarget.value.trim().toLowerCase();
             if (!submittedTerm) return;
-            const properties = { search_area: "lists", query_length: submittedTerm.length, has_genre_filter: !!genre };
+            const properties = { search_area: "lists", query_length: submittedTerm.length, has_genre_filter: chosen.length > 0 };
             window.__lovableEvents?.track?.("project.search_submitted", properties);
-            const resultCount = articles.filter((article) => matchesList(article, submittedTerm, genre)).length;
+            const resultCount = found(submittedTerm).length;
             if (resultCount === 0) {
               window.__lovableEvents?.track?.("project.search_no_results", { ...properties, result_count: 0 });
             }
@@ -62,17 +69,21 @@ function Editorial() {
           onChange={(e) => { const value = e.currentTarget.value; void navigate({ to: ".", search: (previous) => ({ ...previous, q: value || undefined, page: undefined }), replace: true, resetScroll: false }); }}
         />
       </label>
-      <nav aria-label="Filter lists by genre" className="mb-4 flex gap-2 overflow-x-auto pb-2 sm:flex-wrap">
-        <Link from={Route.fullPath} to="." search={(previous) => ({ ...previous, genre: undefined, page: undefined })} resetScroll={false} aria-current={!genre ? "page" : undefined} className={`${pageLink} shrink-0 whitespace-nowrap text-link aria-[current=page]:border-primary aria-[current=page]:bg-primary/10`}>All genres</Link>
-        {genres.map((item) => <Link key={item.slug} from={Route.fullPath} to="." search={(previous) => ({ ...previous, genre: item.category, page: undefined })} resetScroll={false} aria-current={genre.toLowerCase().trim() === item.category ? "page" : undefined} className={`${pageLink} shrink-0 whitespace-nowrap text-link visited:text-link-visited aria-[current=page]:border-primary aria-[current=page]:bg-primary/10`}>{item.title} <span className="text-muted-foreground">({articles.filter((article) => matchesList(article, "", item.category)).length})</span></Link>)}
-      </nav>
+      <GenreChips
+        label="Filter lists by genre"
+        disabled={!hydrated}
+        selected={chosen}
+        matchAll={matchAll}
+        options={genres.map((item) => ({ value: item.category, label: item.title, count: articles.filter((article) => matchesList(article, "", item.category)).length }))}
+        onChange={(next, all) => { void navigate({ to: ".", search: (previous) => ({ ...previous, genre: next.length ? next : undefined, match: all && next.length > 1 ? "all" : undefined, page: undefined }), replace: true, resetScroll: false }); }}
+      />
       <div className="mb-8 flex min-h-6 items-center justify-between gap-4">
         <p id="list-results" role="status" aria-live="polite" className="text-xs text-muted-foreground">
-          {matches.length} {matches.length === 1 ? "list" : "lists"}{genre ? ` in ${genres.find((item) => item.category === genre.toLowerCase().trim())?.title ?? genre}` : ""}{term ? ` matching “${q.trim()}”` : ""}
+          {matches.length} {matches.length === 1 ? "list" : "lists"}{labels.length ? ` in ${genreSummary(labels, matchAll)}` : ""}{term ? ` matching “${q.trim()}”` : ""}
         </p>
-        {(q || genre) && (
+        {(q || chosen.length > 0) && (
           <button type="button" disabled={!hydrated} onClick={() => navigate({ to: ".", search: {}, replace: true })} className="min-h-11 shrink-0 text-xs font-bold text-link underline underline-offset-4 disabled:opacity-50">
-            Clear filters
+            Clear all
           </button>
         )}
       </div>
@@ -81,7 +92,7 @@ function Editorial() {
           {shown.map((article) => <ArticleCard key={article.id} article={article} />)}
         </div>
       ) : (
-        <Empty title="No lists found">Try another mood, genre or game.</Empty>
+        <Empty title="No lists found">{matchAll && chosen.length > 1 ? "No list covers all of these genres yet. Switch to “Any of these” above to see lists from each." : "Try another mood, genre or game."}</Empty>
       )}
       {pages > 1 && (
         <nav aria-label="List pages" className="mt-10 grid grid-cols-[1fr_auto_1fr] items-center gap-3">

@@ -13,19 +13,32 @@ export const topics = [
 export type Topic = { slug: string; title: string; kicker: string; description: string; category: string; categories?: readonly string[]; pattern?: RegExp };
 const normalizeCategory = (category: string) => category.trim().toLowerCase();
 
-/** Derived from published lists, so every category gets a hub without a maintained whitelist. */
-export function genreTopics(articles: readonly Pick<Article, "category" | "published">[]): Topic[] {
+/** Every genre a list belongs to, lowercased: its main category first, then the extra genres its writers chose. */
+export function listGenres(article: Pick<Article, "category" | "genres">): string[] {
+  return [...new Set([article.category, ...(article.genres ?? [])].map(normalizeCategory).filter(Boolean))];
+}
+
+/** Reads the genre filter from a URL, which holds one genre (older links) or several. */
+export function genreList(value: string | readonly string[] | undefined): string[] {
+  return [...new Set((typeof value === "string" ? [value] : value ?? []).map(normalizeCategory).filter(Boolean))];
+}
+
+/** Derived from published lists, so every genre gets a hub without a maintained whitelist. */
+export function genreTopics(articles: readonly Pick<Article, "category" | "genres" | "published">[]): Topic[] {
   const categories = new Map<string, string>();
   for (const article of articles) {
-    const key = normalizeCategory(article.category);
-    if (article.published && key) categories.set(key, categories.get(key) ?? article.category.trim());
+    if (!article.published) continue;
+    for (const name of [article.category, ...(article.genres ?? [])]) {
+      const key = normalizeCategory(name);
+      if (key) categories.set(key, categories.get(key) ?? name.trim());
+    }
   }
   return [...categories].sort(([a], [b]) => a.localeCompare(b)).map(([key, title]) => ({
     slug: `genre-${encodeURIComponent(key)}`, title, kicker: "Browse by genre & category", category: key,
     description: `Discover ${title} game lists and recommendations from gameode. Narrow your choices by platform or player count and find your next game.`,
   }));
 }
-export const findTopic = (slug: string, articles: readonly Pick<Article, "category" | "published">[] = []): Topic | undefined => topics.find((topic) => topic.slug === slug) ?? genreTopics(articles).find((topic) => topic.slug === slug);
+export const findTopic = (slug: string, articles: readonly Pick<Article, "category" | "genres" | "published">[] = []): Topic | undefined => topics.find((topic) => topic.slug === slug) ?? genreTopics(articles).find((topic) => topic.slug === slug);
 
 // Editorial neighbors complement shared games; never fill gaps with unrelated categories.
 const genreFamilies = [
@@ -54,16 +67,44 @@ export function relatedGenres(topic: Topic, articles: readonly Article[]) {
     .slice(0, 5);
 }
 
-/** Shared by the visible results and submitted-search measurement. */
-export function matchesList(article: Article, query = "", genre = ""): boolean {
-  return article.published && (!genre || normalizeCategory(article.category) === normalizeCategory(genre))
-    && `${article.title} ${article.category} ${article.entries.map((entry) => entry.title).join(" ")}`.toLowerCase().includes(query.trim().toLowerCase());
+/**
+ * Shared by the visible results and submitted-search measurement. With several genres, `matchAll`
+ * keeps only lists that carry every one of them; otherwise any one is enough.
+ */
+export function matchesList(article: Article, query = "", genre: string | readonly string[] = "", matchAll = true): boolean {
+  const wanted = genreList(genre);
+  const own = listGenres(article);
+  return article.published && (!wanted.length || (matchAll ? wanted.every((item) => own.includes(item)) : wanted.some((item) => own.includes(item))))
+    && `${article.title} ${article.category} ${(article.genres ?? []).join(" ")} ${article.entries.map((entry) => entry.title).join(" ")}`.toLowerCase().includes(query.trim().toLowerCase());
+}
+
+// Spellings writers use in titles for genres that are stored one way.
+const genreSpellings: readonly (readonly [RegExp, string])[] = [
+  [/\bco[\s-]?op(erative)?\b/g, "co-op"], [/\bsci[\s-]?fi\b|\bscience fiction\b/g, "sci-fi"], [/\brole[\s-]playing\b/g, "rpg"],
+  [/\brogue[\s-]?li[kt]e/g, "roguelike"], [/\bsouls[\s-]?like/g, "soulslike"], [/\bopen[\s-]world\b/g, "open world"],
+];
+
+/**
+ * Genres named in a list's title that it does not carry yet, for the editor to offer and never apply.
+ * The game named in "Games like X" says nothing about genre, so that part of the title is left out.
+ */
+export function suggestGenres(title: string, known: readonly string[], taken: readonly string[] = []): string[] {
+  let text = title.toLowerCase();
+  for (const [spelling, genre] of genreSpellings) text = text.replace(spelling, genre);
+  text = text.replace(/\bgames? like\b.*$/, "");
+  const skip = new Set(["general", ...taken.map(normalizeCategory)]);
+  return known.filter((genre) => {
+    const key = normalizeCategory(genre);
+    if (!key || skip.has(key)) return false;
+    skip.add(key);
+    return new RegExp(`(^|[^a-z0-9])${key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}s?([^a-z0-9]|$)`).test(text);
+  }).slice(0, 4);
 }
 
 /** Use editorial genres, not incidental game names or blurbs; a list may belong to multiple hubs. */
 export function topicLists(topic: Topic, articles: readonly Article[]): Article[] {
   return articles.filter((article) => article.published && (
-    normalizeCategory(article.category) === topic.category || topic.categories?.includes(normalizeCategory(article.category)) || topic.pattern?.test(article.title)
+    listGenres(article).some((genre) => genre === topic.category || topic.categories?.includes(genre)) || topic.pattern?.test(article.title)
   )).sort((a, b) => a.title.localeCompare(b.title) || a.slug.localeCompare(b.slug));
 }
 
@@ -101,7 +142,7 @@ export function listPlayers(article: Article): string[] {
 export function matchesTopicFilters(article: Article, filters: TopicFilters): boolean {
   const platform = platformFilters.find((item) => item.value === filters.platform);
   return (!filters.platform || !!platform && article.entries.some((entry) => platform.pattern.test(entry.platforms)))
-    && (!filters.genre || article.category.trim().toLowerCase() === filters.genre.toLowerCase())
+    && (!filters.genre || listGenres(article).includes(normalizeCategory(filters.genre)))
     && (!filters.players || listPlayers(article).includes(filters.players));
 }
 
@@ -109,7 +150,7 @@ export function matchesTopicFilters(article: Article, filters: TopicFilters): bo
 export function topicFilterOptions(lists: readonly Article[]) {
   return {
     platforms: platformFilters.filter((item) => lists.some((article) => matchesTopicFilters(article, { platform: item.value }))),
-    genres: [...new Set(lists.map((article) => article.category.trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b)),
+    genres: genreTopics(lists).map((genre) => genre.title).sort((a, b) => a.localeCompare(b)),
     players: playerFilters.filter((item) => lists.some((article) => listPlayers(article).includes(item.value))),
   };
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Article } from "@/lib/articles";
-import { findTopic, topicLists, matchesTopicFilters, listPlayers, topicFilterOptions, genreTopics, matchesList, relatedGenres } from "@/lib/topics";
+import { findTopic, topicLists, matchesTopicFilters, listPlayers, topicFilterOptions, genreTopics, matchesList, relatedGenres, suggestGenres, listGenres } from "@/lib/topics";
 
 const list = (title: string, category = "Other", published = true): Article => ({
   id: title, slug: title, title, category, published, dek: "", image_url: "", byline: "", published_at: null, updated_at: "",
@@ -112,5 +112,27 @@ describe("genre discovery", () => {
     expect(options.platforms.map((item) => item.value)).toEqual(["pc"]);
     expect(options.genres).toEqual(["Co-op", "Puzzle"]);
     expect(options.players.map((item) => item.value)).toEqual(["two", "multiplayer"]);
+  });
+  it("lets a list carry several genres and readers combine them", () => {
+    const both = { ...list("Scream together", "Horror"), genres: ["Co-op", "horror "] };
+    const horror = list("Alone in the dark", "Horror");
+    const coop = list("Couch night", "Co-op");
+    expect(listGenres(both)).toEqual(["horror", "co-op"]);
+    const titles = (genres: string[], all: boolean) => [both, horror, coop].filter((a) => matchesList(a, "", genres, all)).map((a) => a.title);
+    expect(titles(["Horror", "co-op"], true)).toEqual(["Scream together"]);
+    expect(titles(["Horror", "co-op"], false)).toEqual(["Scream together", "Alone in the dark", "Couch night"]);
+    expect(titles(["Co-op"], true)).toEqual(["Scream together", "Couch night"]);
+    expect(titles([], true)).toHaveLength(3);
+    expect(topicLists(findTopic("genre-co-op", [both, coop])!, [both, horror, coop]).map((a) => a.title)).toEqual(["Couch night", "Scream together"]);
+    expect(matchesTopicFilters(both, { genre: "Co-op" })).toBe(true);
+  });
+  it("suggests genres named in the title, never ones already chosen or a game's name", () => {
+    const known = ["Action", "Co-op", "Horror", "Puzzle", "RPG", "Roguelike", "Sci-Fi", "War", "General"];
+    expect(suggestGenres("The Best Coop Horror Games", known, ["Horror"])).toEqual(["Co-op"]);
+    expect(suggestGenres("Best Cooperative Puzzles and Roguelites", known)).toEqual(["Co-op", "Puzzle", "Roguelike"]);
+    expect(suggestGenres("Best Science Fiction RPGs", known, ["rpg"])).toEqual(["Sci-Fi"]);
+    expect(suggestGenres("Games Like God of War", known)).toEqual([]);
+    expect(suggestGenres("Best Warhammer Games in General", known)).toEqual([]);
+    expect(suggestGenres("", known)).toEqual([]);
   });
 });

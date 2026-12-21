@@ -55,6 +55,17 @@ describe("Search analytics", () => {
     expect(track).toHaveBeenLastCalledWith("project.search_no_results", { search_area: "lists", query_length: 7, has_genre_filter: true, result_count: 0 });
     expect(screen.getByRole("status").textContent).toContain("0 lists in Horror");
   });
+  it("combines genres: any of them by default, all of them when asked", () => {
+    state.search = { q: "Stardew", genre: ["Horror", "Indie"] } as never;
+    fireEvent.keyDown(open("/editorial"), { key: "Enter" });
+    expect(track).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("status").textContent).toContain("1 list in Horror or Indie");
+    cleanup(); track.mockClear();
+    state.search = { q: "Stardew", genre: ["Horror", "Indie"], match: "all" } as never;
+    fireEvent.keyDown(open("/editorial"), { key: "Enter" });
+    expect(track).toHaveBeenLastCalledWith("project.search_no_results", { search_area: "lists", query_length: 7, has_genre_filter: true, result_count: 0 });
+    expect(screen.getByRole("status").textContent).toContain("0 lists in Horror + Indie");
+  });
   it("does not count no-results when search and genre both match", () => {
     state.search = { q: "Stardew", genre: "indie" };
     fireEvent.keyDown(open("/editorial"), { key: "Enter" });
@@ -91,7 +102,7 @@ describe("Search analytics", () => {
     fireEvent.keyDown(open("/games/"), { key: "Enter" });
     await waitFor(() => expect(track).toHaveBeenCalledTimes(2));
     expect(track).toHaveBeenLastCalledWith("project.search_no_results", { search_area: "games", query_length: 4, has_genre_filter: true, result_count: 0 });
-    expect(state.ensureQueryData.mock.calls[0]?.[0].queryKey[2]).toEqual({ q: "zzzz", genre: "Indie", page: 1 });
+    expect(state.ensureQueryData.mock.calls[0]?.[0].queryKey[2]).toEqual({ q: "zzzz", genres: ["indie"], all: false, page: 1 });
   });
   it("does not classify a failed game request as no results", async () => {
     state.search.q = "game";

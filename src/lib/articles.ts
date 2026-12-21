@@ -10,6 +10,8 @@ export type Article = {
   title: string;
   dek: string;
   category: string;
+  /** Extra genres beyond the main category; readers combine them when filtering. */
+  genres?: string[];
   image_url: string;
   byline: string;
   entries: RankedGame[];
@@ -22,7 +24,7 @@ export const heroImage = "/__l5e/assets-v1/f1e72858-a837-404f-8392-54a049cc674f/
 export const fallbackImage = heroImage;
 
 // List views leave out the long reviews so they stay light; only a list's own page loads them.
-const listColumns = "id, slug, title, dek, category, image_url, byline, entries, published, published_at, updated_at";
+const listColumns = "id, slug, title, dek, category, genres, image_url, byline, entries, published, published_at, updated_at";
 
 /** Attaches each game's long review (stored per list, keyed by game title) to its entry. */
 export function withReviews(entries: RankedGame[], reviews: unknown): RankedGame[] {

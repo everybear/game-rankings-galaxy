@@ -58,6 +58,7 @@ export type Database = {
           created_at: string
           dek: string
           entries: NonNullable<Json>
+          genres: string[]
           id: string
           image_url: string
           published: boolean
@@ -75,6 +76,7 @@ export type Database = {
           created_at?: string
           dek?: string
           entries?: NonNullable<Json>
+          genres?: string[]
           id?: string
           image_url?: string
           published?: boolean
@@ -91,6 +93,7 @@ export type Database = {
           created_at?: string
           dek?: string
           entries?: NonNullable<Json>
+          genres?: string[]
           id?: string
           image_url?: string
           published?: boolean
@@ -698,6 +701,28 @@ export type Database = {
           slug: string
           title: string
         }[]
+      }
+      games_by_genres: {
+        Args: { _genres: string[]; _match_all?: boolean }
+        Returns: {
+          active: boolean
+          cover_url: string | null
+          genre: string
+          id: string
+          image_url: string | null
+          release_year: number | null
+          slug: string
+          steam_app_id: number | null
+          store_url: string | null
+          summary: string
+          title: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "games"
+          isOneToOne: false
+          isSetofReturn: true
+        }
       }
       handle_privacy_request: {
         Args: { _action: string; _id: string }
