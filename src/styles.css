@@ -115,6 +115,10 @@
   --sidebar-accent-foreground: oklch(0.96 0.01 285);
   --sidebar-border: oklch(0.32 0.03 285);
   --sidebar-ring: oklch(0.88 0.22 135);
+  --holiday-red: oklch(0.56 0.23 26);
+  --holiday-red-deep: oklch(0.42 0.2 25);
+  --holiday-trim: oklch(0.98 0.008 90);
+  --holiday-trim-shade: oklch(0.86 0.015 260);
 }
 
 @layer base {
