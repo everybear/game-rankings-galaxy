@@ -148,6 +148,13 @@
       "when": 1797701382361,
       "tag": "0020_writer_dashboard_accent",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797849590243,
+      "tag": "0021_writer_directory_additions",
+      "breakpoints": true
     }
   ]
 }

@@ -73,3 +73,5 @@
 
 - [x] Writer dashboard refresh: signed-in desktop and phone checks pass, including search surviving reload, published editor access, all formatting tools, previews, and save/reopen of a temporary private draft (deleted afterward). Formatting controls have 44px targets and wrap on 320px phones; writer-facing color labels use American English.
 - [x] Personal dashboard accent color: selection, confirmation and reload checked with simulated profile responses, without changing the owner's preference. Real profile-saving behavior was not exercised.
+
+- [x] Add game-directory dashboard tab with genre/keyword list suggestions and unchecked-by-default choices; preserve publishing permissions and prevent duplicates/stale saves. Desktop/phone checks and simulated confirmation passed; rollback-only Cloud checks exercised actual directory-only saves, selected-list additions, duplicates and stale-write rollback.

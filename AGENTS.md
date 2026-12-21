@@ -54,3 +54,5 @@ use the editor.
 - Broken game images are found by `runImageCheck` (src/lib/image-check.server.ts), run in batches by the hourly schedule on /api/public/image-check and by the writers' dashboard button; it resolves addresses with the same src/lib/stores.ts functions the pages use and records results in `image_checks`, which only it writes. Why: one request cannot test every image, and the check must test exactly what readers load.
 
 - Write-up formatting is a parsed tree from the existing string fields (src/lib/rich-text.ts), rendered by RichText, never raw HTML; game summaries use the same renderer and plainText for metadata. Why: keep the existing list and catalog shapes without running typed markup.
+
+- Directory additions use `add_directory_game` atomically with permissions and list versions; `directory_list_candidates` suggests matches. Why: protect unchecked lists and concurrent edits.

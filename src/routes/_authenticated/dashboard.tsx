@@ -13,6 +13,7 @@ import { TeamActivity } from "@/components/TeamActivity";
 import { SuggestionQueue } from "@/components/SuggestionQueue";
 import { PrivacyRequests } from "@/components/PrivacyRequests";
 import { ImageHealth } from "@/components/ImageHealth";
+import { DirectoryGames } from "@/components/DirectoryGames";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   staticData: { sitemap: false },
@@ -91,13 +92,19 @@ function Dashboard() {
         </div>
       </header>
       {!isWriter ? <p className="mt-8 rounded-sm border border-border p-6 text-muted-foreground">You're signed in, but you don't have writing access yet. Ask whoever manages the team to add you.</p> : <>
-        <div aria-label="Your writing at a glance" className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <nav aria-label="Workspace tabs" className="mt-7 flex flex-wrap gap-2">
+          <Link from={Route.fullPath} to="." search={{}} aria-current={search.tab !== "directory" ? "page" : undefined} className={`${action} ${search.tab !== "directory" ? "border-dash text-dash" : "text-muted-foreground"}`}>Game lists</Link>
+          <Link from={Route.fullPath} to="." search={{ tab: "directory" }} aria-current={search.tab === "directory" ? "page" : undefined} className={`${action} ${search.tab === "directory" ? "border-dash text-dash" : "text-muted-foreground"}`}>Game directory</Link>
+        </nav>
+        {search.tab !== "directory" && <div aria-label="Your writing at a glance" className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
           {tabs.map((tab) => <Link key={tab.value} from={Route.fullPath} to="." search={{ tab: tab.value }} className="group rounded-sm border border-border bg-card/40 p-4 transition hover:border-dash">
             <p className="font-display text-3xl text-dash">{stats.data?.[tab.value] ?? "—"}</p>
             <p className="mt-1 text-xs font-bold uppercase tracking-widest text-foreground">{tab.title}</p>
           </Link>)}
         </div>
-        {stats.error && <p role="alert" className="mt-2 text-sm text-destructive">List counts could not be loaded. Refresh to try again.</p>}
+        }
+        {search.tab !== "directory" && stats.error && <p role="alert" className="mt-2 text-sm text-destructive">List counts could not be loaded. Refresh to try again.</p>}
+        {search.tab === "directory" ? <DirectoryGames userId={userId} canPublish={access.canPublish} /> : <>
         <section aria-labelledby="lists-heading" className="mt-9">
           <h2 id="lists-heading" className="font-display text-2xl uppercase">Your next edit</h2>
           <p className="mt-1 text-sm text-muted-foreground">All team lists in one place. Your own work is one tap away.</p>
@@ -140,6 +147,7 @@ function Dashboard() {
           <p className="mt-1 text-sm text-muted-foreground">Someone thinks a game deserves a spot. Give their suggestion a look.</p>
           <SuggestionQueue canReview={access.canPublish} />
         </section>
+        </>}
         <details className="mt-8 rounded-sm border border-border bg-card/30 p-5">
           <summary className="flex cursor-pointer items-center gap-3 text-sm font-bold"><Settings2 aria-hidden="true" className="size-4 text-dash" />Site health & team tools</summary>
           <p className="mt-3 text-sm text-muted-foreground">Image checks{access.canManageTeam ? ", privacy requests, team access and recent activity" : " for the whole site"}. Kept out of your way while you write.</p>

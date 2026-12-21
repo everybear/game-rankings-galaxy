@@ -622,6 +622,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      add_directory_game: { Args: { _game: Json; _lists: Json }; Returns: Json }
       add_team_member: {
         Args: {
           _can_manage_team: boolean
@@ -639,6 +640,19 @@ export type Database = {
         }[]
       }
       blocked_with: { Args: { target: string }; Returns: boolean }
+      directory_list_candidates: {
+        Args: { _game: Json; _search?: string }
+        Returns: {
+          already_added: boolean
+          category: string
+          id: string
+          published: boolean
+          score: number
+          slug: string
+          title: string
+          updated_at: string
+        }[]
+      }
       game_genres: {
         Args: Record<PropertyKey, never>
         Returns: {
