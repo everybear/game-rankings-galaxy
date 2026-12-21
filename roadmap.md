@@ -78,3 +78,5 @@
 
 - [x] Add falling snow across the entire website automatically for December through February every year (honoring reduced-motion and non-blocking interaction).
 - [x] Add 10 unique, holiday-themed published game lists with verified official Steam links and artwork (no long reviews).
+
+- [x] December Christmas hat: fluffy redraw resting on the last letter of "mood" in the homepage banner only; no hat on the gameode logo.

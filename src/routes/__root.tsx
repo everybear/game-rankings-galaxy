@@ -4,7 +4,6 @@ import {
   Outlet,
   Link,
   createRootRouteWithContext,
-  useHydrated,
   useRouter,
   HeadContent,
   Scripts,
@@ -14,7 +13,6 @@ import { useEffect, type ReactNode } from "react";
 
 import { supabase } from "@/integrations/supabase/client";
 import { useViewer } from "@/lib/community";
-import { isChristmasHatSeason } from "@/lib/seasonal";
 import { SeasonalSnow } from "@/components/SeasonalSnow";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -159,29 +157,8 @@ function RootComponent() {
   );
 }
 
-function ChristmasHat() {
-  return (
-    <svg
-      aria-hidden="true"
-      data-testid="christmas-hat"
-      viewBox="0 0 84 66"
-      fill="none"
-      className="pointer-events-none absolute -top-[0.16em] -right-[0.42em] h-[0.68em] w-[0.86em] rotate-[14deg] select-none drop-shadow-sm"
-    >
-      <path d="M10 47 C13 22 33 7 53 10 C64 12 71 21 71 31 C64 25 56 23 48 25 C43 32 45 41 48 47 Z" fill="var(--holiday-red)" />
-      <path d="M47 25 C55 22 64 25 71 31 C68 23 63 17 56 14 C57 19 52 22 47 25 Z" fill="var(--holiday-red-deep)" />
-      <rect x="6" y="42" width="46" height="14" rx="7" fill="var(--holiday-trim-shade)" />
-      <rect x="6" y="40" width="46" height="13" rx="6.5" fill="var(--holiday-trim)" />
-      <circle cx="72" cy="34" r="8" fill="var(--holiday-trim-shade)" />
-      <circle cx="71" cy="32.5" r="7.5" fill="var(--holiday-trim)" />
-    </svg>
-  );
-}
-
 function CommunityHeader() {
   const viewer = useViewer();
-  const hydrated = useHydrated();
-  const showChristmasHat = hydrated && isChristmasHatSeason();
   const navLink = "shrink-0 py-2";
   const active = { className: "shrink-0 py-2 text-link underline underline-offset-8" };
   const action = "shrink-0 rounded-sm bg-primary px-3 py-2 text-xs font-bold text-primary-foreground visited:text-primary-foreground sm:px-4";
@@ -189,10 +166,7 @@ function CommunityHeader() {
     <header className="sticky top-0 z-20 border-b border-border bg-background/95 backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-2 sm:gap-8 sm:px-6 sm:py-4">
         <Link to="/" className="shrink-0 font-display text-2xl lowercase tracking-wide text-foreground visited:text-foreground">
-          <span className="relative inline-block">
-            game<span className="text-primary">ode</span>
-            {showChristmasHat && <ChristmasHat />}
-          </span>
+          game<span className="text-primary">ode</span>
           {communityOpen && <span className="ml-2 align-top font-sans text-[9px] uppercase tracking-widest text-muted-foreground">Beta</span>}
         </Link>
         <nav aria-label="Main navigation" className="flex min-w-0 flex-1 justify-end gap-4 overflow-x-auto text-[11px] font-bold uppercase tracking-wider text-muted-foreground sm:justify-center sm:gap-6 sm:text-xs sm:tracking-widest">
