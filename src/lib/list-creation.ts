@@ -9,7 +9,15 @@ type ExistingList = Pick<Database["public"]["Tables"]["articles"]["Row"], "id" |
 /** The list a title would collide with, if any; `exceptId` leaves out the list being edited. */
 export async function findListWithTitle(title: string, exceptId?: string): Promise<ExistingList | null> {
   const slug = slugify(title);
-  return slug ? findExistingList(slug, exceptId) : null;
+  if (!slug) return null;
+  const atSameUrl = await findExistingList(slug, exceptId);
+  if (atSameUrl) return atSameUrl;
+  // A list can carry this exact name under a different URL (older lists were shortened).
+  const { data, error } = await supabase.from("articles")
+    .select("id, title, slug, updated_at, published, published_at")
+    .ilike("title", title.trim().replace(/[\\%_]/g, "\\$&")).order("id").limit(20);
+  if (error) throw new Error("Could not check for an existing list.");
+  return data?.find((row) => row.id !== exceptId && slugify(row.title) === slug) ?? null;
 }
 
 // Also recognizes lists created by the older editor with timestamp-suffixed URLs.
@@ -24,7 +32,8 @@ async function findExistingList(slug: string, exceptId?: string): Promise<Existi
     if (!data?.length) return match;
     for (const row of data) {
       if (row.id === exceptId) continue;
-      if (row.slug === slug) return row;
+      // A list being renamed keeps its own URL, so only another list with the same name matters.
+      if (!exceptId && row.slug === slug) return row;
       if (!match && slugify(row.title) === slug) match = row;
     }
     offset += data.length;

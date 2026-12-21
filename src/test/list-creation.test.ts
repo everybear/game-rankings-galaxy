@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-const mocks = vi.hoisted(() => ({ read: vi.fn(), insert: vi.fn(), update: vi.fn(), eq: vi.fn(), insertResult: vi.fn(), updateResult: vi.fn() }));
+const mocks = vi.hoisted(() => ({ titleRead: vi.fn(), read: vi.fn(), insert: vi.fn(), update: vi.fn(), eq: vi.fn(), insertResult: vi.fn(), updateResult: vi.fn() }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {
   from: () => ({
-    select: () => ({ or: () => ({ order: () => ({ range: mocks.read }) }) }),
+    select: () => ({ or: () => ({ order: () => ({ range: mocks.read }) }), ilike: () => ({ order: () => ({ limit: mocks.titleRead }) }) }),
     insert: (payload: unknown) => {
       mocks.insert(payload);
       return { select: () => ({ maybeSingle: () => mocks.insertResult() }) };
@@ -24,6 +24,7 @@ const confirm = vi.fn();
 beforeEach(() => {
   vi.resetAllMocks();
   mocks.read.mockResolvedValue({ data: [], error: null });
+  mocks.titleRead.mockResolvedValue({ data: [], error: null });
   mocks.insertResult.mockResolvedValue({ data: { id: "new-list" }, error: null });
   mocks.updateResult.mockResolvedValue({ data: { id: existing.id }, error: null });
   confirm.mockReturnValue(true);
@@ -107,5 +108,13 @@ describe("immediate same-name warning in the title field", () => {
   it("skips the check for a title with no letters or numbers", async () => {
     expect(await findListWithTitle("!!!")).toBeNull();
     expect(mocks.read).not.toHaveBeenCalled();
+  });
+  it("lets an edited list take a name that only matches another list's URL", async () => {
+    mocks.read.mockResolvedValueOnce({ data: [{ ...existing, id: "other", title: "The Best Spy Games Ever" }], error: null }).mockResolvedValueOnce({ data: [], error: null });
+    expect(await findListWithTitle("Best Spy Games", "mine")).toBeNull();
+  });
+  it("finds a list with the same name stored under a different URL", async () => {
+    mocks.titleRead.mockResolvedValueOnce({ data: [{ ...existing, id: "stealth", title: "The Best Stealth Games", slug: "best-stealth-games" }], error: null });
+    expect(await findListWithTitle("the best stealth games")).toMatchObject({ id: "stealth" });
   });
 });

@@ -8,6 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { type RankedGame, mergeAddedGames, slugify, splitReviews, withReviews } from "@/lib/articles";
 import { canChangeList, myAccessQuery } from "@/lib/writer";
 import { createList, findListWithTitle } from "@/lib/list-creation";
+import { canonicalArticleSlug } from "@/lib/article-urls";
 
 export const Route = createFileRoute("/_authenticated/write/$id")({
   staticData: { sitemap: false },
@@ -62,6 +63,8 @@ function Editor() {
     retry: false,
   });
   const duplicate = slugify(title) === titleSlug ? (sameName.data ?? null) : null;
+  // Only a list at this same URL is replaced on save; a same-named list elsewhere would simply be duplicated.
+  const wouldReplace = isNew && !!duplicate && (duplicate.slug === titleSlug || duplicate.slug.startsWith(`${titleSlug}-`));
 
   useEffect(() => {
     const d = existing.data;
@@ -180,13 +183,13 @@ function Editor() {
             <div role="alert" className="rounded-sm border border-destructive bg-destructive/10 p-3 text-sm">
               <p className="break-words font-bold text-destructive">A list named “{duplicate.title}” already exists{duplicate.published ? "" : " as a draft"}.</p>
               <p className="mt-1 break-all text-xs text-muted-foreground">
-                {isNew
-                  ? `It lives at /articles/${duplicate.slug}. Saving this one will ask whether to replace it — pick a different title to keep both.`
-                  : `It lives at /articles/${duplicate.slug}. Readers would see two lists with the same name, so pick a different title.`}
+                {wouldReplace
+                  ? `It lives at /articles/${canonicalArticleSlug(duplicate.slug)}. Saving this one will ask whether to replace it — pick a different title to keep both.`
+                  : `It lives at /articles/${canonicalArticleSlug(duplicate.slug)}. Readers would see two lists with the same name, so pick a different title.`}
               </p>
               <div className="mt-2 flex flex-wrap gap-2">
                 <Link to="/write/$id" params={{ id: duplicate.id }} target="_blank" className="inline-flex min-h-11 items-center rounded-sm border border-border px-3 font-bold hover:border-dash">Edit the existing list</Link>
-                {duplicate.published && <Link to="/articles/$slug" params={{ slug: duplicate.slug }} target="_blank" className="inline-flex min-h-11 items-center rounded-sm border border-border px-3 font-bold hover:border-dash">View it</Link>}
+                {duplicate.published && <Link to="/articles/$slug" params={{ slug: canonicalArticleSlug(duplicate.slug) }} target="_blank" className="inline-flex min-h-11 items-center rounded-sm border border-border px-3 font-bold hover:border-dash">View it</Link>}
               </div>
             </div>
           )}
