@@ -29,14 +29,14 @@ const FLAKES: readonly Flake[] = Array.from({ length: 16 }, (_, i) => {
     sway: (i % 2 === 0 ? 1 : -1) * (6 + (i % 3) * 3),
     swayDuration: 7 + (i % 4) * 1.2,
     swayDelay: -((i * 0.9) % 9),
-    opacity: 0.2 - step * 0.025,
+    opacity: 0.5 - step * 0.045,
     variant: (i % 3) as 0 | 1 | 2,
   };
 });
 
 function SnowflakeGlyph({ variant }: { variant: 0 | 1 | 2 }) {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="0.9" strokeLinecap="round" strokeLinejoin="round" className="size-full">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round" className="size-full">
       {ANGLES.map((angle) => (
         <g key={angle} transform={`rotate(${angle} 12 12)`}>
           <line x1="12" y1="12" x2="12" y2="2" />
@@ -99,6 +99,29 @@ export function SeasonalSnow() {
           </span>
         </span>
       ))}
+      <SnowPile />
     </div>
+  );
+}
+
+// A low drift along the bottom edge that the falling flakes disappear into.
+function SnowPile() {
+  return (
+    <svg
+      data-testid="snow-pile"
+      viewBox="0 0 1200 60"
+      preserveAspectRatio="none"
+      className="snow-pile absolute inset-x-0 bottom-0 h-7 w-full sm:h-11"
+    >
+      <path
+        fill="currentColor"
+        opacity="0.45"
+        d="M0 60V30C70 14 150 10 230 22C300 32 360 36 430 24C520 8 610 6 700 22C770 34 840 36 910 22C990 6 1090 8 1200 26V60Z"
+      />
+      <path
+        fill="currentColor"
+        d="M0 60V42C60 30 120 26 190 34C270 44 330 46 410 36C490 26 560 22 640 32C720 42 790 46 870 38C950 30 1020 24 1100 30C1140 33 1175 38 1200 42V60Z"
+      />
+    </svg>
   );
 }

@@ -83,3 +83,4 @@
 - [x] Rename visitor-facing theme labels to genres consistently across the homepage, Best-of lists and genre directory.
 - [x] Remove the yellow-cream tint from the banner Christmas hat's fur while keeping it distinct from the white lettering.
 - [x] Make the seasonal snowfall feel smoother with smaller flakes, slower falling and gently eased drifting instead of sharp reversals and full spins.
+- [x] Make the snowflakes bigger and cozier, collect them in a snow pile at the bottom of the screen, and keep them clearly visible rather than faded.

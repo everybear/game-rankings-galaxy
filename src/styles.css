@@ -208,6 +208,11 @@
   animation: snow-fall 24s linear infinite;
 }
 
+@utility snow-pile {
+  color: oklch(0.95 0.03 80);
+  opacity: 0.85;
+}
+
 @utility snow-flake-sway {
   display: block;
   width: 100%;
