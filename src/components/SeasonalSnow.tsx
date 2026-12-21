@@ -104,58 +104,63 @@ export function SeasonalSnow() {
   );
 }
 
-// Settled snow built from many overlapping round puffs, blurred together and
-// dusted with fine grain so it reads as soft powder rather than a smooth shape.
-type Puff = { x: number; y: number; r: number };
+// Cartoon snowdrifts: solid rolling mounds with crisp edges, a shaded drift
+// behind a bright one. No blur or grain, which read as cloud or mist.
+type Point = readonly [x: number, y: number];
 
-function puffs(count: number, phase: number, lift: number): Puff[] {
-  return Array.from({ length: count }, (_, i) => {
-    const x = (i / (count - 1)) * 104 - 2;
-    const corner = ((x - 50) / 50) ** 2;
-    const wave = Math.sin(i * 0.9 + phase) + 0.6 * Math.sin(i * 2.3 + phase * 1.7);
-    return {
-      x,
-      y: 78 - lift - 12 * corner - 7 * wave,
-      r: 15 + ((i * 7 + Math.round(phase * 10)) % 5) * 2.5,
-    };
-  });
+const PILE_WIDTH = 1600;
+const PILE_HEIGHT = 100;
+
+// Alternating crests and dips of uneven width and height (y grows downward).
+const BACK_DRIFT: readonly Point[] = [
+  [-60, 22], [80, 0], [230, 42], [350, 10], [520, 46], [650, 0], [810, 44], [940, 18],
+  [1090, 48], [1240, 0], [1390, 42], [1510, 4], [1660, 28],
+];
+const FRONT_DRIFT: readonly Point[] = [
+  [-60, 40], [60, 60], [200, 14], [350, 60], [470, 32], [600, 60], [760, 10], [920, 60],
+  [1040, 34], [1170, 60], [1320, 12], [1460, 60], [1570, 30], [1660, 48],
+];
+// Short curved creases that give the front drift its hand-drawn mounds.
+const CREASES = [
+  "M140 62 Q200 46 268 60",
+  "M700 60 Q762 44 826 59",
+  "M1262 61 Q1322 45 1384 60",
+  "M436 72 Q472 63 510 71",
+  "M1006 74 Q1040 65 1078 73",
+] as const;
+
+// A smooth closed shape whose top edge rolls through the given points.
+function driftPath(points: readonly Point[]): string {
+  const first = points[0];
+  if (!first) return "";
+  let d = `M${first[0]} ${PILE_HEIGHT + 4} L${first[0]} ${first[1]}`;
+  for (let i = 1; i < points.length - 1; i += 1) {
+    const point = points[i];
+    const next = points[i + 1];
+    if (!point || !next) continue;
+    d += ` Q${point[0]} ${point[1]} ${(point[0] + next[0]) / 2} ${(point[1] + next[1]) / 2}`;
+  }
+  const last = points[points.length - 1] ?? first;
+  return `${d} L${last[0]} ${last[1]} L${last[0]} ${PILE_HEIGHT + 4} Z`;
 }
 
-const BACK_PUFFS = puffs(46, 2.1, 12);
-const FRONT_PUFFS = puffs(58, 0.4, 0);
+const BACK_PATH = driftPath(BACK_DRIFT);
+const FRONT_PATH = driftPath(FRONT_DRIFT);
 
 function SnowPile() {
   return (
-    <svg data-testid="snow-pile" className="absolute inset-x-0 bottom-0 h-10 w-full overflow-visible sm:h-14">
-      <defs>
-        <filter id="snow-powder" x="-5%" y="-80%" width="110%" height="260%">
-          <feGaussianBlur in="SourceGraphic" stdDeviation="2.4" result="soft" />
-          <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="7" result="noise" />
-          <feColorMatrix
-            in="noise"
-            type="matrix"
-            values="0 0 0 0 0.62  0 0 0 0 0.64  0 0 0 0 0.7  0 0 0 1.3 -0.5"
-            result="grain"
-          />
-          <feComposite in="grain" in2="soft" operator="in" result="dust" />
-          <feMerge>
-            <feMergeNode in="soft" />
-            <feMergeNode in="dust" />
-          </feMerge>
-        </filter>
-      </defs>
-      <g filter="url(#snow-powder)">
-        <g fill="oklch(0.87 0.008 250)">
-          {BACK_PUFFS.map((p, i) => (
-            <circle key={i} cx={`${p.x}%`} cy={`${p.y}%`} r={p.r} />
-          ))}
-        </g>
-        <g fill="oklch(0.975 0.004 90)">
-          {FRONT_PUFFS.map((p, i) => (
-            <circle key={i} cx={`${p.x}%`} cy={`${p.y}%`} r={p.r} />
-          ))}
-          <rect x="-2%" y="70%" width="104%" height="80%" />
-        </g>
+    <svg
+      data-testid="snow-pile"
+      viewBox={`0 0 ${PILE_WIDTH} ${PILE_HEIGHT}`}
+      preserveAspectRatio="xMidYMax slice"
+      className="absolute inset-x-0 bottom-0 h-12 w-full overflow-visible sm:h-[4.5rem]"
+    >
+      <path d={BACK_PATH} fill="var(--snow-drift-shade)" />
+      <path d={FRONT_PATH} fill="var(--snow-drift)" />
+      <g fill="none" stroke="var(--snow-drift-shade)" strokeWidth="2.5" strokeLinecap="round">
+        {CREASES.map((d) => (
+          <path key={d} d={d} />
+        ))}
       </g>
     </svg>
   );
