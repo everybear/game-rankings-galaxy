@@ -141,6 +141,9 @@
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
+    /* The page may draw to the screen edges (viewport-fit=cover); keep content clear of the notch when held sideways. */
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
   }
 
   a {
@@ -210,20 +213,23 @@
   }
 }
 
-/* A full-width solid strip pinned to the visible bottom edge in every browser. Its opaque background is what
-   Safari continues underneath its floating bottom search bar, so the snow reaches the edge of the screen. */
-@utility snow-pile {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: var(--snow-drift);
-  padding-bottom: env(safe-area-inset-bottom, 0px);
-  will-change: transform;
-  transform: translate3d(0, 0, 0);
+/* Spans the whole page so the sticky snow row inside it can follow the screen; clip (not hidden) keeps sticky working. */
+@utility snow-scene {
+  overflow: clip;
   @media (prefers-reduced-motion: reduce) {
     display: none;
   }
+}
+
+/* The ridge rests on the bottom of the visible screen (dvh follows sliding browser bars) and the solid snow under it
+   runs on to the true screen edge, behind a floating bottom search bar. Not fixed: see SeasonalSnow. */
+@utility snow-pile {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100vh;
+  top: 100dvh;
+  transform: translate3d(0, -100%, 0);
 }
 
 @utility snow-flake {
