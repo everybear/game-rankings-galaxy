@@ -155,6 +155,13 @@
       "when": 1797849590243,
       "tag": "0021_writer_directory_additions",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1797868560770,
+      "tag": "0022_dashboard_contact_messages",
+      "breakpoints": true
     }
   ]
 }

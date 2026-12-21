@@ -214,6 +214,37 @@ export type Database = {
           },
         ]
       }
+      contact_messages: {
+        Row: {
+          created_at: string
+          id: string
+          message: string
+          reply_email: string
+          status: string
+          subject: string
+          username: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          message: string
+          reply_email?: string
+          status?: string
+          subject: string
+          username?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          message?: string
+          reply_email?: string
+          status?: string
+          subject?: string
+          username?: string
+        }
+        Relationships: []
+      }
       game_logs: {
         Row: {
           game_id: string

@@ -14,6 +14,8 @@ import { SuggestionQueue } from "@/components/SuggestionQueue";
 import { PrivacyRequests } from "@/components/PrivacyRequests";
 import { ImageHealth } from "@/components/ImageHealth";
 import { DirectoryGames } from "@/components/DirectoryGames";
+import { ContactMessages } from "@/components/ContactMessages";
+import { contactCountQuery } from "@/lib/contact";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   staticData: { sitemap: false },
@@ -44,6 +46,8 @@ function Dashboard() {
   const [text, setText] = useState(search.q ?? "");
   useEffect(() => { setText(search.q ?? ""); }, [search.q]);
   const access = { isWriter, canPublish: me.data?.canPublish ?? false, canManageTeam: me.data?.canManageTeam ?? false };
+  const contactCount = useQuery({ ...contactCountQuery(), enabled: access.canManageTeam });
+  const showMessages = search.tab === "messages";
   const accent = inkColor(me.data?.dashboardAccent);
   async function signOut() {
     await qc.cancelQueries(); qc.clear();
@@ -75,18 +79,20 @@ function Dashboard() {
       </header>
       {!isWriter ? <p className="mt-8 rounded-sm border border-border p-6 text-muted-foreground">You're signed in, but you don't have writing access yet. Ask whoever manages the team to add you.</p> : <>
         <nav aria-label="Workspace tabs" className="mt-7 flex flex-wrap gap-2">
-          <Link from={Route.fullPath} to="." search={{}} aria-current={search.tab !== "directory" ? "page" : undefined} className={`${action} ${search.tab !== "directory" ? "border-dash text-dash" : "text-muted-foreground"}`}>Game lists</Link>
+          <Link from={Route.fullPath} to="." search={{}} aria-current={search.tab !== "directory" && !showMessages ? "page" : undefined} className={`${action} ${search.tab !== "directory" && !showMessages ? "border-dash text-dash" : "text-muted-foreground"}`}>Game lists</Link>
           <Link from={Route.fullPath} to="." search={{ tab: "directory" }} aria-current={search.tab === "directory" ? "page" : undefined} className={`${action} ${search.tab === "directory" ? "border-dash text-dash" : "text-muted-foreground"}`}>Game directory</Link>
+          {access.canManageTeam && <Link from={Route.fullPath} to="." search={{ tab: "messages" }} aria-current={showMessages ? "page" : undefined} className={`${action} ${showMessages ? "border-dash text-dash" : "text-muted-foreground"}`}>Messages{(contactCount.data ?? 0) > 0 && <span className="rounded-sm bg-secondary px-2 py-1 text-xs text-secondary-foreground">{contactCount.data} new</span>}</Link>}
         </nav>
-        {search.tab !== "directory" && <div aria-label="Your writing at a glance" className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {search.tab !== "directory" && !showMessages && <div aria-label="Your writing at a glance" className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
           {tabs.map((tab) => <Link key={tab.value} from={Route.fullPath} to="." search={{ tab: tab.value }} className="group rounded-sm border border-border bg-card/40 p-4 transition hover:border-dash">
             <p className="font-display text-3xl text-dash">{stats.data?.[tab.value] ?? "—"}</p>
             <p className="mt-1 text-xs font-bold uppercase tracking-widest text-foreground">{tab.title}</p>
           </Link>)}
         </div>
         }
-        {search.tab !== "directory" && stats.error && <p role="alert" className="mt-2 text-sm text-destructive">List counts could not be loaded. Refresh to try again.</p>}
-        {search.tab === "directory" ? <DirectoryGames userId={userId} canPublish={access.canPublish} /> : <>
+        {contactCount.error && access.canManageTeam && <p role="alert" className="mt-2 text-sm text-destructive">New-message count could not be loaded. Open Messages to try again.</p>}
+        {search.tab !== "directory" && !showMessages && stats.error && <p role="alert" className="mt-2 text-sm text-destructive">List counts could not be loaded. Refresh to try again.</p>}
+        {showMessages ? access.canManageTeam ? <ContactMessages page={Math.max(1, Math.floor(search.page ?? 1))} /> : <p className="mt-6">Contact messages are only available to team managers.</p> : search.tab === "directory" ? <DirectoryGames userId={userId} canPublish={access.canPublish} /> : <>
         <section aria-labelledby="lists-heading" className="mt-9">
           <h2 id="lists-heading" className="font-display text-2xl uppercase">Your next edit</h2>
           <p className="mt-1 text-sm text-muted-foreground">All team lists in one place. Your own work is one tap away.</p>

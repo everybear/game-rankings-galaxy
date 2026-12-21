@@ -37,9 +37,9 @@ function Privacy() {
     <div className="mx-auto max-w-3xl px-6 py-12 md:py-16">
       <p className="text-xs font-bold uppercase tracking-[.25em] text-primary">The small print, kept short</p>
       <h1 className="mt-3 font-display text-4xl uppercase md:text-5xl">Privacy policy</h1>
-      <p className="mt-3 text-sm text-muted-foreground">Last updated 18 December 2026</p>
+      <p className="mt-3 text-sm text-muted-foreground">Last updated December 21, 2026</p>
       <p className="mt-6 leading-relaxed text-foreground/85">
-        gameode publishes best-of game lists and is run from Latvia. You can read everything, rate games and suggest games without an account, and we never ask readers for an email address or a real name. This page says what we record anyway, and why.
+        gameode publishes best-of game lists and is run from Latvia. You can read everything, rate games and suggest games without an account or a real name. An email address is optional when you contact us. This page says what we record, and why.
       </p>
 
       <Section id="contact" heading="Who to contact">
@@ -47,6 +47,11 @@ function Privacy() {
           For any question about your data, or to ask us to show, correct or delete it, use the{" "}
           <a href="#request" className={link}>request form at the bottom of this page</a>. It goes straight to the people who run gameode. We have no privacy email address.
         </p>
+      </Section>
+
+      <Section id="contact-messages" heading="When you contact us">
+        <p>The <Link to="/contact" className={link}>Contact form</Link> saves your subject, message, the time, and a gamer username and reply email only if you provide them. We use this information to read and handle your message, and to reply if you ask. Only teammates with team-management access can read it in our private dashboard. It is not published, and no automatic email notification or confirmation is sent.</p>
+        <p>Messages stay in the dashboard until a team manager removes them. You can use the privacy request form below to ask us to correct or delete a contact message; tell us enough to identify it without sharing sensitive information.</p>
       </Section>
 
       <Section id="ratings" heading="When you rate a game">
@@ -100,7 +105,7 @@ function Privacy() {
 
       <Section id="others" heading="Other companies that receive data">
         <ul className={list}>
-          <li><strong>Lovable</strong> hosts the site and the database that holds ratings, suggestions and team accounts.</li>
+          <li><strong>Lovable</strong> hosts the site and the database that holds ratings, suggestions, contact messages, privacy requests and team accounts.</li>
           <li><strong>Game stores and publishers.</strong> Game images load directly from the official store or publisher of each game, such as Steam, Nintendo, PlayStation or Epic Games. When your browser fetches an image, that company receives your network address and browser details, as with any website you visit.</li>
           <li><strong>Google Fonts.</strong> Our typefaces load from Google, which receives your network address and browser details when your browser fetches them.</li>
           <li><strong>Store links.</strong> Links to buy a game take you to another site with its own privacy policy. Some are affiliate links: the store may record that you arrived from gameode so we can earn a commission. We mark pages that contain them.</li>

@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Add a public Contact form and private manager-only Messages tab in the dashboard, with no emails. Real submission, handling, reopening, deletion, signed-out privacy and desktop/phone layouts checked; test message removed, 135 tests pass, access review clean.
+
 - [x] Add ten previously uncovered long-tail game lists: checked against all 305 existing topics and Semrush US demand; 50 picks with verified Steam artwork and links, all ten pages browser-checked, live content and sitemap confirmed. Assistant-written under gameode team; no long reviews generated.
 
 - [x] Replace the 17 flagged broken game images: 14 got current Steam artwork, Dark Souls III and Jedi: Fallen Order got their real Steam pages, Minecraft was a false alarm fixed in the check; full check of 1,052 images now flags none
