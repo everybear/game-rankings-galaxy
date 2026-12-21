@@ -14,7 +14,7 @@ vi.mock("@/integrations/supabase/client", () => ({ supabase: {
     },
   }),
 } }));
-import { createList, findListWithTitle } from "@/lib/list-creation";
+import { confirmSameName, createList, findListWithTitle } from "@/lib/list-creation";
 import { slugify } from "@/lib/articles";
 
 const permissions = { isWriter: true, canPublish: true, canManageTeam: false };
@@ -116,5 +116,36 @@ describe("immediate same-name warning in the title field", () => {
   it("finds a list with the same name stored under a different URL", async () => {
     mocks.titleRead.mockResolvedValueOnce({ data: [{ ...existing, id: "stealth", title: "The Best Stealth Games", slug: "best-stealth-games" }], error: null });
     expect(await findListWithTitle("the best stealth games")).toMatchObject({ id: "stealth" });
+  });
+});
+
+describe("same-name confirmation reads the same for new and renamed lists", () => {
+  const namesake = { ...existing, id: "older-list", title: "Best Spy Games", slug: "spy-games" };
+  it("asks before creating a new list whose name another list has under a different URL", async () => {
+    mocks.titleRead.mockResolvedValue({ data: [namesake], error: null });
+    confirm.mockReturnValue(false);
+    expect(await createList(draft, "writer", permissions, confirm)).toBe("canceled");
+    expect(confirm).toHaveBeenCalledWith(expect.stringContaining("Another list is already named “Best Spy Games” at /articles/spy-games"));
+    expect(mocks.insert).not.toHaveBeenCalled();
+  });
+  it("creates that new list at its own URL once the writer confirms", async () => {
+    mocks.titleRead.mockResolvedValue({ data: [namesake], error: null });
+    expect(await createList(draft, "writer", permissions, confirm)).toBe("saved");
+    expect(mocks.insert).toHaveBeenCalledWith(expect.objectContaining({ slug: "best-spy-games" }));
+    expect(mocks.update).not.toHaveBeenCalled();
+  });
+  it("asks with the same question when an existing list is renamed to a taken name", async () => {
+    mocks.read.mockResolvedValue({ data: [], error: null });
+    mocks.read.mockResolvedValueOnce({ data: [existing], error: null });
+    confirm.mockReturnValue(false);
+    expect(await confirmSameName("best spy games!", "list-being-edited", confirm)).toBe(false);
+    expect(confirm).toHaveBeenCalledWith(expect.stringContaining("Another list is already named “Best Spy Games” at /articles/best-spy-games"));
+  });
+  it("does not ask when no other list has the name, including the list's own", async () => {
+    mocks.read.mockResolvedValue({ data: [], error: null });
+    mocks.read.mockResolvedValueOnce({ data: [existing], error: null });
+    expect(await confirmSameName("Best Spy Games", existing.id, confirm)).toBe(true);
+    expect(await confirmSameName("A Brand New List", "list-being-edited", confirm)).toBe(true);
+    expect(confirm).not.toHaveBeenCalled();
   });
 });

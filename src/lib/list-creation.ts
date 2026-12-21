@@ -1,6 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 import { slugify } from "@/lib/articles";
+import { canonicalArticleSlug } from "@/lib/article-urls";
 import { canChangeList, type TeamPermissions } from "@/lib/writer";
 
 type Draft = Omit<Database["public"]["Tables"]["articles"]["Insert"], "slug" | "author_id" | "id" | "created_at">;
@@ -10,14 +11,26 @@ type ExistingList = Pick<Database["public"]["Tables"]["articles"]["Row"], "id" |
 export async function findListWithTitle(title: string, exceptId?: string): Promise<ExistingList | null> {
   const slug = slugify(title);
   if (!slug) return null;
-  const atSameUrl = await findExistingList(slug, exceptId);
-  if (atSameUrl) return atSameUrl;
-  // A list can carry this exact name under a different URL (older lists were shortened).
+  return (await findExistingList(slug, exceptId)) ?? (await findNamesake(title, slug, exceptId));
+}
+
+// A list can carry this exact name under a different URL (older lists were shortened).
+async function findNamesake(title: string, slug: string, exceptId?: string): Promise<ExistingList | null> {
   const { data, error } = await supabase.from("articles")
     .select("id, title, slug, updated_at, published, published_at")
     .ilike("title", title.trim().replace(/[\\%_]/g, "\\$&")).order("id").limit(20);
-  if (error) throw new Error("Could not check for an existing list.");
+  if (error) throw new Error("Could not check for an existing list. Nothing was saved. Please try again.");
   return data?.find((row) => row.id !== exceptId && slugify(row.title) === slug) ?? null;
+}
+
+function sameNameQuestion(other: ExistingList) {
+  return `Another list is already named “${other.title}” at /articles/${canonicalArticleSlug(other.slug)}. Save this one with the same name anyway? Readers would see two lists with this name. Choose Cancel to go back and change the title.`;
+}
+
+/** Before saving a list that keeps its own URL: asks first if another list already has this name. */
+export async function confirmSameName(title: string, exceptId: string, confirm: (message: string) => boolean): Promise<boolean> {
+  const other = await findListWithTitle(title, exceptId);
+  return !other || confirm(sameNameQuestion(other));
 }
 
 // Also recognizes lists created by the older editor with timestamp-suffixed URLs.
@@ -54,6 +67,8 @@ export async function createList(
   }
   let existing = await findExistingList(slug);
   if (!existing) {
+    const namesake = await findNamesake(draft.title, slug);
+    if (namesake && !confirmReplacement(sameNameQuestion(namesake))) return "canceled";
     const { data, error } = await supabase.from("articles")
       .insert({ ...draft, slug, author_id: userId }).select("id").maybeSingle();
     if (!error && data) return "saved";

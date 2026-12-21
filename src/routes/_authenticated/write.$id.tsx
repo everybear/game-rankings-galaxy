@@ -7,7 +7,7 @@ import { countWords, inkColor } from "@/lib/rich-text";
 import { supabase } from "@/integrations/supabase/client";
 import { type RankedGame, mergeAddedGames, slugify, splitReviews, withReviews } from "@/lib/articles";
 import { canChangeList, myAccessQuery } from "@/lib/writer";
-import { createList, findListWithTitle } from "@/lib/list-creation";
+import { confirmSameName, createList, findListWithTitle } from "@/lib/list-creation";
 import { canonicalArticleSlug } from "@/lib/article-urls";
 
 export const Route = createFileRoute("/_authenticated/write/$id")({
@@ -63,8 +63,6 @@ function Editor() {
     retry: false,
   });
   const duplicate = slugify(title) === titleSlug ? (sameName.data ?? null) : null;
-  // Only a list at this same URL is replaced on save; a same-named list elsewhere would simply be duplicated.
-  const wouldReplace = isNew && !!duplicate && (duplicate.slug === titleSlug || duplicate.slug.startsWith(`${titleSlug}-`));
 
   useEffect(() => {
     const d = existing.data;
@@ -120,6 +118,13 @@ function Editor() {
         setError(err instanceof Error ? err.message : "Could not save the list. Please try again.");
       }
       return;
+    }
+    try {
+      // Same safeguard as a new list: never save under another list's name without asking.
+      if (!(await confirmSameName(title, id, (message) => window.confirm(message)))) { setSaving(false); return; }
+    } catch (err) {
+      setSaving(false);
+      return setError(err instanceof Error ? err.message : "Could not save the list. Please try again.");
     }
     const res = await supabase.from("articles").update(payload).eq("id", id).eq("updated_at", loaded?.updatedAt ?? "").select("id").maybeSingle();
     if (res.error) { setSaving(false); return setError(res.error.message); }
@@ -183,9 +188,7 @@ function Editor() {
             <div role="alert" className="rounded-sm border border-destructive bg-destructive/10 p-3 text-sm">
               <p className="break-words font-bold text-destructive">A list named “{duplicate.title}” already exists{duplicate.published ? "" : " as a draft"}.</p>
               <p className="mt-1 break-all text-xs text-muted-foreground">
-                {wouldReplace
-                  ? `It lives at /articles/${canonicalArticleSlug(duplicate.slug)}. Saving this one will ask whether to replace it — pick a different title to keep both.`
-                  : `It lives at /articles/${canonicalArticleSlug(duplicate.slug)}. Readers would see two lists with the same name, so pick a different title.`}
+                It lives at /articles/{canonicalArticleSlug(duplicate.slug)}. Saving with this title will ask you to confirm first — pick a different title to keep both lists as they are.
               </p>
               <div className="mt-2 flex flex-wrap gap-2">
                 <Link to="/write/$id" params={{ id: duplicate.id }} target="_blank" className="inline-flex min-h-11 items-center rounded-sm border border-border px-3 font-bold hover:border-dash">Edit the existing list</Link>
@@ -193,8 +196,8 @@ function Editor() {
               </div>
             </div>
           )}
-          {!duplicate && sameName.isError && <p className="text-xs text-muted-foreground">Could not check whether this title is already used. You’ll still be asked before anything is replaced.</p>}
-          {isNew && <p className="break-all text-xs text-muted-foreground">List URL: /articles/{slugify(title) || "your-list-title"}.{duplicate ? "" : " If a list with this name exists, you’ll see a warning here right away."}</p>}
+          {!duplicate && sameName.isError && <p className="text-xs text-muted-foreground">Could not check whether this title is already used. You’ll still be asked before saving under a name that is taken.</p>}
+          {(isNew || existing.data) && <p className="break-all text-xs text-muted-foreground">List URL: /articles/{isNew ? slugify(title) || "your-list-title" : canonicalArticleSlug(existing.data?.slug ?? "")}.{duplicate ? "" : " If a list with this name exists, you’ll see a warning here right away."}</p>}
         </div>
         <label className="block text-sm">Summary<textarea className={field} rows={2} value={dek} onChange={(e) => setDek(e.target.value)} /></label>
         <div className="grid gap-4 sm:grid-cols-2">
