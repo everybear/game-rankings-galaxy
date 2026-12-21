@@ -185,7 +185,8 @@
     opacity: var(--snow-opacity, 0.4);
   }
   to {
-    transform: translate3d(0, calc(100vh - 4.5rem), 0);
+    /* cqh = the snow layer's own height; 100vh overshoots on phones while the address bar shows. */
+    transform: translate3d(0, calc(100cqh - 4.5rem), 0);
     opacity: 0;
   }
 }
@@ -200,6 +201,7 @@
 }
 
 @utility snow-layer {
+  container-type: size;
   @media (prefers-reduced-motion: reduce) {
     display: none;
   }

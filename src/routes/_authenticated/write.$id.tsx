@@ -259,7 +259,7 @@ function Editor() {
       {locked ? (
         <p role="status" className="mt-10 rounded-sm border border-border p-4 text-sm text-muted-foreground">This list is published, so only teammates with publishing permission can change it. Your edits here will not be saved.</p>
       ) : (
-        <div className="sticky bottom-3 z-10 mt-8 rounded-sm border border-border bg-background/95 p-3 shadow-lg backdrop-blur-sm sm:p-4">
+        <div className="sticky bottom-3 z-50 mt-8 rounded-sm border border-border bg-background/95 p-3 shadow-lg backdrop-blur-sm sm:p-4">
           <div className="flex flex-wrap items-center gap-3">
             {canPublish && <button disabled={saving || !slugify(title) || !me.data} onClick={() => save(true)} className="min-h-11 rounded-sm bg-dash px-5 py-2 font-bold text-primary-foreground disabled:opacity-50">{saving ? "Saving…" : live ? "Save changes" : "Publish"}</button>}
             <button disabled={saving || !slugify(title) || !me.data} onClick={() => { if (!live || confirm("Move this published list back to drafts? Readers will no longer see it.")) save(false); }} className="min-h-11 rounded-sm border border-border px-4 py-2 text-sm disabled:opacity-50">{live ? "Move to drafts" : "Save as draft"}</button>
