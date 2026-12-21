@@ -10,7 +10,7 @@ import { splitReviews, withReviews } from "@/lib/articles";
 afterEach(cleanup);
 
 describe("writer formatting", () => {
-  it("draws bold, italic, underline, colours and secure links", () => {
+  it("draws bold, italic, underline, colors and secure links", () => {
     const { container } = render(<RichText text="**Bold** *Italic* __Underlined__ {pink:Neon} [Steam](https://store.steampowered.com/)" />);
     expect(container.querySelector("strong")?.textContent).toBe("Bold");
     expect(container.querySelector("em")?.textContent).toBe("Italic");
@@ -49,13 +49,13 @@ describe("writer formatting", () => {
     expect(prefixLines("- A\n- B", 0, 7, "- ").value).toBe("A\nB");
     expect(prefixLines("## A", 0, 4, "> ").value).toBe("> A");
   });
-  it("preserves colours through the existing review save/load split", () => {
+  it("preserves colors through the existing review save/load split", () => {
     const game = { title: "Game", platforms: "PC", blurb: "**Fun**", review: "{lilac:Very good.} More." };
     const stored = splitReviews([game]);
     expect(stored.entries[0]?.blurb).toBe("**Fun**");
     expect(withReviews(stored.entries, stored.reviews)[0]?.review).toBe(game.review);
   });
-  it("does not split a colour or emphasis marker at a review sentence boundary", () => {
+  it("does not split a color or emphasis marker at a review sentence boundary", () => {
     const text = "**Good game. Very good.** More here.\n\nAnd more.";
     expect(splitReviewOpening(text)).toEqual({ opening: "**Good game. Very good.** More here.", remainder: "And more." });
     expect(splitReviewOpening("Good game. More here.")).toEqual({ opening: "Good game.", remainder: "More here." });

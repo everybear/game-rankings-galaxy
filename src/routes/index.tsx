@@ -11,7 +11,7 @@ import { TopicLinks } from "@/components/TopicLinks";
 
 export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
-  head: () => meta("Best-of game lists, ranked by gamers", "Best-of game lists for every mood, ranked by gamers. Rate the picks as you read and find your next favourite."),
+  head: () => meta("Best-of game lists, ranked by gamers", "Best-of game lists for every mood, ranked by gamers. Rate the picks as you read and find your next favorite."),
   loader: ({ context }) =>
     Promise.all([
       context.queryClient.ensureQueryData(publishedArticlesQuery()),
@@ -47,7 +47,7 @@ function Home() {
             Whatever the mood, <span className="text-primary">there's a list for it.</span>
           </h1>
           <p className="mt-6 max-w-lg text-base leading-relaxed text-foreground/85">
-            A cosy night in, something tense, a game to share with a partner. Best-of lists from gamers who play too much. Rate the picks as you read, no account needed.
+            A cozy night in, something tense, a game to share with a partner. Best-of lists from gamers who play too much. Rate the picks as you read, no account needed.
           </p>
           <div className="mt-8 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
             <Link to="/editorial" className={buttonClass}>Read the lists</Link>
@@ -95,7 +95,7 @@ function Home() {
           <div className="-mx-6 flex snap-x snap-mandatory scroll-px-6 gap-4 overflow-x-auto px-6 pb-3 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-x-5 sm:gap-y-8 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-6">
             {games.slice(0, 6).map((game) => <div key={game.id} className="w-36 shrink-0 snap-start sm:w-auto"><GameCard game={game} /></div>)}
           </div>
-          <p className="mt-6 text-xs text-muted-foreground">A curated starting point, not a complete catalogue.</p>
+          <p className="mt-6 text-xs text-muted-foreground">A curated starting point, not a complete catalog.</p>
         </div>
       </section>
 

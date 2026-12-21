@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { privacyRequestsQuery, type TeamPrivacyRequest } from "@/lib/writer";
 import { privacyKindLabel, privacyKinds } from "@/lib/privacy-rules";
 
-const day = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+const day = new Intl.DateTimeFormat("en-US", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
 const kindLabel = (kind: string) => privacyKindLabel[privacyKinds.find((k) => k === kind) ?? "question"];
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const quiet = "rounded-sm border border-border px-4 py-2 text-sm disabled:opacity-50";

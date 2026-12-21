@@ -1,7 +1,7 @@
 import type { Article } from "@/lib/articles";
 
 export const topics = [
-  { slug: "cozy-games", title: "Cozy games", kicker: "Take it slow", description: "Find a quieter kind of play: cozy favourites, peaceful exploration and relaxing builders. Start with a broad list, then find your own corner of calm.", category: "cozy", pattern: /\b(cozy|cosy|relaxing|peaceful)\b/i },
+  { slug: "cozy-games", title: "Cozy games", kicker: "Take it slow", description: "Find a quieter kind of play: cozy favorites, peaceful exploration and relaxing builders. Start with a broad list, then find your own corner of calm.", category: "cozy", pattern: /\b(cozy|cozy|relaxing|peaceful)\b/i },
   { slug: "puzzle-games", title: "Puzzle games", kicker: "Follow your curiosity", description: "From compact brain teasers to escape rooms and puzzle adventures, these lists help you find your next satisfying solution. Prefer company? Explore puzzles built for two.", category: "puzzle", pattern: /\b(puzzles?|escape rooms?|brain teasers?|logic)\b/i },
   { slug: "co-op-games", title: "Co-op games", kicker: "Better together", description: "Find games to tackle together, from two-player puzzles to shared adventures. Browse the lists, then check each game's player and platform details before planning your next session.", category: "co-op", pattern: /\b(co[\s-]?op|cooperative)\b/i },
   { slug: "rpg-story-games", title: "RPGs & story", kicker: "Stay for the story", description: "Discover role-playing adventures and story-led games. Find your next character, world or difficult decision.", category: "rpg", categories: ["action rpg", "story", "adventure"], pattern: /\b(rpg|role[ -]playing|story|narrative)\b/i },
@@ -27,7 +27,7 @@ export function genreTopics(articles: readonly Pick<Article, "category" | "publi
 }
 export const findTopic = (slug: string, articles: readonly Pick<Article, "category" | "published">[] = []): Topic | undefined => topics.find((topic) => topic.slug === slug) ?? genreTopics(articles).find((topic) => topic.slug === slug);
 
-// Editorial neighbours complement shared games; never fill gaps with unrelated categories.
+// Editorial neighbors complement shared games; never fill gaps with unrelated categories.
 const genreFamilies = [
   ["rpg", "action rpg", "jrpg", "adventure", "story", "open world", "soulslike"],
   ["action", "action rpg", "stealth action", "stealth", "shooter", "fighting", "soulslike", "roguelike", "roguelite"],
@@ -47,8 +47,8 @@ export function relatedGenres(topic: Topic, articles: readonly Article[]) {
   return genreTopics(articles).filter((candidate) => candidate.category !== sourceCategory).map((candidate) => {
     const lists = topicLists(candidate, articles);
     const shared = new Set(lists.flatMap((article) => article.entries.map((entry) => entry.title.trim().toLowerCase())).filter((title) => title && games.has(title))).size;
-    const neighbour = families.some((family) => family.some((category) => category === candidate.category));
-    return { ...candidate, count: lists.length, score: shared * 10 + (neighbour ? 5 : 0) };
+    const neighbor = families.some((family) => family.some((category) => category === candidate.category));
+    return { ...candidate, count: lists.length, score: shared * 10 + (neighbor ? 5 : 0) };
   }).filter((candidate) => candidate.score > 0)
     .sort((a, b) => b.score - a.score || a.slug.localeCompare(b.slug))
     .slice(0, 5);

@@ -100,7 +100,7 @@
   --ring: oklch(0.88 0.22 135);
   --link: oklch(0.86 0.15 95);
   --link-visited: oklch(0.74 0.11 300);
-  /* The colour a writer picked for their own dashboard; pages set it on their wrapper. */
+  /* The color a writer picked for their own dashboard; pages set it on their wrapper. */
   --dash-accent: var(--primary);
   --chart-1: oklch(0.88 0.22 135);
   --chart-2: oklch(0.65 0.25 340);

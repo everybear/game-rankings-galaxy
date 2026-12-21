@@ -6,7 +6,7 @@ import { checkImagesNow } from "@/lib/image-check.functions";
 import { imageProblemLabel } from "@/lib/image-check-rules";
 import { imageHealthQuery } from "@/lib/writer";
 
-const when = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+const when = new Intl.DateTimeFormat("en-US", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 // A full pass is a handful of batches; this only stops a loop that never finishes.
 const MAX_BATCHES = 60;
 

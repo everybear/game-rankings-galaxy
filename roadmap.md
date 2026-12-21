@@ -21,7 +21,7 @@
 - [x] Add reporting, blocking, moderation and a clearly labelled legal launch checklist
 - [x] Test visitor pages, profile, diary entry privacy, sharing, lists and data deletion
 - [ ] Follow, block, report and moderation flows are built but not yet exercised in the running site
-- [ ] Licensed full game catalogue and final legal policies await provider rights and Latvian legal review
+- [ ] Licensed full game catalog and final legal policies await provider rights and Latvian legal review
 - [x] Rename the site to gameode
 - [ ] Connect gameode.com: Pro plan is active; domain was added and awaits DNS records. Paused at the owner's request until the domain finishes registering; then show the connect card
 - [ ] Connect gameode.net and www.gameode.net: ownership is verified and the DNS records were just added; automatic setup is waiting for the changes to spread. Once connected, the owner can set the primary domain, then move the sitemap and Search Console to the new address
@@ -69,7 +69,7 @@
 
 - [x] Expand to seven curated themes and automatic hubs for all 35 published categories; add genre chips with combined search and pagination, check all hubs/counts/canonical and sitemap links plus phone filtering.
 
-- [x] Add related-genre links to all 35 genre hubs: up to five neighbours using editorial families and shared games, published list counts, compact phone links and clean filter state on navigation; all 162 destinations/counts browser-checked and 97 tests pass. Ready in preview; publishing awaits owner approval.
+- [x] Add related-genre links to all 35 genre hubs: up to five neighbors using editorial families and shared games, published list counts, compact phone links and clean filter state on navigation; all 162 destinations/counts browser-checked and 97 tests pass. Ready in preview; publishing awaits owner approval.
 
 - [x] Writer dashboard refresh: signed-in desktop and phone checks pass, including search surviving reload, published editor access, all formatting tools, previews, and save/reopen of a temporary private draft (deleted afterward). Formatting controls have 44px targets and wrap on 320px phones; writer-facing color labels use American English.
 - [x] Personal dashboard accent color: selection, confirmation and reload checked with simulated profile responses, without changing the owner's preference. Real profile-saving behavior was not exercised.

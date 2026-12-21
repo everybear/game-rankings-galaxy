@@ -110,7 +110,7 @@ function Editor() {
         if (!me.data) throw new Error("Please wait for your team permissions to load.");
         const result = await createList(payload, userId, me.data, (message) => window.confirm(message));
         setSaving(false);
-        if (result === "cancelled") return;
+        if (result === "canceled") return;
         await qc.invalidateQueries({ queryKey: ["articles"] });
         await qc.invalidateQueries({ queryKey: ["team", "activity"] });
         await qc.invalidateQueries({ queryKey: ["community"] });

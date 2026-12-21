@@ -1,7 +1,7 @@
 /**
  * Formatting for game write-ups. Writers type light markers into the same plain text the lists
- * always stored, and readers see them as bold, italic, underlined, coloured or linked text:
- *   **bold**  *italic*  __underlined__  {pink:coloured}  [label](https://address)
+ * always stored, and readers see them as bold, italic, underlined, colored or linked text:
+ *   **bold**  *italic*  __underlined__  {pink:colored}  [label](https://address)
  * Whole lines can start with "## " (subheading), "- " (bullet) or "> " (quote).
  * Text is turned into a tree here and drawn by RichText, never inserted as HTML.
  */
@@ -35,7 +35,7 @@ const marker = new RegExp(
     String.raw`\*\*(?=\S)([^\n]+?)(?<=\S)\*\*(?!\*)`, // 1 bold
     String.raw`__(?=\S)([^\n]+?)(?<=\S)__(?!_)`, // 2 underline
     String.raw`\*(?=[^\s*])([^*\n]+?)(?<=\S)\*`, // 3 italic
-    String.raw`\{(${inkColors.map((c) => c.value).join("|")}):([^{}\n]+)\}`, // 4, 5 colour
+    String.raw`\{(${inkColors.map((c) => c.value).join("|")}):([^{}\n]+)\}`, // 4, 5 color
     String.raw`\[([^\]\n]+)\]\((https:\/\/[^\s()]+)\)`, // 6, 7 link (secure addresses only)
   ].join("|"),
 );

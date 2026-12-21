@@ -43,7 +43,7 @@ describe("clean URLs and confirmed replacement", () => {
   it("requires confirmation and cancels without changing either list", async () => {
     mocks.read.mockResolvedValueOnce({ data: [existing], error: null });
     confirm.mockReturnValue(false);
-    expect(await createList(draft, "writer", permissions, confirm)).toBe("cancelled");
+    expect(await createList(draft, "writer", permissions, confirm)).toBe("canceled");
     expect(confirm).toHaveBeenCalledWith(expect.stringContaining("Replace its content"));
     expect(mocks.insert).not.toHaveBeenCalled();
     expect(mocks.update).not.toHaveBeenCalled();
@@ -62,14 +62,14 @@ describe("clean URLs and confirmed replacement", () => {
       { ...existing, slug: "best-spy-games-mxt1u9e8" },
     ], error: null });
     confirm.mockReturnValue(false);
-    expect(await createList(draft, "writer", permissions, confirm)).toBe("cancelled");
+    expect(await createList(draft, "writer", permissions, confirm)).toBe("canceled");
     expect(confirm).toHaveBeenCalledWith(expect.stringContaining("/articles/best-spy-games-mxt1u9e8"));
   });
   it("asks for confirmation even if another writer claims the URL during saving", async () => {
     mocks.insertResult.mockResolvedValue({ data: null, error: { code: "23505" } });
     mocks.read.mockResolvedValueOnce({ data: [], error: null }).mockResolvedValueOnce({ data: [existing], error: null });
     confirm.mockReturnValue(false);
-    expect(await createList(draft, "writer", permissions, confirm)).toBe("cancelled");
+    expect(await createList(draft, "writer", permissions, confirm)).toBe("canceled");
     expect(confirm).toHaveBeenCalledOnce();
     expect(mocks.update).not.toHaveBeenCalled();
   });

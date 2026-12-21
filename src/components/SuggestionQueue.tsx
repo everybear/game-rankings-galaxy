@@ -6,7 +6,7 @@ import { suggestionsQuery, type ReaderSuggestion } from "@/lib/writer";
 import { isStoreLink } from "@/lib/rating-rules";
 
 const field = "mt-1 w-full rounded-sm border border-input bg-background px-3 py-2 text-sm outline-hidden focus:border-link";
-const day = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+const day = new Intl.DateTimeFormat("en-US", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
 function PendingCard({ suggestion, canReview }: { suggestion: ReaderSuggestion; canReview: boolean }) {
   const qc = useQueryClient();

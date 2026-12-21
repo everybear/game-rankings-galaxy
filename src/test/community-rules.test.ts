@@ -8,7 +8,7 @@ describe("community rules", () => {
   });
 
   it("keeps a game list private unless the gamer shares it", () => {
-    const list = listSchema.parse({ title: "Cosy picks", description: "", game_ids: [] });
+    const list = listSchema.parse({ title: "Cozy picks", description: "", game_ids: [] });
     expect(list.is_public).toBe(false);
   });
 

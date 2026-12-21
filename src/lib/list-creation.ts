@@ -46,7 +46,7 @@ export async function createList(
   userId: string,
   permissions: TeamPermissions,
   confirmReplacement: (message: string) => boolean,
-): Promise<"saved" | "cancelled"> {
+): Promise<"saved" | "canceled"> {
   const slug = slugify(draft.title);
   if (!slug) throw new Error("Enter a title containing letters or numbers to create a list URL.");
   if (!permissions.isWriter || (draft.published && !permissions.canPublish)) {
@@ -67,7 +67,7 @@ export async function createList(
   }
   const status = existing.published ? " It will remain published." : "";
   if (!confirmReplacement(`“${existing.title}” already exists at /articles/${existing.slug}. Replace its content with this list? Its current games and reviews will be replaced.${status} Choose Cancel to keep the existing list and your unsaved edits.`)) {
-    return "cancelled";
+    return "canceled";
   }
   const published = existing.published || !!draft.published;
   const { data, error } = await supabase.from("articles").update({

@@ -44,7 +44,7 @@ function Dashboard() {
   useEffect(() => { setText(search.q ?? ""); }, [search.q]);
   const access = { isWriter, canPublish: me.data?.canPublish ?? false, canManageTeam: me.data?.canManageTeam ?? false };
   const accent = inkColor(me.data?.dashboardAccent);
-  const colour = useMutation({
+  const color = useMutation({
     mutationFn: async (value: InkColor) => {
       const { data, error } = await supabase.from("profiles").update({ dashboard_accent: value }).eq("id", userId).select("dashboard_accent").single();
       if (error || !data) throw new Error("Your color could not be saved. Please try again.");
@@ -81,13 +81,13 @@ function Dashboard() {
           <span className="mr-1 text-xs text-muted-foreground">Make it yours</span>
           <div role="group" aria-label="Dashboard accent color" className="flex flex-wrap gap-2">
             {inkColors.map((c) => <button key={c.value} type="button" aria-label={`${c.label} dashboard`} title={`${c.label} dashboard`} aria-pressed={accent.value === c.value}
-              disabled={!hydrated || !isWriter || colour.isPending} onClick={() => colour.mutate(c.value)}
+              disabled={!hydrated || !isWriter || color.isPending} onClick={() => color.mutate(c.value)}
               className="flex size-11 items-center justify-center rounded-sm border border-border aria-pressed:border-dash aria-pressed:bg-muted disabled:opacity-50">
               <span aria-hidden="true" className="size-5 rounded-full" style={{ backgroundColor: c.token }} />
             </button>)}
           </div>
-          {colour.isSuccess && <span role="status" className="text-xs text-muted-foreground">Your color is saved.</span>}
-          {colour.error && <span role="alert" className="text-xs text-destructive">{colour.error.message}</span>}
+          {color.isSuccess && <span role="status" className="text-xs text-muted-foreground">Your color is saved.</span>}
+          {color.error && <span role="alert" className="text-xs text-destructive">{color.error.message}</span>}
         </div>
       </header>
       {!isWriter ? <p className="mt-8 rounded-sm border border-border p-6 text-muted-foreground">You're signed in, but you don't have writing access yet. Ask whoever manages the team to add you.</p> : <>
