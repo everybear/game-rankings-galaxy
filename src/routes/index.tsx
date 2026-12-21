@@ -1,11 +1,10 @@
-import { createFileRoute, Link, useHydrated } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { BookOpen, Star, Users } from "lucide-react";
 import { gamesQuery, logsQuery, meta } from "@/lib/community";
 import { publishedArticlesQuery } from "@/lib/articles";
 import { heroArt, heroLoop } from "@/lib/artwork";
 import { communityOpen } from "@/lib/launch";
-import { isChristmasHatSeason } from "@/lib/seasonal";
 import { GameCard, LogCard, Empty, buttonClass } from "@/components/Community";
 import { ArticleCard } from "@/components/ArticleCard";
 import { TopicLinks } from "@/components/TopicLinks";
@@ -30,28 +29,7 @@ const benefits = [
   { icon: Users, title: "Find your kind of gamers", text: "Follow their stories. Share your own." },
 ];
 
-function ChristmasHat() {
-  return (
-    <svg
-      aria-hidden="true"
-      data-testid="christmas-hat"
-      viewBox="0 0 84 66"
-      fill="none"
-      className="pointer-events-none absolute -top-[0.48em] -right-[0.34em] h-[0.74em] w-[0.94em] rotate-[14deg] select-none drop-shadow-md"
-    >
-      <path d="M10 47 C13 22 33 7 53 10 C64 12 71 21 71 31 C64 25 56 23 48 25 C43 32 45 41 48 47 Z" fill="var(--holiday-red)" />
-      <path d="M47 25 C55 22 64 25 71 31 C68 23 63 17 56 14 C57 19 52 22 47 25 Z" fill="var(--holiday-red-deep)" />
-      <rect x="6" y="42" width="46" height="14" rx="7" fill="var(--holiday-trim-shade)" />
-      <rect x="6" y="40" width="46" height="13" rx="6.5" fill="var(--holiday-trim)" />
-      <circle cx="72" cy="34" r="8" fill="var(--holiday-trim-shade)" />
-      <circle cx="71" cy="32.5" r="7.5" fill="var(--holiday-trim)" />
-    </svg>
-  );
-}
-
 function Home() {
-  const hydrated = useHydrated();
-  const showChristmasHat = hydrated && isChristmasHatSeason();
   const { data: articles } = useSuspenseQuery(publishedArticlesQuery());
   const { data: games } = useSuspenseQuery(gamesQuery());
   const { data: activity = [] } = useQuery({ ...logsQuery({ publicOnly: true }), enabled: communityOpen });
@@ -66,8 +44,7 @@ function Home() {
         <div className="mx-auto max-w-6xl px-6 py-12 sm:py-20 md:py-28">
           <p className="text-xs font-bold uppercase tracking-[.25em] text-primary">Lists of games. Ranked by gamers.</p>
           <h1 className="mt-5 max-w-2xl font-display text-4xl uppercase leading-[1.08] sm:text-5xl md:text-7xl">
-            Whatever the <span className="relative inline-block">mood,{showChristmasHat && <ChristmasHat />}</span>{" "}
-            <span className="text-primary">there's a list for it.</span>
+            Whatever the mood, <span className="text-primary">there's a list for it.</span>
           </h1>
           <p className="mt-6 max-w-lg text-base leading-relaxed text-foreground/85">
             A cozy night in, something tense, a game to share with a partner. Best-of lists from gamers who play too much. Rate the picks as you read, no account needed.
