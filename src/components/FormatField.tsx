@@ -3,9 +3,9 @@ import { Bold, Eye, EyeOff, Heading2, Italic, Link2, List, Quote, Underline } fr
 import { RichText } from "@/components/RichText";
 import { type Selection, countWords, inkColors, prefixLines, wrapSelection } from "@/lib/rich-text";
 
-const tool = "inline-flex size-10 shrink-0 items-center justify-center rounded-sm border border-border text-foreground transition hover:border-dash hover:text-dash disabled:opacity-50";
+const tool = "inline-flex size-11 shrink-0 items-center justify-center rounded-sm border border-border text-foreground transition hover:border-dash hover:text-dash disabled:opacity-50";
 
-/** A write-up box with formatting buttons, colour selection and a preview of what readers will see. */
+/** A write-up box with formatting buttons, color selection and a preview of what readers will see. */
 export function FormatField({ label, value, onChange, rows, placeholder, disabled = false }: {
   label: string; value: string; onChange: (value: string) => void; rows: number; placeholder: string; disabled?: boolean;
 }) {
@@ -46,7 +46,7 @@ export function FormatField({ label, value, onChange, rows, placeholder, disable
         <button type="button" disabled={disabled} className={tool} aria-label="Subheading" title="Subheading" onClick={() => lines("## ")}><Heading2 aria-hidden="true" className="size-4" /></button>
         <button type="button" disabled={disabled} className={tool} aria-label="Bullet list" title="Bullet list" onClick={() => lines("- ")}><List aria-hidden="true" className="size-4" /></button>
         <button type="button" disabled={disabled} className={tool} aria-label="Quote" title="Quote" onClick={() => lines("> ")}><Quote aria-hidden="true" className="size-4" /></button>
-        <span role="group" aria-label="Text colour" className="flex items-center gap-1.5 border-l border-border pl-1.5">
+        <span role="group" aria-label="Text color" className="flex min-w-0 flex-wrap items-center gap-1.5 border-l border-border pl-1.5">
           {inkColors.map((c) => (
             <button key={c.value} type="button" disabled={disabled} className={tool} aria-label={`${c.label} text`} title={`${c.label} text`} onClick={() => wrap(`{${c.value}:`, "}")}>
               <span aria-hidden="true" className="size-5 rounded-full" style={{ backgroundColor: c.token }} />

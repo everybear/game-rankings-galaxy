@@ -11,7 +11,7 @@ import { createList } from "@/lib/list-creation";
 
 export const Route = createFileRoute("/_authenticated/write/$id")({
   staticData: { sitemap: false },
-  head: () => ({ meta: [{ title: "Edit list — gameode" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Edit list — gameode" }, { name: "description", content: "Shape your game recommendations with write-up formatting and previews in the gameode list editor." }, { property: "og:title", content: "Edit list — gameode" }, { property: "og:description", content: "Shape your game recommendations with write-up formatting and previews in the gameode list editor." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
   component: Editor,
 });
 
@@ -154,7 +154,7 @@ function Editor() {
         <p className="text-xs font-bold uppercase tracking-widest text-dash">{live ? "Live list / editing" : "Your next recommendation"}</p>
         <h1 className="mt-3 break-words font-display text-3xl uppercase sm:text-4xl">{isNew ? "Make a great list." : "Make it even better."}</h1>
         <p className="mt-2 text-sm text-muted-foreground">{entries.filter((g) => g.title.trim()).length} games · {words} words · {live ? "Changes go live when you save." : "Save a draft when you're ready."}</p>
-        <p className="mt-3 text-xs text-muted-foreground">Select words, then choose bold, italic, underline or a colour. The preview shows how readers will see your write-up.</p>
+        <p className="mt-3 text-xs text-muted-foreground">Select words, then choose bold, italic, underline or a color. The preview shows how readers will see your write-up.</p>
       </header>
       <fieldset disabled={locked || saving || !me.data} className="mt-6 space-y-4 rounded-sm border border-border bg-card/20 p-4 sm:p-6">
         <legend className="px-2 text-sm font-bold">The list essentials</legend>

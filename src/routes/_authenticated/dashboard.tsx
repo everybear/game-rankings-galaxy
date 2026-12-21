@@ -22,7 +22,7 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
     ...(typeof s["sort"] === "string" ? { sort: s["sort"] } : {}),
     ...(s["page"] !== undefined && Number.isFinite(Number(s["page"])) ? { page: Number(s["page"]) } : {}),
   }),
-  head: () => ({ meta: [{ title: "Writer dashboard — gameode" }, { name: "description", content: "Your writing home: find a draft, shape your next game list and work with the gameode team." }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Writer dashboard — gameode" }, { name: "description", content: "Your writing home: find a draft, shape your next game list and work with the gameode team." }, { property: "og:title", content: "Writer dashboard — gameode" }, { property: "og:description", content: "Your writing home: find a draft, shape your next game list and work with the gameode team." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
   component: Dashboard,
 });
 
@@ -47,7 +47,7 @@ function Dashboard() {
   const colour = useMutation({
     mutationFn: async (value: InkColor) => {
       const { data, error } = await supabase.from("profiles").update({ dashboard_accent: value }).eq("id", userId).select("dashboard_accent").single();
-      if (error || !data) throw new Error("Your colour could not be saved. Please try again.");
+      if (error || !data) throw new Error("Your color could not be saved. Please try again.");
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["me", userId] }),
   });
@@ -79,14 +79,14 @@ function Dashboard() {
         </div>}
         <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-border pt-4">
           <span className="mr-1 text-xs text-muted-foreground">Make it yours</span>
-          <div role="group" aria-label="Dashboard accent colour" className="flex gap-2">
+          <div role="group" aria-label="Dashboard accent color" className="flex flex-wrap gap-2">
             {inkColors.map((c) => <button key={c.value} type="button" aria-label={`${c.label} dashboard`} title={`${c.label} dashboard`} aria-pressed={accent.value === c.value}
               disabled={!hydrated || !isWriter || colour.isPending} onClick={() => colour.mutate(c.value)}
               className="flex size-11 items-center justify-center rounded-sm border border-border aria-pressed:border-dash aria-pressed:bg-muted disabled:opacity-50">
               <span aria-hidden="true" className="size-5 rounded-full" style={{ backgroundColor: c.token }} />
             </button>)}
           </div>
-          {colour.isSuccess && <span role="status" className="text-xs text-muted-foreground">Your colour is saved.</span>}
+          {colour.isSuccess && <span role="status" className="text-xs text-muted-foreground">Your color is saved.</span>}
           {colour.error && <span role="alert" className="text-xs text-destructive">{colour.error.message}</span>}
         </div>
       </header>
