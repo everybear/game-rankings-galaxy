@@ -87,3 +87,4 @@
 - [x] Make the seasonal snowfall feel smoother with smaller flakes, slower falling and gently eased drifting instead of sharp reversals and full spins.
 - [x] Make the snowflakes bigger and cozier, collect them in a snow pile at the bottom of the screen, and keep them clearly visible rather than faded.
 - [x] Stop in-app browsers (WhatsApp) from recoloring the site (pink Christmas hat) and keep the snow pile glued to the bottom of the screen during fast scrolling.
+- [x] Pin the snow pile to the visible bottom edge in every browser and let it continue under Safari's floating bottom search bar.

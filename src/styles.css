@@ -120,7 +120,8 @@
   --holiday-red-deep: #9e0000;
   --holiday-trim: oklch(0.88 0.018 260);
   --holiday-trim-shade: oklch(0.68 0.025 260);
-  --snow-drift: oklch(0.985 0.004 240);
+  /* Plain hex: Safari reads this color to fill the area under its bottom search bar. */
+  --snow-drift: #f8fafd;
   --snow-drift-shade: oklch(0.86 0.028 245);
 }
 
@@ -209,15 +210,17 @@
   }
 }
 
-/* Anchored at 100lvh so mobile browsers with a floating bottom search bar place the drifts behind the bar instead of floating above it. */
+/* A full-width solid strip pinned to the visible bottom edge in every browser. Its opaque background is what
+   Safari continues underneath its floating bottom search bar, so the snow reaches the edge of the screen. */
 @utility snow-pile {
   position: fixed;
   left: 0;
   right: 0;
-  top: 100vh;
-  top: 100lvh;
+  bottom: 0;
+  background-color: var(--snow-drift);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
   will-change: transform;
-  transform: translate3d(0, -100%, 0);
+  transform: translate3d(0, 0, 0);
   @media (prefers-reduced-motion: reduce) {
     display: none;
   }

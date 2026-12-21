@@ -193,14 +193,14 @@ function SnowPile() {
     <div
       aria-hidden="true"
       data-testid="snow-pile"
-      className="snow-pile pointer-events-none z-40 h-12 sm:h-[4.5rem]"
+      className="snow-pile pointer-events-none z-40 box-content h-2"
     >
       {/* Spare snow below the screen edge, so no gap shows if the pile lags during a fast scroll. */}
       <div className="absolute inset-x-0 top-full h-40 bg-(--snow-drift)" />
       <svg
         viewBox={`0 0 ${PILE_WIDTH} ${PILE_HEIGHT}`}
         preserveAspectRatio="xMidYMax slice"
-        className="absolute inset-0 size-full overflow-visible"
+        className="absolute inset-x-0 bottom-0 h-12 w-full overflow-visible sm:h-[4.5rem]"
       >
         <path d={BACK_PATH} fill="var(--snow-drift-shade)" />
         <path d={FRONT_PATH} fill="var(--snow-drift)" />
