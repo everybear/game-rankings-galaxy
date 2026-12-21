@@ -17,12 +17,12 @@ type Flake = {
 
 const ANGLES = [0, 60, 120, 180, 240, 300] as const;
 
-// Few, large, faint flakes: the bigger a flake is, the fainter and slower it falls.
-const FLAKES: readonly Flake[] = Array.from({ length: 16 }, (_, i) => {
+// The bigger a flake is, the fainter and slower it falls.
+const FLAKES: readonly Flake[] = Array.from({ length: 30 }, (_, i) => {
   const step = i % 5;
   return {
     left: ((i * 37 + 4) % 94) + 1,
-    size: 22 + step * 5,
+    size: 16 + step * 5,
     duration: 28 + step * 4 + (i % 3) * 3,
     delay: -((i * 5.3) % 48),
     drift: (i % 2 === 0 ? 1 : -1) * (12 + (i % 4) * 5),
@@ -104,24 +104,49 @@ export function SeasonalSnow() {
   );
 }
 
-// A low drift along the bottom edge that the falling flakes disappear into.
+// Uneven heaps of settled snow: lumpy, deeper in the corners, lit from above.
+function drift(lift: number, phase: number) {
+  const points: [number, number][] = [];
+  for (let x = -40; x <= 1240; x += 32) {
+    const corner = ((x - 600) / 600) ** 2;
+    const height =
+      lift +
+      30 * corner +
+      13 * Math.sin(x * 0.013 + phase) +
+      8 * Math.sin(x * 0.041 + phase * 2.3) +
+      4 * Math.sin(x * 0.107 + phase * 4.1);
+    points.push([x, 100 - height]);
+  }
+  let d = `M-40 100L-40 ${(points[0]?.[1] ?? 60).toFixed(1)}`;
+  for (let i = 1; i < points.length; i++) {
+    const prev = points[i - 1];
+    const next = points[i];
+    if (!prev || !next) continue;
+    d += `Q${prev[0]} ${prev[1].toFixed(1)} ${(prev[0] + next[0]) / 2} ${((prev[1] + next[1]) / 2).toFixed(1)}`;
+  }
+  return `${d}L1240 100Z`;
+}
+
+const BACK_DRIFT = drift(46, 2.1);
+const FRONT_DRIFT = drift(34, 0.4);
+
 function SnowPile() {
   return (
     <svg
       data-testid="snow-pile"
-      viewBox="0 0 1200 60"
+      viewBox="0 0 1200 100"
       preserveAspectRatio="none"
-      className="snow-pile absolute inset-x-0 bottom-0 h-7 w-full sm:h-11"
+      className="snow-pile absolute inset-x-0 bottom-0 h-9 w-full sm:h-14"
     >
-      <path
-        fill="currentColor"
-        opacity="0.45"
-        d="M0 60V30C70 14 150 10 230 22C300 32 360 36 430 24C520 8 610 6 700 22C770 34 840 36 910 22C990 6 1090 8 1200 26V60Z"
-      />
-      <path
-        fill="currentColor"
-        d="M0 60V42C60 30 120 26 190 34C270 44 330 46 410 36C490 26 560 22 640 32C720 42 790 46 870 38C950 30 1020 24 1100 30C1140 33 1175 38 1200 42V60Z"
-      />
+      <defs>
+        <linearGradient id="snow-pile-front" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="oklch(0.99 0.004 250)" />
+          <stop offset="0.45" stopColor="oklch(0.94 0.012 250)" />
+          <stop offset="1" stopColor="oklch(0.84 0.03 255)" />
+        </linearGradient>
+      </defs>
+      <path d={BACK_DRIFT} fill="oklch(0.8 0.035 255)" />
+      <path d={FRONT_DRIFT} fill="url(#snow-pile-front)" />
     </svg>
   );
 }

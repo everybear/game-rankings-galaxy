@@ -209,8 +209,8 @@
 }
 
 @utility snow-pile {
-  color: oklch(0.95 0.03 80);
-  opacity: 0.85;
+  /* Slight blur softens the top edge so it reads as powder, not a shape. */
+  filter: blur(0.7px);
 }
 
 @utility snow-flake-sway {
