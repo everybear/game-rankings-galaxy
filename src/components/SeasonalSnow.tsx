@@ -36,7 +36,15 @@ const FLAKES: readonly Flake[] = Array.from({ length: 30 }, (_, i) => {
 
 function SnowflakeGlyph({ variant }: { variant: 0 | 1 | 2 }) {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round" className="size-full">
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.1"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="size-full"
+    >
       {ANGLES.map((angle) => (
         <g key={angle} transform={`rotate(${angle} 12 12)`}>
           <line x1="12" y1="12" x2="12" y2="2" />
@@ -70,37 +78,47 @@ export function SeasonalSnow() {
   if (!hydrated || !isSnowSeason()) return null;
 
   return (
-    <div aria-hidden="true" data-testid="seasonal-snow" className="snow-layer pointer-events-none fixed inset-0 z-40 overflow-hidden">
-      {FLAKES.map((f, i) => (
-        <span
-          key={i}
-          className={i % 2 === 1 ? "snow-flake max-sm:hidden" : "snow-flake"}
-          style={{
-            left: `${f.left}%`,
-            width: `${f.size}px`,
-            height: `${f.size}px`,
-            "--snow-opacity": f.opacity,
-            animationDuration: `${f.duration}s`,
-            animationDelay: `${f.delay}s`,
-          } as CSSProperties}
-        >
+    <>
+      <div
+        aria-hidden="true"
+        data-testid="seasonal-snow"
+        className="snow-layer pointer-events-none fixed inset-x-0 top-0 z-40 h-lvh overflow-hidden"
+      >
+        {FLAKES.map((f, i) => (
           <span
-            className="snow-flake-sway"
-            style={{
-              animationDuration: `${f.swayDuration}s`,
-              animationDelay: `${f.swayDelay}s`,
-              "--snow-drift": `${f.drift}px`,
-              "--snow-drift-start": `${-f.drift}px`,
-              "--snow-sway": `${f.sway}deg`,
-              "--snow-sway-start": `${-f.sway}deg`,
-            } as CSSProperties}
+            key={i}
+            className={i % 2 === 1 ? "snow-flake max-sm:hidden" : "snow-flake"}
+            style={
+              {
+                left: `${f.left}%`,
+                width: `${f.size}px`,
+                height: `${f.size}px`,
+                "--snow-opacity": f.opacity,
+                animationDuration: `${f.duration}s`,
+                animationDelay: `${f.delay}s`,
+              } as CSSProperties
+            }
           >
-            <SnowflakeGlyph variant={f.variant} />
+            <span
+              className="snow-flake-sway"
+              style={
+                {
+                  animationDuration: `${f.swayDuration}s`,
+                  animationDelay: `${f.swayDelay}s`,
+                  "--snow-drift": `${f.drift}px`,
+                  "--snow-drift-start": `${-f.drift}px`,
+                  "--snow-sway": `${f.sway}deg`,
+                  "--snow-sway-start": `${-f.sway}deg`,
+                } as CSSProperties
+              }
+            >
+              <SnowflakeGlyph variant={f.variant} />
+            </span>
           </span>
-        </span>
-      ))}
+        ))}
+      </div>
       <SnowPile />
-    </div>
+    </>
   );
 }
 
@@ -113,12 +131,35 @@ const PILE_HEIGHT = 100;
 
 // Alternating crests and dips of uneven width and height (y grows downward).
 const BACK_DRIFT: readonly Point[] = [
-  [-60, 22], [80, 0], [230, 42], [350, 10], [520, 46], [650, 0], [810, 44], [940, 18],
-  [1090, 48], [1240, 0], [1390, 42], [1510, 4], [1660, 28],
+  [-60, 22],
+  [80, 0],
+  [230, 42],
+  [350, 10],
+  [520, 46],
+  [650, 0],
+  [810, 44],
+  [940, 18],
+  [1090, 48],
+  [1240, 0],
+  [1390, 42],
+  [1510, 4],
+  [1660, 28],
 ];
 const FRONT_DRIFT: readonly Point[] = [
-  [-60, 40], [60, 60], [200, 14], [350, 60], [470, 32], [600, 60], [760, 10], [920, 60],
-  [1040, 34], [1170, 60], [1320, 12], [1460, 60], [1570, 30], [1660, 48],
+  [-60, 40],
+  [60, 60],
+  [200, 14],
+  [350, 60],
+  [470, 32],
+  [600, 60],
+  [760, 10],
+  [920, 60],
+  [1040, 34],
+  [1170, 60],
+  [1320, 12],
+  [1460, 60],
+  [1570, 30],
+  [1660, 48],
 ];
 // Short curved creases that give the front drift its hand-drawn mounds.
 const CREASES = [
@@ -149,19 +190,26 @@ const FRONT_PATH = driftPath(FRONT_DRIFT);
 
 function SnowPile() {
   return (
-    <svg
+    <div
+      aria-hidden="true"
       data-testid="snow-pile"
-      viewBox={`0 0 ${PILE_WIDTH} ${PILE_HEIGHT}`}
-      preserveAspectRatio="xMidYMax slice"
-      className="absolute inset-x-0 bottom-0 h-12 w-full overflow-visible sm:h-[4.5rem]"
+      className="snow-pile pointer-events-none z-40 h-12 sm:h-[4.5rem]"
     >
-      <path d={BACK_PATH} fill="var(--snow-drift-shade)" />
-      <path d={FRONT_PATH} fill="var(--snow-drift)" />
-      <g fill="none" stroke="var(--snow-drift-shade)" strokeWidth="2.5" strokeLinecap="round">
-        {CREASES.map((d) => (
-          <path key={d} d={d} />
-        ))}
-      </g>
-    </svg>
+      {/* Spare snow below the screen edge, so no gap shows if the pile lags during a fast scroll. */}
+      <div className="absolute inset-x-0 top-full h-40 bg-(--snow-drift)" />
+      <svg
+        viewBox={`0 0 ${PILE_WIDTH} ${PILE_HEIGHT}`}
+        preserveAspectRatio="xMidYMax slice"
+        className="absolute inset-0 size-full overflow-visible"
+      >
+        <path d={BACK_PATH} fill="var(--snow-drift-shade)" />
+        <path d={FRONT_PATH} fill="var(--snow-drift)" />
+        <g fill="none" stroke="var(--snow-drift-shade)" strokeWidth="2.5" strokeLinecap="round">
+          {CREASES.map((d) => (
+            <path key={d} d={d} />
+          ))}
+        </g>
+      </svg>
+    </div>
   );
 }

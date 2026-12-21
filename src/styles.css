@@ -115,8 +115,9 @@
   --sidebar-accent-foreground: oklch(0.96 0.01 285);
   --sidebar-border: oklch(0.32 0.03 285);
   --sidebar-ring: oklch(0.88 0.22 135);
-  --holiday-red: oklch(0.56 0.23 26);
-  --holiday-red-deep: oklch(0.42 0.2 25);
+  /* Plain hex: in-app browsers with weaker color support must still show true red. */
+  --holiday-red: #db001c;
+  --holiday-red-deep: #9e0000;
   --holiday-trim: oklch(0.88 0.018 260);
   --holiday-trim-shade: oklch(0.68 0.025 260);
   --snow-drift: oklch(0.985 0.004 240);
@@ -129,6 +130,10 @@
   }
 
   html {
+    /* The site is always dark. "only" is what stops in-app browsers (WhatsApp, etc.) from auto-darkening
+       and recoloring it; plain "dark" alone does not. The first line is for browsers without "only". */
+    color-scheme: dark;
+    color-scheme: only dark;
     scroll-behavior: smooth;
   }
 
@@ -183,7 +188,7 @@
     transform: translate3d(0, -56px, 0);
   }
   to {
-    /* cqh = the snow layer's own height; 100vh overshoots on phones while the address bar shows. */
+    /* cqh = the snow layer's own height (the tallest the screen gets), so flakes always reach the pile. */
     transform: translate3d(0, calc(100cqh - 1rem), 0);
   }
 }
@@ -199,6 +204,19 @@
 
 @utility snow-layer {
   container-type: size;
+  @media (prefers-reduced-motion: reduce) {
+    display: none;
+  }
+}
+
+/* Anchored by its bottom edge only, on its own layer, so phones keep it glued to the screen bottom while the address bar slides. */
+@utility snow-pile {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
   @media (prefers-reduced-motion: reduce) {
     display: none;
   }

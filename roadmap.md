@@ -84,3 +84,4 @@
 - [x] Remove the yellow-cream tint from the banner Christmas hat's fur while keeping it distinct from the white lettering.
 - [x] Make the seasonal snowfall feel smoother with smaller flakes, slower falling and gently eased drifting instead of sharp reversals and full spins.
 - [x] Make the snowflakes bigger and cozier, collect them in a snow pile at the bottom of the screen, and keep them clearly visible rather than faded.
+- [x] Stop in-app browsers (WhatsApp) from recoloring the site (pink Christmas hat) and keep the snow pile glued to the bottom of the screen during fast scrolling.
