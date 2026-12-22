@@ -60,6 +60,12 @@ function Profile() {
         {communityOpen && !mine && <Social memberId={member.user_id} viewerId={id} />}
       </header>
 
+      {mine && <section aria-labelledby="create-list" className="mt-8 rounded-sm border border-primary/40 bg-card p-5 sm:p-6">
+        <h2 id="create-list" className="font-display text-2xl uppercase">Create your own Best-of list</h2>
+        <p className="mt-2 text-sm text-muted-foreground">Pick games from the directory and rank them your way. Choose to share your list here, or keep it private.</p>
+        <Link to="/me" hash="new-list" className={buttonClass + " mt-4"}>New Best-of list</Link>
+      </section>}
+
       <h2 className={h2}>Best-of lists by @{username}</h2>
       <div className="mt-5 space-y-5">
         {lists.isPending ? <p className="text-sm text-muted-foreground">Loading lists…</p>

@@ -30,7 +30,10 @@ export function ReaderProfile({ userId, displayName, steamBack = "/me" }: { user
   const loaded = !member.isPending;
   useEffect(() => {
     const id = window.location.hash.slice(1);
-    if (loaded && (id === "my-lists" || id === "fav-games")) document.getElementById(id)?.scrollIntoView();
+    if (loaded && id === "new-list" && member.data) {
+      setEditing("new");
+      document.getElementById("my-lists")?.scrollIntoView();
+    } else if (loaded && (id === "my-lists" || id === "fav-games")) document.getElementById(id)?.scrollIntoView();
   }, [loaded]);
 
   const saveProfile = useMutation({
@@ -100,8 +103,12 @@ export function ReaderProfile({ userId, displayName, steamBack = "/me" }: { user
       <section aria-labelledby="my-lists" className="mt-12">
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4">
           <h2 id="my-lists" className={h2}>My Best-of lists</h2>
-          {hasProfile && editing === null && <button onClick={() => setEditing("new")} className={buttonClass}>New Best-of list</button>}
         </div>
+        {hasProfile && editing === null && <div className="mt-5 rounded-sm border border-primary/40 bg-card p-5 sm:p-6">
+          <h3 className="font-display text-xl uppercase">Create your own Best-of list</h3>
+          <p className="mt-2 text-sm text-muted-foreground">Pick games from the directory, rank them your way, and choose whether to share your list on your profile.</p>
+          <button onClick={() => setEditing("new")} className={buttonClass + " mt-4"}>New Best-of list</button>
+        </div>}
         {!hasProfile ? <div className="mt-5"><Empty title="Choose a username first">Best-of lists are posted under your profile, so you need a username to make one.</Empty></div> : (
           <div className="mt-5 space-y-5">
             {editing !== null && <ReaderListEditor key={editing === "new" ? "new" : editing.id} userId={userId} existing={editing === "new" ? null : editing} onClose={() => setEditing(null)} />}
@@ -134,9 +141,9 @@ export function ReaderProfile({ userId, displayName, steamBack = "/me" }: { user
         ) : !favorites.isPending && !favorites.error ? <div className="mt-5"><Empty title="No favorite lists yet">Tap the heart at the top of any best-of list. <Link to="/editorial" className={textLink}>Browse the lists</Link></Empty></div> : null}
       </section>
 
-      <SteamConnection userId={userId} back={steamBack} hasProfile={hasProfile} />
-
       <AchievementThread userId={userId} own publicProfile={hasProfile} />
+
+      <SteamConnection userId={userId} back={steamBack} hasProfile={hasProfile} />
 
       {hasProfile && profileForm}
     </>
