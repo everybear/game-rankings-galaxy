@@ -27,5 +27,5 @@ export function listGenreStickers(main: string, extras: readonly string[], games
     if (a === mainKey) return -1;
     if (b === mainKey) return 1;
     return (counts.get(b) ?? 0) - (counts.get(a) ?? 0) || a.localeCompare(b);
-  }).slice(0, 5).map((key) => labels.get(key)!);
+  }).slice(0, 4).map((key) => labels.get(key)!);
 }

@@ -16,7 +16,7 @@ export function GenreStickers({ genres, overlay = false, compact = false, small 
   if (!genres.length) return null;
   return (
     <ul aria-label={compact ? "Game genres" : "List genres"} className={`genre-stickers ${compact ? "genre-stickers-compact" : ""} ${small ? "genre-stickers-small" : ""} flex flex-wrap items-center gap-x-2 gap-y-3 ${overlay ? "absolute inset-x-3 bottom-4 z-10 sm:inset-x-4 sm:bottom-5" : "py-2"}`}>
-      {genres.slice(0, compact ? 3 : 5).map((genre, index) => (
+      {genres.slice(0, compact ? 3 : 4).map((genre, index) => (
         <li key={genre.toLowerCase()} title={genre} aria-label={genre} className={`genre-sticker ${colors[index]}`}>
           <span>{shortGenreLabel(genre)}</span>
         </li>

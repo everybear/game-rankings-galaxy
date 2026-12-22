@@ -8,9 +8,9 @@ describe("Best-of genre stickers", () => {
   it("keeps the main category and includes the genres of all games, not just the first", () => {
     expect(listGenreStickers("Indie", [], [{ title: "A", genre: "RPG" }, { title: "B", genre: "Adventure" }])).toEqual(["Indie", "Adventure", "RPG"]);
   });
-  it("caps tags at five and prioritizes genres represented by more games", () => {
+  it("caps tags at four and prioritizes genres represented by more games", () => {
     const games = ["Action", "RPG", "RPG", "Horror", "Puzzle", "Strategy", "Adventure"].map((genre, i) => ({ title: String(i), genre }));
-    expect(listGenreStickers("Indie", [], games)).toEqual(["Indie", "RPG", "Action", "Adventure", "Horror"]);
+    expect(listGenreStickers("Indie", [], games)).toEqual(["Indie", "RPG", "Action", "Adventure"]);
   });
   it("deduplicates genre spellings and repeated games", () => {
     expect(listGenreStickers(" RPG ", ["rpg", "Adventure"], [{ title: "A", genre: "rpg" }, { title: " a ", genre: "RPG" }, { title: "B", genre: "Adventure" }, { title: "C", genre: "Adventure" }])).toEqual(["RPG", "Adventure"]);
