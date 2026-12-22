@@ -152,6 +152,16 @@
   text-transform: uppercase;
 }
 .genre-sticker span { position: relative; }
+.genre-stickers-small .genre-sticker {
+  border-width: 3px;
+  padding: 5px 8px;
+  font-size: 9px;
+  letter-spacing: 0.03em;
+}
+.genre-stickers-small .genre-sticker::before {
+  margin-right: 3px;
+  font-size: 10px;
+}
 .genre-stickers-compact .genre-sticker {
   flex-shrink: 1;
   border-width: 3px;

@@ -1,12 +1,16 @@
 # Roadmap
 
-- [ ] Hide the two non-game Steam extras from directory and search without changing saved lists.
+- [x] Remove stickers from the homepage “Worth getting lost in” starter collection only; browser confirmed directory and article stickers stay in place.
 
-- [ ] Collapse the Games genre filter into a hamburger menu, preserving combined filters.
+- [x] Match the marked reference: smaller article stickers below the byline; desktop and phone placement checked.
 
-- [ ] Reduce sticker clutter: move labels off game artwork and use familiar genre acronyms.
-- [ ] Polish sticker placement on both game-directory covers and best-of list banners.
-- [ ] Journal stickers on game-directory covers and game pages; verified genre/gameplay metadata for existing games and future additions, at least three where sources support it.
+- [x] Hide the comic and launcher from directory/search, retaining their records and all saved lists; browser exclusions checked.
+
+- [x] Games genre hamburger menu: search, combined selections and reload persistence checked on desktop and phone.
+
+- [x] Compact three-sticker rows below game titles keep artwork clear; familiar acronyms retain full accessible names.
+- [x] Polish both sticker layouts: game labels below titles, article labels below bylines as marked in the owner’s reference.
+- [x] All 1,704 visible directory games have at least three researched genre/gameplay labels. Future Steam imports and the existing hourly image check fetch public tags; non-Steam directory additions require three distinct labels. 225 tests pass; unavailable future store metadata may need editorial research.
 
 - [x] Personal Best-of lists stay as ranked sections on creator profiles; creation controls call them Best-of lists and explain that titles may match editorial lists. Real duplicate-title create, ranked-game display and cleanup check passed; all 206 tests pass.
 - [x] Security fixes: a manager cannot add their own email as a teammate or use their own invite link (database rules applied), and the suggestion and privacy forms answer everyone the same way, so nothing hints at what others sent (3 new tests pass). The forms were not submitted on screen.
@@ -30,7 +34,7 @@
 - [x] Steam Web API key added by the owner.
 - [x] Steam list fixes: owned Steam games missing from Discover games are added to it from every reader (title, Steam page, genre "PC", no description); a tick box shows the Steam list on the public profile; the make-a-list button disappears once the list holds every Steam game. Database trial run (undone), 15 tests and a signed-in check with simulated Steam data pass.
 - [ ] A real Steam sign-in and refresh has not been completed end to end: waits on the owner reconnecting Steam on the published site.
-- [ ] Steam-added games have no description or real genre and are not reviewed (adult titles included); owner to decide whether editors should tidy them.
+- [ ] Steam-added games have no description and are not reviewed (adult titles included); genre labels are now filled. Owner to decide whether editors should tidy descriptions and suitability.
 - [x] AdSense verification: `google-adsense-account` meta tag on every page and /ads.txt; the ad script stays behind consent (owner's choice).
 
 - [x] Let personal lists grow automatically beyond 2,000 games with no prompt or rejection across editing, game-page additions, favorites and Steam imports; removed hidden 1,000-game import cutoffs. All 202 tests pass, including game 2,001 and loading 2,000 games in 20 batches. No real 2,001-game list was saved.

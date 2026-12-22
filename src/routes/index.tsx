@@ -114,7 +114,7 @@ function Home() {
             <Link to="/games" className="shrink-0 text-xs font-bold text-link underline visited:text-link-visited">All games</Link>
           </div>
           <div className="-mx-6 flex snap-x snap-mandatory scroll-px-6 gap-4 overflow-x-auto px-6 pb-3 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-x-5 sm:gap-y-8 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-6">
-            {games.slice(0, 6).map((game) => <div key={game.id} className="w-36 shrink-0 snap-start sm:w-auto"><GameCard game={game} /></div>)}
+            {games.slice(0, 6).map((game) => <div key={game.id} className="w-36 shrink-0 snap-start sm:w-auto"><GameCard game={game} showGenres={false} /></div>)}
           </div>
           <p className="mt-6 text-xs text-muted-foreground">A curated starting point, not a complete catalog.</p>
         </div>
