@@ -38,6 +38,8 @@ const MUST_BE_SIGNED = ["claimed_id", "identity", "return_to", "response_nonce",
  * meant for this sign-in. Steam must still confirm the answer (see `steamCheckBody`) before it is trusted.
  */
 export function claimedSteamId(params: URLSearchParams, origin: string, state: string): string | null {
+  // Every value may appear once only, so what we check here is exactly what Steam is asked to confirm.
+  for (const key of new Set(params.keys())) if (params.getAll(key).length !== 1) return null;
   if (params.get("openid.ns") !== OPENID_NS || params.get("openid.mode") !== "id_res") return null;
   if (params.get("openid.op_endpoint") !== STEAM_OPENID) return null;
   if (params.get("openid.return_to") !== `${origin}${STEAM_CALLBACK_PATH}?state=${encodeURIComponent(state)}`) return null;

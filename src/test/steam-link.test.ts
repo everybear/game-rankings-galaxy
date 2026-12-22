@@ -53,6 +53,16 @@ describe("Steam sign-in", () => {
     expect(claimedSteamId(answer({ "openid.mode": "cancel" }), origin, state)).toBeNull();
   });
 
+  it("refuses an answer that repeats a value, so another Steam account cannot be slipped in", () => {
+    for (const field of ["openid.claimed_id", "openid.identity"]) {
+      const front = new URLSearchParams([[field, "https://steamcommunity.com/openid/id/76561198000000002"], ...answer()]);
+      expect(claimedSteamId(front, origin, state)).toBeNull();
+      const back = answer();
+      back.append(field, "https://steamcommunity.com/openid/id/76561198000000002");
+      expect(claimedSteamId(back, origin, state)).toBeNull();
+    }
+  });
+
   it("asks Steam to confirm the answer and accepts only a clear yes", () => {
     const body = steamCheckBody(answer());
     expect(body.get("openid.mode")).toBe("check_authentication");
