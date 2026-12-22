@@ -12,6 +12,12 @@ describe("community rules", () => {
     expect(list.is_public).toBe(false);
   });
 
+  it("accepts a personal Best-of title that matches an editorial list", () => {
+    const result = listSchema.safeParse({ title: "Best RPGs of all time", description: "", game_ids: [], is_public: false });
+    expect(result.success).toBe(true);
+    expect(result.data?.title).toBe("Best RPGs of all time");
+  });
+
   it("supports a personal collection of 2,000 games", () => {
     const game_ids = Array.from({ length: 2000 }, (_, i) => `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`);
     const result = listSchema.safeParse({ title: "Games I played", description: "", game_ids });

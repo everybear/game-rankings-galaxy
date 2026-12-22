@@ -98,8 +98,9 @@ export function ReaderListEditor({ userId, existing, onClose }: { userId: string
 
   return (
     <form onSubmit={(e) => { e.preventDefault(); save.mutate(); }} className="space-y-5 rounded-sm border border-primary/40 bg-card p-5 sm:p-6">
-      <h3 className="font-display text-2xl uppercase">{existing ? "Edit your list" : "New list"}</h3>
-      <label className="block text-sm">List title<input required maxLength={120} className={inputClass} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Games I replay every winter" /></label>
+      <h3 className="font-display text-2xl uppercase">{existing ? "Edit your Best-of list" : "New personal Best-of list"}</h3>
+      <label className="block text-sm">Best-of list title<input required maxLength={120} className={inputClass} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. The 10 best RPGs of all time" /></label>
+      <p className="-mt-3 text-xs text-muted-foreground">Rank your games in any order. The title can match one of our editorial lists; this is your personal version.</p>
       <label className="block text-sm">What is this list about? (optional)<textarea rows={3} maxLength={1000} className={inputClass} value={description} onChange={(e) => setDescription(e.target.value)} /></label>
       <div>
         <label className="block text-sm">Find a game to add<input type="search" className={inputClass} value={text} onChange={(e) => setText(e.target.value)} placeholder="Type a game title" /></label>
@@ -144,7 +145,7 @@ export function ReaderListEditor({ userId, existing, onClose }: { userId: string
       <label className="flex min-h-11 items-center gap-3 text-sm"><input type="checkbox" checked={isPublic} onChange={(e) => setPublic(e.target.checked)} className="size-5" />Show this list on my public profile</label>
       <p className="text-xs text-muted-foreground">Private unless you tick the box. A shown list appears as a post on your profile for everyone to see.</p>
       <div className="flex flex-wrap items-center gap-4">
-        <button disabled={save.isPending || picks === null} className={buttonClass}>{save.isPending ? "Saving…" : "Save list"}</button>
+        <button disabled={save.isPending || picks === null} className={buttonClass}>{save.isPending ? "Saving…" : "Save Best-of list"}</button>
         <button type="button" onClick={onClose} className="min-h-11 text-sm text-muted-foreground underline">Cancel</button>
       </div>
       {save.error && <p role="alert" className="text-sm text-destructive">{save.error.message}</p>}

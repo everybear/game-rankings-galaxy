@@ -101,7 +101,7 @@ export function SteamConnection({ userId, back, hasProfile }: { userId: string; 
     mutationFn: () => importSteamLibrary(userId, picks.data ?? [], listPublic),
     onSuccess: (result) => {
       void refresh();
-      setNotice({ good: true, text: result.added ? `Added ${result.added} ${result.added === 1 ? "game" : "games"} to your ${result.isPublic ? "public" : "private"} list “${steamListTitle}”. You'll find it under My lists.` : `Your “${steamListTitle}” list already has all of these games.` });
+      setNotice({ good: true, text: result.added ? `Added ${result.added} ${result.added === 1 ? "game" : "games"} to your ${result.isPublic ? "public" : "private"} list “${steamListTitle}”. You'll find it under My Best-of lists.` : `Your “${steamListTitle}” list already has all of these games.` });
     },
     onError: (error) => setNotice({ good: false, text: error.message }),
   });

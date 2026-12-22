@@ -60,11 +60,11 @@ function Profile() {
         {communityOpen && !mine && <Social memberId={member.user_id} viewerId={id} />}
       </header>
 
-      <h2 className={h2}>Lists by @{username}</h2>
+      <h2 className={h2}>Best-of lists by @{username}</h2>
       <div className="mt-5 space-y-5">
         {lists.isPending ? <p className="text-sm text-muted-foreground">Loading lists…</p>
           : lists.error ? <p role="alert">Lists could not be loaded.</p>
-          : shown.length === 0 ? <Empty title="No lists posted yet">{mine ? "Make a list and choose to show it on your profile." : "Check back later."}</Empty>
+          : shown.length === 0 ? <Empty title="No Best-of lists posted yet">{mine ? "Make a list and choose to show it on your profile." : "Check back later."}</Empty>
           : shown.map((l) => (
             <ListPost key={l.id} list={l} games={listGames.data ?? []}>
               {!mine && access.data?.canManageTeam ? <button disabled={removeList.isPending} onClick={() => { if (confirm(`Remove “${l.title}” from gameode? This cannot be undone.`)) removeList.mutate(l.id); }} className="min-h-11 text-destructive underline">Remove this list (team)</button> : null}

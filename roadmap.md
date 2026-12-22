@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] Personal Best-of lists: let readers create ranked personal lists whose main headings may match editorial list titles.
+- [x] Personal Best-of lists stay as ranked sections on creator profiles; creation controls call them Best-of lists and explain that titles may match editorial lists. Real duplicate-title create, ranked-game display and cleanup check passed; all 206 tests pass.
 - [x] Security fixes: a manager cannot add their own email as a teammate or use their own invite link (database rules applied), and the suggestion and privacy forms answer everyone the same way, so nothing hints at what others sent (3 new tests pass). The forms were not submitted on screen.
 
 - [x] Steam games with stand-in pictures: 82 of the 92 affected games now use the addresses Steam reports; the other 10 are no longer sold on Steam and show their wide picture on cards. New games get looked up after each Steam sync and hourly. Three corrected games checked on screen, 6 new tests pass.
