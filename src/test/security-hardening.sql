@@ -46,6 +46,21 @@ BEGIN
     RAISE EXCEPTION 'invite links are accepted without checking that their creator still manages the team';
   END IF;
 END $$;
+
+-- A manager cannot give their own account a permission, and an editor cannot close reports about their own entries.
+DO $$
+DECLARE body text := pg_get_functiondef('public.set_team_permission(uuid, public.app_role, boolean)'::regprocedure);
+DECLARE resolve record;
+BEGIN
+  IF body NOT LIKE '%if _enabled and _user = auth.uid() then%' THEN
+    RAISE EXCEPTION 'a team manager can give themselves a permission';
+  END IF;
+  FOR resolve IN SELECT policyname, qual, with_check FROM pg_policies WHERE schemaname='public' AND tablename='community_reports' AND cmd='UPDATE' LOOP
+    IF resolve.qual NOT LIKE '%l.user_id = ( SELECT auth.uid()%' OR resolve.with_check NOT LIKE '%l.user_id = ( SELECT auth.uid()%' THEN
+      RAISE EXCEPTION 'policy % lets an editor close reports about their own entries', resolve.policyname;
+    END IF;
+  END LOOP;
+END $$;
 ROLLBACK;
 
 -- A five-game list earns its achievement only with real games, and Santa hits need a started run.

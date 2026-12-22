@@ -281,6 +281,13 @@
       "when": 1797956790540,
       "tag": "0039_invite_links_end_with_manager_access",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1797959755088,
+      "tag": "0040_no_self_granted_permissions_or_self_resolved_reports",
+      "breakpoints": true
     }
   ]
 }

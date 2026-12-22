@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Security fixes: managers cannot give themselves permissions (undone trial run passed), editors cannot close reports about their own entries, and the suggestion limit no longer reveals what others on the same network sent (3 new tests pass). The own-entry moderation note was not checked on screen: the community area is still closed.
+
 - [x] Invite links stop working once their creator loses team-management access (trial run that undid itself passed).
 - [x] Rating a game now needs a free account; signed-out readers see a "Join in to rate" link. Earlier account-free ratings still count.
 

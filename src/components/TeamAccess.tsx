@@ -61,15 +61,16 @@ export function TeamAccess({ userId }: { userId: string }) {
               <div className="min-w-0">
                 <p className="truncate font-bold">{who}{m.user_id === userId && <span className="font-normal text-muted-foreground"> (you)</span>}</p>
                 <p className="truncate text-xs text-muted-foreground">{m.email}</p>
+                {m.user_id === userId && !(m.can_publish && m.can_manage_team) && <p className="text-xs text-muted-foreground">Another team manager has to give you extra permissions.</p>}
               </div>
               <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
                 <label className="flex items-center gap-2">
-                  <input type="checkbox" className={check} checked={m.can_publish} disabled={setPermission.isPending} aria-label={`${who} can publish`}
+                  <input type="checkbox" className={check} checked={m.can_publish} disabled={setPermission.isPending || (m.user_id === userId && !m.can_publish)} aria-label={`${who} can publish`}
                     onChange={(e) => setPermission.mutate({ user: m.user_id, role: "publisher", enabled: e.target.checked })} />
                   Can publish
                 </label>
                 <label className="flex items-center gap-2">
-                  <input type="checkbox" className={check} checked={m.can_manage_team} disabled={setPermission.isPending} aria-label={`${who} can manage team`}
+                  <input type="checkbox" className={check} checked={m.can_manage_team} disabled={setPermission.isPending || (m.user_id === userId && !m.can_manage_team)} aria-label={`${who} can manage team`}
                     onChange={(e) => setPermission.mutate({ user: m.user_id, role: "team_manager", enabled: e.target.checked })} />
                   Can manage team
                 </label>

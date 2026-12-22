@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-/** Readers may send at most this many suggestions per day from one device. */
+/** At most this many suggestions per day count from one account, or from one network without an account. */
 export const DAILY_SUGGESTION_LIMIT = 5;
 
 const oneLine = (max: number) => z.string().trim().max(max).regex(/^[^\n\r]*$/, "Keep this on one line");

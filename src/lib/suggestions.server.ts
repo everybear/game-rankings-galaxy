@@ -27,16 +27,21 @@ export async function saveGameSuggestion(input: GameSuggestion): Promise<Suggest
 
   const dayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
   const [sender, account] = await Promise.all([requesterHash(), optionalAccountId()]);
-  // The limit counts only what the server knows about the caller (sender marker or signed-in account).
+  // The limit counts only what the server knows about the caller (signed-in account, else sender marker).
   // The device id comes from the browser, so it is stored but never used to look anything up.
   if (!sender && !account) return { ok: false, reason: "unavailable" };
-  const mine = supabaseAdmin.from("game_suggestions").select("id", { count: "exact", head: true }).gte("created_at", dayAgo);
-  const today = await (sender ? mine.eq("requester_hash", sender) : mine.eq("user_id", account ?? ""));
+  const recent = supabaseAdmin.from("game_suggestions").select("id", { count: "exact", head: true }).gte("created_at", dayAgo);
+  const today = await (account ? recent.eq("user_id", account) : recent.eq("requester_hash", sender ?? ""));
   if (today.error) {
     console.error("suggestion limit check failed", today.error.message);
     return { ok: false, reason: "unavailable" };
   }
-  if ((today.count ?? 0) >= DAILY_SUGGESTION_LIMIT) return { ok: false, reason: "limit" };
+  if ((today.count ?? 0) >= DAILY_SUGGESTION_LIMIT) {
+    // Only an account may be told it reached its own limit. A sender marker is shared by everyone
+    // on one network, so a signed-out reader gets the usual thanks and nothing is stored: the answer
+    // must not reveal what other people on that network sent.
+    return account ? { ok: false, reason: "limit" } : { ok: true };
+  }
 
   const { error: saveError } = await supabaseAdmin.from("game_suggestions").insert({
     article_id: input.articleId,
