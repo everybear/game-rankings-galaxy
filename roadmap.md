@@ -97,3 +97,6 @@
 - [x] Copyable private editor invite link in Profile settings: 7-day expiry, drafts or publishing, regenerate and turn off; tested manager creation, signup handoff, rejected revoked link and reader joining as writer without management permissions. Reader signup confirmation email sending itself not tested.
 
 - [x] Game directory: existing titles now show an immediate error with a link to the existing game, including case-insensitive title and Steam-link matches; save-time enforcement, rollback-only database checks, signed-in phone-size browser checks and all 143 tests pass.
+
+- [x] Published thirteen new long-tail game lists (toads, inventory organizing, menace, manual labor, paperwork, cozy cabin horror, podcast listening, eavesdropping, dark-secret shops, sick-day, animals in clothes, rainy train, late-night sci-fi). All 65 games verified against live Steam pages with working artwork; catalogue sync confirmed.
+- [ ] Welcome email for new reader accounts. Blocked: the project has no sender domain yet, so app emails cannot send. Needs the user to set up an email domain first.
