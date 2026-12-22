@@ -351,6 +351,13 @@
       "when": 1797967547882,
       "tag": "0049_hide_non_game_directory_extras",
       "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1797970721225,
+      "tag": "0050_managers_grant_only_permissions_they_hold",
+      "breakpoints": true
     }
   ]
 }

@@ -1,7 +1,12 @@
 import { z } from "zod";
 
-/** One sender may send at most this many privacy requests per day. */
+/** One signed-in account may send at most this many privacy requests per day. */
 export const DAILY_PRIVACY_REQUESTS = 3;
+/**
+ * Signed-out senders are known only by their network, which many people can share, so their allowance
+ * is far higher: one person must not be able to use it up for everyone else on that network.
+ */
+export const SIGNED_OUT_DAILY_PRIVACY_REQUESTS = 20;
 
 export const privacyKinds = ["delete", "copy", "correct", "question"] as const;
 export type PrivacyKind = (typeof privacyKinds)[number];
@@ -25,13 +30,14 @@ export const privacyRequestSchema = z.object({
 });
 export type PrivacyRequestInput = z.infer<typeof privacyRequestSchema>;
 
-export type PrivacyRequestResult = { ok: true } | { ok: false; reason: "unavailable" };
+export type PrivacyRequestResult = { ok: true } | { ok: false; reason: "unavailable" | "limit" };
 
 /** Shown beside the form to everyone, so the rule is known without any answer depending on earlier requests. */
-export const privacyLimitNote = `We take up to ${DAILY_PRIVACY_REQUESTS} requests a day from one internet connection. If you have sent more, wait a day before adding to them.`;
+export const privacyLimitNote = `Signed in, you can send up to ${DAILY_PRIVACY_REQUESTS} requests a day, whoever else shares your internet connection. Signed out, a busy shared connection can reach its daily allowance; if you hear nothing within a month, sign in and send it again.`;
 
 export function privacyRequestMessage(reason: Exclude<PrivacyRequestResult, { ok: true }>["reason"]): string {
   switch (reason) {
+    case "limit": return `You have sent ${DAILY_PRIVACY_REQUESTS} requests today. Wait a day before adding to them.`;
     case "unavailable": return "We couldn't take your request right now. Please try again in a little while.";
   }
 }

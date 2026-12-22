@@ -77,7 +77,7 @@ function ProfileSettings() {
       )}
       {me.data?.canManageTeam && (
         <>
-          <TeamInviteLink />
+          <TeamInviteLink canPublish={me.data.canPublish} />
           <TeamAccess userId={userId} />
           <p className="mt-3 text-xs text-muted-foreground">Writing for gameode is by invitation only. An invited person gets writing access when they register with the email you add here; anyone else who registers gets a reader account.</p>
         </>

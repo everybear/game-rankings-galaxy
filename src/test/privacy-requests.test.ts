@@ -22,6 +22,7 @@ describe("privacy requests from readers", () => {
   it("tells readers about the daily limit", () => {
     expect(DAILY_PRIVACY_REQUESTS).toBe(3);
     expect(privacyLimitNote).toContain("up to 3 requests a day");
+    expect(privacyLimitNote).toContain("sign in and send it again");
   });
 
   it("logs that a request was handled without the reader's words", () => {

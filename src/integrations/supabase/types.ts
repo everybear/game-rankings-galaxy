@@ -889,6 +889,7 @@ export type Database = {
           can_publish: boolean
           created_at: string
           email: string
+          invited_by: string | null
         }
         ComputedFields: never
         Insert: {
@@ -896,12 +897,14 @@ export type Database = {
           can_publish?: boolean
           created_at?: string
           email: string
+          invited_by?: string | null
         }
         Update: {
           can_manage_team?: boolean
           can_publish?: boolean
           created_at?: string
           email?: string
+          invited_by?: string | null
         }
         Relationships: []
       }

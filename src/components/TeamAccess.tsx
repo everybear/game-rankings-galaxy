@@ -14,6 +14,8 @@ export function TeamAccess({ userId }: { userId: string }) {
   const [publish, setPublish] = useState(true);
   const [manage, setManage] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  // The database refuses it too: a manager hands out only permissions they hold.
+  const mayGivePublishing = !!team.data?.find((m) => m.user_id === userId)?.can_publish;
   const refresh = () => Promise.all([
     qc.invalidateQueries({ queryKey: ["team"] }),
     qc.invalidateQueries({ queryKey: ["me"] }),
@@ -29,7 +31,7 @@ export function TeamAccess({ userId }: { userId: string }) {
   });
   const add = useMutation({
     mutationFn: async () => {
-      const { data, error } = await supabase.rpc("add_team_member", { _email: email, _can_publish: publish, _can_manage_team: manage });
+      const { data, error } = await supabase.rpc("add_team_member", { _email: email, _can_publish: publish && mayGivePublishing, _can_manage_team: manage });
       if (error) throw new Error(error.message);
       return data;
     },
@@ -65,7 +67,7 @@ export function TeamAccess({ userId }: { userId: string }) {
               </div>
               <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
                 <label className="flex items-center gap-2">
-                  <input type="checkbox" className={check} checked={m.can_publish} disabled={setPermission.isPending || (m.user_id === userId && !m.can_publish)} aria-label={`${who} can publish`}
+                  <input type="checkbox" className={check} checked={m.can_publish} disabled={setPermission.isPending || (!m.can_publish && (m.user_id === userId || !mayGivePublishing))} aria-label={`${who} can publish`}
                     onChange={(e) => setPermission.mutate({ user: m.user_id, role: "publisher", enabled: e.target.checked })} />
                   Can publish
                 </label>
@@ -95,10 +97,11 @@ export function TeamAccess({ userId }: { userId: string }) {
           <button disabled={add.isPending} className="rounded-sm bg-secondary px-4 py-2 font-bold text-secondary-foreground disabled:opacity-50">Add</button>
         </div>
         <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
-          <label className="flex items-center gap-2"><input type="checkbox" className={check} checked={publish} onChange={(e) => setPublish(e.target.checked)} />Can publish</label>
+          <label className="flex items-center gap-2"><input type="checkbox" className={check} checked={publish && mayGivePublishing} disabled={!mayGivePublishing} onChange={(e) => setPublish(e.target.checked)} />Can publish</label>
           <label className="flex items-center gap-2"><input type="checkbox" className={check} checked={manage} onChange={(e) => setManage(e.target.checked)} />Can manage team</label>
         </div>
       </form>
+      {!mayGivePublishing && !team.isPending && <p className="mt-2 text-xs text-muted-foreground">Only a team manager who can publish may give publishing access.</p>}
       {notice && <p role="status" className="mt-2 text-sm text-secondary">{notice}</p>}
 
       {!!invites.data?.length && (
