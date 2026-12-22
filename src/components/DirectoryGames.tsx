@@ -2,12 +2,12 @@ import { useState } from "react";
 import { Link, useHydrated } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { directoryGameSchema, directoryCandidatesQuery, canSelectDirectoryList, confirmedDirectoryLists, type DirectoryGame, type DirectoryChoice } from "@/lib/directory";
+import { directoryGameSchema, directoryCandidatesQuery, canSelectDirectoryList, confirmedDirectoryLists, findDirectoryDuplicate, type DirectoryGame, type DirectoryChoice, type DirectoryDuplicate } from "@/lib/directory";
 
 const field = "mt-2 min-h-11 w-full rounded-sm border border-input bg-background px-3 py-2 text-sm outline-hidden focus:border-dash";
 const button = "inline-flex min-h-11 items-center justify-center rounded-sm border border-border px-4 py-2 text-sm font-bold disabled:opacity-50";
 const empty: DirectoryGame = { title: "", genre: "", platforms: "", summary: "", store_url: "", image_url: "", keywords: "" };
-type Result = { slug: string; title: string; added: number; skipped: number; reused: boolean };
+type Result = { slug: string; title: string; added: number; skipped: number };
 
 export function DirectoryGames({ userId, canPublish }: { userId: string; canPublish: boolean }) {
   const hydrated = useHydrated();
@@ -15,6 +15,8 @@ export function DirectoryGames({ userId, canPublish }: { userId: string; canPubl
   const [form, setForm] = useState<DirectoryGame>(empty);
   const [game, setGame] = useState<DirectoryGame | null>(null);
   const [error, setError] = useState("");
+  const [duplicate, setDuplicate] = useState<DirectoryDuplicate | null>(null);
+  const [checkingDuplicate, setCheckingDuplicate] = useState(false);
   const [searchText, setSearchText] = useState("");
   const [search, setSearch] = useState("");
   const [choices, setChoices] = useState<DirectoryChoice[]>([]);
@@ -30,30 +32,46 @@ export function DirectoryGames({ userId, canPublish }: { userId: string; canPubl
       await Promise.all([qc.invalidateQueries({ queryKey: ["articles"] }), qc.invalidateQueries({ queryKey: ["community"] }), qc.invalidateQueries({ queryKey: ["team", "activity"] })]);
     },
   });
-  function reset() { setForm(empty); setGame(null); setChoices([]); setSearch(""); setSearchText(""); setError(""); save.reset(); }
+  function reset() { setForm(empty); setGame(null); setChoices([]); setSearch(""); setSearchText(""); setError(""); setDuplicate(null); save.reset(); }
+  function changeForm(key: keyof DirectoryGame, value: string) {
+    setForm({ ...form, [key]: value });
+    setError("");
+    setDuplicate(null);
+  }
   function input(key: keyof DirectoryGame, label: string, max: number, placeholder: string, required = true) {
-    return <label className="block text-sm font-semibold">{label}<input required={required} maxLength={max} type={key.endsWith("url") ? "url" : "text"} value={form[key]} onChange={(e) => setForm({ ...form, [key]: e.target.value })} className={field} placeholder={placeholder} disabled={!hydrated} /></label>;
+    return <label className="block text-sm font-semibold">{label}<input required={required} maxLength={max} type={key.endsWith("url") ? "url" : "text"} value={form[key]} onChange={(e) => changeForm(key, e.target.value)} className={field} placeholder={placeholder} disabled={!hydrated || checkingDuplicate} /></label>;
   }
   return <section aria-labelledby="directory-heading" className="mt-8 rounded-sm border border-border bg-card/30 p-5 sm:p-8">
     <p className="text-xs font-bold uppercase tracking-widest text-dash">Directory / new recommendation</p>
     <h2 id="directory-heading" className="mt-2 font-display text-3xl uppercase">Add a game</h2>
     <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">Give a game its own directory page, then review the lists it might belong on. Nothing is added to a list until you check it and confirm.</p>
     {save.isSuccess && save.data ? <div className="mt-6 space-y-4">
-      <p role="status" className="rounded-sm border border-primary/40 bg-primary/10 p-4 text-sm"><strong>{save.data.title}</strong> {save.data.reused ? "was already in the directory; its details were kept" : "is now in the game directory"}. Added to {save.data.added} confirmed {save.data.added === 1 ? "list" : "lists"}.{save.data.skipped > 0 && ` Already present on ${save.data.skipped} selected lists; no duplicates were added.`}</p>
+      <p role="status" className="rounded-sm border border-primary/40 bg-primary/10 p-4 text-sm"><strong>{save.data.title}</strong> is now in the game directory. Added to {save.data.added} confirmed {save.data.added === 1 ? "list" : "lists"}.{save.data.skipped > 0 && ` Already present on ${save.data.skipped} selected lists; no duplicates were added.`}</p>
       <div className="flex flex-wrap gap-3"><Link to="/games/$slug" params={{ slug: save.data.slug }} className={button}>View game page</Link><button type="button" onClick={reset} className={button}>Add another game</button></div>
-    </div> : !game ? <form className="mt-6 space-y-5" onSubmit={(e) => {
-      e.preventDefault(); const result = directoryGameSchema.safeParse(form);
+    </div> : !game ? <form className="mt-6 space-y-5" aria-busy={checkingDuplicate} onSubmit={async (e) => {
+      e.preventDefault();
+      const result = directoryGameSchema.safeParse(form);
       if (!result.success) { setError(result.error.issues[0]?.message ?? "Check your game details."); return; }
-      setError(""); setChoices([]); setGame(result.data); save.reset();
+      setError(""); setDuplicate(null); setCheckingDuplicate(true); save.reset();
+      try {
+        const existing = await findDirectoryDuplicate(result.data);
+        if (existing) { setDuplicate(existing); return; }
+        setChoices([]); setGame(result.data);
+      } catch (cause) {
+        setError(cause instanceof Error ? cause.message : "Could not check the directory. Nothing was saved. Please try again.");
+      } finally {
+        setCheckingDuplicate(false);
+      }
     }}>
       <div className="grid gap-5 sm:grid-cols-2">{input("title", "Game title", 120, "The game's official title")}{input("genre", "Genre", 80, "Puzzle, RPG, Cozy…")}{input("platforms", "Platforms", 120, "PC, PS5, Switch…")}{input("store_url", "Official store link", 500, "https://store.steampowered.com/app/…")}</div>
-      <label className="block text-sm font-semibold">Short description<textarea className={field} required maxLength={600} rows={4} value={form.summary} onChange={(e) => setForm({ ...form, summary: e.target.value })} disabled={!hydrated} /><span className="mt-1 block text-xs font-normal text-muted-foreground">Shown on the game page and checked lists. Keep it accurate; tailor it afterward in the list editor.</span></label>
+      <label className="block text-sm font-semibold">Short description<textarea className={field} required maxLength={600} rows={4} value={form.summary} onChange={(e) => changeForm("summary", e.target.value)} disabled={!hydrated || checkingDuplicate} /><span className="mt-1 block text-xs font-normal text-muted-foreground">Shown on the game page and checked lists. Keep it accurate; tailor it afterward in the list editor.</span></label>
       {input("keywords", "Matching keywords (optional)", 300, "co-op, time loop, relaxing", false)}
       <p className="text-xs text-muted-foreground">Separate keywords with commas. Suggestions match the genre and these phrases against list titles and descriptions; they are starting points, not verified recommendations.</p>
       {input("image_url", "Official artwork link (optional)", 1000, "https://…", false)}
       <p className="text-xs text-muted-foreground">Steam artwork is resolved from the store link. For other stores, paste an official image link you have permission to use. Images are linked, not uploaded.</p>
+      {duplicate && <div role="alert" className="rounded-sm border border-destructive/50 bg-destructive/10 p-4 text-sm"><p><strong>{duplicate.title}</strong> is already in the game directory. Nothing was added.</p>{duplicate.active ? <Link to="/games/$slug" params={{ slug: duplicate.slug }} className="mt-2 inline-flex min-h-11 items-center font-bold underline">View the existing game</Link> : <p className="mt-2">It is inactive. Ask a team manager to review it.</p>}</div>}
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-      <button disabled={!hydrated} className={`${button} border-dash bg-dash text-primary-foreground`}>Review relevant lists</button>
+      <button type="submit" disabled={!hydrated || checkingDuplicate} className={`${button} border-dash bg-dash text-primary-foreground`}>{checkingDuplicate ? "Checking directory…" : "Review relevant lists"}</button>
     </form> : <div className="mt-6 space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-sm border border-border p-4"><p className="min-w-0 break-words text-sm"><strong>{game.title}</strong> · {game.genre} · {game.platforms}</p><button type="button" disabled={save.isPending} onClick={() => { setGame(null); setChoices([]); save.reset(); }} className={button}>Edit game details</button></div>
       <h3 className="font-display text-2xl uppercase">Check the lists you want</h3>

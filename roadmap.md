@@ -95,3 +95,5 @@
 - [x] Writer sign-up is invite-only, reader accounts are open (hearts for games and lists, own lists as posts on public profiles, private until shared), and team managers have the invite tool in Profile settings. Reader flow checked in the preview at phone size with a test account; access review clean. Not exercised: a real email registration, the invite tool as a manager, a manager removing a reader's list
 
 - [x] Copyable private editor invite link in Profile settings: 7-day expiry, drafts or publishing, regenerate and turn off; tested manager creation, signup handoff, rejected revoked link and reader joining as writer without management permissions. Reader signup confirmation email sending itself not tested.
+
+- [x] Game directory: existing titles now show an immediate error with a link to the existing game, including case-insensitive title and Steam-link matches; save-time enforcement, rollback-only database checks, signed-in phone-size browser checks and all 143 tests pass.

@@ -2,6 +2,7 @@ import { z } from "zod";
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { isStoreLink } from "./rating-rules";
+import { steamAppId } from "./steam";
 
 export const directoryGameSchema = z.object({
   title: z.string().trim().min(1, "Enter the game title.").max(120),
@@ -13,6 +14,23 @@ export const directoryGameSchema = z.object({
   keywords: z.string().trim().max(300),
 });
 export type DirectoryGame = z.infer<typeof directoryGameSchema>;
+export type DirectoryDuplicate = { slug: string; title: string; active: boolean };
+
+/** Finds the same directory title case-insensitively, or the same Steam game under another title. */
+export async function findDirectoryDuplicate(game: DirectoryGame): Promise<DirectoryDuplicate | null> {
+  const title = game.title.trim().replace(/[\\%_]/g, "\\$&");
+  const appId = steamAppId(game.store_url);
+  const titleRequest = supabase.from("games").select("slug, title, active").ilike("title", title).order("id").limit(1);
+  const steamRequest = appId !== null && appId > 0
+    ? supabase.from("games").select("slug, title, active").eq("steam_app_id", appId).order("id").limit(1)
+    : null;
+  const [titleResult, steamResult] = await Promise.all([titleRequest, steamRequest]);
+  if (titleResult.error || steamResult?.error) {
+    throw new Error("Could not check whether this game is already in the directory. Nothing was saved. Please try again.");
+  }
+  return steamResult?.data?.[0] ?? titleResult.data[0] ?? null;
+}
+
 export type DirectoryCandidate = { id: string; title: string; slug: string; category: string; published: boolean; updated_at: string; score: number; already_added: boolean };
 export type DirectoryChoice = Pick<DirectoryCandidate, "id" | "title" | "updated_at">;
 export function canSelectDirectoryList(list: DirectoryCandidate, canPublish: boolean) {
