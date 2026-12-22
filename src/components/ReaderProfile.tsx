@@ -58,8 +58,35 @@ export function ReaderProfile({ userId, displayName }: { userId: string; display
   if (member.isPending) return <p className="mt-8 text-sm text-muted-foreground">Opening your profile…</p>;
   if (member.error) return <p role="alert" className="mt-8 text-sm">Your profile could not be loaded. Please refresh.</p>;
 
+  const profileForm = (
+      <details key={hasProfile ? "saved-profile" : "new-profile"} open={hasProfile ? undefined : true} className="mt-8 rounded-sm border border-border p-5 sm:p-6">
+        <summary className="min-h-11 cursor-pointer content-center text-sm font-bold">{hasProfile ? "Edit username and bio" : "Choose your gamer username"}</summary>
+        <form onSubmit={(e) => { e.preventDefault(); saveProfile.mutate(); }} className="mt-4 space-y-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-3">
+          <h2 className={h2}>{hasProfile ? "Your public profile" : "Choose your gamer username"}</h2>
+        </div>
+        <p className="text-sm text-muted-foreground">{hasProfile ? "Your username, bio, favorites, achievements and the lists you choose to show are public." : "A username creates your public profile. It shows your favorites, your achievements and the lists you choose to show. Pick a custom name, not your real one. Until then, your favorites and achievements are visible only to you."}</p>
+        <label className="block text-sm">Gamer username<input required minLength={3} maxLength={24} className={inputClass} value={username} onChange={(e) => setUsername(e.target.value)} placeholder="e.g. pixelwanderer" /></label>
+        <label className="block text-sm">Bio (optional)<textarea rows={2} maxLength={500} className={inputClass} value={bio} onChange={(e) => setBio(e.target.value)} placeholder="What do you play?" /></label>
+        <button disabled={saveProfile.isPending} className={buttonClass}>{saveProfile.isPending ? "Saving…" : hasProfile ? "Save profile" : "Create my profile"}</button>
+        {saveProfile.isSuccess && <p role="status" className="text-sm text-primary">Profile saved.</p>}
+        {saveProfile.error && <p role="alert" className="text-sm text-destructive">{saveProfile.error.message}</p>}
+      </form>
+
+      {hasProfile && (
+        <section aria-labelledby="leave" className="mt-8 border-t border-border pt-6">
+          <h2 id="leave" className="text-sm font-bold">Delete my profile</h2>
+          <p className="mt-2 max-w-2xl text-sm text-muted-foreground">Removes your username, bio, lists, favorites and achievements right away. To delete the account itself, including your email, send a request from the <Link to="/privacy" hash="request" className={textLink}>privacy page</Link>.</p>
+          <button disabled={erase.isPending} onClick={() => { if (confirm("Delete your profile, lists, favorites and achievements? This cannot be undone.")) erase.mutate(); }} className="mt-3 min-h-11 text-sm text-destructive underline">Delete my profile, lists and favorites</button>
+          {erase.error && <p role="alert" className="mt-2 text-sm text-destructive">{erase.error.message}</p>}
+        </section>
+      )}
+      </details>
+  );
+
   return (
     <>
+      {!hasProfile && profileForm}
       <section aria-labelledby="my-lists" className="mt-12">
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4">
           <h2 id="my-lists" className={h2}>My lists</h2>
@@ -82,23 +109,6 @@ export function ReaderProfile({ userId, displayName }: { userId: string; display
         )}
       </section>
 
-      <details key={hasProfile ? "saved-profile" : "new-profile"} open={hasProfile ? undefined : true} className="mt-8 rounded-sm border border-border p-5 sm:p-6">
-        <summary className="min-h-11 cursor-pointer content-center text-sm font-bold">{hasProfile ? "Edit username and bio" : "Choose your gamer username"}</summary>
-        <form onSubmit={(e) => { e.preventDefault(); saveProfile.mutate(); }} className="mt-4 space-y-4">
-        <div className="flex flex-wrap items-baseline justify-between gap-3">
-          <h2 className={h2}>{hasProfile ? "Your public profile" : "Choose your gamer username"}</h2>
-        </div>
-        <p className="text-sm text-muted-foreground">{hasProfile ? "Your username, bio, favorites, achievements and the lists you choose to show are public." : "A username creates your public profile. It shows your favorites, your achievements and the lists you choose to show. Pick a custom name, not your real one. Until then, your favorites and achievements are visible only to you."}</p>
-        <label className="block text-sm">Gamer username<input required minLength={3} maxLength={24} className={inputClass} value={username} onChange={(e) => setUsername(e.target.value)} placeholder="e.g. pixelwanderer" /></label>
-        <label className="block text-sm">Bio (optional)<textarea rows={2} maxLength={500} className={inputClass} value={bio} onChange={(e) => setBio(e.target.value)} placeholder="What do you play?" /></label>
-        <button disabled={saveProfile.isPending} className={buttonClass}>{saveProfile.isPending ? "Saving…" : hasProfile ? "Save profile" : "Create my profile"}</button>
-        {saveProfile.isSuccess && <p role="status" className="text-sm text-primary">Profile saved.</p>}
-        {saveProfile.error && <p role="alert" className="text-sm text-destructive">{saveProfile.error.message}</p>}
-      </form>
-
-      </details>
-
-      <AchievementThread userId={userId} own publicProfile={hasProfile} />
 
       <section aria-labelledby="fav-games" className="mt-12">
         <h2 id="fav-games" className={h2}>Favorite games</h2>
@@ -114,14 +124,9 @@ export function ReaderProfile({ userId, displayName }: { userId: string; display
         ) : !favorites.isPending && !favorites.error ? <div className="mt-5"><Empty title="No favorite lists yet">Tap the heart at the top of any best-of list. <Link to="/editorial" className={textLink}>Browse the lists</Link></Empty></div> : null}
       </section>
 
-      {hasProfile && (
-        <section aria-labelledby="leave" className="mt-14 border-t border-border pt-6">
-          <h2 id="leave" className="text-sm font-bold">Delete my profile</h2>
-          <p className="mt-2 max-w-2xl text-sm text-muted-foreground">Removes your username, bio, lists, favorites and achievements right away. To delete the account itself, including your email, send a request from the <Link to="/privacy" hash="request" className={textLink}>privacy page</Link>.</p>
-          <button disabled={erase.isPending} onClick={() => { if (confirm("Delete your profile, lists, favorites and achievements? This cannot be undone.")) erase.mutate(); }} className="mt-3 min-h-11 text-sm text-destructive underline">Delete my profile, lists and favorites</button>
-          {erase.error && <p role="alert" className="mt-2 text-sm text-destructive">{erase.error.message}</p>}
-        </section>
-      )}
+      <AchievementThread userId={userId} own publicProfile={hasProfile} />
+
+      {hasProfile && profileForm}
     </>
   );
 }
