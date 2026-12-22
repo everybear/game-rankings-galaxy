@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Promote free profiles and unlimited personal game lists in a two-slide homepage banner and lower callout; manual controls, seven-second rotation, pause, fixed search, sign-up destination, reduced motion and phone layout checked.
+
 - [x] Add “Best Games to Make Friends”: seven researched community-focused picks, Roblox excluded, official artwork verified, desktop and phone checked.
 - [x] Keep large collections of favorite Best-of lists compact on private and public profiles: more than four lists use a collapsible, scrollable section; twelve-list desktop and phone checks passed without changing saved favorites.
 

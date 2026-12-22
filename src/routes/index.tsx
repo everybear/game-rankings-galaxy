@@ -6,12 +6,11 @@ import { publishedArticlesQuery } from "@/lib/articles";
 import { heroArt, heroLoop } from "@/lib/artwork";
 import { communityOpen } from "@/lib/launch";
 import { isChristmasHatSeason } from "@/lib/seasonal";
-import { ChristmasHat } from "@/components/ChristmasHat";
+import { HomeBannerCarousel } from "@/components/HomeBannerCarousel";
 import { RunningSanta } from "@/components/RunningSanta";
 import { GameCard, LogCard, Empty, buttonClass } from "@/components/Community";
 import { ArticleCard } from "@/components/ArticleCard";
 import { TopicLinks } from "@/components/TopicLinks";
-import { SiteSearchForm } from "@/components/SiteSearchForm";
 
 export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
@@ -49,31 +48,7 @@ function Home() {
         </video>
         <div aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-r from-background via-background/85 to-background/20" />
         <div className="mx-auto max-w-6xl px-6 py-12 sm:py-20 md:py-28">
-          <p className="text-xs font-bold uppercase tracking-[.25em] text-primary">Lists of games. Ranked by gamers.</p>
-          <h1 className="mt-5 max-w-2xl font-display text-4xl uppercase leading-[1.08] sm:text-5xl md:text-7xl">
-            Whatever the{" "}
-            <span className="whitespace-nowrap">
-              moo
-              <span className="relative inline-block">
-                d
-                {showChristmasHat && (
-                  <ChristmasHat testId="banner-christmas-hat" className="bottom-[0.66em] left-[-0.12em] h-[0.84em] w-[1.1em] rotate-[24deg] drop-shadow-md" />
-                )}
-              </span>
-              ,
-            </span>{" "}
-            <span className="text-primary">there's a game for it.</span>
-          </h1>
-          <p className="mt-6 max-w-lg text-base leading-relaxed text-foreground/85">
-            A cozy night in, something tense, a game to share with a partner. Best-of lists from gamers who play too much. Join free to rate the picks as you read.
-          </p>
-          <div className="mt-8">
-            <SiteSearchForm editorial />
-          </div>
-          <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-1 text-sm">
-            <Link to="/editorial" className="inline-flex min-h-11 items-center text-foreground underline decoration-primary/60 underline-offset-4 transition-colors hover:text-primary">Read the lists</Link>
-            <Link to="/games" className="inline-flex min-h-11 items-center text-foreground/75 underline decoration-foreground/30 underline-offset-4 transition-colors hover:text-primary">Browse games</Link>
-          </div>
+          <HomeBannerCarousel showChristmasHat={showChristmasHat} />
         </div>
       </section>
       <div aria-hidden="true" className="overflow-hidden border-b border-border bg-card/60 py-3 font-display text-lg uppercase tracking-widest text-primary">
@@ -117,6 +92,17 @@ function Home() {
             {games.slice(0, 6).map((game) => <div key={game.id} className="w-36 shrink-0 snap-start sm:w-auto"><GameCard game={game} showGenres={false} /></div>)}
           </div>
           <p className="mt-6 text-xs text-muted-foreground">A curated starting point, not a complete catalog.</p>
+        </div>
+      </section>
+
+      <section aria-label="Your gameode profile" className="mx-auto max-w-6xl px-6 py-12">
+        <div className="grid gap-6 rounded-sm border border-primary/30 bg-card p-6 sm:p-8 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
+          <div className="min-w-0">
+            <p className="text-xs font-bold uppercase tracking-[.2em] text-secondary">Your games. Your taste. Your space.</p>
+            <h2 className="mt-3 font-display text-3xl uppercase sm:text-4xl">Don't just find your next game. <span className="text-primary">Make it your own.</span></h2>
+            <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground">Create a free profile, save your favorites, and make as many game lists as you like. Keep them private or share them on your profile.</p>
+          </div>
+          <Link to="/auth" search={{ mode: "signup" }} className={buttonClass}>Create a free profile</Link>
         </div>
       </section>
 
