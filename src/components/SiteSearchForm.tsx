@@ -42,7 +42,7 @@ export function SiteSearchForm({ initialQuery = "" }: { initialQuery?: string })
   }
 
   return (
-    <form role="search" aria-label="Search gameode" className="flex w-full max-w-xl gap-2" onSubmit={(event) => void submit(event)}>
+    <form role="search" aria-label="Search gameode" className="flex w-full max-w-xl items-center rounded-full border border-foreground/25 bg-background/70 pl-5 pr-1.5 backdrop-blur-sm transition-colors focus-within:border-primary/70" onSubmit={(event) => void submit(event)}>
       <label htmlFor={inputId} className="sr-only">Search games and lists</label>
       <input
         id={inputId}
@@ -50,17 +50,17 @@ export function SiteSearchForm({ initialQuery = "" }: { initialQuery?: string })
         value={text}
         disabled={!hydrated || pending}
         onChange={(event) => setText(event.target.value)}
-        placeholder="Search games, genres, or moods…"
+        placeholder="Find a game or list…"
         autoComplete="off"
-        className="min-h-12 min-w-0 flex-1 rounded-sm border border-foreground/35 bg-background/90 px-4 text-base text-foreground outline-hidden placeholder:text-muted-foreground focus:border-primary disabled:opacity-60"
+        className="min-h-14 min-w-0 flex-1 rounded-full bg-transparent pr-2 text-base text-foreground outline-hidden placeholder:text-foreground/60 disabled:opacity-60"
       />
       <button
         type="submit"
         disabled={!hydrated || pending}
-        className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-sm bg-primary px-4 text-sm font-bold text-primary-foreground disabled:opacity-60 sm:px-5"
+        className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-primary transition-colors hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60"
       >
-        <Search aria-hidden="true" className="size-4" />
-        {pending ? "Searching…" : "Search"}
+        <Search aria-hidden="true" className={`size-5${pending ? " motion-safe:animate-pulse" : ""}`} />
+        <span className="sr-only">{pending ? "Searching…" : "Search"}</span>
       </button>
     </form>
   );

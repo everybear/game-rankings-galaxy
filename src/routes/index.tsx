@@ -67,11 +67,10 @@ function Home() {
           </p>
           <div className="mt-8">
             <SiteSearchForm />
-            <p className="mt-2 text-xs text-foreground/70">Find a specific game or the perfect list for your mood.</p>
           </div>
-          <div className="mt-5 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
-            <Link to="/editorial" className={buttonClass}>Read the lists</Link>
-            <Link to="/games" className="inline-flex items-center justify-center rounded-sm border border-foreground/40 bg-background/60 px-5 py-3 text-sm font-bold">Browse games</Link>
+          <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-1 text-sm">
+            <Link to="/editorial" className="inline-flex min-h-11 items-center text-foreground underline decoration-primary/60 underline-offset-4 transition-colors hover:text-primary">Read the lists</Link>
+            <Link to="/games" className="inline-flex min-h-11 items-center text-foreground/75 underline decoration-foreground/30 underline-offset-4 transition-colors hover:text-primary">Browse games</Link>
           </div>
         </div>
       </section>
