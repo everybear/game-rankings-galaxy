@@ -187,7 +187,7 @@ function CommunityHeader() {
           )}
         </nav>
         {viewer.isPending ? null : !viewerId ? (
-          <Link to="/auth" className={action}>Join in</Link>
+          <Link to="/auth" className={action}>Join</Link>
         ) : access.data ? (
           <Link to={accountHome(access.data.isWriter)} className={action}>{access.data.isWriter ? "Dashboard" : "My profile"}</Link>
         ) : null}
