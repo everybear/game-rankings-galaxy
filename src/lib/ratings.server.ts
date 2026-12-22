@@ -20,8 +20,10 @@ export async function saveQuickRating(input: QuickRating): Promise<{ ok: boolean
   if (!article?.published || !listed) return { ok: false };
 
   const [sender, account] = await Promise.all([requesterHash(), optionalAccountId()]);
-  // Ratings this game already has from this account, this sender or this browser id (all server-made or validated values).
-  const mine = [`voter.eq.${input.voter}`, ...(sender ? [`rater_hash.eq.${sender}`] : []), ...(account ? [`user_id.eq.${account}`] : [])];
+  if (!sender && !account) return { ok: false };
+  // Only ratings the server can tie to the caller (sender marker or signed-in account) are looked up.
+  // The browser id is never used as a filter, so nobody can test whether someone else's id has rated.
+  const mine = [...(sender ? [`rater_hash.eq.${sender}`] : []), ...(account ? [`user_id.eq.${account}`] : [])];
   const { data: saved, error: savedError } = await supabaseAdmin
     .from("article_ratings")
     .select("voter, rater_hash, user_id")
@@ -61,9 +63,10 @@ export async function saveQuickRating(input: QuickRating): Promise<{ ok: boolean
   }
   if ((count ?? 0) >= DAILY_RATINGS_PER_LIST) return { ok: false };
   // The database keeps one rating per account or sender for each game, so two requests at once cannot both land.
-  const { error: saveError } = await supabaseAdmin
-    .from("article_ratings")
-    .insert({ article_id: input.articleId, entry_title: input.entryTitle, voter: input.voter, rating: input.rating, rater_hash: sender, user_id: account });
+  const row = { article_id: input.articleId, entry_title: input.entryTitle, rating: input.rating, rater_hash: sender, user_id: account };
+  let { error: saveError } = await supabaseAdmin.from("article_ratings").insert({ ...row, voter: input.voter });
+  // A browser id that is already taken gets a fresh one, so the answer never shows whether an id was used before.
+  if (saveError?.code === "23505") ({ error: saveError } = await supabaseAdmin.from("article_ratings").insert({ ...row, voter: crypto.randomUUID() }));
   if (saveError) {
     console.error("rating save failed", saveError.message);
     return { ok: false };

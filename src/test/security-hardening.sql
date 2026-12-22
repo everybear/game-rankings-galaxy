@@ -51,5 +51,7 @@ BEGIN
   IF body NOT LIKE '%DELETE FROM public.santa_runs%' THEN RAISE EXCEPTION 'record_santa_hit no longer needs a started run'; END IF;
   IF has_table_privilege('authenticated','public.santa_runs','INSERT') OR has_table_privilege('authenticated','public.santa_runs','UPDATE') THEN RAISE EXCEPTION 'browsers can write santa_runs'; END IF;
   IF has_function_privilege('anon','public.start_santa_run()','EXECUTE') THEN RAISE EXCEPTION 'visitors can call start_santa_run'; END IF;
+  -- Santa badges cannot be verified, so only their owner may read them.
+  IF EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public' AND tablename='achievements' AND cmd='SELECT' AND qual NOT LIKE '%santa%') THEN RAISE EXCEPTION 'a read policy shows Santa badges to other people'; END IF;
 END $$;
 ROLLBACK;

@@ -260,6 +260,13 @@
       "when": 1797949406109,
       "tag": "0036_steam_connections",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1797954625658,
+      "tag": "0037_santa_achievements_owner_only",
+      "breakpoints": true
     }
   ]
 }

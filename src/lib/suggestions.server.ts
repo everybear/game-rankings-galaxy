@@ -26,11 +26,12 @@ export async function saveGameSuggestion(input: GameSuggestion): Promise<Suggest
   if (listed) return { ok: false, reason: "listed" };
 
   const dayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-  const sender = await requesterHash();
-  // The device id comes from the browser, so the sender marker the server works out is what counts.
+  const [sender, account] = await Promise.all([requesterHash(), optionalAccountId()]);
+  // The limit counts only what the server knows about the caller (sender marker or signed-in account).
+  // The device id comes from the browser, so it is stored but never used to look anything up.
+  if (!sender && !account) return { ok: false, reason: "unavailable" };
   const mine = supabaseAdmin.from("game_suggestions").select("id", { count: "exact", head: true }).gte("created_at", dayAgo);
-  // Only the sender's own earlier suggestions are counted; nothing about the team's queue decides the answer.
-  const today = await (sender ? mine.or(`requester_hash.eq.${sender},device.eq.${input.device}`) : mine.eq("device", input.device));
+  const today = await (sender ? mine.eq("requester_hash", sender) : mine.eq("user_id", account ?? ""));
   if (today.error) {
     console.error("suggestion limit check failed", today.error.message);
     return { ok: false, reason: "unavailable" };
@@ -46,7 +47,7 @@ export async function saveGameSuggestion(input: GameSuggestion): Promise<Suggest
     suggested_by: input.suggestedBy,
     device: input.device,
     requester_hash: sender,
-    user_id: await optionalAccountId(),
+    user_id: account,
   });
   if (saveError) {
     if (saveError.code === "23505") return { ok: false, reason: "duplicate" };
