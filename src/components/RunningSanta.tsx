@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from 
 import { Link, useHydrated, useNavigate } from "@tanstack/react-router";
 import { Pause, Play, X } from "lucide-react";
 import { isSantaSeason } from "@/lib/seasonal";
-import { saveSantaShot } from "@/lib/achievements";
+import { saveSantaShot, startSantaRun } from "@/lib/achievements";
 import santaArt from "@/assets/santa-torso.webp.asset.json";
 
 // Short, stubby legs: one chunky piece each, so a quick scurry reads as a round Santa hurrying, not a sprinter.
@@ -86,6 +86,8 @@ export function RunningSanta() {
   const touch = useRef<{ id: number; x: number; y: number; cancelled: boolean } | null>(null);
   const suppressTouchClick = useRef(false);
   useEffect(() => () => window.clearTimeout(fallTimer.current), []);
+  // Each run on the homepage is registered once, so a saved hit always follows a real run.
+  useEffect(() => { if (hydrated && isSantaSeason(new Date())) void startSantaRun(); }, [hydrated]);
   const fireShot = () => {
     const outcome = recordSantaShot();
     setShots(santaShots());

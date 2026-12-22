@@ -697,6 +697,30 @@ export type Database = {
         }
         Relationships: []
       }
+      santa_runs: {
+        Row: {
+          started_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          started_at?: string
+          user_id: string
+        }
+        Update: {
+          started_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "santa_runs_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       team_activity: {
         Row: {
           action: string
@@ -965,6 +989,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      start_santa_run: { Args: Record<PropertyKey, never>; Returns: undefined }
       sync_image_uses: {
         Args: { _rows: Json; _seen: string }
         Returns: undefined

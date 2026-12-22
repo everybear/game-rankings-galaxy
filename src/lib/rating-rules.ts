@@ -13,12 +13,13 @@ export type QuickRating = z.infer<typeof quickRatingSchema>;
 export const DAILY_RATINGS_PER_LIST = 40;
 
 export type SavedRating = { voter: string; rater_hash: string | null; user_id: string | null };
-export type RatingDecision = { action: "insert" } | { action: "update"; voter: string } | { action: "refuse" };
+export type RatingDecision = { action: "insert" } | { action: "update"; voter: string } | { action: "refuse" } | { action: "shared" };
 
 /**
  * Who a rating belongs to is decided by the server: the signed-in account, or else the sender marker.
- * Each of them holds one rating per game, so sending new browser ids adds nothing. The browser's voter id
- * proves nothing on its own: it never unlocks a rating saved by another sender or before senders were recorded.
+ * Each of them holds one rating per game, so sending new browser ids adds nothing. A signed-out rating can be
+ * changed only when both the sender and the browser id match it: readers who share a network cannot change each
+ * other's rating ("shared"), and a browser id alone never unlocks a rating.
  */
 export function decideRating(saved: readonly SavedRating[], who: { voter: string; sender: string | null; account: string | null }): RatingDecision {
   if (!who.sender && !who.account) return { action: "refuse" };
@@ -30,7 +31,7 @@ export function decideRating(saved: readonly SavedRating[], who: { voter: string
     if (earlier) return { action: "update", voter: earlier.voter };
   } else {
     const mine = saved.find((r) => r.user_id === null && r.rater_hash !== null && r.rater_hash === who.sender);
-    if (mine) return { action: "update", voter: mine.voter };
+    if (mine) return mine.voter === who.voter ? { action: "update", voter: mine.voter } : { action: "shared" };
   }
   return saved.some((r) => r.voter === who.voter) ? { action: "refuse" } : { action: "insert" };
 }

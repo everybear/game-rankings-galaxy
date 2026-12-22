@@ -68,6 +68,17 @@ export const achievementsQuery = (userId: string, own = false) => queryOptions({
   },
 });
 
+/** Tells the database that Santa started running for the signed-in person. A hit is saved only against a started run. */
+export async function startSantaRun(): Promise<void> {
+  try {
+    const { data } = await supabase.auth.getSession();
+    if (!data.session) return;
+    await supabase.rpc("start_santa_run");
+  } catch {
+    // Achievements are a bonus; never block Santa on them.
+  }
+}
+
 /** Adds a Santa hit to the signed-in person's thread. The database picks the next achievement on the ladder, each once; the browser cannot choose one. Signed-out visitors and failures are ignored: the shot still works. */
 export async function saveSantaShot(): Promise<void> {
   try {

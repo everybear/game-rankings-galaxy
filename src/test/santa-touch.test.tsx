@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
 
 const state = vi.hoisted(() => ({ navigate: vi.fn(), save: vi.fn() }));
-vi.mock("@/lib/achievements", () => ({ saveSantaShot: state.save }));
+vi.mock("@/lib/achievements", () => ({ saveSantaShot: state.save, startSantaRun: vi.fn() }));
 vi.mock("@tanstack/react-router", () => ({
   useHydrated: () => true,
   useNavigate: () => state.navigate,

@@ -99,7 +99,10 @@ describe("saving a list that changed while it was open", () => {
 
     it("counts one sender once per game, however many browser ids it sends", () => {
       expect(decideRating([], { voter: v1, sender: "a", account: null })).toEqual({ action: "insert" });
-      expect(decideRating([row(v1, "a")], { voter: v2, sender: "a", account: null })).toEqual({ action: "update", voter: v1 });
+      expect(decideRating([row(v1, "a")], { voter: v1, sender: "a", account: null })).toEqual({ action: "update", voter: v1 });
+    });
+    it("does not let another reader on the same network change a signed-out rating", () => {
+      expect(decideRating([row(v1, "a")], { voter: v2, sender: "a", account: null })).toEqual({ action: "shared" });
     });
     it("never lets a browser id alone change a rating", () => {
       expect(decideRating([row(v1, "a")], { voter: v1, sender: "b", account: null })).toEqual({ action: "refuse" });

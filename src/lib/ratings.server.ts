@@ -3,7 +3,7 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { DAILY_RATINGS_PER_LIST, decideRating, type QuickRating } from "./rating-rules";
 import { requesterHash } from "./requester.server";
 
-export async function saveQuickRating(input: QuickRating): Promise<{ ok: boolean }> {
+export async function saveQuickRating(input: QuickRating): Promise<{ ok: boolean; reason?: "shared" }> {
   const { data: article, error } = await supabaseAdmin
     .from("articles")
     .select("id, entries, published")
@@ -34,6 +34,7 @@ export async function saveQuickRating(input: QuickRating): Promise<{ ok: boolean
     return { ok: false };
   }
   const decision = decideRating(saved ?? [], { voter: input.voter, sender, account });
+  if (decision.action === "shared") return { ok: false, reason: "shared" };
   if (decision.action === "refuse") return { ok: false };
 
   if (decision.action === "update") {

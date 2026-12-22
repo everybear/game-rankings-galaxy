@@ -2,10 +2,6 @@ import { z } from "zod";
 
 /** Readers may send at most this many suggestions per day from one device. */
 export const DAILY_SUGGESTION_LIMIT = 5;
-/** Across the whole site, at most this many suggestions are accepted per hour. */
-export const HOURLY_SUGGESTION_CAP = 60;
-/** A list stops taking suggestions while this many are waiting for an editor. */
-export const WAITING_PER_LIST_LIMIT = 30;
 
 const oneLine = (max: number) => z.string().trim().max(max).regex(/^[^\n\r]*$/, "Keep this on one line");
 

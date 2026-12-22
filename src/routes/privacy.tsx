@@ -58,7 +58,7 @@ function Privacy() {
         <ul className={list}>
           <li>We save your star rating, the game and list it belongs to, and the time.</li>
           <li>Your browser creates a random number that is saved in your browser and sent with each rating. It says nothing about who you are.</li>
-          <li>We also save a scrambled marker made from your network address. It cannot be turned back into the address, and we use it only so that each sender counts once per game and can change that rating later. The address itself is not stored.</li>
+          <li>We also save a scrambled marker made from your network address. It cannot be turned back into the address, and we use it only so that each sender counts once per game. A rating given without an account can be changed only from the browser that gave it. The address itself is not stored.</li>
           <li>Nobody sees individual ratings. Lists show only the average and the number of readers who rated.</li>
         </ul>
       </Section>

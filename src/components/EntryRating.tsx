@@ -24,7 +24,7 @@ export function EntryRating({ articleId, title, score }: { articleId: string; ti
         localStorage.setItem("gameode-voter", voter);
       }
       const result = await rate({ data: { articleId, entryTitle: title, voter, rating } });
-      if (!result.ok) throw new Error("Could not save your rating. Try again.");
+      if (!result.ok) throw new Error(result.reason === "shared" ? "Someone on your network already rated this game without an account. Join to add your own rating." : "Could not save your rating. Try again.");
       localStorage.setItem(storageKey, String(rating));
       return rating;
     },

@@ -246,6 +246,13 @@
       "when": 1797948009269,
       "tag": "0034_games_browse_sorting",
       "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1797948937178,
+      "tag": "0035_verified_list_and_santa_achievements",
+      "breakpoints": true
     }
   ]
 }

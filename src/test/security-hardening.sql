@@ -34,3 +34,22 @@ BEGIN
   END IF;
 END $$;
 ROLLBACK;
+
+-- A five-game list earns its achievement only with real games, and Santa hits need a started run.
+BEGIN;
+DO $$
+DECLARE
+  actor uuid := (SELECT m.user_id FROM public.community_members m WHERE NOT EXISTS (SELECT 1 FROM public.achievements a WHERE a.user_id=m.user_id AND a.key='list_five') ORDER BY m.created_at LIMIT 1);
+  fakes uuid[] := ARRAY[gen_random_uuid(),gen_random_uuid(),gen_random_uuid(),gen_random_uuid(),gen_random_uuid()];
+  body text := pg_get_functiondef('public.record_santa_hit()'::regprocedure);
+BEGIN
+  IF actor IS NULL THEN RAISE EXCEPTION 'No member without the five-game achievement to check with'; END IF;
+  INSERT INTO public.community_lists(user_id,title,game_ids) VALUES (actor,'__check__',fakes);
+  IF EXISTS (SELECT 1 FROM public.achievements WHERE user_id=actor AND key='list_five') THEN RAISE EXCEPTION 'made-up game ids earned the five-game achievement'; END IF;
+  INSERT INTO public.community_lists(user_id,title,game_ids) SELECT actor,'__check_real__',array_agg(id) FROM (SELECT id FROM public.games ORDER BY id LIMIT 5) g;
+  IF NOT EXISTS (SELECT 1 FROM public.achievements WHERE user_id=actor AND key='list_five') THEN RAISE EXCEPTION 'five real games did not earn the achievement'; END IF;
+  IF body NOT LIKE '%DELETE FROM public.santa_runs%' THEN RAISE EXCEPTION 'record_santa_hit no longer needs a started run'; END IF;
+  IF has_table_privilege('authenticated','public.santa_runs','INSERT') OR has_table_privilege('authenticated','public.santa_runs','UPDATE') THEN RAISE EXCEPTION 'browsers can write santa_runs'; END IF;
+  IF has_function_privilege('anon','public.start_santa_run()','EXECUTE') THEN RAISE EXCEPTION 'visitors can call start_santa_run'; END IF;
+END $$;
+ROLLBACK;
