@@ -59,12 +59,12 @@ export function RunningSanta() {
   const fireShot = () => {
     setAiming(false);
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      void navigate({ to: "/topics/$slug", params: { slug: "winter-games" }, search: {} });
+      void navigate({ to: "/topics/$slug", params: { slug: "winter-games" }, search: { santa: "hit" } });
       return;
     }
     setHit(true);
     fallTimer.current = window.setTimeout(() => {
-      void navigate({ to: "/topics/$slug", params: { slug: "winter-games" }, search: {} }).finally(() => setHit(false));
+      void navigate({ to: "/topics/$slug", params: { slug: "winter-games" }, search: { santa: "hit" } }).finally(() => setHit(false));
     }, FALL_MS);
   };
   const beginTouch = (event: PointerEvent<HTMLAnchorElement>) => {
@@ -115,7 +115,7 @@ export function RunningSanta() {
   return (
     <aside ref={scene} aria-label="Santa's winter picks" className="santa-scene pointer-events-none fixed inset-x-0 bottom-10 z-40 h-40 sm:bottom-14 sm:h-48" data-playing={playing} data-hit={hit} data-aiming={aiming}>
       <div aria-hidden="true" data-testid="santa-deadeye" className="santa-deadeye pointer-events-none fixed inset-0" />
-      <Link to="/topics/$slug" params={{ slug: "winter-games" }} search={{}}
+      <Link to="/topics/$slug" params={{ slug: "winter-games" }} search={{ santa: "hit" }}
         aria-label="Explore winter game lists with Santa" title="Santa's winter picks"
         className="santa-runner pointer-events-auto absolute -bottom-7 left-4 block touch-none select-none sm:-bottom-9 focus-visible:outline-2 focus-visible:outline-primary"
         data-testid="running-santa" onClick={shoot}

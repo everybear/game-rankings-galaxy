@@ -41,7 +41,7 @@ describe("Santa touch controls", () => {
     expect(scene).toHaveAttribute("data-hit", "true");
     fireEvent.click(santa, { detail: 1 });
     await act(() => vi.advanceTimersByTimeAsync(1150));
-    expect(state.navigate).toHaveBeenCalledExactlyOnceWith({ to: "/topics/$slug", params: { slug: "winter-games" }, search: {} });
+    expect(state.navigate).toHaveBeenCalledExactlyOnceWith({ to: "/topics/$slug", params: { slug: "winter-games" }, search: { santa: "hit" } });
   });
   it("cancels a slide without firing or following the synthetic click", async () => {
     render(<RunningSanta />);

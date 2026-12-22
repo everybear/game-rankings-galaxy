@@ -7,10 +7,11 @@ import { findTopic, topics, topicLists, matchesTopicFilters, topicFilterOptions,
 import { ArticleCard } from "@/components/ArticleCard";
 import { PageHeading, Empty } from "@/components/Community";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Crosshair, Snowflake } from "lucide-react";
 
 export const Route = createFileRoute("/topics/$slug")({
   staticData: { sitemap: true },
-  validateSearch: z.object({ platform: z.string().optional(), genre: z.string().optional(), players: z.string().optional() }),
+  validateSearch: z.object({ platform: z.string().optional(), genre: z.string().optional(), players: z.string().optional(), santa: z.string().optional() }),
   head: ({ params, loaderData }) => {
     const topic = findTopic(params.slug, loaderData);
     if (!topic) return { meta: [{ title: "Genre not found — gameode" }, { name: "robots", content: "noindex" }] };
@@ -35,11 +36,23 @@ function TopicPage() {
   const options = topicFilterOptions(lists);
   const shown = lists.filter((article) => matchesTopicFilters(article, filters));
   const filtered = !!(filters.platform || filters.genre || filters.players);
+  const santaArrival = slug === "winter-games" && filters.santa === "hit";
   const updateFilter = (key: "platform" | "genre" | "players", value: string) => {
     void navigate({ to: ".", search: (previous) => ({ ...previous, [key]: value === "all" ? undefined : value }), resetScroll: false });
   };
   return <div className="mx-auto max-w-6xl px-6 py-8 sm:py-12">
     <Link to="/topics" className="mb-6 inline-block py-2 text-sm font-bold text-link underline visited:text-link-visited">All genres</Link>
+    {santaArrival && <section role="status" aria-live="polite" data-testid="santa-arrival" className="santa-arrival relative mb-8 overflow-hidden rounded-sm border border-primary bg-primary/10 p-5 sm:p-6">
+      <div className="relative grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4">
+        <span className="santa-arrival-target flex size-14 items-center justify-center rounded-full border border-primary bg-background text-primary sm:size-16" aria-hidden="true"><Crosshair size={34} strokeWidth={1.7} /></span>
+        <div className="min-w-0">
+          <p className="text-xs font-bold uppercase tracking-[.2em] text-primary">Nice shot · Santa’s winter picks</p>
+          <h2 className="mt-1 font-display text-3xl uppercase leading-none sm:text-4xl">Bullseye! You got Santa.</h2>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">He’s down in the snow, and you’ve landed on the winter game lists he brought you to.</p>
+        </div>
+      </div>
+      <Snowflake aria-hidden="true" className="absolute -bottom-5 -right-4 size-24 rotate-12 text-primary/10" strokeWidth={1} />
+    </section>}
     <PageHeading eyebrow={topic.kicker} title={topic.title} description={topic.description} />
     <nav aria-label="Explore genres" className="mb-8 flex flex-wrap gap-3">{topics.map((item) => <Link key={item.slug} to="/topics/$slug" params={{ slug: item.slug }} aria-current={item.slug === slug ? "page" : undefined} className="rounded-sm border border-border px-4 py-3 text-sm font-bold text-link visited:text-link-visited aria-[current=page]:border-primary aria-[current=page]:bg-primary/10">{item.title}</Link>)}</nav>
     <section aria-label="Filter game lists" className="mb-6 rounded-sm border border-border bg-card p-3 sm:p-4">

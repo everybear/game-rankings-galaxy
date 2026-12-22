@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Make Santa’s winter games arrival clearly confirm the hit with a festive Bullseye message and brief celebration; desktop shot, ordinary visit, phone layout, reduced-motion arrival and all 157 tests pass.
+
 - [x] Smooth Santa’s clunky movement with continuous articulated animation.
 - [x] Correct Santa’s crossing legs with separately animated thighs and knees, gentle bounce and smaller phone artwork.
 - [x] Add a December-only plump running Santa with a large toy sack, clickable winter-list hub, pause/hide controls and reduced-motion support.
