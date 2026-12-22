@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Readers' ranking: every rating now counts (no minimum), and the list page no longer says how ratings move games. Editors' order tab unchanged. Owner's choice, replacing the earlier 3-rating minimum.
+
 - [x] Prepare one quiet manual AdSense slot after the fourth game, with reserved space, regional consent controls and a preview until the owner's AdSense client and slot IDs are added.
 - [x] Wire up the owner's in-article AdSense unit (`ca-pub-4231958661792144`, slot `3531815076`, fluid in-article layout) behind regional advertising consent.
 - [ ] Live AdSense fill waits on Google AdSense site approval and publishing to gameode.net.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { inEditorsOrder, rankByReaders, RATINGS_NEEDED_TO_MOVE } from "@/lib/ranking";
+import { inEditorsOrder, rankByReaders } from "@/lib/ranking";
 import { DAILY_SUGGESTION_LIMIT, gameSuggestionSchema, sameGame, suggestionMessage } from "@/lib/suggestion-rules";
 import { formatTeamActivity } from "@/lib/writer";
 
@@ -11,16 +11,11 @@ describe("lists rearranged by reader votes", () => {
     expect(titles(rankByReaders(games, []))).toEqual(["Alpha", "Bravo", "Charlie", "Delta"]);
   });
 
-  it("never moves anything on one or two ratings, however high or low", () => {
-    for (const votes of [1, 2]) {
-      const ranked = rankByReaders(games, [
-        { title: "Alpha", average: 1, votes },
-        { title: "Delta", average: 5, votes },
-      ]);
-      expect(titles(ranked)).toEqual(["Alpha", "Bravo", "Charlie", "Delta"]);
-      expect(ranked.every((e) => e.rank === e.editorRank && !e.counted)).toBe(true);
-    }
-    expect(RATINGS_NEEDED_TO_MOVE).toBe(3);
+  it("lets a single rating move a game, but only gradually", () => {
+    const ranked = rankByReaders(games, [{ title: "Alpha", average: 1, votes: 1 }]);
+    expect(titles(ranked)).toEqual(["Bravo", "Alpha", "Charlie", "Delta"]);
+    expect(ranked[1]).toMatchObject({ rank: 2, editorRank: 1, counted: true });
+    expect(ranked[0]).toMatchObject({ counted: false });
   });
 
   it("moves well-rated games up and poorly rated games down once enough readers rate them", () => {

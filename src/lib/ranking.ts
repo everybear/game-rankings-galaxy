@@ -7,12 +7,9 @@ export type RankedEntry<T> = {
   /** Position after reader votes, starting at 1. */
   rank: number;
   score: ReaderScore | undefined;
-  /** True once the game has enough ratings for readers to have moved it. */
+  /** True once at least one reader has rated the game, so readers can have moved it. */
   counted: boolean;
 };
-
-/** A game stays where the editors put it until this many readers have rated it. */
-export const RATINGS_NEEDED_TO_MOVE = 3;
 
 // Every game starts from the editors' placing: the top pick counts as a 4.0, the last as a 3.0,
 // each backed by five imaginary ratings. Real ratings then pull a game up or down gradually.
@@ -25,18 +22,18 @@ function startingScore(index: number, total: number): number {
   return TOP_START - ((TOP_START - BOTTOM_START) * index) / (total - 1);
 }
 
-function hasEnoughRatings(score: ReaderScore | undefined): score is ReaderScore {
-  return !!score && score.votes >= RATINGS_NEEDED_TO_MOVE;
+function isRated(score: ReaderScore | undefined): score is ReaderScore {
+  return !!score && score.votes > 0;
 }
 
-/** Reorders a list by reader votes; games without enough ratings keep the editors' order. */
+/** Reorders a list by reader votes; every rating counts, and unrated games keep the editors' starting score. */
 export function rankByReaders<T extends { title: string }>(entries: readonly T[], scores: readonly ReaderScore[]): RankedEntry<T>[] {
   const byTitle = new Map(scores.map((s) => [s.title, s]));
   return entries
     .map((game, index) => {
       const score = byTitle.get(game.title);
       const start = startingScore(index, entries.length);
-      const counted = hasEnoughRatings(score);
+      const counted = isRated(score);
       const weight = counted ? (start * START_WEIGHT + score.average * score.votes) / (START_WEIGHT + score.votes) : start;
       return { game, editorRank: index + 1, score, counted, weight };
     })

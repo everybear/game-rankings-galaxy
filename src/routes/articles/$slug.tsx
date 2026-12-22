@@ -4,7 +4,7 @@ import { canonicalArticleSlug } from "@/lib/article-urls";
 import { z } from "zod";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { articleBySlugQuery, articleScoresQuery, publishedArticlesQuery, formatDate, type Article } from "@/lib/articles";
-import { inEditorsOrder, rankByReaders, RATINGS_NEEDED_TO_MOVE } from "@/lib/ranking";
+import { inEditorsOrder, rankByReaders } from "@/lib/ranking";
 import { artFor } from "@/lib/artwork";
 import { isStoreLink } from "@/lib/rating-rules";
 import { EntryRating } from "@/components/EntryRating";
@@ -121,8 +121,8 @@ function RankedList({ article }: { article: Article }) {
               {editorsOrder
                 ? "Showing the order our editors picked."
                 : totalVotes > 0
-                  ? `Ranked by reader votes. A game moves once ${RATINGS_NEEDED_TO_MOVE} readers have rated it; until then it stays where our editors put it.`
-                  : `No votes yet, so this is our editors' order. A game starts moving once ${RATINGS_NEEDED_TO_MOVE} readers have rated it.`}
+                  ? "Ranked by reader votes. Rate the games below to help shape the order."
+                  : "No votes yet, so this is our editors' order. Rate the games below and the ranking will follow readers."}
             </p>
             <div role="group" aria-label="List order" className="grid shrink-0 grid-cols-2 gap-2 text-center sm:flex">
               <Link from={Route.fullPath} to="." search={{}} replace resetScroll={false} aria-current={editorsOrder ? undefined : "true"} className={`${orderTab} ${editorsOrder ? "border-border text-muted-foreground visited:text-muted-foreground" : "border-primary bg-primary text-primary-foreground visited:text-primary-foreground"}`}>Readers' ranking</Link>
