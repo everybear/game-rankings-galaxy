@@ -23,9 +23,9 @@ export const achievements = {
   favorite_first: { kicker: "Playing favorites", title: "First Love", message: "You saved your very first favorite. Admitting your taste in public is brave, especially if it is a farming simulator." },
   favorite_five: { kicker: "Growing collection", title: "Hoarder in Training", message: "Five games pinned to your wall. Your backlog is officially judging you, but at least your profile is taking shape." },
   favorite_list: { kicker: "Saved for later", title: "Bookmarks Are for Quitters", message: "You saved an entire list to your profile. Now you can find it later when you want to argue with our placements." },
-  list_first: { kicker: "Your picks", title: "Armchair Editor", message: "You started your own list because our writers clearly missed the point. Show everyone how it is done." },
-  list_five: { kicker: "Five picks deep", title: "Full Party", message: "Five picks deep. Your list has enough games to look like real curation rather than an impulsive draft." },
-  list_public: { kicker: "Out in the open", title: "Going Public", message: "You published your list for the whole community to see. Prepare your defenses for when someone asks why their favorite wasn't included." },
+  list_first: { kicker: "List maker", title: "Armchair Editor", message: "You started a game list of your own. Hand-picked favorites, a backlog, or your whole Steam library, it is officially on the record." },
+  list_five: { kicker: "Five games deep", title: "Full Party", message: "One list, at least five games. Whether you chose every game or imported your Steam library, your collection is taking shape." },
+  list_public: { kicker: "Out in the open", title: "Going Public", message: "You shared a list on your public profile. Other gamers can now browse it, whether you picked every game or brought your library over from Steam." },
   suggestion_first: { kicker: "Editorial interference", title: "Backseat Curator", message: "You sent the editorial team a game they missed. Your suggestion is in the queue waiting for an editor to either nod or sigh." },
   rating_three: { kicker: "A matter of taste", title: "Taste Critic", message: "Three different games rated. Whether the rankings move is another matter, but your opinions are officially taking up space." },
 } as const;
