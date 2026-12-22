@@ -25,11 +25,13 @@ export const privacyRequestSchema = z.object({
 });
 export type PrivacyRequestInput = z.infer<typeof privacyRequestSchema>;
 
-export type PrivacyRequestResult = { ok: true } | { ok: false; reason: "limit" | "unavailable" };
+export type PrivacyRequestResult = { ok: true } | { ok: false; reason: "unavailable" };
+
+/** Shown beside the form to everyone, so the rule is known without any answer depending on earlier requests. */
+export const privacyLimitNote = `We take up to ${DAILY_PRIVACY_REQUESTS} requests a day from one internet connection. If you have sent more, wait a day before adding to them.`;
 
 export function privacyRequestMessage(reason: Exclude<PrivacyRequestResult, { ok: true }>["reason"]): string {
   switch (reason) {
-    case "limit": return `You've sent ${DAILY_PRIVACY_REQUESTS} requests today. We'll read those first; come back tomorrow if you need to add something.`;
     case "unavailable": return "We couldn't take your request right now. Please try again in a little while.";
   }
 }

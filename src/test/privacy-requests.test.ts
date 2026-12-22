@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DAILY_PRIVACY_REQUESTS, privacyRequestMessage, privacyRequestSchema } from "@/lib/privacy-rules";
+import { DAILY_PRIVACY_REQUESTS, privacyLimitNote, privacyRequestSchema } from "@/lib/privacy-rules";
 import { formatTeamActivity } from "@/lib/writer";
 
 describe("privacy requests from readers", () => {
@@ -21,7 +21,7 @@ describe("privacy requests from readers", () => {
 
   it("tells readers about the daily limit", () => {
     expect(DAILY_PRIVACY_REQUESTS).toBe(3);
-    expect(privacyRequestMessage("limit")).toContain("3 requests today");
+    expect(privacyLimitNote).toContain("up to 3 requests a day");
   });
 
   it("logs that a request was handled without the reader's words", () => {

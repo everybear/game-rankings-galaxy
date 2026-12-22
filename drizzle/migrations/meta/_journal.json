@@ -302,6 +302,13 @@
       "when": 1797960118031,
       "tag": "0042_steam_artwork_pending_for_all_games",
       "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1797960987043,
+      "tag": "0043_no_self_added_team_access",
+      "breakpoints": true
     }
   ]
 }

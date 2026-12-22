@@ -15,9 +15,9 @@ const suggestion = gameSuggestionSchema.parse({
 });
 
 /** A published list, and a suggestions table that reports `count` recent rows for whichever column is filtered. */
-function database(count: number) {
+function database(count: number, saveError: { code: string; message: string } | null = null) {
   const filters: string[] = [];
-  const insert = vi.fn(async () => ({ error: null }));
+  const insert = vi.fn(async () => ({ error: saveError }));
   mocks.from.mockImplementation((table: string) => table === "articles"
     ? { select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { id: suggestion.articleId, published: true, entries: [{ title: "Alpha" }] }, error: null }) }) }) }
     : { insert, select: () => ({ gte: () => ({ eq: async (column: string) => { filters.push(column); return { count, error: null }; } }) }) });
@@ -42,6 +42,15 @@ describe("daily suggestion limit", () => {
     expect(await saveGameSuggestion(suggestion)).toEqual({ ok: false, reason: "limit" });
     expect(db.filters).toEqual(["user_id"]);
     expect(db.insert).not.toHaveBeenCalled();
+  });
+
+  it("does not tell anyone that another reader already suggested the same game", async () => {
+    for (const account of [null, "account-1"]) {
+      mocks.account.mockResolvedValue(account);
+      mocks.sender.mockResolvedValue("shared-network");
+      database(0, { code: "23505", message: "duplicate key" });
+      expect(await saveGameSuggestion(suggestion)).toEqual({ ok: true });
+    }
   });
 
   it("saves a suggestion below the limit", async () => {

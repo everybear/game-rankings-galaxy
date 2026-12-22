@@ -7,7 +7,8 @@ export async function savePrivacyRequest(input: PrivacyRequestInput): Promise<Pr
   if (input.website) return { ok: true };
 
   const sender = await requesterHash();
-  // Only the sender's own earlier requests are counted; nothing about the team's queue decides the answer.
+  // The limit keeps the team's queue usable. Its outcome is never shown: a sender marker is shared by
+  // everyone on one network, so a request over the limit gets the usual thanks and nothing is stored.
   if (sender) {
     const dayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
     const today = await supabaseAdmin.from("privacy_requests").select("id", { count: "exact", head: true }).gte("created_at", dayAgo).eq("requester_hash", sender);
@@ -15,7 +16,7 @@ export async function savePrivacyRequest(input: PrivacyRequestInput): Promise<Pr
       console.error("privacy request limit check failed", today.error.message);
       return { ok: false, reason: "unavailable" };
     }
-    if ((today.count ?? 0) >= DAILY_PRIVACY_REQUESTS) return { ok: false, reason: "limit" };
+    if ((today.count ?? 0) >= DAILY_PRIVACY_REQUESTS) return { ok: true };
   }
 
   const { error } = await supabaseAdmin.from("privacy_requests").insert({

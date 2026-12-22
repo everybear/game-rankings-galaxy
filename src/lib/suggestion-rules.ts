@@ -26,12 +26,11 @@ export type GameSuggestion = z.infer<typeof gameSuggestionSchema>;
 
 export type SuggestionResult =
   | { ok: true }
-  | { ok: false; reason: "listed" | "duplicate" | "limit" | "unavailable" };
+  | { ok: false; reason: "listed" | "limit" | "unavailable" };
 
 export function suggestionMessage(reason: Exclude<SuggestionResult, { ok: true }>["reason"]): string {
   switch (reason) {
     case "listed": return "That game is already on this list. You can rate it above.";
-    case "duplicate": return "Someone already suggested that game. An editor is looking at it.";
     case "limit": return `You've sent ${DAILY_SUGGESTION_LIMIT} suggestions today. Come back tomorrow for more.`;
     case "unavailable": return "We couldn't take your suggestion right now. Please try again later.";
   }

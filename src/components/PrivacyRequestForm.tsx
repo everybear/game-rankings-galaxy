@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { sendPrivacyRequest } from "@/lib/privacy.functions";
-import { privacyKindLabel, privacyKinds, privacyRequestMessage, privacyRequestSchema, type PrivacyKind } from "@/lib/privacy-rules";
+import { privacyKindLabel, privacyKinds, privacyLimitNote, privacyRequestMessage, privacyRequestSchema, type PrivacyKind } from "@/lib/privacy-rules";
 
 const field = "mt-2 w-full rounded-sm border border-input bg-background px-3 py-3 text-sm outline-hidden focus:border-link";
 const blank: { kind: PrivacyKind; message: string; replyTo: string; attach: boolean; website: string } = { kind: "delete", message: "", replyTo: "", attach: true, website: "" };
@@ -76,6 +76,7 @@ export function PrivacyRequestForm() {
           <input tabIndex={-1} autoComplete="off" value={form.website} onChange={(e) => set({ website: e.target.value })} />
         </label>
       </div>
+      <p className="text-sm text-muted-foreground">{privacyLimitNote}</p>
       {mutation.error && <p role="alert" className="text-destructive">{mutation.error.message}</p>}
       <button type="submit" disabled={mutation.isPending} className="inline-flex items-center justify-center rounded-sm bg-primary px-5 py-3 text-sm font-bold text-primary-foreground disabled:opacity-50">
         {mutation.isPending ? "Sending…" : "Send request"}

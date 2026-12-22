@@ -55,7 +55,9 @@ export async function saveGameSuggestion(input: GameSuggestion): Promise<Suggest
     user_id: account,
   });
   if (saveError) {
-    if (saveError.code === "23505") return { ok: false, reason: "duplicate" };
+    // Someone already suggested this game for this list. Waiting suggestions are for editors only,
+    // so the reader gets the usual thanks instead of learning what others sent.
+    if (saveError.code === "23505") return { ok: true };
     console.error("suggestion save failed", saveError.message);
     return { ok: false, reason: "unavailable" };
   }

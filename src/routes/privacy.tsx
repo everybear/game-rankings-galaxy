@@ -76,7 +76,7 @@ function Privacy() {
         <ul className={list}>
           <li>We save the kind of request, your message, the time, and a way to reply if you give one. We use the reply details only to answer that request.</li>
           <li>If you leave the box ticked, we also save your browser's random rating number, so we can find and delete the ratings and suggestions made from that browser.</li>
-          <li>We save the same scrambled sender marker as for ratings, to limit how many requests one sender can make.</li>
+          <li>We save the same scrambled sender marker as for ratings, to limit how many requests one sender can make. We take up to three a day from one internet connection; any beyond that are not saved.</li>
           <li>Only the people who manage the gameode team can read requests. Our activity log notes that a request was handled, never what it said.</li>
         </ul>
       </Section>

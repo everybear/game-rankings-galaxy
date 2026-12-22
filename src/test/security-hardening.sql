@@ -63,6 +63,17 @@ BEGIN
 END $$;
 ROLLBACK;
 
+-- A manager cannot add their own email as a teammate or use their own invite link.
+DO $$
+BEGIN
+  IF pg_get_functiondef('public.add_team_member(text,boolean,boolean)'::regprocedure) NOT LIKE '%uid = auth.uid()%' THEN
+    RAISE EXCEPTION 'a team manager can add themselves with extra permissions';
+  END IF;
+  IF pg_get_functiondef('public.accept_team_invite_link(text)'::regprocedure) NOT LIKE '%link.created_by = uid%' THEN
+    RAISE EXCEPTION 'a team manager can accept their own invite link';
+  END IF;
+END $$;
+
 -- A five-game list earns its achievement only with real games, and Santa hits need a started run.
 BEGIN;
 DO $$
