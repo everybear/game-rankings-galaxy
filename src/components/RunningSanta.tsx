@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { Link, useHydrated, useNavigate } from "@tanstack/react-router";
 import { Pause, Play, X } from "lucide-react";
-import { isChristmasHatSeason } from "@/lib/seasonal";
+import { isSantaSeason } from "@/lib/seasonal";
 import santaArt from "@/assets/santa-torso.webp.asset.json";
 
 // Short, stubby legs: one chunky piece each, so a quick scurry reads as a round Santa hurrying, not a sprinter.
@@ -73,7 +73,7 @@ export function RunningSanta() {
     preference.addEventListener("change", update);
     return () => preference.removeEventListener("change", update);
   }, []);
-  if (!hydrated || dismissed || !isChristmasHatSeason()) return null;
+  if (!hydrated || dismissed || !isSantaSeason()) return null;
   return (
     <aside ref={scene} aria-label="Santa's winter picks" className="santa-scene pointer-events-none fixed inset-x-0 bottom-10 z-40 h-40 sm:bottom-14 sm:h-48" data-playing={playing} data-hit={hit} data-aiming={aiming}>
       <div aria-hidden="true" data-testid="santa-deadeye" className="santa-deadeye pointer-events-none fixed inset-0" />

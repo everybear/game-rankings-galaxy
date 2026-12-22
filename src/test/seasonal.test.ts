@@ -1,5 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { isChristmasHatSeason, isSnowSeason } from "@/lib/seasonal";
+import { isChristmasHatSeason, isSnowSeason, isSantaSeason } from "@/lib/seasonal";
+
+describe("Santa visits December 20–27 inclusive every year", () => {
+  it("includes the whole window and excludes its neighboring dates across years", () => {
+    for (const year of [2026, 2027, 2028]) {
+      expect(isSantaSeason(new Date(year, 11, 19, 23, 59))).toBe(false);
+      for (let day = 20; day <= 27; day++) expect(isSantaSeason(new Date(year, 11, day))).toBe(true);
+      expect(isSantaSeason(new Date(year, 11, 27, 23, 59))).toBe(true);
+      expect(isSantaSeason(new Date(year, 11, 28))).toBe(false);
+      for (let month = 0; month < 11; month++) expect(isSantaSeason(new Date(year, month, 22))).toBe(false);
+    }
+  });
+});
 
 describe("seasonal snow schedule (Dec–Feb every year)", () => {
   it("enables snow in December, January, and February", () => {

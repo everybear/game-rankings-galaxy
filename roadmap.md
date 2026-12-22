@@ -109,3 +109,6 @@
 - [x] Santa falls over when clicked (shot), then opens the winter games hub; plain link when reduced motion is on.
 - [x] Aiming the cursor at Santa turns the whole page orange (Dead Eye look) until the cursor leaves or he falls.
 - [x] In Dead Eye, Santa keeps running in slow motion instead of freezing, and he changes color and glows as the highlighted target.
+
+- [x] Make account creation prominent on the login screen with Sign in / Create account choices and direct signup; desktop/phone simulated confirmation checked, connection retry and invite tests pass. Real inbox delivery not tested.
+- [x] Show running Santa only December 20–27 inclusive every year; date-boundary tests pass, Santa visible on December 22 in preview; snow and hat schedules unchanged.
