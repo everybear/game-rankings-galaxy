@@ -48,7 +48,7 @@ function TopicPage() {
         <div className="min-w-0">
           <p className="text-xs font-bold uppercase tracking-[.2em] text-primary">Nice shot · Santa’s winter picks</p>
           <h2 className="mt-1 font-display text-3xl uppercase leading-none sm:text-4xl">Bullseye! You got Santa.</h2>
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">He’s down in the snow, and you’ve landed on the winter game lists he brought you to.</p>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Don’t get too proud—he’s already dusting himself off for another lap. Enjoy the winter game lists while he’s still pretending that hurt.</p>
         </div>
       </div>
       <Snowflake aria-hidden="true" className="absolute -bottom-5 -right-4 size-24 rotate-12 text-primary/10" strokeWidth={1} />
