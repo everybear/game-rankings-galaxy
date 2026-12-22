@@ -66,7 +66,7 @@ function Home() {
             A cozy night in, something tense, a game to share with a partner. Best-of lists from gamers who play too much. Rate the picks as you read, no account needed.
           </p>
           <div className="mt-8">
-            <SiteSearchForm />
+            <SiteSearchForm editorial />
           </div>
           <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-1 text-sm">
             <Link to="/editorial" className="inline-flex min-h-11 items-center text-foreground underline decoration-primary/60 underline-offset-4 transition-colors hover:text-primary">Read the lists</Link>
