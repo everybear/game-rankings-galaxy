@@ -66,7 +66,7 @@ describe("Santa touch controls", () => {
     expect(screen.getByLabelText("Santa's winter picks")).toHaveAttribute("data-aiming", "false");
     expect(state.navigate).not.toHaveBeenCalled();
   });
-  it("marks a repeat shot so the winter page shows the second-hit message", async () => {
+  it("shows the second-hit message on the second shot and the third-hit message from the third", async () => {
     render(<RunningSanta />);
     const santa = screen.getByTestId("running-santa");
     down(santa);
@@ -77,6 +77,12 @@ describe("Santa touch controls", () => {
     fireEvent.pointerUp(santa);
     await act(() => vi.advanceTimersByTimeAsync(1150));
     expect(state.navigate).toHaveBeenNthCalledWith(2, { to: "/topics/$slug", params: { slug: "winter-games" }, search: { santa: "again" } });
-    expect(state.save).toHaveBeenCalledTimes(2);
+    for (const shot of [3, 4]) {
+      down(santa);
+      fireEvent.pointerUp(santa);
+      await act(() => vi.advanceTimersByTimeAsync(1150));
+      expect(state.navigate).toHaveBeenNthCalledWith(shot, { to: "/topics/$slug", params: { slug: "winter-games" }, search: { santa: "third" } });
+    }
+    expect(state.save).toHaveBeenCalledTimes(4);
   });
 });

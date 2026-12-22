@@ -3,10 +3,11 @@ vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
 import { achievementThread, santaAchievementKey } from "@/lib/achievements";
 
 describe("achievements", () => {
-  it("earns the Bullseye first, the repeat once, and nothing after that", () => {
+  it("earns the Bullseye first, the repeat second, the third-hit achievement third, and nothing after that", () => {
     expect(santaAchievementKey([])).toBe("santa_hit");
     expect(santaAchievementKey(["santa_hit"])).toBe("santa_again");
-    expect(santaAchievementKey(["santa_hit", "santa_again"])).toBeNull();
+    expect(santaAchievementKey(["santa_hit", "santa_again"])).toBe("santa_third");
+    expect(santaAchievementKey(["santa_hit", "santa_again", "santa_third"])).toBeNull();
   });
   it("shows each achievement once in the thread, newest first", () => {
     const thread = achievementThread([

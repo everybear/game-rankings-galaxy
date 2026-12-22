@@ -37,8 +37,8 @@ function TopicPage() {
   const options = topicFilterOptions(lists);
   const shown = lists.filter((article) => matchesTopicFilters(article, filters));
   const filtered = !!(filters.platform || filters.genre || filters.players);
-  const santaArrival = slug === "winter-games" && (filters.santa === "hit" || filters.santa === "again");
-  const shot = achievements[filters.santa === "again" ? "santa_again" : "santa_hit"];
+  const santaArrival = slug === "winter-games" && (filters.santa === "hit" || filters.santa === "again" || filters.santa === "third");
+  const shot = achievements[filters.santa === "third" ? "santa_third" : filters.santa === "again" ? "santa_again" : "santa_hit"];
   const viewer = useViewer();
   const updateFilter = (key: "platform" | "genre" | "players", value: string) => {
     void navigate({ to: ".", search: (previous) => ({ ...previous, [key]: value === "all" ? undefined : value }), resetScroll: false });

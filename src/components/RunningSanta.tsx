@@ -37,25 +37,32 @@ const FALL_MS = 1150;
 /** While the visitor aims at Santa he keeps running, at this fraction of his normal speed. */
 export const AIM_SPEED = 0.25;
 const SANTA_HIT_KEY = "gameode:santa-hit";
-let shotFallback = false;
+let shotFallback = 0;
+type SantaOutcome = "hit" | "again" | "third";
 
-function hasShotSanta(): boolean {
+/** How many times this browser has shot Santa so far. */
+function santaShots(): number {
   try {
-    return window.localStorage.getItem(SANTA_HIT_KEY) === "1";
+    const saved = Number.parseInt(window.localStorage.getItem(SANTA_HIT_KEY) ?? "0", 10);
+    return Number.isFinite(saved) && saved > 0 ? saved : 0;
   } catch {
     return shotFallback;
   }
 }
 
-function recordSantaShot(): "hit" | "again" {
-  const again = hasShotSanta();
+/** The message a shot earns: first hit, second hit, then the third-hit message from there on. */
+const outcomeFor = (shot: number): SantaOutcome => shot <= 1 ? "hit" : shot === 2 ? "again" : "third";
+
+function recordSantaShot(): SantaOutcome {
+  const shot = santaShots() + 1;
+  shotFallback = shot;
   try {
-    window.localStorage.setItem(SANTA_HIT_KEY, "1");
+    window.localStorage.setItem(SANTA_HIT_KEY, String(shot));
   } catch {
-    shotFallback = true;
+    // Private browsing: the in-memory count above still tells shots apart on this visit.
   }
   void saveSantaShot();
-  return again ? "again" : "hit";
+  return outcomeFor(shot);
 }
 
 export function RunningSanta() {
@@ -64,7 +71,7 @@ export function RunningSanta() {
   const [dismissed, setDismissed] = useState(false);
   const [hit, setHit] = useState(false);
   const [aiming, setAiming] = useState(false);
-  const [repeatShot, setRepeatShot] = useState(false);
+  const [shots, setShots] = useState(0);
   const scene = useRef<HTMLElement>(null);
   // Slow motion changes the speed of the running animations in place, so Santa never jumps position.
   useEffect(() => {
@@ -81,7 +88,7 @@ export function RunningSanta() {
   useEffect(() => () => window.clearTimeout(fallTimer.current), []);
   const fireShot = () => {
     const outcome = recordSantaShot();
-    setRepeatShot(true);
+    setShots(santaShots());
     setAiming(false);
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       void navigate({ to: "/topics/$slug", params: { slug: "winter-games" }, search: { santa: outcome } });
@@ -126,19 +133,19 @@ export function RunningSanta() {
     if (hit) return event.preventDefault();
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
       recordSantaShot();
-      setRepeatShot(true);
+      setShots(santaShots());
       return;
     }
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       recordSantaShot();
-      setRepeatShot(true);
+      setShots(santaShots());
       return;
     }
     event.preventDefault();
     fireShot();
   };
   useEffect(() => {
-    setRepeatShot(hasShotSanta());
+    setShots(santaShots());
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
     const update = () => setPlaying(!preference.matches);
     update();
@@ -149,7 +156,7 @@ export function RunningSanta() {
   return (
     <aside ref={scene} aria-label="Santa's winter picks" className="santa-scene pointer-events-none fixed inset-x-0 bottom-10 z-40 h-40 sm:bottom-14 sm:h-48" data-playing={playing} data-hit={hit} data-aiming={aiming}>
       <div aria-hidden="true" data-testid="santa-deadeye" className="santa-deadeye pointer-events-none fixed inset-0" />
-      <Link to="/topics/$slug" params={{ slug: "winter-games" }} search={{ santa: repeatShot ? "again" : "hit" }}
+      <Link to="/topics/$slug" params={{ slug: "winter-games" }} search={{ santa: outcomeFor(shots + 1) }}
         aria-label="Explore winter game lists with Santa" title="Santa's winter picks"
         className="santa-runner pointer-events-auto absolute -bottom-7 left-4 block touch-none select-none sm:-bottom-9 focus-visible:outline-2 focus-visible:outline-primary"
         data-testid="running-santa" onClick={shoot}

@@ -13,17 +13,24 @@ export const achievements = {
     title: "You got Santa again.",
     message: "He barely finished brushing off the snow from last time. Go browse the winter game lists before he takes you off the nice list for good.",
   },
+  santa_third: {
+    kicker: "Hat trick",
+    title: "Three hits. Santa has filed a complaint.",
+    message: "This stopped being a lucky shot and became a grudge. He is no longer pretending it hurts, he is taking notes, and your name is now on a list that is not one of ours. Go read the winter game lists and give the man some peace.",
+  },
 } as const;
+
+/** Santa achievements in the order they are earned, one per hit; hits after the last earn nothing new. */
+export const santaLadder = ["santa_hit", "santa_again", "santa_third"] as const;
 
 export type AchievementKey = keyof typeof achievements;
 export type AchievementRow = { id: string; key: string; created_at: string };
 
 const isKey = (key: string): key is AchievementKey => Object.hasOwn(achievements, key);
 
-/** Which Santa achievement a new hit earns: the Bullseye first, then the repeat once, then nothing more. */
+/** Which Santa achievement a new hit earns: the next one on the ladder not yet earned, then nothing more. */
 export function santaAchievementKey(earned: readonly string[]): AchievementKey | null {
-  if (!earned.includes("santa_hit")) return "santa_hit";
-  return earned.includes("santa_again") ? null : "santa_again";
+  return santaLadder.find((key) => !earned.includes(key)) ?? null;
 }
 
 /** Turns saved rows into thread posts, newest first, showing each achievement once (the first time it was earned) and skipping anything unknown. */
@@ -53,7 +60,7 @@ export async function saveSantaShot(): Promise<void> {
     const { data } = await supabase.auth.getSession();
     const userId = data.session?.user.id;
     if (!userId) return;
-    const earlier = await supabase.from("achievements").select("key").eq("user_id", userId).in("key", ["santa_hit", "santa_again"]);
+    const earlier = await supabase.from("achievements").select("key").eq("user_id", userId).in("key", [...santaLadder]);
     if (earlier.error) return;
     const key = santaAchievementKey(earlier.data.map((row) => row.key));
     // The database also refuses a second copy of the same achievement.
