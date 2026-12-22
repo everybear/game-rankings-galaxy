@@ -36,6 +36,7 @@ import { Route as TopicsSlugRouteImport } from './routes/topics.$slug'
 import { Route as AuthenticatedWriteIdRouteImport } from './routes/_authenticated/write.$id'
 import { Route as ApiPublicImageCheckRouteImport } from './routes/api/public/image-check'
 import { Route as ArticlesSlugSuggestRouteImport } from './routes/articles/$slug_.suggest'
+import { Route as ApiPublicSteamCallbackRouteImport } from './routes/api/public/steam/callback'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -171,6 +172,11 @@ const ArticlesSlugSuggestRoute = ArticlesSlugSuggestRouteImport.update({
   path: '/articles/$slug/suggest',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicSteamCallbackRoute = ApiPublicSteamCallbackRouteImport.update({
+  id: '/api/public/steam/callback',
+  path: '/api/public/steam/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -199,6 +205,7 @@ export interface FileRoutesByFullPath {
   '/write/$id': typeof AuthenticatedWriteIdRoute
   '/api/public/image-check': typeof ApiPublicImageCheckRoute
   '/articles/$slug/suggest': typeof ArticlesSlugSuggestRoute
+  '/api/public/steam/callback': typeof ApiPublicSteamCallbackRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -227,6 +234,7 @@ export interface FileRoutesByTo {
   '/write/$id': typeof AuthenticatedWriteIdRoute
   '/api/public/image-check': typeof ApiPublicImageCheckRoute
   '/articles/$slug/suggest': typeof ArticlesSlugSuggestRoute
+  '/api/public/steam/callback': typeof ApiPublicSteamCallbackRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -257,6 +265,7 @@ export interface FileRoutesById {
   '/_authenticated/write/$id': typeof AuthenticatedWriteIdRoute
   '/api/public/image-check': typeof ApiPublicImageCheckRoute
   '/articles/$slug_/suggest': typeof ArticlesSlugSuggestRoute
+  '/api/public/steam/callback': typeof ApiPublicSteamCallbackRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -287,6 +296,7 @@ export interface FileRouteTypes {
     | '/write/$id'
     | '/api/public/image-check'
     | '/articles/$slug/suggest'
+    | '/api/public/steam/callback'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -315,6 +325,7 @@ export interface FileRouteTypes {
     | '/write/$id'
     | '/api/public/image-check'
     | '/articles/$slug/suggest'
+    | '/api/public/steam/callback'
   id:
     | '__root__'
     | '/'
@@ -344,6 +355,7 @@ export interface FileRouteTypes {
     | '/_authenticated/write/$id'
     | '/api/public/image-check'
     | '/articles/$slug_/suggest'
+    | '/api/public/steam/callback'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -368,6 +380,7 @@ export interface RootRouteChildren {
   TopicsIndexRoute: typeof TopicsIndexRoute
   ApiPublicImageCheckRoute: typeof ApiPublicImageCheckRoute
   ArticlesSlugSuggestRoute: typeof ArticlesSlugSuggestRoute
+  ApiPublicSteamCallbackRoute: typeof ApiPublicSteamCallbackRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -561,6 +574,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ArticlesSlugSuggestRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/steam/callback': {
+      id: '/api/public/steam/callback'
+      path: '/api/public/steam/callback'
+      fullPath: '/api/public/steam/callback'
+      preLoaderRoute: typeof ApiPublicSteamCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -607,6 +627,7 @@ const rootRouteChildren: RootRouteChildren = {
   TopicsIndexRoute: TopicsIndexRoute,
   ApiPublicImageCheckRoute: ApiPublicImageCheckRoute,
   ArticlesSlugSuggestRoute: ArticlesSlugSuggestRoute,
+  ApiPublicSteamCallbackRoute: ApiPublicSteamCallbackRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

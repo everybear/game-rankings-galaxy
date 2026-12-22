@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Steam connection: official Steam sign-in, private library and wishlist markers, one-tap list import, optional public badge, disconnect-and-delete, privacy page. Sign-in start, refused forged answer and simulated connected state checked on a phone-sized screen.
+- [ ] Steam library reading waits on the owner's Steam Web API key (steamcommunity.com/dev/apikey, domain gameode.net); a real Steam sign-in has not been completed end to end.
+
 - [x] Raise personal lists to 500 games and prioritize My lists above compact profile editing; nine rule tests pass, reader/writer phone layouts checked, 51-game save checked with simulated data (no real account changes).
 
 - [x] Add and check ten automatic profile achievements with one post per achievement, verified account attribution and privacy coverage.

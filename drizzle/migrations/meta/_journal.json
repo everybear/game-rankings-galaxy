@@ -253,6 +253,13 @@
       "when": 1797948937178,
       "tag": "0035_verified_list_and_santa_achievements",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1797949406109,
+      "tag": "0036_steam_connections",
+      "breakpoints": true
     }
   ]
 }

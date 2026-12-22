@@ -9,6 +9,8 @@ import { isStoreLink } from "@/lib/rating-rules";
 import { EntryRating } from "@/components/EntryRating";
 import { HeartButton } from "@/components/HeartButton";
 import { AddToListButton } from "@/components/AddToList";
+import { SteamOwned } from "@/components/SteamConnection";
+import { steamAppId } from "@/lib/steam";
 import { JumpToGame } from "@/components/JumpToGame";
 import { entryGame, entryGamesQuery } from "@/lib/community";
 import { FittedArt } from "@/components/GameArt";
@@ -162,6 +164,7 @@ function RankedList({ article }: { article: Article }) {
                 {moved !== 0 && <span className={moved > 0 ? "text-primary" : "text-secondary"}>{moved > 0 ? "▲" : "▼"} Readers moved it {moved > 0 ? "up" : "down"} {Math.abs(moved)} {Math.abs(moved) === 1 ? "place" : "places"}</span>}
                 {g.suggested_by && <span className="text-link">Reader pick · suggested by {g.suggested_by}</span>}
               </p>
+              <SteamOwned appId={steamAppId(g.store_url) ?? catalogGame?.steam_app_id} className="mt-2" />
               {g.review ? <ReviewAccordion review={g.review} /> : <RichText text={g.blurb} className="mt-4 leading-relaxed text-foreground/90" />}
               <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
               {isStoreLink(g.store_url) && (

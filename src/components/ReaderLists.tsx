@@ -5,6 +5,7 @@ import type { Database } from "@/integrations/supabase/types";
 import { addPicks, gamesByIdsQuery, gamesPageQuery, listSchema, myFavoritesQuery, personalListLimit, type Game } from "@/lib/community";
 import { formatDate } from "@/lib/articles";
 import { GameCard, buttonClass, inputClass } from "@/components/Community";
+import { steamLinkQuery, steamPicksQuery } from "@/lib/steam-link";
 
 export type ReaderList = Database["public"]["Tables"]["community_lists"]["Row"];
 
@@ -48,7 +49,16 @@ export function ReaderListEditor({ userId, existing, onClose }: { userId: string
   const favoriteIds = useQuery(myFavoritesQuery(userId));
   const favoriteGames = useQuery({ ...gamesByIdsQuery(favoriteIds.data?.games ?? []), enabled: (favoriteIds.data?.games.length ?? 0) > 0 });
   const newFavorites = (favoriteGames.data ?? []).filter((g) => g.active && !chosen.some((p) => p.id === g.id)).sort((a, b) => a.title.localeCompare(b.title));
+  // Games owned on Steam can be added the same way, most played first, once Steam is connected.
+  const steamLink = useQuery(steamLinkQuery(userId));
+  const steamPicks = useQuery({ ...steamPicksQuery(userId), enabled: !!steamLink.data });
+  const newSteam = (steamPicks.data ?? []).filter((g) => !chosen.some((p) => p.id === g.id));
   const [imported, setImported] = useState("");
+  function addSteam() {
+    const result = addPicks(chosen, newSteam);
+    setPicks(result.picks);
+    setImported(`Added ${result.added} Steam ${result.added === 1 ? "game" : "games"}.${result.left ? ` ${result.left} did not fit.` : ""}`);
+  }
   function addFavorites() {
     const result = addPicks(chosen, newFavorites.map((g) => ({ id: g.id, title: g.title })));
     setPicks(result.picks);
@@ -100,6 +110,8 @@ export function ReaderListEditor({ userId, existing, onClose }: { userId: string
           </ul>
         )}
         {picks !== null && newFavorites.length > 0 && <button type="button" disabled={full} onClick={addFavorites} className="mt-3 min-h-11 text-sm text-link underline disabled:opacity-50">Add my {newFavorites.length} favorite {newFavorites.length === 1 ? "game" : "games"} to this list</button>}
+        {picks !== null && newSteam.length > 0 && <button type="button" disabled={full} onClick={addSteam} className="mt-3 block min-h-11 text-sm text-link underline disabled:opacity-50">Add my {newSteam.length} Steam {newSteam.length === 1 ? "game" : "games"} to this list</button>}
+        {steamLink.data === null && <p className="mt-3 text-xs text-muted-foreground">Own these on Steam? <a href="#steam-connection" onClick={() => { const box = document.getElementById("steam-connection"); if (box instanceof HTMLDetailsElement) box.open = true; }} className="text-link underline">Connect Steam</a> to add your games in one tap.</p>}
         {imported && <p role="status" className="mt-2 text-sm text-primary">{imported}</p>}
       </div>
       <div>

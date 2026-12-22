@@ -6,12 +6,14 @@ import { favoritesQuery, gamesByIdsQuery, listsQuery, ownMemberQuery, suggestUse
 import { Empty, GameCard, buttonClass, inputClass } from "@/components/Community";
 import { AchievementThread } from "@/components/AchievementThread";
 import { ListPost, ReaderListEditor, type ReaderList } from "@/components/ReaderLists";
+import { SteamConnection } from "@/components/SteamConnection";
+import type { SteamBack } from "@/lib/steam-link-rules";
 
 const h2 = "scroll-mt-24 font-display text-2xl uppercase";
 const textLink = "text-link underline visited:text-link-visited";
 
 /** Full private profile controls shared by reader accounts (/me) and the writer dashboard's My profile tab. */
-export function ReaderProfile({ userId, displayName }: { userId: string; displayName: string }) {
+export function ReaderProfile({ userId, displayName, steamBack = "/me" }: { userId: string; displayName: string; steamBack?: SteamBack }) {
   const qc = useQueryClient();
   const member = useQuery(ownMemberQuery(userId));
   const favorites = useQuery(favoritesQuery(userId));
@@ -54,6 +56,7 @@ export function ReaderProfile({ userId, displayName }: { userId: string; display
         supabase.from("favorite_games").delete().eq("user_id", userId),
         supabase.from("favorite_lists").delete().eq("user_id", userId),
         supabase.from("achievements").delete().eq("user_id", userId),
+        supabase.from("steam_links").delete().eq("user_id", userId),
       ]);
       const gone = results.some((r) => r.error) ? { error: true } : await supabase.from("community_members").delete().eq("user_id", userId);
       if (gone.error) throw new Error("Your profile could not be deleted. Please try again.");
@@ -82,8 +85,8 @@ export function ReaderProfile({ userId, displayName }: { userId: string; display
       {hasProfile && (
         <section aria-labelledby="leave" className="mt-8 border-t border-border pt-6">
           <h2 id="leave" className="text-sm font-bold">Delete my profile</h2>
-          <p className="mt-2 max-w-2xl text-sm text-muted-foreground">Removes your username, bio, lists, favorites and achievements right away. To delete the account itself, including your email, send a request from the <Link to="/privacy" hash="request" className={textLink}>privacy page</Link>.</p>
-          <button disabled={erase.isPending} onClick={() => { if (confirm("Delete your profile, lists, favorites and achievements? This cannot be undone.")) erase.mutate(); }} className="mt-3 min-h-11 text-sm text-destructive underline">Delete my profile, lists and favorites</button>
+          <p className="mt-2 max-w-2xl text-sm text-muted-foreground">Removes your username, bio, lists, favorites, achievements and Steam connection right away. To delete the account itself, including your email, send a request from the <Link to="/privacy" hash="request" className={textLink}>privacy page</Link>.</p>
+          <button disabled={erase.isPending} onClick={() => { if (confirm("Delete your profile, lists, favorites, achievements and Steam connection? This cannot be undone.")) erase.mutate(); }} className="mt-3 min-h-11 text-sm text-destructive underline">Delete my profile, lists and favorites</button>
           {erase.error && <p role="alert" className="mt-2 text-sm text-destructive">{erase.error.message}</p>}
         </section>
       )}
@@ -131,6 +134,8 @@ export function ReaderProfile({ userId, displayName }: { userId: string; display
       </section>
 
       <AchievementThread userId={userId} own publicProfile={hasProfile} />
+
+      <SteamConnection userId={userId} back={steamBack} hasProfile={hasProfile} />
 
       {hasProfile && profileForm}
     </>

@@ -8,6 +8,7 @@ import { formatDate } from "@/lib/articles";
 import { Empty, GameCard, LogCard, buttonClass } from "@/components/Community";
 import { AchievementThread } from "@/components/AchievementThread";
 import { ListPost } from "@/components/ReaderLists";
+import { SteamBadge } from "@/components/SteamConnection";
 
 export const Route = createFileRoute("/members/$username")({
   staticData: { sitemap: false },
@@ -56,6 +57,7 @@ function Profile() {
         <h1 className="mt-5 break-words font-display text-4xl">@{username}</h1>
         <p className="mt-3 max-w-xl whitespace-pre-wrap text-muted-foreground">{member.bio || "One game at a time."}</p>
         <p className="mt-4 text-xs text-muted-foreground">Gamer since {formatDate(member.created_at)}</p>
+        <div><SteamBadge memberId={member.user_id} /></div>
         {mine ? <Link to="/me" className={buttonClass + " mt-5"}>Edit my profile</Link> : <Link to="/contact" className="mt-4 inline-flex min-h-11 items-center text-xs text-muted-foreground underline">Report this profile</Link>}
         {communityOpen && !mine && <Social memberId={member.user_id} viewerId={id} />}
       </header>

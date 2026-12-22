@@ -88,8 +88,22 @@ function Privacy() {
           <li>The games and best-of lists you heart are saved with the time. Until you choose a username they are visible only to you.</li>
           <li>Choosing a gamer username creates a public profile. It shows your username, your bio, your favorites, your achievements and the lists you tick to show. Lists stay private unless you tick that box. Please use a custom username, not your real name.</li>
           <li>Achievements you earn while signed in are saved once to your account with the time. They recognize profile setup, favorites, personal lists, game suggestions, reader ratings and hitting Santa in late December. Signed-in ratings and suggestions are linked to your account to recognize these actions; anonymous participation remains available. Achievement posts do not reveal the contents of private lists. Until you choose a username they are visible only to you.</li>
-          <li>You can delete your profile, lists, favorites and achievements yourself, at once, from your own page. To delete the account itself, including your email, use the request form below. Team managers may remove a public list that breaks the law or abuses others.</li>
+          <li>You can delete your profile, lists, favorites, achievements and Steam connection yourself, at once, from your own page. To delete the account itself, including your email, use the request form below. Team managers may remove a public list that breaks the law or abuses others.</li>
         </ul>
+      </Section>
+
+      <Section id="steam" heading="Connecting a Steam account">
+        <p>Connecting Steam is optional and only possible when you are signed in. You sign in on Steam's own site, and Steam tells us only your Steam account number. We never see or store your Steam password.</p>
+        <ul className={list}>
+          <li>We save your Steam account number, your Steam name and picture, and the time of your last refresh.</li>
+          <li>For games that are in the gameode directory, we save whether you own them or have them on your Steam wishlist, and how long you played. Games that are not in our directory are not saved.</li>
+          <li>We ask Steam for this through Valve's official Steam Web API, only when you connect and when you press Refresh, never in the background. Steam shares only what your Steam privacy settings make public.</li>
+          <li>Only you can see your Steam games and hours. Your Steam name, picture and a link to your Steam profile appear on your public gameode profile only if you tick the box to show a Steam badge. It is off unless you tick it.</li>
+          <li>We use this to show which games are already in your library or on your wishlist and to let you add your games to a list. We do not use it for advertising or marketing messages, and we do not pass it on.</li>
+          <li>Disconnecting Steam from your own page deletes your Steam details and saved Steam games at once. Lists you made from them stay until you delete them.</li>
+          <li>This data is stored with the rest of our database in Germany, in the European Union.</li>
+        </ul>
+        <p>Steam information is provided as is, with no guarantee that it is complete or current. gameode is not associated with or endorsed by Valve Corp. Steam is a trademark of Valve Corporation.</p>
       </Section>
 
       <Section id="team" heading="Team accounts">
@@ -117,6 +131,7 @@ function Privacy() {
       <Section id="others" heading="Other companies that receive data">
         <ul className={list}>
           <li><strong>Lovable</strong> hosts the site and the database that holds ratings, suggestions, contact messages, privacy requests and team accounts.</li>
+          <li><strong>Valve (Steam).</strong> If you connect a Steam account, you sign in on Steam's site, so Valve knows you connected it to gameode. When you connect or refresh, our server sends your Steam account number to Valve to read your public Steam details. Your Steam picture loads from Steam's servers.</li>
           <li><strong>Game stores and publishers.</strong> Game images load directly from the official store or publisher of each game, such as Steam, Nintendo, PlayStation or Epic Games. When your browser fetches an image, that company receives your network address and browser details, as with any website you visit.</li>
           <li><strong>Google Fonts.</strong> Our typefaces load from Google, which receives your network address and browser details when your browser fetches them.</li>
           <li><strong>Store links.</strong> Links to buy a game take you to another site with its own privacy policy. Some are affiliate links: the store may record that you arrived from gameode so we can earn a commission. We mark pages that contain them.</li>
@@ -124,7 +139,7 @@ function Privacy() {
       </Section>
 
       <Section id="keeping" heading="How long we keep things">
-        <p>Ratings and suggestions are kept for as long as the list they belong to exists, so that rankings stay stable. They are removed when a list is deleted, or sooner if you ask us. Reader accounts, favorites, lists and achievements are kept until you delete them or ask us to. Team accounts are kept until they are removed from the team. Privacy requests are deleted a year after we handle them, or earlier once nothing more needs doing.</p>
+        <p>Ratings and suggestions are kept for as long as the list they belong to exists, so that rankings stay stable. They are removed when a list is deleted, or sooner if you ask us. Reader accounts, favorites, lists and achievements are kept until you delete them or ask us to. Steam details and saved Steam games are kept until you disconnect Steam, delete your profile or ask us to. Team accounts are kept until they are removed from the team. Privacy requests are deleted a year after we handle them, or earlier once nothing more needs doing.</p>
       </Section>
 
       <Section id="rights" heading="Your rights">

@@ -721,6 +721,84 @@ export type Database = {
           },
         ]
       }
+      steam_games: {
+        Row: {
+          app_id: number
+          owned: boolean
+          playtime_minutes: number
+          user_id: string
+          wishlisted: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          app_id: number
+          owned?: boolean
+          playtime_minutes?: number
+          user_id: string
+          wishlisted?: boolean
+        }
+        Update: {
+          app_id?: number
+          owned?: boolean
+          playtime_minutes?: number
+          user_id?: string
+          wishlisted?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "steam_games_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "steam_links"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      steam_links: {
+        Row: {
+          avatar_url: string | null
+          library_status: string
+          linked_at: string
+          owned_total: number
+          persona_name: string
+          show_on_profile: boolean
+          steam_id: string
+          synced_at: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          avatar_url?: string | null
+          library_status?: string
+          linked_at?: string
+          owned_total?: number
+          persona_name?: string
+          show_on_profile?: boolean
+          steam_id: string
+          synced_at?: string | null
+          user_id: string
+        }
+        Update: {
+          avatar_url?: string | null
+          library_status?: string
+          linked_at?: string
+          owned_total?: number
+          persona_name?: string
+          show_on_profile?: boolean
+          steam_id?: string
+          synced_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "steam_links_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       team_activity: {
         Row: {
           action: string
@@ -947,6 +1025,14 @@ export type Database = {
         Args: { _page?: number; _search?: string }
         Returns: Json
       }
+      member_steam_badge: {
+        Args: { _user: string }
+        Returns: {
+          avatar_url: string
+          persona_name: string
+          steam_id: string
+        }[]
+      }
       privacy_requests_for_team: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -980,6 +1066,10 @@ export type Database = {
           _title?: string
         }
         Returns: string
+      }
+      save_steam_library: {
+        Args: { _games: Json; _user: string; _wishlist: number[] }
+        Returns: number
       }
       set_team_permission: {
         Args: {
