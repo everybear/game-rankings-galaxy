@@ -54,10 +54,10 @@ export function HomeBannerCarousel({ showChristmasHat }: { showChristmasHat: boo
         </div>
         <div aria-hidden={slide !== 1} inert={slide !== 1} className={`col-start-1 row-start-1 transition-opacity duration-700 ease-in-out motion-reduce:transition-none ${slide !== 1 ? "pointer-events-none opacity-0" : "opacity-100"}`}>
           <p className="text-xs font-bold uppercase tracking-[.25em] text-profile-pink">Free profile. Your own lists.</p>
-          <h1 className="mt-5 max-w-2xl font-display text-4xl uppercase leading-[1.08] sm:text-5xl md:text-7xl">Make and share <span className="text-profile-pink [text-shadow:0_2px_8px_var(--background)]">your ultimate game lists.</span></h1>
+          <h1 className="mt-5 max-w-2xl font-display text-4xl uppercase leading-[1.08] sm:text-5xl md:text-7xl">Make and share <span className="text-profile-pink [text-shadow:0_1px_2px_var(--background),0_3px_12px_var(--background)]">your ultimate game lists.</span></h1>
           <p className="mt-6 max-w-lg text-base leading-relaxed text-foreground/85">Build your profile, sync your Steam library, create unlimited lists for other gamers to explore, heart your favorites, and unlock achievements.</p>
           <div className="mt-6 flex flex-wrap items-center gap-6 text-sm">
-            <Link to="/auth" search={{ mode: "signup" }} className="inline-flex items-center justify-center rounded-sm bg-profile-pink px-5 py-3 text-sm font-bold text-background shadow-md transition-shadow hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-profile-pink">Create a free profile</Link>
+            <Link to="/auth" search={{ mode: "signup" }} className="inline-flex items-center justify-center rounded-sm bg-profile-pink px-5 py-3 text-sm font-bold text-background shadow-md ring-1 ring-background/70 transition-shadow hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-profile-pink">Create a free profile</Link>
             <Link to="/editorial" className="inline-flex min-h-11 items-center text-foreground underline decoration-profile-pink/60 underline-offset-4 hover:text-profile-pink">Read the lists</Link>
           </div>
         </div>
