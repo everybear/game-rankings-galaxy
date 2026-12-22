@@ -3,6 +3,7 @@ import {
   STEAM_OPENID, claimedSteamId, linkOrigin, mayRefreshSteam, ownedGames, readToken, signToken, steamCheckBody,
   steamConfirmed, steamLoginUrl, wishlistApps, type SteamBack,
 } from "./steam-link-rules";
+import { fillGameGenres } from "./game-genres.server";
 import { fillSteamArtwork } from "./steam-art.server";
 
 function secret(): string {
@@ -117,6 +118,7 @@ export async function syncSteam(userId: string, force = false): Promise<SteamSyn
   }
   // Newly added games get their real pictures straight away instead of a stand-in illustration.
   await fillSteamArtwork(userId, 1000);
+  await fillGameGenres(300);
   const player = playerSummary(summary);
   const updated = await supabaseAdmin.from("steam_links").update({
     persona_name: player.name,

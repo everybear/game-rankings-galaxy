@@ -12,6 +12,10 @@ export const directoryGameSchema = z.object({
   store_url: z.string().trim().max(500).refine(isStoreLink, "Enter a secure https store link."),
   image_url: z.string().trim().max(1000).refine((s) => !s || isStoreLink(s), "Use a secure https artwork link."),
   keywords: z.string().trim().max(300),
+}).superRefine((game, ctx) => {
+  if (steamAppId(game.store_url) === null && new Set(game.genre.split(",").map((g) => g.trim().toLowerCase()).filter(Boolean)).size < 3) {
+    ctx.addIssue({ code: "custom", path: ["genre"], message: "Enter at least three verified genres or gameplay styles, separated by commas." });
+  }
 });
 export type DirectoryGame = z.infer<typeof directoryGameSchema>;
 export type DirectoryDuplicate = { slug: string; title: string; active: boolean };
@@ -44,7 +48,7 @@ export const directoryCandidatesQuery = (game: DirectoryGame | null, search: str
   enabled: game !== null,
   queryFn: async (): Promise<DirectoryCandidate[]> => {
     if (!game) return [];
-    const { data, error } = await supabase.rpc("directory_list_candidates", { _game: game, _search: search });
+    const { data, error } = await supabase.rpc("directory_list_candidates", { _game: { ...game, genre: game.genre.split(",")[0]?.trim() ?? game.genre }, _search: search });
     if (error) throw new Error(error.message);
     return data ?? [];
   },

@@ -3,6 +3,12 @@ import { directoryGameSchema, canSelectDirectoryList, confirmedDirectoryLists, t
 const game = { title: " New game ", genre: "Puzzle", platforms: "PC", summary: "An accurate short description.", store_url: "https://store.steampowered.com/app/123/", image_url: "", keywords: "co-op" };
 const list: DirectoryCandidate = { id: "a", title: "Puzzle games", slug: "puzzle", category: "Puzzle", published: false, updated_at: "2026-12-21T10:00:00Z", score: 10, already_added: false };
 describe("writer directory additions", () => {
+  it("requires three distinct verified labels for non-Steam additions", () => {
+    const other = { ...game, store_url: "https://example.com/game" };
+    expect(directoryGameSchema.safeParse(other).success).toBe(false);
+    expect(directoryGameSchema.safeParse({ ...other, genre: "Puzzle, puzzle, Puzzle" }).success).toBe(false);
+    expect(directoryGameSchema.safeParse({ ...other, genre: "Puzzle, Adventure, Exploration" }).success).toBe(true);
+  });
   it("requires game details and secure store/artwork links", () => {
     expect(directoryGameSchema.parse(game).title).toBe("New game");
     for (const key of ["title", "genre", "platforms", "summary", "store_url"]) expect(directoryGameSchema.safeParse({ ...game, [key]: "" }).success).toBe(false);

@@ -1,5 +1,5 @@
 /** Main list category first, then the genres represented by the most games. */
-export function listGenreStickers(main: string, extras: readonly string[], games: readonly { title: string; genre: string }[]): string[] {
+export function listGenreStickers(main: string, extras: readonly string[], games: readonly { title: string; genre: string; genres?: readonly string[] }[]): string[] {
   const labels = new Map<string, string>();
   const counts = new Map<string, number>();
   const keyOf = (value: string) => value.trim().toLowerCase();
@@ -13,10 +13,14 @@ export function listGenreStickers(main: string, extras: readonly string[], games
     const title = keyOf(game.title);
     if (seen.has(title)) continue;
     seen.add(title);
-    const key = keyOf(game.genre);
-    if (!usable(key)) continue;
-    if (!labels.has(key)) labels.set(key, game.genre.trim());
-    counts.set(key, (counts.get(key) ?? 0) + 1);
+    const gameKeys = new Set<string>();
+    for (const value of [...(game.genres ?? []), game.genre]) {
+      const key = keyOf(value);
+      if (!usable(key) || gameKeys.has(key)) continue;
+      gameKeys.add(key);
+      if (!labels.has(key)) labels.set(key, value.trim());
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+    }
   }
   const mainKey = keyOf(main);
   return [...labels.keys()].sort((a, b) => {

@@ -1,6 +1,7 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import type { Json } from "@/integrations/supabase/types";
 import { addImageUses, classifyImageResponse, IMAGES_PER_RUN, isStoreImageAddress, nextImageState, type ImageCheckProgress, type ImageOutcome, type ImageUse } from "./image-check-rules";
+import { fillGameGenres } from "./game-genres.server";
 import { fillSteamArtwork } from "./steam-art.server";
 
 const SOURCE_PAGE = 1000;
@@ -74,6 +75,7 @@ export async function runImageCheck(since: string | null): Promise<ImageCheckPro
   if (!since) {
     // Games that reached the directory from a list or a writer get their Steam pictures looked up here.
     await fillSteamArtwork(null, 300);
+    await fillGameGenres(300);
     await syncImageUses(startedAt);
   }
 

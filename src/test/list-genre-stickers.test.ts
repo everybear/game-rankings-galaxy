@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 import { listGenreStickers } from "@/lib/list-genre-stickers";
 
 describe("Best-of genre stickers", () => {
+  it("counts every verified genre on each game only once", () => {
+    expect(listGenreStickers("Indie", [], [{ title: "A", genre: "RPG", genres: ["RPG", "Open World", "Story Rich"] }])).toEqual(["Indie", "Open World", "RPG", "Story Rich"]);
+  });
   it("keeps the main category and includes the genres of all games, not just the first", () => {
     expect(listGenreStickers("Indie", [], [{ title: "A", genre: "RPG" }, { title: "B", genre: "Adventure" }])).toEqual(["Indie", "Adventure", "RPG"]);
   });

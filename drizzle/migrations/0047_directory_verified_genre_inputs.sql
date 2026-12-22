@@ -1,0 +1,6 @@
+do $$ declare def text; begin select pg_get_functiondef('public.add_directory_game(jsonb,jsonb)'::regprocedure) into def;
+def := replace(def, 'game_genre text := btrim(coalesce(_game->>''genre'',''''));', 'game_genre text := btrim(split_part(coalesce(_game->>''genre'',''''), '','', 1)); game_labels text[] := array(select distinct btrim(v) from unnest(string_to_array(coalesce(_game->>''genre'',''''), '','')) v where length(btrim(v)) between 1 and 50);');
+def := replace(def, 'IF app IS NOT NULL AND app<=0', 'IF app IS NULL AND cardinality(game_labels)<3 THEN RAISE EXCEPTION ''Enter at least three verified genres or gameplay styles.''; END IF; IF app IS NOT NULL AND app<=0');
+def := replace(def, 'INSERT INTO public.games(slug,title,genre,summary,steam_app_id,store_url,image_url)', 'INSERT INTO public.games(slug,title,genre,summary,steam_app_id,store_url,image_url,genres,genres_source,genres_checked_at)');
+def := replace(def, 'VALUES(base,game_title,game_genre,game_summary,app,game_store,nullif(game_image,''''))', 'VALUES(base,game_title,game_genre,game_summary,app,game_store,nullif(game_image,''''),game_labels,case when app is null then ''Editor verified'' end,case when app is null then now() end)');
+execute def; end $$;

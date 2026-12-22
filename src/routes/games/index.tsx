@@ -7,7 +7,8 @@ import { AddToListButton } from "@/components/AddToList";
 import { useSteamLibrary } from "@/lib/steam-link";
 import { steamNote } from "@/lib/steam-link-rules";
 import { GameCard, PageHeading, Empty, inputClass } from "@/components/Community";
-import { GenreChips, genreSummary } from "@/components/GenreChips";
+import { genreSummary } from "@/components/GenreChips";
+import { GameGenreMenu } from "@/components/GameGenreMenu";
 import { genreList } from "@/lib/topics";
 
 export const Route = createFileRoute("/games/")({
@@ -67,8 +68,7 @@ function Games() {
           onChange={(e) => { const value = e.target.value; setText(value); void navigate({ to: ".", replace: true, search: (prev) => ({ ...prev, q: value || undefined, page: undefined }) }); }}
         />
       </label>
-      <GenreChips
-        label="Filter games by genre"
+      <GameGenreMenu
         disabled={!hydrated}
         options={options}
         selected={chosen}
@@ -93,7 +93,7 @@ function Games() {
         )}
       </div>
       {games.length ? (
-        <div className="grid grid-cols-2 gap-x-5 gap-y-9 sm:grid-cols-3 lg:grid-cols-6">{games.map((game, i) => <GameCard key={game.id} game={game} priority={i < 6} note={sort === "lists" ? `On ${game.list_count} ${game.list_count === 1 ? "list" : "lists"}` : sort === "rated" && game.reader_votes > 0 ? `${Number(game.reader_score).toFixed(1)} / 5 from ${game.reader_votes} ${game.reader_votes === 1 ? "rating" : "ratings"}` : steamNote(game.steam_app_id ? steam.get(game.steam_app_id) : undefined, true) ?? undefined} action={<AddToListButton compact gameId={game.id} gameTitle={game.title} />} />)}</div>
+        <div className="grid grid-cols-2 gap-x-5 gap-y-9 sm:grid-cols-3 lg:grid-cols-4">{games.map((game, i) => <GameCard key={game.id} game={game} priority={i < 4} note={sort === "lists" ? `On ${game.list_count} ${game.list_count === 1 ? "list" : "lists"}` : sort === "rated" && game.reader_votes > 0 ? `${Number(game.reader_score).toFixed(1)} / 5 from ${game.reader_votes} ${game.reader_votes === 1 ? "rating" : "ratings"}` : steamNote(game.steam_app_id ? steam.get(game.steam_app_id) : undefined, true) ?? undefined} action={<AddToListButton compact gameId={game.id} gameTitle={game.title} />} />)}</div>
       ) : (
         <Empty title="No games found">{matchAll && chosen.length > 1 ? "No game fits all of these genres. Switch to “Any of these” above to widen the results." : "Try another title or genre."}</Empty>
       )}

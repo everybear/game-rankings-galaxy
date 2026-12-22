@@ -1,5 +1,13 @@
 # Roadmap
 
+- [ ] Hide the two non-game Steam extras from directory and search without changing saved lists.
+
+- [ ] Collapse the Games genre filter into a hamburger menu, preserving combined filters.
+
+- [ ] Reduce sticker clutter: move labels off game artwork and use familiar genre acronyms.
+- [ ] Polish sticker placement on both game-directory covers and best-of list banners.
+- [ ] Journal stickers on game-directory covers and game pages; verified genre/gameplay metadata for existing games and future additions, at least three where sources support it.
+
 - [x] Personal Best-of lists stay as ranked sections on creator profiles; creation controls call them Best-of lists and explain that titles may match editorial lists. Real duplicate-title create, ranked-game display and cleanup check passed; all 206 tests pass.
 - [x] Security fixes: a manager cannot add their own email as a teammate or use their own invite link (database rules applied), and the suggestion and privacy forms answer everyone the same way, so nothing hints at what others sent (3 new tests pass). The forms were not submitted on screen.
 

@@ -356,6 +356,22 @@ export type Database = {
           },
         ]
       }
+      game_genres_import_stage: {
+        Row: {
+          genres: string[]
+          steam_app_id: number
+        }
+        ComputedFields: never
+        Insert: {
+          genres: string[]
+          steam_app_id: number
+        }
+        Update: {
+          genres?: string[]
+          steam_app_id?: number
+        }
+        Relationships: []
+      }
       game_logs: {
         Row: {
           game_id: string
@@ -487,6 +503,9 @@ export type Database = {
           art_checked_at: string | null
           cover_url: string | null
           genre: string
+          genres: string[]
+          genres_checked_at: string | null
+          genres_source: string | null
           id: string
           image_url: string | null
           release_year: number | null
@@ -502,6 +521,9 @@ export type Database = {
           art_checked_at?: string | null
           cover_url?: string | null
           genre?: string
+          genres?: string[]
+          genres_checked_at?: string | null
+          genres_source?: string | null
           id?: string
           image_url?: string | null
           release_year?: number | null
@@ -516,6 +538,9 @@ export type Database = {
           art_checked_at?: string | null
           cover_url?: string | null
           genre?: string
+          genres?: string[]
+          genres_checked_at?: string | null
+          genres_source?: string | null
           id?: string
           image_url?: string | null
           release_year?: number | null
@@ -984,6 +1009,9 @@ export type Database = {
           art_checked_at: string | null
           cover_url: string | null
           genre: string
+          genres: string[]
+          genres_checked_at: string | null
+          genres_source: string | null
           id: string
           image_url: string | null
           release_year: number | null
@@ -999,6 +1027,26 @@ export type Database = {
           isOneToOne: false
           isSetofReturn: true
         }
+      }
+      games_directory: {
+        Args: { _genres?: string[]; _match_all?: boolean }
+        Returns: {
+          active: boolean
+          cover_url: string
+          genre: string
+          genres: string[]
+          id: string
+          image_url: string
+          list_count: number
+          reader_score: number
+          reader_votes: number
+          release_year: number
+          slug: string
+          steam_app_id: number
+          store_url: string
+          summary: string
+          title: string
+        }[]
       }
       handle_privacy_request: {
         Args: { _action: string; _id: string }
@@ -1071,6 +1119,7 @@ export type Database = {
         }
         Returns: string
       }
+      save_game_genres: { Args: { _rows: Json }; Returns: number }
       save_steam_artwork: { Args: { _rows: Json }; Returns: number }
       save_steam_library: {
         Args: { _games: Json; _user: string; _wishlist: number[] }

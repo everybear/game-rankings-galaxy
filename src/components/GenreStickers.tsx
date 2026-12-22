@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import type { Article } from "@/lib/articles";
 import { entryGame, entryGamesQuery } from "@/lib/community";
 import { listGenreStickers } from "@/lib/list-genre-stickers";
+import { shortGenreLabel } from "@/lib/genre-label";
 
 const colors = [
   "genre-sticker-lime",
@@ -11,13 +12,13 @@ const colors = [
   "genre-sticker-paper",
 ] as const;
 
-export function GenreStickers({ genres, overlay = false }: { genres: readonly string[]; overlay?: boolean }) {
+export function GenreStickers({ genres, overlay = false, compact = false }: { genres: readonly string[]; overlay?: boolean; compact?: boolean }) {
   if (!genres.length) return null;
   return (
-    <ul aria-label="List genres" className={`genre-stickers flex flex-wrap items-center gap-x-1 gap-y-2 ${overlay ? "absolute inset-x-3 bottom-3 z-10 sm:inset-x-4 sm:bottom-4" : "py-2"}`}>
-      {genres.slice(0, 5).map((genre, index) => (
-        <li key={genre.toLowerCase()} className={`genre-sticker ${colors[index]}`}>
-          <span>{genre}</span>
+    <ul aria-label={compact ? "Game genres" : "List genres"} className={`genre-stickers ${compact ? "genre-stickers-compact" : ""} flex flex-wrap items-center gap-x-2 gap-y-3 ${overlay ? "absolute inset-x-3 bottom-4 z-10 sm:inset-x-4 sm:bottom-5" : "py-2"}`}>
+      {genres.slice(0, compact ? 3 : 5).map((genre, index) => (
+        <li key={genre.toLowerCase()} title={genre} aria-label={genre} className={`genre-sticker ${colors[index]}`}>
+          <span>{shortGenreLabel(genre)}</span>
         </li>
       ))}
     </ul>

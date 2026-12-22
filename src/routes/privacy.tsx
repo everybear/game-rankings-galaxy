@@ -98,6 +98,7 @@ function Privacy() {
         <ul className={list}>
           <li>We save your Steam account number, your Steam name and picture, and the time of your last refresh.</li>
           <li>We save which games you own and how long you played them, and which games in the gameode directory are on your Steam wishlist. Games you own that gameode does not list yet are added to our public game directory by their title and Steam page, with nothing that connects them to you; they stay in the directory if you later disconnect.</li>
+          <li>We also look up public game genres and gameplay tags from Steam's store for directory stickers and filters. These lookups send game numbers only, never your account number or library.</li>
           <li>We ask Steam for this through Valve's official Steam Web API, only when you connect and when you press Refresh, never in the background. Steam shares only what your Steam privacy settings make public.</li>
           <li>Only you can see your Steam games and hours. Your Steam name, picture and a link to your Steam profile appear on your public gameode profile only if you tick the box to show a Steam badge. It is off unless you tick it.</li>
           <li>We use this to show which games are already in your library or on your wishlist and to let you add your games to a list. We do not use it for advertising or marketing messages, and we do not pass it on.</li>

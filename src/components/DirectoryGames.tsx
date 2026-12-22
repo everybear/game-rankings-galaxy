@@ -63,7 +63,8 @@ export function DirectoryGames({ userId, canPublish }: { userId: string; canPubl
         setCheckingDuplicate(false);
       }
     }}>
-      <div className="grid gap-5 sm:grid-cols-2">{input("title", "Game title", 120, "The game's official title")}{input("genre", "Genre", 80, "Puzzle, RPG, Cozy…")}{input("platforms", "Platforms", 120, "PC, PS5, Switch…")}{input("store_url", "Official store link", 500, "https://store.steampowered.com/app/…")}</div>
+      <div className="grid gap-5 sm:grid-cols-2">{input("title", "Game title", 120, "The game's official title")}{input("genre", "Genres and gameplay styles", 80, "Action, RPG, Open World")}{input("platforms", "Platforms", 120, "PC, PS5, Switch…")}{input("store_url", "Official store link", 500, "https://store.steampowered.com/app/…")}</div>
+      <p className="text-xs text-muted-foreground">Separate verified labels with commas, main genre first. Steam games get store tags automatically; other games need at least three accurate genres or gameplay styles.</p>
       <label className="block text-sm font-semibold">Short description<textarea className={field} required maxLength={600} rows={4} value={form.summary} onChange={(e) => changeForm("summary", e.target.value)} disabled={!hydrated || checkingDuplicate} /><span className="mt-1 block text-xs font-normal text-muted-foreground">Shown on the game page and checked lists. Keep it accurate; tailor it afterward in the list editor.</span></label>
       {input("keywords", "Matching keywords (optional)", 300, "co-op, time loop, relaxing", false)}
       <p className="text-xs text-muted-foreground">Separate keywords with commas. Suggestions match the genre and these phrases against list titles and descriptions; they are starting points, not verified recommendations.</p>

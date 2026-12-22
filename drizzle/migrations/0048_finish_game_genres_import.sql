@@ -1,0 +1,2 @@
+comment on table public.game_genres_import_stage is 'DEPRECATED: one-time game genre backfill completed';
+do $$ declare def text; begin select pg_get_functiondef('public.add_directory_game(jsonb,jsonb)'::regprocedure) into def; def:=replace(def,'select distinct btrim(v) from unnest(string_to_array(coalesce(_game->>''genre'',''''), '','')) v where length(btrim(v)) between 1 and 50','select min(btrim(v)) from unnest(string_to_array(coalesce(_game->>''genre'',''''), '','')) v where length(btrim(v)) between 1 and 50 group by lower(btrim(v))');execute def;end $$;
