@@ -19,6 +19,7 @@ import { Route as LegalRouteImport } from './routes/legal'
 import { Route as ListsRouteImport } from './routes/lists'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as SearchRouteImport } from './routes/search'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedDiaryRouteImport } from './routes/_authenticated/diary'
@@ -83,6 +84,11 @@ const PrivacyRoute = PrivacyRouteImport.update({
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SearchRoute = SearchRouteImport.update({
+  id: '/search',
+  path: '/search',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
@@ -176,6 +182,7 @@ export interface FileRoutesByFullPath {
   '/lists': typeof ListsRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/search': typeof SearchRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/diary': typeof AuthenticatedDiaryRoute
@@ -203,6 +210,7 @@ export interface FileRoutesByTo {
   '/lists': typeof ListsRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/search': typeof SearchRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/diary': typeof AuthenticatedDiaryRoute
@@ -232,6 +240,7 @@ export interface FileRoutesById {
   '/lists': typeof ListsRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/search': typeof SearchRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/diary': typeof AuthenticatedDiaryRoute
@@ -261,6 +270,7 @@ export interface FileRouteTypes {
     | '/lists'
     | '/privacy'
     | '/reset-password'
+    | '/search'
     | '/sitemap.xml'
     | '/dashboard'
     | '/diary'
@@ -288,6 +298,7 @@ export interface FileRouteTypes {
     | '/lists'
     | '/privacy'
     | '/reset-password'
+    | '/search'
     | '/sitemap.xml'
     | '/dashboard'
     | '/diary'
@@ -316,6 +327,7 @@ export interface FileRouteTypes {
     | '/lists'
     | '/privacy'
     | '/reset-password'
+    | '/search'
     | '/sitemap.xml'
     | '/_authenticated/dashboard'
     | '/_authenticated/diary'
@@ -345,6 +357,7 @@ export interface RootRouteChildren {
   ListsRoute: typeof ListsRoute
   PrivacyRoute: typeof PrivacyRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  SearchRoute: typeof SearchRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ArticlesSlugRoute: typeof ArticlesSlugRoute
   GamesSlugRoute: typeof GamesSlugRoute
@@ -427,6 +440,13 @@ declare module '@tanstack/react-router' {
       path: '/reset-password'
       fullPath: '/reset-password'
       preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/search': {
+      id: '/search'
+      path: '/search'
+      fullPath: '/search'
+      preLoaderRoute: typeof SearchRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sitemap.xml': {
@@ -576,6 +596,7 @@ const rootRouteChildren: RootRouteChildren = {
   ListsRoute: ListsRoute,
   PrivacyRoute: PrivacyRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  SearchRoute: SearchRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   ArticlesSlugRoute: ArticlesSlugRoute,
   GamesSlugRoute: GamesSlugRoute,

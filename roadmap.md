@@ -99,4 +99,5 @@
 - [x] Game directory: existing titles now show an immediate error with a link to the existing game, including case-insensitive title and Steam-link matches; save-time enforcement, rollback-only database checks, signed-in phone-size browser checks and all 143 tests pass.
 
 - [x] Published thirteen new long-tail game lists (toads, inventory organizing, menace, manual labor, paperwork, cozy cabin horror, podcast listening, eavesdropping, dark-secret shops, sick-day, animals in clothes, rainy train, late-night sci-fi). All 65 games verified against live Steam pages with working artwork; catalogue sync confirmed.
-- [ ] Welcome email for new reader accounts. Blocked: the project has no sender domain yet, so app emails cannot send. Needs the user to set up an email domain first.
+- [ ] Welcome email for new reader accounts. Paused by the owner; when resumed, it still needs a sender domain before app emails can send.
+- [x] Homepage search covers both best-of lists and games, with combined results, clear empty states, phone-friendly controls and search/no-results measurement; desktop and phone browser checks and 149 tests pass.

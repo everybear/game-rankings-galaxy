@@ -10,6 +10,7 @@ import { ChristmasHat } from "@/components/ChristmasHat";
 import { GameCard, LogCard, Empty, buttonClass } from "@/components/Community";
 import { ArticleCard } from "@/components/ArticleCard";
 import { TopicLinks } from "@/components/TopicLinks";
+import { SiteSearchForm } from "@/components/SiteSearchForm";
 
 export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
@@ -64,7 +65,11 @@ function Home() {
           <p className="mt-6 max-w-lg text-base leading-relaxed text-foreground/85">
             A cozy night in, something tense, a game to share with a partner. Best-of lists from gamers who play too much. Rate the picks as you read, no account needed.
           </p>
-          <div className="mt-8 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
+          <div className="mt-8">
+            <SiteSearchForm />
+            <p className="mt-2 text-xs text-foreground/70">Find a specific game or the perfect list for your mood.</p>
+          </div>
+          <div className="mt-5 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
             <Link to="/editorial" className={buttonClass}>Read the lists</Link>
             <Link to="/games" className="inline-flex items-center justify-center rounded-sm border border-foreground/40 bg-background/60 px-5 py-3 text-sm font-bold">Browse games</Link>
           </div>
