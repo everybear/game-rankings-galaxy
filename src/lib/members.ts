@@ -3,6 +3,10 @@ import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 
 const count = z.number().int().nonnegative();
+export const deleteMemberSchema = z.object({
+  memberId: z.string().uuid(),
+  confirmationEmail: z.string().trim().email(),
+});
 export const memberReportSchema = z.object({
   total: count, readers: count, team: count, recent: count, matched: count,
   rows: z.array(z.object({
