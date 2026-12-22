@@ -100,16 +100,16 @@ describe("Steam library", () => {
   });
 
   it("stops offering the Steam list once it holds every owned game or is full", () => {
-    expect(steamListGap(null, ["a", "b"], 500)).toEqual({ missing: 2, room: 500 });
-    expect(steamListGap(["a", "b", "x"], ["a", "b"], 500)).toEqual({ missing: 0, room: 497 });
-    expect(steamListGap(["a"], ["a", "b", "b"], 500)).toEqual({ missing: 1, room: 499 });
+    expect(steamListGap(null, ["a", "b"], 2000)).toEqual({ missing: 2, room: 2000 });
+    expect(steamListGap(["a", "b", "x"], ["a", "b"], 2000)).toEqual({ missing: 0, room: 1997 });
+    expect(steamListGap(["a"], ["a", "b", "b"], 2000)).toEqual({ missing: 1, room: 1999 });
     expect(steamListGap(["a", "b"], ["c"], 2)).toEqual({ missing: 1, room: 0 });
   });
 
-  it("loads a 500-game list in requests of at most 100 games", () => {
-    const ids = Array.from({ length: 500 }, (_, i) => `id-${i}`);
+  it("loads a 2,000-game list in requests of at most 100 games", () => {
+    const ids = Array.from({ length: 2000 }, (_, i) => `id-${i}`);
     const batches = idBatches([...ids, "id-0"]);
-    expect(batches.map((b) => b.length)).toEqual([100, 100, 100, 100, 100]);
+    expect(batches.map((b) => b.length)).toEqual(Array.from({ length: 20 }, () => 100));
     expect(batches.flat()).toEqual(ids);
     expect(idBatches([])).toEqual([]);
   });

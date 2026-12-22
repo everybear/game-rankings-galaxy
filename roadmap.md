@@ -22,7 +22,7 @@
 - [ ] Steam-added games have no description or real genre and are not reviewed (adult titles included); owner to decide whether editors should tidy them.
 - [x] AdSense verification: `google-adsense-account` meta tag on every page and /ads.txt; the ad script stays behind consent (owner's choice).
 
-- [x] Raise personal lists to 500 games and prioritize My lists above compact profile editing; nine rule tests pass, reader/writer phone layouts checked, 51-game save checked with simulated data (no real account changes).
+- [x] Raise personal lists from 500 to 2,000 games across editing, game-page additions, favorites and Steam imports; all 202 tests pass, including the 2,000/2,001 boundaries and loading 2,000 games in 20 batches. No real 2,000-game list was saved.
 
 - [x] Add and check ten automatic profile achievements with one post per achievement, verified account attribution and privacy coverage.
 
