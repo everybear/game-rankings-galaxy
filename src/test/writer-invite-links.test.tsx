@@ -24,7 +24,7 @@ describe("writer invite signup", () => {
     fireEvent.change(screen.getByLabelText("Gamer username"), { target: { value: "pixelnomad" } });
     fireEvent.change(screen.getByLabelText("Email"), { target: { value: "gamer@example.com" } });
     fireEvent.change(screen.getByLabelText("Password"), { target: { value: "examplepassword" } });
-    fireEvent.click(screen.getByRole("button", { name: "Sign up", exact: true }));
+    fireEvent.click(screen.getByRole("button", { name: /^Sign up$/ }));
     await waitFor(() => expect(state.signUp).toHaveBeenCalledWith({ email: "gamer@example.com", password: "examplepassword", options: { emailRedirectTo: `${window.location.origin}/auth?invite=${token}`, data: { display_name: "pixelnomad" } } }));
     expect(await screen.findByRole("status")).toHaveTextContent("Check your email");
     expect(state.navigate).not.toHaveBeenCalled();
