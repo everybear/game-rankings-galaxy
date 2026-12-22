@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
-import { gamesByIdsQuery, gamesPageQuery, listSchema, type Game } from "@/lib/community";
+import { gamesByIdsQuery, gamesPageQuery, listSchema, personalListLimit, type Game } from "@/lib/community";
 import { formatDate } from "@/lib/articles";
 import { GameCard, buttonClass, inputClass } from "@/components/Community";
 
@@ -44,7 +44,7 @@ export function ReaderListEditor({ userId, existing, onClose }: { userId: string
   }, [existing, picks, saved.data]);
   const found = useQuery({ ...gamesPageQuery({ q: term, genres: [], all: false, page: 1 }), enabled: term.length >= 2 });
   const chosen = picks ?? [];
-  const full = chosen.length >= 50;
+  const full = chosen.length >= personalListLimit;
   const save = useMutation({
     mutationFn: async () => {
       const values = listSchema.parse({ title, description, game_ids: chosen.map((p) => p.id), is_public: isPublic });
@@ -91,7 +91,8 @@ export function ReaderListEditor({ userId, existing, onClose }: { userId: string
         )}
       </div>
       <div>
-        <p className="text-sm">Games on this list ({chosen.length} of 50)</p>
+        <p className="text-sm">Games on this list ({chosen.length} of {personalListLimit})</p>
+        {full && <p role="status" className="mt-2 text-sm text-muted-foreground">This list has reached {personalListLimit} games. Remove a game to add another.</p>}
         {picks === null ? <p className="mt-2 text-sm text-muted-foreground">Loading your games…</p> : chosen.length === 0 ? <p className="mt-2 text-sm text-muted-foreground">Nothing added yet. Search above to add your first game.</p> : (
           <ol className="mt-2 space-y-2">
             {chosen.map((p, index) => (

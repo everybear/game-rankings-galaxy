@@ -12,6 +12,20 @@ describe("community rules", () => {
     expect(list.is_public).toBe(false);
   });
 
+  it("supports a personal collection of 500 games", () => {
+    const game_ids = Array.from({ length: 500 }, (_, i) => `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`);
+    const result = listSchema.safeParse({ title: "Games I played", description: "", game_ids });
+    expect(result.success).toBe(true);
+    expect(result.data?.game_ids).toHaveLength(500);
+  });
+
+  it("rejects a personal list larger than 500 games", () => {
+    const game_ids = Array.from({ length: 501 }, (_, i) => `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`);
+    const result = listSchema.safeParse({ title: "Games I played", description: "", game_ids });
+    expect(result.success).toBe(false);
+    expect(result.error?.issues[0]?.message).toBe("A personal list can contain up to 500 games.");
+  });
+
   it("only accepts ratings from 1 to 5", () => {
     const base = { status: "completed", review: "", played_on: null };
     expect(logSchema.safeParse({ ...base, rating: 0 }).success).toBe(false);

@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Raise personal lists to 500 games and prioritize My lists above compact profile editing; nine rule tests pass, reader/writer phone layouts checked, 51-game save checked with simulated data (no real account changes).
+
 - [x] Add and check ten automatic profile achievements with one post per achievement, verified account attribution and privacy coverage.
 
 - [x] Add a private manager-only Members tab with signup totals, searchable account details and activity counts; owner dashboard, search/reload, phone layout, signed-out denial and six tests pass.

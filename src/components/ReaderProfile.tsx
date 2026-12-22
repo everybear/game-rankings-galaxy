@@ -60,21 +60,6 @@ export function ReaderProfile({ userId, displayName }: { userId: string; display
 
   return (
     <>
-      <form onSubmit={(e) => { e.preventDefault(); saveProfile.mutate(); }} className="mt-8 space-y-4 rounded-sm border border-border bg-card p-5 sm:p-6">
-        <div className="flex flex-wrap items-baseline justify-between gap-3">
-          <h2 className={h2}>{hasProfile ? "Your public profile" : "Choose your gamer username"}</h2>
-          {member.data && <Link to="/members/$username" params={{ username: member.data.username }} className={`text-sm ${textLink}`}>See my public profile</Link>}
-        </div>
-        <p className="text-sm text-muted-foreground">{hasProfile ? "Your username, bio, favorites, achievements and the lists you choose to show are public." : "A username creates your public profile. It shows your favorites, your achievements and the lists you choose to show. Pick a custom name, not your real one. Until then, your favorites and achievements are visible only to you."}</p>
-        <label className="block text-sm">Gamer username<input required minLength={3} maxLength={24} className={inputClass} value={username} onChange={(e) => setUsername(e.target.value)} placeholder="e.g. pixelwanderer" /></label>
-        <label className="block text-sm">Bio (optional)<textarea rows={2} maxLength={500} className={inputClass} value={bio} onChange={(e) => setBio(e.target.value)} placeholder="What do you play?" /></label>
-        <button disabled={saveProfile.isPending} className={buttonClass}>{saveProfile.isPending ? "Saving…" : hasProfile ? "Save profile" : "Create my profile"}</button>
-        {saveProfile.isSuccess && <p role="status" className="text-sm text-primary">Profile saved.</p>}
-        {saveProfile.error && <p role="alert" className="text-sm text-destructive">{saveProfile.error.message}</p>}
-      </form>
-
-      <AchievementThread userId={userId} own publicProfile={hasProfile} />
-
       <section aria-labelledby="my-lists" className="mt-12">
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4">
           <h2 id="my-lists" className={h2}>My lists</h2>
@@ -85,7 +70,7 @@ export function ReaderProfile({ userId, displayName }: { userId: string; display
             {editing !== null && <ReaderListEditor key={editing === "new" ? "new" : editing.id} userId={userId} existing={editing === "new" ? null : editing} onClose={() => setEditing(null)} />}
             {lists.isPending ? <p className="text-sm text-muted-foreground">Loading your lists…</p>
               : lists.error ? <p role="alert">Your lists could not be loaded. Please refresh.</p>
-              : lists.data.length === 0 ? (editing === null ? <Empty title="No lists yet">Rank your comfort games, your backlog or your all-time top ten.</Empty> : null)
+              : lists.data.length === 0 ? (editing === null ? <Empty title="No lists yet">Start with games you’ve played, your backlog or your all-time favorites.</Empty> : null)
               : lists.data.map((l) => (
                 <ListPost key={l.id} list={l} games={listGames.data ?? []} own>
                   <button onClick={() => setEditing(l)} className="min-h-11 text-link underline">Edit list</button>
@@ -96,6 +81,24 @@ export function ReaderProfile({ userId, displayName }: { userId: string; display
           </div>
         )}
       </section>
+
+      <details key={hasProfile ? "saved-profile" : "new-profile"} open={hasProfile ? undefined : true} className="mt-8 rounded-sm border border-border p-5 sm:p-6">
+        <summary className="min-h-11 cursor-pointer content-center text-sm font-bold">{hasProfile ? "Edit username and bio" : "Choose your gamer username"}</summary>
+        <form onSubmit={(e) => { e.preventDefault(); saveProfile.mutate(); }} className="mt-4 space-y-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-3">
+          <h2 className={h2}>{hasProfile ? "Your public profile" : "Choose your gamer username"}</h2>
+        </div>
+        <p className="text-sm text-muted-foreground">{hasProfile ? "Your username, bio, favorites, achievements and the lists you choose to show are public." : "A username creates your public profile. It shows your favorites, your achievements and the lists you choose to show. Pick a custom name, not your real one. Until then, your favorites and achievements are visible only to you."}</p>
+        <label className="block text-sm">Gamer username<input required minLength={3} maxLength={24} className={inputClass} value={username} onChange={(e) => setUsername(e.target.value)} placeholder="e.g. pixelwanderer" /></label>
+        <label className="block text-sm">Bio (optional)<textarea rows={2} maxLength={500} className={inputClass} value={bio} onChange={(e) => setBio(e.target.value)} placeholder="What do you play?" /></label>
+        <button disabled={saveProfile.isPending} className={buttonClass}>{saveProfile.isPending ? "Saving…" : hasProfile ? "Save profile" : "Create my profile"}</button>
+        {saveProfile.isSuccess && <p role="status" className="text-sm text-primary">Profile saved.</p>}
+        {saveProfile.error && <p role="alert" className="text-sm text-destructive">{saveProfile.error.message}</p>}
+      </form>
+
+      </details>
+
+      <AchievementThread userId={userId} own publicProfile={hasProfile} />
 
       <section aria-labelledby="fav-games" className="mt-12">
         <h2 id="fav-games" className={h2}>Favorite games</h2>
