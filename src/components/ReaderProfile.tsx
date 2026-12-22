@@ -95,6 +95,7 @@ export function ReaderProfile({ userId, displayName, steamBack = "/me" }: { user
 
   return (
     <>
+      {member.data && <div className="mt-6"><Link to="/members/$username" params={{ username: member.data.username }} className={buttonClass}>View my public profile</Link></div>}
       {!hasProfile && profileForm}
       <section aria-labelledby="my-lists" className="mt-12">
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4">
