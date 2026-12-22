@@ -141,3 +141,4 @@
 - [x] Live suggestions for games and lists while typing in the site search; typing is not recorded.
 - [x] Phone-only "Jump to a game" button on best-of lists and instant star feedback when rating.
 - [x] Phone shortcut bar for signed-in members (My lists, Favorites, Search, Profile); snow pile and Santa sit above it.
+- [ ] Steam connect button: make it less cluttered. Owner asked; choice open between keeping Valve's official badge, a cleaner button using Steam's own logo, or a quiet text link.
