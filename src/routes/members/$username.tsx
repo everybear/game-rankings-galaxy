@@ -61,16 +61,16 @@ function Profile() {
       </header>
 
       {mine && <section aria-labelledby="create-list" className="mt-8 rounded-sm border border-primary/40 bg-card p-5 sm:p-6">
-        <h2 id="create-list" className="font-display text-2xl uppercase">Create your own Best-of list</h2>
-        <p className="mt-2 text-sm text-muted-foreground">Pick games from the directory and rank them your way. Choose to share your list here, or keep it private.</p>
-        <Link to="/me" hash="new-list" className={buttonClass + " mt-4"}>New Best-of list</Link>
+        <h2 id="create-list" className="font-display text-2xl uppercase">Create a game list</h2>
+        <p className="mt-2 text-sm text-muted-foreground">Pick games from the directory and put them in any order. Make as many lists as you like, and share them here or keep them private.</p>
+        <Link to="/me" hash="new-list" className={buttonClass + " mt-4"}>New game list</Link>
       </section>}
 
-      <h2 className={h2}>Best-of lists by @{username}</h2>
+      <h2 className={h2}>Game lists by @{username}</h2>
       <div className="mt-5 space-y-5">
         {lists.isPending ? <p className="text-sm text-muted-foreground">Loading lists…</p>
           : lists.error ? <p role="alert">Lists could not be loaded.</p>
-          : shown.length === 0 ? <Empty title="No Best-of lists posted yet">{mine ? "Make a list and choose to show it on your profile." : "Check back later."}</Empty>
+          : shown.length === 0 ? <Empty title="No game lists posted yet">{mine ? "Make a list and choose to show it on your profile." : "Check back later."}</Empty>
           : shown.map((l) => (
             <ListPost key={l.id} list={l} games={listGames.data ?? []}>
               {!mine && access.data?.canManageTeam ? <button disabled={removeList.isPending} onClick={() => { if (confirm(`Remove “${l.title}” from gameode? This cannot be undone.`)) removeList.mutate(l.id); }} className="min-h-11 text-destructive underline">Remove this list (team)</button> : null}

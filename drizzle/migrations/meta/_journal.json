@@ -365,6 +365,20 @@
       "when": 1797971430505,
       "tag": "0051_steam_achievements_import",
       "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "7",
+      "when": 1797971516382,
+      "tag": "0052_invites_end_with_sender_access",
+      "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1797971699425,
+      "tag": "0053_steam_achievements_tight_grants",
+      "breakpoints": true
     }
   ]
 }

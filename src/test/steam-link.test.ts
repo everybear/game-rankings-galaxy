@@ -132,3 +132,32 @@ describe("Steam library", () => {
     expect(mayRefreshSteam("2026-12-22T13:58:00Z", now)).toBe(true);
   });
 });
+
+describe("Steam achievement imports", () => {
+  it("reads recently played games, each once, capped at the import limit", async () => {
+    const { recentApps, STEAM_ACHIEVEMENT_GAMES } = await import("@/lib/steam-link-rules");
+    const games = Array.from({ length: 40 }, (_, i) => ({ appid: i + 1 }));
+    expect(recentApps({ response: { games: [{ appid: 7 }, { appid: 7 }, { appid: "x" }, { appid: 9 }] } })).toEqual([7, 9]);
+    expect(recentApps({ response: { games } })).toHaveLength(STEAM_ACHIEVEMENT_GAMES);
+    expect(STEAM_ACHIEVEMENT_GAMES).toBe(25);
+    expect(recentApps({ response: {} })).toEqual([]);
+  });
+
+  it("keeps only picked games the reader owns", async () => {
+    const { pickedApps } = await import("@/lib/steam-link-rules");
+    expect(pickedApps([10, 20, 20, 30], [20, 30, 40])).toEqual([20, 30]);
+  });
+
+  it("keeps only unlocked achievements and treats a private profile as not shared", async () => {
+    const { playerUnlocks } = await import("@/lib/steam-link-rules");
+    expect(playerUnlocks({ playerstats: { error: "Profile is not public", success: false } }, 8930)).toBeNull();
+    expect(playerUnlocks({ playerstats: { success: true, gameName: "Hades", achievements: [
+      { apiname: "A1", achieved: 1, unlocktime: 1700000000, name: "Escaped", description: "Clear an escape attempt" },
+      { apiname: "A2", achieved: 0, unlocktime: 0, name: "Locked" },
+      { apiname: "A3", achieved: 1, unlocktime: 1700000100 },
+    ] } }, 1145360)).toEqual([
+      { a: 1145360, k: "A1", g: "Hades", t: "Escaped", d: "Clear an escape attempt", u: 1700000000 },
+      { a: 1145360, k: "A3", g: "Hades", t: "A3", d: "", u: 1700000100 },
+    ]);
+  });
+});

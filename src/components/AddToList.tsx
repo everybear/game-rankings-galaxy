@@ -21,12 +21,12 @@ export function AddToListButton({ gameId, gameTitle, compact = false, className 
             <span className="grid size-8 place-items-center rounded-full border border-border bg-background/85 text-foreground backdrop-blur-sm transition hover:border-primary hover:text-primary"><Plus aria-hidden="true" className="size-4" /></span>
           </button>
         ) : (
-          <button type="button" className={`${shape} ${className}`}><ListPlus aria-hidden="true" className="size-4" />Add to a Best-of list</button>
+          <button type="button" className={`${shape} ${className}`}><ListPlus aria-hidden="true" className="size-4" />Add to a list</button>
         )}
       </DialogTrigger>
       <DialogContent className="max-h-[85dvh] w-[calc(100%-2rem)] overflow-y-auto rounded-sm">
         <DialogHeader>
-          <DialogTitle className="pr-6 font-display text-2xl uppercase leading-tight">Add to a Best-of list</DialogTitle>
+          <DialogTitle className="pr-6 font-display text-2xl uppercase leading-tight">Add to a list</DialogTitle>
           <DialogDescription className="break-words">{gameTitle}</DialogDescription>
         </DialogHeader>
         {open && <Chooser gameId={gameId} />}
@@ -69,15 +69,15 @@ function Chooser({ gameId }: { gameId: string }) {
   if (viewer.isPending) return <p className="text-sm text-muted-foreground">One moment…</p>;
   if (!userId) return (
     <div className="space-y-4 text-sm">
-      <p className="text-muted-foreground">Make your own Best-of game lists, from personal top tens to everything you have played. It is free and takes a minute.</p>
-      <Link to="/auth" className={buttonClass}>Join to make Best-of lists</Link>
+      <p className="text-muted-foreground">Make your own game lists, from personal top tens to everything you have played. It is free and takes a minute.</p>
+      <Link to="/auth" className={buttonClass}>Join to make game lists</Link>
     </div>
   );
   if (member.isPending) return <p className="text-sm text-muted-foreground">Opening your lists…</p>;
   if (member.error) return <p role="alert" className="text-sm">Your lists could not be loaded. Please try again.</p>;
   if (!member.data) return (
     <div className="space-y-4 text-sm">
-      <p className="text-muted-foreground">Best-of lists are kept under your profile, so choose a gamer username first.</p>
+      <p className="text-muted-foreground">Your game lists are kept under your profile, so choose a gamer username first.</p>
       <Link to="/me" className={buttonClass}>Choose a username</Link>
     </div>
   );
@@ -87,7 +87,7 @@ function Chooser({ gameId }: { gameId: string }) {
     <div className="space-y-5">
       {lists.isPending ? <p className="text-sm text-muted-foreground">Opening your lists…</p>
         : lists.error ? <p role="alert" className="text-sm">Your lists could not be loaded. Please try again.</p>
-        : lists.data.length === 0 ? <p className="text-sm text-muted-foreground">You have no Best-of lists yet. Name your first one below.</p>
+        : lists.data.length === 0 ? <p className="text-sm text-muted-foreground">You have no game lists yet. Name your first one below.</p>
         : (
           <ul aria-label="Your lists" className="divide-y divide-border rounded-sm border border-border">
             {lists.data.map((list) => {
@@ -107,12 +107,12 @@ function Chooser({ gameId }: { gameId: string }) {
       {toggle.isSuccess && !toggle.isPending && <p role="status" className="text-sm text-primary">{toggle.data ? "Added to your list." : "Removed from your list."}</p>}
       {toggle.error && <p role="alert" className="text-sm text-destructive">{toggle.error.message}</p>}
       <form onSubmit={(e) => { e.preventDefault(); create.mutate(); }} className="border-t border-border pt-4">
-        <label className="block text-sm">Or start a new personal Best-of list with this game<input required maxLength={120} className={inputClass} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Best RPGs of all time" /></label>
-        <button disabled={busy} className={buttonClass + " mt-3"}>{create.isPending ? "Saving…" : "Create Best-of list"}</button>
-        {create.isSuccess && <p role="status" className="mt-3 text-sm text-primary">Best-of list created with this game on it. It is private until you choose to show it.</p>}
+        <label className="block text-sm">Or start a new list with this game<input required maxLength={120} className={inputClass} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Best RPGs of all time" /></label>
+        <button disabled={busy} className={buttonClass + " mt-3"}>{create.isPending ? "Saving…" : "Create list"}</button>
+        {create.isSuccess && <p role="status" className="mt-3 text-sm text-primary">List created with this game on it. It is private until you choose to show it.</p>}
         {create.error && <p role="alert" className="mt-3 text-sm text-destructive">{create.error.message}</p>}
       </form>
-      <p className="text-xs text-muted-foreground">Reorder or rename your Best-of lists on <Link to="/me" hash="my-lists" className={textLink}>your profile</Link>.</p>
+      <p className="text-xs text-muted-foreground">Reorder or rename your lists on <Link to="/me" hash="my-lists" className={textLink}>your profile</Link>.</p>
     </div>
   );
 }

@@ -5,7 +5,7 @@ import type { Database } from "@/integrations/supabase/types";
 import { addPicks, gamesByIdsQuery, gamesPageQuery, listSchema, myFavoritesQuery, type Game } from "@/lib/community";
 import { formatDate } from "@/lib/articles";
 import { GameCard, buttonClass, inputClass } from "@/components/Community";
-import { steamLinkQuery, steamPicksQuery } from "@/lib/steam-link";
+import { listSteamAchievementsQuery, steamLinkQuery, steamPicksQuery } from "@/lib/steam-link";
 import { GenreStickers } from "@/components/GenreStickers";
 import { listGenreStickers } from "@/lib/list-genre-stickers";
 
@@ -36,8 +36,30 @@ export function ListPost({ list, games, own = false, children }: { list: ReaderL
           {open ? "Show fewer games" : `Show all ${picks.length} games`}
         </button>
       )}
+      {list.show_steam_achievements && <ListSteamAchievements listId={list.id} games={picks} />}
       {children && <div className="mt-4 flex flex-wrap gap-5 text-sm">{children}</div>}
     </article>
+  );
+}
+
+/** Steam achievements the list's owner unlocked in the games on this list, folded away until opened. */
+function ListSteamAchievements({ listId, games }: { listId: string; games: Game[] }) {
+  const rows = useQuery(listSteamAchievementsQuery(listId));
+  const found = (rows.data ?? []).flatMap((r) => { const g = games.find((x) => x.id === r.game_id); return g ? [{ ...r, game: g.title }] : []; }).sort((a, b) => b.unlocked - a.unlocked);
+  if (found.length === 0) return null;
+  const total = found.reduce((sum, r) => sum + r.unlocked, 0);
+  return (
+    <details data-testid="list-steam-achievements" className="mt-4 rounded-sm border border-border">
+      <summary className="min-h-11 cursor-pointer content-center px-3 text-sm font-bold">Steam achievements <span className="font-normal text-muted-foreground">· {total.toLocaleString("en-US")} unlocked in {found.length} {found.length === 1 ? "game" : "games"}</span></summary>
+      <ul className="divide-y divide-border border-t border-border text-sm">
+        {found.map((r) => (
+          <li key={r.game_id} className="px-3 py-2">
+            <p className="font-bold">{r.game} <span className="font-normal text-primary">· {r.unlocked} unlocked</span></p>
+            <p className="mt-1 text-muted-foreground">{r.latest.join(", ")}{r.unlocked > r.latest.length ? ` and ${r.unlocked - r.latest.length} more` : ""}</p>
+          </li>
+        ))}
+      </ul>
+    </details>
   );
 }
 
@@ -48,6 +70,7 @@ export function ReaderListEditor({ userId, existing, onClose }: { userId: string
   const [title, setTitle] = useState(existing?.title ?? "");
   const [description, setDescription] = useState(existing?.description ?? "");
   const [isPublic, setPublic] = useState(existing?.is_public ?? false);
+  const [showSteam, setShowSteam] = useState(existing?.show_steam_achievements ?? false);
   const [picks, setPicks] = useState<Pick[] | null>(existing ? null : []);
   const [text, setText] = useState("");
   const [term, setTerm] = useState("");
@@ -80,7 +103,7 @@ export function ReaderListEditor({ userId, existing, onClose }: { userId: string
   }
   const save = useMutation({
     mutationFn: async () => {
-      const values = listSchema.parse({ title, description, game_ids: chosen.map((p) => p.id), is_public: isPublic });
+      const values = listSchema.parse({ title, description, game_ids: chosen.map((p) => p.id), is_public: isPublic, show_steam_achievements: showSteam });
       const result = existing
         ? await supabase.from("community_lists").update({ ...values, updated_at: new Date().toISOString() }).eq("id", existing.id).eq("user_id", userId)
         : await supabase.from("community_lists").insert({ ...values, user_id: userId });
@@ -101,9 +124,9 @@ export function ReaderListEditor({ userId, existing, onClose }: { userId: string
 
   return (
     <form onSubmit={(e) => { e.preventDefault(); save.mutate(); }} className="space-y-5 rounded-sm border border-primary/40 bg-card p-5 sm:p-6">
-      <h3 className="font-display text-2xl uppercase">{existing ? "Edit your Best-of list" : "New personal Best-of list"}</h3>
-      <label className="block text-sm">Best-of list title<input required maxLength={120} className={inputClass} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. The 10 best RPGs of all time" /></label>
-      <p className="-mt-3 text-xs text-muted-foreground">Rank your games in any order. The title can match one of our editorial lists; this is your personal version.</p>
+      <h3 className="font-display text-2xl uppercase">{existing ? "Edit your game list" : "New game list"}</h3>
+      <label className="block text-sm">List title<input required maxLength={120} className={inputClass} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. My comfort games, Backlog, Best RPGs of all time" /></label>
+      <p className="-mt-3 text-xs text-muted-foreground">Any kind of list works: favorites, a backlog, a ranking. Put the games in any order, and make as many lists as you like.</p>
       <label className="block text-sm">What is this list about? (optional)<textarea rows={3} maxLength={1000} className={inputClass} value={description} onChange={(e) => setDescription(e.target.value)} /></label>
       <div>
         <label className="block text-sm">Find a game to add<input type="search" className={inputClass} value={text} onChange={(e) => setText(e.target.value)} placeholder="Type a game title" /></label>
@@ -147,8 +170,14 @@ export function ReaderListEditor({ userId, existing, onClose }: { userId: string
       </div>
       <label className="flex min-h-11 items-center gap-3 text-sm"><input type="checkbox" checked={isPublic} onChange={(e) => setPublic(e.target.checked)} className="size-5" />Show this list on my public profile</label>
       <p className="text-xs text-muted-foreground">Private unless you tick the box. A shown list appears as a post on your profile for everyone to see.</p>
+      {(showSteam || (steamLink.data && steamLink.data.achievements_mode !== "off")) && (
+        <>
+          <label className="flex min-h-11 items-center gap-3 text-sm"><input type="checkbox" checked={showSteam} onChange={(e) => setShowSteam(e.target.checked)} className="size-5" />Show my Steam achievements for the games on this list</label>
+          <p className="text-xs text-muted-foreground">Shows what you unlocked in each game you imported from Steam. Anyone who can see this list will see them.</p>
+        </>
+      )}
       <div className="flex flex-wrap items-center gap-4">
-        <button disabled={save.isPending || picks === null} className={buttonClass}>{save.isPending ? "Saving…" : "Save Best-of list"}</button>
+        <button disabled={save.isPending || picks === null} className={buttonClass}>{save.isPending ? "Saving…" : "Save list"}</button>
         <button type="button" onClick={onClose} className="min-h-11 text-sm text-muted-foreground underline">Cancel</button>
       </div>
       {save.error && <p role="alert" className="text-sm text-destructive">{save.error.message}</p>}

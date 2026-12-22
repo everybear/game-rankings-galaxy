@@ -181,6 +181,6 @@
 - [x] Phone shortcut bar for signed-in members (My lists, Favorites, Search, Profile); snow pile and Santa sit above it.
 - [ ] Steam connect button: make it less cluttered. Owner asked; choice open between keeping Valve's official badge, a cleaner button using Steam's own logo, or a quiet text link.
 
-- [ ] Steam achievements: reader chooses Recently played or Picked games, shown in the achievement feed, optional on personal lists; privacy page updated.
-- [ ] Rename "Create your own Best-of list" to a generic game list everywhere readers make lists; confirm readers can make any number of lists and that all show on profiles.
-- [ ] Security: an old team invitation must stop working once its sender loses access.
+- [x] Steam achievements: reader chooses Recently played or Picked games (up to 25), shown in the achievement feed labeled Steam, optional per personal list; privacy page updated. Checked with a simulated connection; a real import from a public Steam profile not yet run.
+- [x] Reader-made lists renamed to generic game lists; profiles now load every list a reader made (was the newest 40).
+- [x] Security: email invitations end when their sender loses team access.

@@ -10,7 +10,7 @@ export type GameLog = Database['public']['Tables']['game_logs']['Row'];
 export const statusLabels: Record<string,string> = {want:'Want to play',playing:'Playing',completed:'Completed',dropped:'Dropped'};
 export const usernameSchema = z.string().trim().toLowerCase().regex(/^[a-z0-9_]{3,24}$/, 'Use 3–24 letters, numbers or underscores.');
 export const logSchema = z.object({status:z.enum(['want','playing','completed','dropped']),rating:z.number().int().min(1).max(5).nullable(),review:z.string().max(5000),is_public:z.boolean().default(false),played_on:z.string().nullable()}).refine(v => !v.played_on || /^\d{4}-\d{2}-\d{2}$/.test(v.played_on),{message:'Choose a valid play date.'});
-export const listSchema = z.object({title:z.string().trim().min(1).max(120),description:z.string().max(1000),game_ids:z.array(z.string().uuid()),is_public:z.boolean().default(false)});
+export const listSchema = z.object({title:z.string().trim().min(1).max(120),description:z.string().max(1000),game_ids:z.array(z.string().uuid()),is_public:z.boolean().default(false),show_steam_achievements:z.boolean().default(false)});
 export function meta(title:string,description:string){return {meta:[{title:`${title} — gameode`},{name:'description',content:description},{property:'og:title',content:`${title} — gameode`},{property:'og:description',content:description},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary_large_image'}]};}
 export function useViewer(){return useQuery({queryKey:['viewer'],queryFn:async()=>{const {data}=await supabase.auth.getUser();return data.user ?? null;}});}
 export const gamesQuery=()=>queryOptions({queryKey:['community','games'],queryFn:async()=>{const {data,error}=await supabase.from('games').select('*').eq('active',true).order('release_year',{ascending:false,nullsFirst:false}).order('title').limit(100);if(error)throw Error(error.message);return data??[];}});
@@ -19,7 +19,15 @@ export const membersQuery=()=>queryOptions({queryKey:['community','members'],que
 export const memberQuery=(username:string)=>queryOptions({queryKey:['community','member',username],queryFn:async()=>{const {data,error}=await supabase.from('community_members').select('*').eq('username',username).maybeSingle();if(error)throw Error(error.message);return data;}});
 export const ownMemberQuery=(userId:string)=>queryOptions({queryKey:['community','own-member',userId],queryFn:async()=>{const {data,error}=await supabase.from('community_members').select('*').eq('user_id',userId).maybeSingle();if(error)throw Error(error.message);return data;}});
 export const logsQuery=(filter:{userId?:string;gameId?:string;publicOnly?:boolean}={})=>queryOptions({queryKey:['community','logs',filter],queryFn:async()=>{let q=supabase.from('game_logs').select('*, games(slug,title,genre), community_members(username)').order('updated_at',{ascending:false}).order('id').limit(40);if(filter.userId)q=q.eq('user_id',filter.userId);if(filter.gameId)q=q.eq('game_id',filter.gameId);if(filter.publicOnly)q=q.eq('is_public',true).eq('hidden',false);const {data,error}=await q;if(error)throw Error(error.message);return data??[];}});
-export const listsQuery=(userId?:string)=>queryOptions({queryKey:['community','lists',userId??'public'],queryFn:async()=>{let q=supabase.from('community_lists').select('*,community_members(username)').order('updated_at',{ascending:false}).order('id').limit(40);q=userId?q.eq('user_id',userId):q.eq('is_public',true);const {data,error}=await q;if(error)throw Error(error.message);return data??[];}});
+export const listsQuery=(userId?:string)=>queryOptions({queryKey:['community','lists',userId??'public'],queryFn:async()=>{
+  // One member's lists are read in full, page by page: a profile shows every list its owner made. The site-wide view stays at the newest 40.
+  const page=async(from:number,size:number)=>{let q=supabase.from('community_lists').select('*,community_members(username)').order('updated_at',{ascending:false}).order('id').range(from,from+size-1);q=userId?q.eq('user_id',userId):q.eq('is_public',true);const {data,error}=await q;if(error)throw Error(error.message);return data??[];};
+  if(!userId)return page(0,40);
+  const all=await page(0,200);
+  let last=all.length;
+  while(last===200){const more=await page(all.length,200);all.push(...more);last=more.length;}
+  return all;
+}});
 export const followsQuery=(userId:string)=>queryOptions({queryKey:['community','follows',userId],queryFn:async()=>{const {data,error}=await supabase.from('member_follows').select('followed_id').eq('user_id',userId).limit(1000);if(error)throw Error(error.message);return data??[];}});
 export const blocksQuery=(userId:string)=>queryOptions({queryKey:['community','blocks',userId],queryFn:async()=>{const {data,error}=await supabase.from('member_blocks').select('blocked_id').eq('user_id',userId).limit(1000);if(error)throw Error(error.message);return data??[];}});
 export const gamesPageSize=60;

@@ -8,6 +8,7 @@ import { steamListGap, steamNote, type SteamBack } from "@/lib/steam-link-rules"
 import { importSteamLibrary, steamBadgeQuery, steamLinkQuery, steamListQuery, steamListTitle, steamLogo, steamPicksQuery, steamProfileUrl, useSteamLibrary } from "@/lib/steam-link";
 import { formatDate } from "@/lib/articles";
 import { buttonClass } from "@/components/Community";
+import { SteamAchievementChoice } from "@/components/SteamAchievements";
 
 const textLink = "text-link underline visited:text-link-visited";
 const quiet = "min-h-11 text-sm text-link underline disabled:opacity-50";
@@ -94,14 +95,14 @@ export function SteamConnection({ userId, back, hasProfile }: { userId: string; 
       const { error } = await supabase.from("steam_links").delete().eq("user_id", userId);
       if (error) throw new Error("Steam could not be disconnected. Please try again.");
     },
-    onSuccess: () => { void refresh(); setNotice({ good: true, text: "Steam disconnected. Your Steam details and saved Steam games were deleted from gameode." }); },
+    onSuccess: () => { void refresh(); setNotice({ good: true, text: "Steam disconnected. Your Steam details, saved Steam games and Steam achievements were deleted from gameode." }); },
     onError: (error) => setNotice({ good: false, text: error.message }),
   });
   const makeList = useMutation({
     mutationFn: () => importSteamLibrary(userId, picks.data ?? [], listPublic),
     onSuccess: (result) => {
       void refresh();
-      setNotice({ good: true, text: result.added ? `Added ${result.added} ${result.added === 1 ? "game" : "games"} to your ${result.isPublic ? "public" : "private"} list “${steamListTitle}”. You'll find it under My Best-of lists.` : `Your “${steamListTitle}” list already has all of these games.` });
+      setNotice({ good: true, text: result.added ? `Added ${result.added} ${result.added === 1 ? "game" : "games"} to your ${result.isPublic ? "public" : "private"} list “${steamListTitle}”. You'll find it under My game lists.` : `Your “${steamListTitle}” list already has all of these games.` });
     },
     onError: (error) => setNotice({ good: false, text: error.message }),
   });
@@ -128,7 +129,7 @@ export function SteamConnection({ userId, back, hasProfile }: { userId: string; 
             )}
             <details className="max-w-2xl rounded-sm border border-border">
               <summary className="min-h-11 cursor-pointer content-center px-3 text-sm text-muted-foreground">What gameode saves from Steam</summary>
-              <p className="px-3 pb-3 text-muted-foreground">We save your Steam account number, Steam name and picture. We also save which games you own, how long you played them, and which listed games are on your wishlist. Games you own that gameode does not list yet are added to our public game directory by title, with nothing that connects them to you. We read this from Steam only when you connect or press Refresh, and only what your Steam privacy settings make public. Nothing is shown to anyone else unless you switch on the badge, and disconnecting deletes all of it. More in our <Link to="/privacy" hash="steam" className={textLink}>privacy policy</Link>.</p>
+              <p className="px-3 pb-3 text-muted-foreground">We save your Steam account number, Steam name and picture. We also save which games you own, how long you played them, and which listed games are on your wishlist. If you choose to import Steam achievements, we save the ones you unlocked in the games you chose. Games you own that gameode does not list yet are added to our public game directory by title, with nothing that connects them to you. We read this from Steam only when you connect or press Refresh, and only what your Steam privacy settings make public. Nothing is shown to anyone else unless you switch on the badge, and disconnecting deletes all of it. More in our <Link to="/privacy" hash="steam" className={textLink}>privacy policy</Link>.</p>
             </details>
             <p className="text-xs text-muted-foreground">You sign in on Steam's own site, and gameode never sees your Steam password. Steam is a trademark of Valve Corporation.</p>
           </>
@@ -151,9 +152,10 @@ export function SteamConnection({ userId, back, hasProfile }: { userId: string; 
             {canAdd && !steamList?.is_public && <label className="flex min-h-11 items-center gap-3"><input type="checkbox" checked={listPublic} onChange={(e) => setListPublic(e.target.checked)} className="size-5" />Show this list on my public profile</label>}
             {steamList && !canAdd && hasProfile && owned > 0 && <p data-testid="steam-list-done" className="max-w-2xl text-muted-foreground">Your list “{steamListTitle}” has all of these games. {steamList.is_public ? "It is shown on your public profile." : "It is private. To show it on your public profile, open it under My lists, choose Edit list and tick the box."}</p>}
             {owned > 0 && !hasProfile && <p className="text-muted-foreground">Choose a gamer username to turn your Steam games into a list.</p>}
+            <SteamAchievementChoice key={`${linked.achievements_mode}-${linked.achievement_apps.join(",")}`} userId={userId} linked={linked} picks={picks.data ?? []} />
             <label className="flex min-h-11 items-center gap-3"><input type="checkbox" checked={linked.show_on_profile} disabled={show.isPending} onChange={(e) => show.mutate(e.target.checked)} className="size-5" />Show a Steam badge on my public profile</label>
             <p className="text-xs text-muted-foreground">Off unless you tick the box. The badge shows your Steam name and picture with a link to your Steam profile. Your games and hours are never shown to others.</p>
-            <button type="button" disabled={leave.isPending} onClick={() => { if (confirm("Disconnect Steam? Your Steam details and saved Steam games will be deleted from gameode. Lists you already made stay.")) leave.mutate(); }} className="min-h-11 text-sm text-destructive underline">Disconnect Steam and delete my Steam data</button>
+            <button type="button" disabled={leave.isPending} onClick={() => { if (confirm("Disconnect Steam? Your Steam details, saved Steam games and Steam achievements will be deleted from gameode. Lists you already made stay.")) leave.mutate(); }} className="min-h-11 text-sm text-destructive underline">Disconnect Steam and delete my Steam data</button>
             <p className="text-xs text-muted-foreground">Steam information is provided as is, with no guarantee that it is complete or current. gameode is not associated with Valve Corp. Steam is a trademark of Valve Corporation.</p>
           </>
         )}

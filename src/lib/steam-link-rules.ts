@@ -162,3 +162,45 @@ export function steamNote(game: SteamGame | undefined, short = false): string | 
   if (game.owned) return short ? "In your Steam library" : `In your Steam library · ${playtimeLabel(game.playtime_minutes)}`;
   return game.wishlisted ? "On your Steam wishlist" : null;
 }
+
+/** How many games' achievements one import reads: one request to Steam per game, on the reader's request only. */
+export const STEAM_ACHIEVEMENT_GAMES = 25;
+export const achievementModes = ["recent", "picked"] as const;
+export type AchievementMode = (typeof achievementModes)[number];
+
+/** Games the reader played in the last two weeks, as Steam lists them, capped at the import limit. */
+export function recentApps(payload: unknown): number[] {
+  const response = isObject(payload) ? payload["response"] : null;
+  if (!isObject(response) || !Array.isArray(response["games"])) return [];
+  const apps = response["games"].flatMap((g) => {
+    const a = isObject(g) ? appNumber(g["appid"]) : null;
+    return a === null ? [] : [a];
+  });
+  return [...new Set(apps)].slice(0, STEAM_ACHIEVEMENT_GAMES);
+}
+
+/** The games a reader picked, keeping only ones they own on Steam, each once, capped at the import limit. */
+export function pickedApps(wanted: readonly number[], owned: readonly number[]): number[] {
+  const mine = new Set(owned);
+  return [...new Set(wanted)].filter((a) => mine.has(a)).slice(0, STEAM_ACHIEVEMENT_GAMES);
+}
+
+/** One unlocked achievement: app, Steam's own key, game title, name, description and unlock time in seconds. */
+export type SteamUnlock = { a: number; k: string; g: string; t: string; d: string; u: number };
+
+/** Unlocked achievements from Steam's answer for one game; null when Steam did not share them (private profile, or a game without achievements). */
+export function playerUnlocks(payload: unknown, appId: number): SteamUnlock[] | null {
+  const stats = isObject(payload) ? payload["playerstats"] : null;
+  if (!isObject(stats) || stats["success"] !== true) return null;
+  const list = Array.isArray(stats["achievements"]) ? stats["achievements"] : [];
+  const g = typeof stats["gameName"] === "string" ? stats["gameName"].trim().slice(0, 120) : "";
+  return list.flatMap((item) => {
+    if (!isObject(item) || item["achieved"] !== 1) return [];
+    const k = typeof item["apiname"] === "string" ? item["apiname"].trim().slice(0, 200) : "";
+    const u = typeof item["unlocktime"] === "number" && Number.isInteger(item["unlocktime"]) && item["unlocktime"] > 0 ? item["unlocktime"] : 0;
+    if (!k || !u) return [];
+    const name = typeof item["name"] === "string" ? item["name"].trim().slice(0, 200) : "";
+    const d = typeof item["description"] === "string" ? item["description"].trim().slice(0, 500) : "";
+    return [{ a: appId, k, g, t: name || k, d, u }];
+  });
+}

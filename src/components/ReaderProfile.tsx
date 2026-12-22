@@ -26,7 +26,7 @@ export function ReaderProfile({ userId, displayName, steamBack = "/me" }: { user
   useEffect(() => { if (member.data) { setUsername(member.data.username); setBio(member.data.bio); } }, [member.data]);
   useEffect(() => { if (member.data === null && displayName) setUsername((u) => u || suggestUsername(displayName)); }, [member.data, displayName]);
   const refresh = () => qc.invalidateQueries({ queryKey: ["community"] });
-  // Shortcuts open this page at "My Best-of lists" or "Favorite games"; those sections only exist once the profile has loaded.
+  // Shortcuts open this page at "My game lists" or "Favorite games"; those sections only exist once the profile has loaded.
   const loaded = !member.isPending;
   useEffect(() => {
     const id = window.location.hash.slice(1);
@@ -102,19 +102,19 @@ export function ReaderProfile({ userId, displayName, steamBack = "/me" }: { user
       {!hasProfile && profileForm}
       <section aria-labelledby="my-lists" className="mt-12">
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4">
-          <h2 id="my-lists" className={h2}>My Best-of lists</h2>
+          <h2 id="my-lists" className={h2}>My game lists</h2>
         </div>
         {hasProfile && editing === null && <div className="mt-5 rounded-sm border border-primary/40 bg-card p-5 sm:p-6">
-          <h3 className="font-display text-xl uppercase">Create your own Best-of list</h3>
-          <p className="mt-2 text-sm text-muted-foreground">Pick games from the directory, rank them your way, and choose whether to share your list on your profile.</p>
-          <button onClick={() => setEditing("new")} className={buttonClass + " mt-4"}>New Best-of list</button>
+          <h3 className="font-display text-xl uppercase">Create a game list</h3>
+          <p className="mt-2 text-sm text-muted-foreground">Pick games from the directory and put them in any order. Make as many lists as you like, and choose which ones to share on your profile.</p>
+          <button onClick={() => setEditing("new")} className={buttonClass + " mt-4"}>New game list</button>
         </div>}
-        {!hasProfile ? <div className="mt-5"><Empty title="Choose a username first">Best-of lists are posted under your profile, so you need a username to make one.</Empty></div> : (
+        {!hasProfile ? <div className="mt-5"><Empty title="Choose a username first">Game lists are posted under your profile, so you need a username to make one.</Empty></div> : (
           <div className="mt-5 space-y-5">
             {editing !== null && <ReaderListEditor key={editing === "new" ? "new" : editing.id} userId={userId} existing={editing === "new" ? null : editing} onClose={() => setEditing(null)} />}
             {lists.isPending ? <p className="text-sm text-muted-foreground">Loading your lists…</p>
               : lists.error ? <p role="alert">Your lists could not be loaded. Please refresh.</p>
-              : lists.data.length === 0 ? (editing === null ? <Empty title="No Best-of lists yet">Start with games you’ve played, your backlog or your all-time favorites.</Empty> : null)
+              : lists.data.length === 0 ? (editing === null ? <Empty title="No game lists yet">Start with games you’ve played, your backlog or your all-time favorites.</Empty> : null)
               : lists.data.map((l) => (
                 <ListPost key={l.id} list={l} games={listGames.data ?? []} own>
                   <button onClick={() => setEditing(l)} className="min-h-11 text-link underline">Edit list</button>

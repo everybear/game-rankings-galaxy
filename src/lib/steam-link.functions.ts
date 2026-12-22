@@ -1,8 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { steamBacks } from "./steam-link-rules";
-import { completeSteamLink, steamLinkAddress, syncSteam } from "./steam-link.server";
+import { STEAM_ACHIEVEMENT_GAMES, steamBacks } from "./steam-link-rules";
+import { completeSteamLink, importSteamAchievements, steamLinkAddress, syncSteam } from "./steam-link.server";
 
 export const startSteamLink = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -17,3 +17,14 @@ export const finishSteamLink = createServerFn({ method: "POST" })
 export const refreshSteam = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => syncSteam(context.userId));
+
+const achievementChoice = z.discriminatedUnion("mode", [
+  z.object({ mode: z.literal("off") }),
+  z.object({ mode: z.literal("recent") }),
+  z.object({ mode: z.literal("picked"), apps: z.array(z.number().int().positive().max(2147483646)).min(1).max(STEAM_ACHIEVEMENT_GAMES) }),
+]);
+
+export const saveSteamAchievements = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => achievementChoice.parse(d))
+  .handler(async ({ data, context }) => importSteamAchievements(context.userId, data));

@@ -101,8 +101,9 @@ function Privacy() {
           <li>We also look up public game genres and gameplay tags from Steam's store for directory stickers and filters. These lookups send game numbers only, never your account number or library.</li>
           <li>We ask Steam for this through Valve's official Steam Web API, only when you connect and when you press Refresh, never in the background. Steam shares only what your Steam privacy settings make public.</li>
           <li>Only you can see your Steam games and hours. Your Steam name, picture and a link to your Steam profile appear on your public gameode profile only if you tick the box to show a Steam badge. It is off unless you tick it.</li>
+          <li>Steam achievements are saved only if you choose to import them, for games you played in the last two weeks or for up to 25 games you pick. We save each unlocked achievement's game, name, description and unlock date, and ask Steam for them only when you press the import or update button. Steam shares them only from a public Steam profile. Only you can see them unless you tick the box to show them on your public profile, or tick the box on one of your lists, which shows them to anyone who can see that list. You can delete them at any time with the remove button.</li>
           <li>We use this to show which games are already in your library or on your wishlist and to let you add your games to a list. We do not use it for advertising or marketing messages, and we do not pass it on.</li>
-          <li>Disconnecting Steam from your own page deletes your Steam details and saved Steam games at once. Lists you made from them stay until you delete them.</li>
+          <li>Disconnecting Steam from your own page deletes your Steam details, saved Steam games and Steam achievements at once. Lists you made from them stay until you delete them.</li>
           <li>This data is stored with the rest of our database in Germany, in the European Union.</li>
         </ul>
         <p>Steam information is provided as is, with no guarantee that it is complete or current. gameode is not associated with or endorsed by Valve Corp. Steam is a trademark of Valve Corporation.</p>
@@ -149,7 +150,7 @@ function Privacy() {
       </Section>
 
       <Section id="keeping" heading="How long we keep things">
-        <p>Ratings and suggestions are kept for as long as the list they belong to exists, so that rankings stay stable. They are removed when a list is deleted, or sooner if you ask us. Reader accounts, favorites, lists and achievements are kept until you delete them or ask us to. Steam details and saved Steam games are kept until you disconnect Steam, delete your profile or ask us to. Team accounts are kept until they are removed from the team. Privacy requests are deleted a year after we handle them, or earlier once nothing more needs doing.</p>
+        <p>Ratings and suggestions are kept for as long as the list they belong to exists, so that rankings stay stable. They are removed when a list is deleted, or sooner if you ask us. Reader accounts, favorites, lists and achievements are kept until you delete them or ask us to. Steam details, saved Steam games and imported Steam achievements are kept until you disconnect Steam, delete your profile or ask us to. Team accounts are kept until they are removed from the team. Privacy requests are deleted a year after we handle them, or earlier once nothing more needs doing.</p>
       </Section>
 
       <Section id="rights" heading="Your rights">

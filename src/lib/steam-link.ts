@@ -39,7 +39,7 @@ export function useSteamLibrary(): Map<number, SteamGame> {
   return new Map((games.data ?? []).map((g) => [g.app_id, g]));
 }
 
-export type SteamPick = { id: string; title: string };
+export type SteamPick = { id: string; title: string; app_id: number };
 
 /** Directory games the reader owns on Steam, most played first. */
 export const steamPicksQuery = (userId: string) => queryOptions({
@@ -59,7 +59,7 @@ export const steamPicksQuery = (userId: string) => queryOptions({
       if (gamesError) throw Error(gamesError.message);
       found.push(...(data ?? []));
     }
-    return apps.flatMap((app) => found.filter((g) => g.steam_app_id === app).map((g) => ({ id: g.id, title: g.title })));
+    return apps.flatMap((app) => found.filter((g) => g.steam_app_id === app).map((g) => ({ id: g.id, title: g.title, app_id: app })));
   },
 });
 
@@ -94,3 +94,23 @@ export async function importSteamLibrary(userId: string, picks: readonly SteamPi
   if (saved.error) throw new Error("Your list could not be saved. Please try again.");
   return { added: result.added, isPublic: isPublic || (existing?.is_public ?? false) };
 }
+
+/** A member's newest Steam achievements: their own always, someone else's only when that member chose to share them. */
+export const steamAchievementsQuery = (memberId: string) => queryOptions({
+  queryKey: ["community", "steam-achievements", memberId],
+  queryFn: async () => {
+    const { data, error } = await supabase.rpc("member_steam_achievements", { _user: memberId });
+    if (error) throw Error(error.message);
+    return data ?? [];
+  },
+});
+
+/** Steam achievements counted per game for one personal list whose owner ticked the box. */
+export const listSteamAchievementsQuery = (listId: string) => queryOptions({
+  queryKey: ["community", "list-steam-achievements", listId],
+  queryFn: async () => {
+    const { data, error } = await supabase.rpc("list_steam_achievements", { _list: listId });
+    if (error) throw Error(error.message);
+    return data ?? [];
+  },
+});

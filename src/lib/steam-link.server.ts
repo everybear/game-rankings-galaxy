@@ -1,7 +1,7 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import {
-  STEAM_OPENID, claimedSteamId, linkOrigin, mayRefreshSteam, ownedGames, readToken, signToken, steamCheckBody,
-  steamConfirmed, steamLoginUrl, wishlistApps, type SteamBack,
+  STEAM_OPENID, claimedSteamId, linkOrigin, mayRefreshSteam, ownedGames, pickedApps, playerUnlocks, readToken, recentApps, signToken, steamCheckBody,
+  steamConfirmed, steamLoginUrl, wishlistApps, type AchievementMode, type SteamBack, type SteamUnlock,
 } from "./steam-link-rules";
 import { fillGameGenres } from "./game-genres.server";
 import { fillSteamArtwork } from "./steam-art.server";
@@ -143,4 +143,58 @@ function playerSummary(payload: unknown): { name: string; avatar: string | null 
   const name = typeof player["personaname"] === "string" ? player["personaname"].slice(0, 64) : "";
   const avatar = typeof player["avatarmedium"] === "string" && player["avatarmedium"].startsWith("https://") ? player["avatarmedium"] : null;
   return { name, avatar };
+}
+
+export type AchievementChoice = { mode: "off" } | { mode: "recent" } | { mode: "picked"; apps: number[] };
+export type AchievementImport =
+  | { ok: true; saved: number; games: number }
+  | { ok: false; reason: "none" | "wait" | "off" | "steam" | "private" | "empty" | "unavailable" };
+
+/**
+ * Reads a connected reader's unlocked Steam achievements for the games they chose, only when that reader asks,
+ * and replaces what was saved before. "off" deletes them. Steam shares achievements only from a public Steam profile.
+ */
+export async function importSteamAchievements(userId: string, choice: AchievementChoice): Promise<AchievementImport> {
+  const link = await supabaseAdmin.from("steam_links").select("steam_id, achievements_synced_at").eq("user_id", userId).maybeSingle();
+  if (link.error) return { ok: false, reason: "unavailable" };
+  if (!link.data) return { ok: false, reason: "none" };
+  const save = async (mode: "off" | AchievementMode, apps: number[], status: "none" | "ok" | "private", rows: SteamUnlock[]) => {
+    const saved = await supabaseAdmin.rpc("save_steam_achievements", { _user: userId, _mode: mode, _apps: apps, _status: status, _rows: rows });
+    if (saved.error) console.error("steam achievements save failed", saved.error.message);
+    return saved.error ? null : saved.data ?? 0;
+  };
+  if (choice.mode === "off") return (await save("off", [], "none", [])) === null ? { ok: false, reason: "unavailable" } : { ok: true, saved: 0, games: 0 };
+  if (!mayRefreshSteam(link.data.achievements_synced_at, Date.now())) return { ok: false, reason: "wait" };
+  const key = process.env["STEAM_WEB_API_KEY"];
+  if (!key) return { ok: false, reason: "off" };
+  const steamid = link.data.steam_id;
+  let apps: number[];
+  if (choice.mode === "recent") {
+    const recent = await steamApi("/IPlayerService/GetRecentlyPlayedGames/v1/", { steamid, count: "25" }).catch(() => null);
+    if (recent === null) return { ok: false, reason: "steam" };
+    apps = recentApps(recent);
+  } else {
+    const owned = await supabaseAdmin.from("steam_games").select("app_id").eq("user_id", userId).eq("owned", true).in("app_id", choice.apps);
+    if (owned.error) return { ok: false, reason: "unavailable" };
+    apps = pickedApps(choice.apps, owned.data.map((g) => g.app_id));
+  }
+  if (apps.length === 0) return { ok: false, reason: "empty" };
+  const answers = await Promise.all(apps.map(async (appid) => {
+    try {
+      const response = await fetch(`https://api.steampowered.com/ISteamUserStats/GetPlayerAchievements/v1/?${new URLSearchParams({ steamid, appid: String(appid), l: "english" }).toString()}`, {
+        headers: { "x-webapi-key": key, accept: "application/json" },
+      });
+      // 403 means the reader's Steam profile is not public; 400 means the game has no achievements.
+      if (response.status === 403) return "private" as const;
+      return response.ok ? playerUnlocks(await response.json(), appid) : null;
+    } catch {
+      return "failed" as const;
+    }
+  }));
+  if (answers.every((a) => a === "failed")) return { ok: false, reason: "steam" };
+  const hidden = answers.some((a) => a === "private") && !answers.some((a) => Array.isArray(a));
+  const rows = answers.flatMap((a) => (Array.isArray(a) ? a : []));
+  const saved = await save(choice.mode, apps, hidden ? "private" : "ok", rows);
+  if (saved === null) return { ok: false, reason: "unavailable" };
+  return hidden ? { ok: false, reason: "private" } : { ok: true, saved, games: new Set(rows.map((r) => r.a)).size };
 }
