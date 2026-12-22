@@ -309,6 +309,13 @@
       "when": 1797960987043,
       "tag": "0043_no_self_added_team_access",
       "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1797964196727,
+      "tag": "0044_no_self_restored_hidden_logs",
+      "breakpoints": true
     }
   ]
 }
