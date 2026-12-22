@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Readers' personal lists and profiles remain ad-free: ad placement is editorial-only, public profile checked without ad units or ad scripts. Saved the owner's no-personal-list-ads rule.
+- [x] Clean muted genre labels without sticker effects are ready for comparison; desktop and phone checked.
+
 - [x] Remove stickers from the homepage “Worth getting lost in” starter collection only; browser confirmed directory and article stickers stay in place.
 
 - [x] Match the marked reference: smaller article stickers below the byline; desktop and phone placement checked.

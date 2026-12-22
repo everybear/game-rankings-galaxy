@@ -128,56 +128,38 @@
   /* Plain hex: Safari reads this color to fill the area under its bottom search bar. */
   --snow-drift: #f8fafd;
   --snow-drift-shade: oklch(0.86 0.028 245);
-  --sticker-paper: oklch(0.95 0.015 85);
-  --sticker-ink: oklch(0.2 0.025 285);
-  --sticker-shadow: oklch(0.08 0.01 285 / 0.22);
 }
 
-/* Quiet paper labels: one accent, softly irregular edges and barely tilted placement. */
+/* Quiet genre metadata lets artwork and headlines lead. */
 .genre-sticker {
-  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
   flex-shrink: 0;
   max-width: 100%;
-  border: 1px solid color-mix(in oklab, var(--sticker-ink) 12%, transparent);
-  border-radius: 3px 2px 4px 2px / 2px 4px 2px 3px;
-  padding: 6px 10px;
-  background: var(--sticker-paper);
-  color: var(--sticker-ink);
-  box-shadow: 0 2px 5px var(--sticker-shadow);
-  transform: none;
+  color: var(--muted-foreground);
   font-size: 10px;
-  font-weight: 700;
-  line-height: 1.2;
+  font-weight: 500;
+  line-height: 1.5;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
-.genre-sticker span { position: relative; }
 .genre-stickers-small .genre-sticker {
-  padding: 5px 9px;
   font-size: 10px;
   letter-spacing: 0.03em;
 }
 .genre-stickers-compact .genre-sticker {
   flex-shrink: 1;
-  padding: 5px 9px;
-  font-size: 9px;
+  font-size: 10px;
   letter-spacing: 0.02em;
   overflow-wrap: anywhere;
 }
 @media (max-width: 639.98px) {
   /* Three labels keep small portrait covers readable; all recorded labels still filter games. */
   .genre-stickers-compact .genre-sticker:nth-child(n + 4) { display: none; }
-  .genre-stickers-compact .genre-sticker { font-size: 8px; padding: 5px 7px; }
-}
-.genre-sticker-lime {
-  background: var(--primary);
-  transform: rotate(-1deg);
-}
-.genre-sticker:nth-child(2n) {
-  border-radius: 2px 4px 2px 3px / 3px 2px 4px 2px;
 }
 @media (min-width: 640px) {
-  .genre-sticker { font-size: 11px; padding: 7px 11px; }
+  .genre-sticker { font-size: 11px; }
 }
 
 @layer base {
