@@ -52,9 +52,8 @@ function TopicPage() {
           <p className="text-xs font-bold uppercase tracking-[.2em] text-primary">{shot.kicker} · Santa’s winter picks</p>
           <h2 className="mt-1 font-display text-3xl uppercase leading-none sm:text-4xl">{shot.title}</h2>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{shot.message}</p>
-          {viewer.isSuccess && <p className="mt-2 text-sm">{viewer.data
-            ? <>Added to <Link to="/me" className="text-link underline visited:text-link-visited">your achievements</Link>.</>
-            : <><Link to="/auth" search={{ mode: "signup" }} className="text-link underline visited:text-link-visited">Join</Link> to keep shots like this in your achievements.</>}</p>}
+          <p className="mt-2 text-sm">View <Link to="/me" className="inline-block min-h-11 py-3 text-link underline visited:text-link-visited">your achievements</Link>.</p>
+          {viewer.isSuccess && !viewer.data && <p className="text-sm"><Link to="/auth" search={{ mode: "signup" }} className="text-link underline visited:text-link-visited">Join</Link> to save future shots to your profile.</p>}
         </div>
       </div>
       <Snowflake aria-hidden="true" className="absolute -bottom-5 -right-4 size-24 rotate-12 text-primary/10" strokeWidth={1} />
