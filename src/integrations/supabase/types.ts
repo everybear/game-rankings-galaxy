@@ -484,6 +484,7 @@ export type Database = {
       games: {
         Row: {
           active: boolean
+          art_checked_at: string | null
           cover_url: string | null
           genre: string
           id: string
@@ -498,6 +499,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           active?: boolean
+          art_checked_at?: string | null
           cover_url?: string | null
           genre?: string
           id?: string
@@ -511,6 +513,7 @@ export type Database = {
         }
         Update: {
           active?: boolean
+          art_checked_at?: string | null
           cover_url?: string | null
           genre?: string
           id?: string
@@ -978,6 +981,7 @@ export type Database = {
         Args: { _genres: string[]; _match_all?: boolean }
         Returns: {
           active: boolean
+          art_checked_at: string | null
           cover_url: string | null
           genre: string
           id: string
@@ -1067,6 +1071,7 @@ export type Database = {
         }
         Returns: string
       }
+      save_steam_artwork: { Args: { _rows: Json }; Returns: number }
       save_steam_library: {
         Args: { _games: Json; _user: string; _wishlist: number[] }
         Returns: number
@@ -1080,6 +1085,12 @@ export type Database = {
         Returns: undefined
       }
       start_santa_run: { Args: Record<PropertyKey, never>; Returns: undefined }
+      steam_art_pending: {
+        Args: { _limit?: number; _user: string }
+        Returns: {
+          app_id: number
+        }[]
+      }
       sync_image_uses: {
         Args: { _rows: Json; _seen: string }
         Returns: undefined

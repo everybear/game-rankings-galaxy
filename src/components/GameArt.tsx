@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 /** A game's image from Steam; if Steam has none, falls back to an original gameode illustration. */
 export function GameArt({ src, fallback, className, priority = false, width, height }: { src: string; fallback: string; className?: string; priority?: boolean; width: number; height: number }) {
@@ -30,6 +30,33 @@ export function FittedArt({ src, fallback, className = "", priority = false, wid
     <div className={"relative overflow-hidden bg-card " + className}>
       <GameArt src={src} fallback={fallback} width={width} height={height} className="absolute inset-0 size-full scale-125 object-cover opacity-70 blur-xl" />
       <GameArt src={src} fallback={fallback} priority={priority} width={width} height={height} className="absolute inset-0 size-full object-contain" />
+    </div>
+  );
+}
+
+/**
+ * A browse card's picture: the tall cover when the store has one; when that fails to load, the game's
+ * wide picture shown whole; only when both are missing, the gameode illustration.
+ */
+export function CoverArt({ tall, wide, fallback, priority = false }: { tall: string | null; wide: string | null; fallback: string; priority?: boolean }) {
+  const [failed, setFailed] = useState<string | null>(null);
+  const ref = useRef<HTMLImageElement>(null);
+  useEffect(() => {
+    // A picture that failed before the page became interactive never reports its error.
+    const img = ref.current;
+    if (img && img.complete && img.naturalWidth === 0) setFailed(tall);
+  }, [tall]);
+  if (tall && failed !== tall) {
+    return (
+      <div className="relative aspect-[2/3] overflow-hidden rounded-sm neon-frame transition group-hover:-translate-y-1">
+        <img ref={ref} src={tall} alt="" width={600} height={900} loading={priority ? "eager" : "lazy"} {...(priority ? { fetchPriority: "high" as const } : {})}
+          onError={() => setFailed(tall)} className="absolute inset-0 size-full object-cover" />
+      </div>
+    );
+  }
+  return (
+    <div className="overflow-hidden rounded-sm neon-frame transition group-hover:-translate-y-1">
+      <FittedArt src={wide ?? fallback} fallback={fallback} priority={priority} width={600} height={900} className="aspect-[2/3] w-full" />
     </div>
   );
 }

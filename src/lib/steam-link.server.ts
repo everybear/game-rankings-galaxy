@@ -3,6 +3,7 @@ import {
   STEAM_OPENID, claimedSteamId, linkOrigin, mayRefreshSteam, ownedGames, readToken, signToken, steamCheckBody,
   steamConfirmed, steamLoginUrl, wishlistApps, type SteamBack,
 } from "./steam-link-rules";
+import { fillSteamArtwork } from "./steam-art.server";
 
 function secret(): string {
   const value = process.env["STEAM_LINK_SECRET"];
@@ -114,6 +115,8 @@ export async function syncSteam(userId: string, force = false): Promise<SteamSyn
     console.error("steam library save failed", kept.error.message);
     return { ok: false, reason: "unavailable" };
   }
+  // Newly added games get their real pictures straight away instead of a stand-in illustration.
+  await fillSteamArtwork(userId, 1000);
   const player = playerSummary(summary);
   const updated = await supabaseAdmin.from("steam_links").update({
     persona_name: player.name,

@@ -288,6 +288,20 @@
       "when": 1797959755088,
       "tag": "0040_no_self_granted_permissions_or_self_resolved_reports",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1797960045922,
+      "tag": "0041_steam_artwork_lookup",
+      "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1797960118031,
+      "tag": "0042_steam_artwork_pending_for_all_games",
+      "breakpoints": true
     }
   ]
 }

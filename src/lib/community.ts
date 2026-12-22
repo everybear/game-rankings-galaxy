@@ -3,7 +3,8 @@ import { z } from 'zod';
 import { supabase } from '@/integrations/supabase/client';
 import type { Database } from '@/integrations/supabase/types';
 import { steamAppId } from '@/lib/steam';
-export type Game = Database['public']['Tables']['games']['Row'];
+/** A game as pages use it; `art_checked_at` is server bookkeeping for the Steam artwork lookup. */
+export type Game = Omit<Database['public']['Tables']['games']['Row'], 'art_checked_at'>;
 export type GameLog = Database['public']['Tables']['game_logs']['Row'];
 export const statusLabels: Record<string,string> = {want:'Want to play',playing:'Playing',completed:'Completed',dropped:'Dropped'};
 export const usernameSchema = z.string().trim().toLowerCase().regex(/^[a-z0-9_]{3,24}$/, 'Use 3–24 letters, numbers or underscores.');

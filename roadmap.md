@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Steam games with stand-in pictures: 82 of the 92 affected games now use the addresses Steam reports; the other 10 are no longer sold on Steam and show their wide picture on cards. New games get looked up after each Steam sync and hourly. Three corrected games checked on screen, 6 new tests pass.
+- [ ] A newer Steam game added to a best-of list can still show a stand-in picture on the list page itself until an editor fixes it from the Broken images report.
+
 - [x] Security fixes: managers cannot give themselves permissions (undone trial run passed), editors cannot close reports about their own entries, and the suggestion limit no longer reveals what others on the same network sent (3 new tests pass). The own-entry moderation note was not checked on screen: the community area is still closed.
 
 - [x] Invite links stop working once their creator loses team-management access (trial run that undid itself passed).
