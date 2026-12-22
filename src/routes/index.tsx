@@ -99,7 +99,7 @@ function Home() {
         <div className="grid gap-6 rounded-sm border border-primary/30 bg-card p-6 sm:p-8 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
           <div className="min-w-0">
             <p className="text-xs font-bold uppercase tracking-[.2em] text-secondary">Your games. Your taste. Your space.</p>
-            <h2 className="mt-3 font-display text-3xl uppercase sm:text-4xl">Don't just find your next game. <span className="text-primary">Make it your own.</span></h2>
+            <h2 className="mt-3 font-display text-3xl uppercase sm:text-4xl">Your favorite games. <span className="text-primary">Your own lists.</span></h2>
             <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground">Create a free profile, save your favorites, and make as many game lists as you like. Keep them private or share them on your profile.</p>
           </div>
           <Link to="/auth" search={{ mode: "signup" }} className={buttonClass}>Create a free profile</Link>
