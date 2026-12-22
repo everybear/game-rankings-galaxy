@@ -156,6 +156,7 @@ export function formatTeamActivity(entry: Pick<TeamActivityEntry, "actor_name" |
     case "member_invited": return `${actor} invited ${subject}${details}`;
     case "member_joined": return `${subject} joined the team`;
     case "member_removed": return `${actor} removed ${subject} from the team`;
+    case "directory_game_approved": return `${actor} approved “${subject}” for Discover games`;
     case "suggestion_approved": return `${actor} approved the reader suggestion “${subject}”${entry.details ? ` for “${entry.details}”` : ""}`;
     case "suggestion_rejected": return `${actor} declined the reader suggestion “${subject}”${entry.details ? ` for “${entry.details}”` : ""}`;
     case "privacy_request_resolved": return `${actor} marked a privacy request (${subject}) as handled`;

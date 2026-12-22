@@ -43,6 +43,23 @@ export function canSelectDirectoryList(list: DirectoryCandidate, canPublish: boo
 export function confirmedDirectoryLists(choices: readonly DirectoryChoice[]) {
   return [...new Map(choices.map((c) => [c.id, { id: c.id, updated_at: c.updated_at }])).values()];
 }
+export const DIRECTORY_APPROVAL_PAGE_SIZE = 50;
+export type PendingDirectoryGame = { id: string; slug: string; title: string; steam_app_id: number; store_url: string; image_url: string; genres: string[] };
+
+/** Steam-imported games waiting for this writer's review; public discovery only includes approved games. */
+export const pendingDirectoryGamesQuery = (userId: string, requestedPage: number) => queryOptions({
+  queryKey: ["community", "directory-pending", userId, requestedPage],
+  queryFn: async () => {
+    const page = Math.max(1, Math.floor(requestedPage));
+    const from = (page - 1) * DIRECTORY_APPROVAL_PAGE_SIZE;
+    const { data, error, count } = await supabase.rpc("pending_directory_games", {}, { count: "exact" })
+      .order("title").order("id").range(from, from + DIRECTORY_APPROVAL_PAGE_SIZE - 1);
+    if (error) throw new Error(error.message);
+    const total = count ?? data?.length ?? 0;
+    return { games: (data ?? []) as PendingDirectoryGame[], total, pages: Math.max(1, Math.ceil(total / DIRECTORY_APPROVAL_PAGE_SIZE)) };
+  },
+});
+
 export const directoryCandidatesQuery = (game: DirectoryGame | null, search: string, userId: string) => queryOptions({
   queryKey: ["articles", "directory-candidates", userId, game, search],
   enabled: game !== null,

@@ -4,8 +4,8 @@ import { supabase } from '@/integrations/supabase/client';
 import type { Database } from '@/integrations/supabase/types';
 import { steamAppId } from '@/lib/steam';
 import type { RankedGame } from '@/lib/articles';
-/** A game as pages use it; `art_checked_at` is server bookkeeping for the Steam artwork lookup. */
-export type Game = Omit<Database['public']['Tables']['games']['Row'], 'art_checked_at' | 'genres_checked_at' | 'genres_source' | 'genres'> & { genres?: string[] };
+/** A game as pages use it; approval and store-lookup timestamps are server bookkeeping. */
+export type Game = Omit<Database['public']['Tables']['games']['Row'], 'art_checked_at' | 'directory_approved_at' | 'genres_checked_at' | 'genres_source' | 'genres'> & { genres?: string[] };
 export type GameLog = Database['public']['Tables']['game_logs']['Row'];
 export const statusLabels: Record<string,string> = {want:'Want to play',playing:'Playing',completed:'Completed',dropped:'Dropped'};
 export const usernameSchema = z.string().trim().toLowerCase().regex(/^[a-z0-9_]{3,24}$/, 'Use 3–24 letters, numbers or underscores.');
@@ -13,7 +13,7 @@ export const logSchema = z.object({status:z.enum(['want','playing','completed','
 export const listSchema = z.object({title:z.string().trim().min(1).max(120),description:z.string().max(1000),game_ids:z.array(z.string().uuid()),is_public:z.boolean().default(false),show_steam_achievements:z.boolean().default(false)});
 export function meta(title:string,description:string){return {meta:[{title:`${title} — gameode`},{name:'description',content:description},{property:'og:title',content:`${title} — gameode`},{property:'og:description',content:description},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary_large_image'}]};}
 export function useViewer(){return useQuery({queryKey:['viewer'],queryFn:async()=>{const {data}=await supabase.auth.getUser();return data.user ?? null;}});}
-export const gamesQuery=()=>queryOptions({queryKey:['community','games'],queryFn:async()=>{const {data,error}=await supabase.from('games').select('*').eq('active',true).order('release_year',{ascending:false,nullsFirst:false}).order('title').limit(100);if(error)throw Error(error.message);return data??[];}});
+export const gamesQuery=()=>queryOptions({queryKey:['community','games'],queryFn:async()=>{const {data,error}=await supabase.from('games').select('*').eq('active',true).not('directory_approved_at','is',null).order('release_year',{ascending:false,nullsFirst:false}).order('title').limit(100);if(error)throw Error(error.message);return data??[];}});
 export const gameQuery=(slug:string)=>queryOptions({queryKey:['community','game',slug],queryFn:async()=>{const {data,error}=await supabase.from('games').select('*').eq('slug',slug).maybeSingle();if(error)throw Error(error.message);return data;}});
 export const membersQuery=()=>queryOptions({queryKey:['community','members'],queryFn:async()=>{const {data,error}=await supabase.from('community_members').select('*').order('created_at',{ascending:false}).limit(50);if(error)throw Error(error.message);return data??[];}});
 export const memberQuery=(username:string)=>queryOptions({queryKey:['community','member',username],queryFn:async()=>{const {data,error}=await supabase.from('community_members').select('*').eq('username',username).maybeSingle();if(error)throw Error(error.message);return data;}});

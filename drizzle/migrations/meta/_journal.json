@@ -393,6 +393,13 @@
       "when": 1797972954726,
       "tag": "0055_direct_twitch_account_links",
       "breakpoints": true
+    },
+    {
+      "idx": 56,
+      "version": "7",
+      "when": 1797976722943,
+      "tag": "0056_steam_games_require_directory_approval",
+      "breakpoints": true
     }
   ]
 }

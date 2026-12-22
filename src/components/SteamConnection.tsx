@@ -48,7 +48,7 @@ export function SteamConnection({ userId, back, hasProfile }: { userId: string; 
       void refresh();
       if (!result.ok) return setNotice({ good: false, text: problems[result.reason] ?? problems["unavailable"]! });
       setNotice(result.sync.ok
-        ? { good: true, text: `Steam connected. ${result.sync.kept} of your Steam games are in the gameode directory.` }
+        ? { good: true, text: `Steam connected. ${result.sync.kept} of your Steam games are available for your game lists.` }
         : { good: result.sync.reason === "off", text: result.sync.reason === "off" ? syncProblems["off"]! : `Steam connected. ${syncProblems[result.sync.reason] ?? ""}` });
     },
     onError: () => setNotice({ good: false, text: problems["unavailable"]! }),
@@ -78,7 +78,7 @@ export function SteamConnection({ userId, back, hasProfile }: { userId: string; 
     mutationFn: () => sync(),
     onSuccess: (result) => {
       void refresh();
-      setNotice(result.ok ? { good: true, text: `Refreshed. ${result.kept} of your Steam games are in the gameode directory.` } : { good: false, text: syncProblems[result.reason] ?? syncProblems["steam"]! });
+      setNotice(result.ok ? { good: true, text: `Refreshed. ${result.kept} of your Steam games are available for your game lists.` } : { good: false, text: syncProblems[result.reason] ?? syncProblems["steam"]! });
     },
     onError: () => setNotice({ good: false, text: syncProblems["steam"]! }),
   });
@@ -129,7 +129,7 @@ export function SteamConnection({ userId, back, hasProfile }: { userId: string; 
             )}
             <details className="max-w-2xl rounded-sm border border-border">
               <summary className="min-h-11 cursor-pointer content-center px-3 text-sm text-muted-foreground">What gameode saves from Steam</summary>
-              <p className="px-3 pb-3 text-muted-foreground">We save your Steam account number, Steam name and picture. We also save which games you own, how long you played them, and which listed games are on your wishlist. If you choose to import Steam achievements, we save the ones you unlocked in the games you chose. Games you own that gameode does not list yet are added to our public game directory by title, with nothing that connects them to you. We read this from Steam only when you connect or press Refresh, and only what your Steam privacy settings make public. Nothing is shown to anyone else unless you switch on the badge, and disconnecting deletes all of it. More in our <Link to="/privacy" hash="steam" className={textLink}>privacy policy</Link>.</p>
+              <p className="px-3 pb-3 text-muted-foreground">We save your Steam account number, Steam name and picture. We also save which games you own, how long you played them, and which listed games are on your wishlist. If you choose to import Steam achievements, we save the ones you unlocked in the games you chose. Games you own that gameode does not list yet are saved for your lists by title, with nothing that connects them to you. They join the public game directory only after an editor approves them. We read this from Steam only when you connect or press Refresh, and only what your Steam privacy settings make public. Nothing is shown to anyone else unless you switch on the badge, and disconnecting deletes all of it. More in our <Link to="/privacy" hash="steam" className={textLink}>privacy policy</Link>.</p>
             </details>
             <p className="text-xs text-muted-foreground">You sign in on Steam's own site, and gameode never sees your Steam password. Steam is a trademark of Valve Corporation.</p>
           </>
@@ -142,7 +142,7 @@ export function SteamConnection({ userId, back, hasProfile }: { userId: string; 
                 <a href={steamProfileUrl(linked.steam_id)} target="_blank" rel="noopener" className={textLink}>View on Steam</a>
               </div>
             </div>
-            {linked.library_status === "ok" && <p className="text-muted-foreground">{owned} of your {linked.owned_total.toLocaleString("en-US")} Steam games {owned === 1 ? "is" : "are"} in the gameode directory.{linked.synced_at ? ` Last refreshed ${formatDate(linked.synced_at)}.` : ""}</p>}
+            {linked.library_status === "ok" && <p className="text-muted-foreground">{owned} of your {linked.owned_total.toLocaleString("en-US")} Steam games {owned === 1 ? "is" : "are"} available for your game lists. New titles join Discover games after editor approval.{linked.synced_at ? ` Last refreshed ${formatDate(linked.synced_at)}.` : ""}</p>}
             {linked.library_status === "private" && <p role="status" className="max-w-2xl text-muted-foreground">Steam did not share your games because your game details are private there. In Steam, open your profile, choose Edit Profile, then Privacy Settings, set Game details to Public, and press Refresh here.</p>}
             {(linked.library_status === "unavailable" || linked.library_status === "pending") && !notice && <p role="status" className="max-w-2xl text-muted-foreground">{syncProblems["off"]}</p>}
             <div className="flex flex-wrap items-center gap-x-6 gap-y-1">

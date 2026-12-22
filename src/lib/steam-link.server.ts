@@ -86,7 +86,8 @@ async function steamApi(path: string, params: Record<string, string>): Promise<u
 
 /**
  * Reads a connected reader's Steam name, picture, owned games and wishlist, only when that reader asks.
- * Owned games the directory lacks are added to it by their Steam title, then every owned game is kept (see save_steam_library).
+ * Owned games the directory lacks are saved as pending by their Steam title. They remain usable in this reader's
+ * lists but stay out of public discovery until a writer approves them (see save_steam_library).
  */
 export async function syncSteam(userId: string, force = false): Promise<SteamSync> {
   const link = await supabaseAdmin.from("steam_links").select("steam_id, synced_at").eq("user_id", userId).maybeSingle();

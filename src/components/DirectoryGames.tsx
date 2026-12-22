@@ -3,13 +3,14 @@ import { Link, useHydrated } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { directoryGameSchema, directoryCandidatesQuery, canSelectDirectoryList, confirmedDirectoryLists, findDirectoryDuplicate, type DirectoryGame, type DirectoryChoice, type DirectoryDuplicate } from "@/lib/directory";
+import { DirectoryApprovals } from "@/components/DirectoryApprovals";
 
 const field = "mt-2 min-h-11 w-full rounded-sm border border-input bg-background px-3 py-2 text-sm outline-hidden focus:border-dash";
 const button = "inline-flex min-h-11 items-center justify-center rounded-sm border border-border px-4 py-2 text-sm font-bold disabled:opacity-50";
 const empty: DirectoryGame = { title: "", genre: "", platforms: "", summary: "", store_url: "", image_url: "", keywords: "" };
 type Result = { slug: string; title: string; added: number; skipped: number };
 
-export function DirectoryGames({ userId, canPublish }: { userId: string; canPublish: boolean }) {
+export function DirectoryGames({ userId, canPublish, page }: { userId: string; canPublish: boolean; page: number }) {
   const hydrated = useHydrated();
   const qc = useQueryClient();
   const [form, setForm] = useState<DirectoryGame>(empty);
@@ -41,7 +42,7 @@ export function DirectoryGames({ userId, canPublish }: { userId: string; canPubl
   function input(key: keyof DirectoryGame, label: string, max: number, placeholder: string, required = true) {
     return <label className="block text-sm font-semibold">{label}<input required={required} maxLength={max} type={key.endsWith("url") ? "url" : "text"} value={form[key]} onChange={(e) => changeForm(key, e.target.value)} className={field} placeholder={placeholder} disabled={!hydrated || checkingDuplicate} /></label>;
   }
-  return <section aria-labelledby="directory-heading" className="mt-8 rounded-sm border border-border bg-card/30 p-5 sm:p-8">
+  return <><DirectoryApprovals userId={userId} page={page} /><section aria-labelledby="directory-heading" className="mt-8 rounded-sm border border-border bg-card/30 p-5 sm:p-8">
     <p className="text-xs font-bold uppercase tracking-widest text-dash">Directory / new recommendation</p>
     <h2 id="directory-heading" className="mt-2 font-display text-3xl uppercase">Add a game</h2>
     <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">Give a game its own directory page, then review the lists it might belong on. Nothing is added to a list until you check it and confirm.</p>
@@ -92,5 +93,5 @@ export function DirectoryGames({ userId, canPublish }: { userId: string; canPubl
       {save.error && <div role="alert" className="text-sm text-destructive"><p>{save.error.message}</p><button type="button" className={`${button} mt-3`} onClick={() => { setChoices([]); save.reset(); candidates.refetch(); }}>Refresh lists and choose again</button></div>}
       <div className="sticky bottom-3 z-50 rounded-sm border border-dash/50 bg-background p-4 shadow-lg"><p className="mb-3 text-xs text-muted-foreground">{choices.length ? `${choices.length} checked lists will receive ${game.title}. Unchecked lists will not change.` : "No lists checked. Only the game directory will change."}</p><button type="button" disabled={save.isPending || candidates.isFetching || (Boolean(candidates.error) && choices.length > 0)} onClick={() => save.mutate()} className={`${button} w-full border-dash bg-dash text-primary-foreground sm:w-auto`}>{save.isPending ? "Saving…" : choices.length ? `Confirm game + ${choices.length} lists` : "Confirm directory only"}</button></div>
     </div>}
-  </section>;
+  </section></>;
 }

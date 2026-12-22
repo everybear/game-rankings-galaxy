@@ -508,6 +508,7 @@ export type Database = {
           active: boolean
           art_checked_at: string | null
           cover_url: string | null
+          directory_approved_at: string | null
           genre: string
           genres: string[]
           genres_checked_at: string | null
@@ -526,6 +527,7 @@ export type Database = {
           active?: boolean
           art_checked_at?: string | null
           cover_url?: string | null
+          directory_approved_at?: string | null
           genre?: string
           genres?: string[]
           genres_checked_at?: string | null
@@ -543,6 +545,7 @@ export type Database = {
           active?: boolean
           art_checked_at?: string | null
           cover_url?: string | null
+          directory_approved_at?: string | null
           genre?: string
           genres?: string[]
           genres_checked_at?: string | null
@@ -1038,6 +1041,7 @@ export type Database = {
         }
         Returns: string
       }
+      approve_directory_game: { Args: { _game: string }; Returns: Json }
       article_scores: {
         Args: { _article: string }
         Returns: {
@@ -1107,6 +1111,7 @@ export type Database = {
           active: boolean
           art_checked_at: string | null
           cover_url: string | null
+          directory_approved_at: string | null
           genre: string
           genres: string[]
           genres_checked_at: string | null
@@ -1208,6 +1213,18 @@ export type Database = {
         Returns: {
           display_name: string
           login: string
+        }[]
+      }
+      pending_directory_games: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          genres: string[]
+          id: string
+          image_url: string
+          slug: string
+          steam_app_id: number
+          store_url: string
+          title: string
         }[]
       }
       privacy_requests_for_team: {

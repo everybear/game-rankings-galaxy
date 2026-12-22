@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Keep new Steam-imported games on readers' own lists but out of Discover games, search, homepage picks, genre filters and the sitemap until a writer approves them; add a writer approval queue and verify reader and editor rules.
+
 - [x] Give the profile slide pink accents and a matching signup button, with smooth fades between both slides. Browser checked the fade in progress, finished colors, and reduced-motion behavior.
 
 - [x] Replace the unclear lower profile callout headline with “Your favorite games. Your own lists.” Browser display checked.
@@ -56,7 +58,7 @@
 - [x] Steam Web API key added by the owner.
 - [x] Steam list fixes: owned Steam games missing from Discover games are added to it from every reader (title, Steam page, genre "PC", no description); a tick box shows the Steam list on the public profile; the make-a-list button disappears once the list holds every Steam game. Database trial run (undone), 15 tests and a signed-in check with simulated Steam data pass.
 - [ ] A real Steam sign-in and refresh has not been completed end to end: waits on the owner reconnecting Steam on the published site.
-- [ ] Steam-added games have no description and are not reviewed (adult titles included); genre labels are now filled. Owner to decide whether editors should tidy descriptions and suitability.
+- [ ] Steam-added games have no description; new titles now wait for editor approval before public discovery. Owner to decide whether editors should also tidy descriptions.
 - [x] AdSense verification: `google-adsense-account` meta tag on every page and /ads.txt; the ad script stays behind consent (owner's choice).
 
 - [x] Let personal lists grow automatically beyond 2,000 games with no prompt or rejection across editing, game-page additions, favorites and Steam imports; removed hidden 1,000-game import cutoffs. All 202 tests pass, including game 2,001 and loading 2,000 games in 20 batches. No real 2,001-game list was saved.

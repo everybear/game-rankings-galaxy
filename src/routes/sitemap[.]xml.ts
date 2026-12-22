@@ -72,7 +72,10 @@ export const Route = createFileRoute("/sitemap.xml")({
           const addPages = async (table: "articles" | "games", flag: "published" | "active", to: "/articles/$slug" | "/games/$slug") => {
             if (!isSitemapRouteIncluded(router.routesById[to])) return;
             for (let offset = 0; ; ) {
-              const { data, error } = await supabase.from(table).select("slug").eq(flag, true).order("id").range(offset, offset + pageSize - 1);
+              let query = supabase.from(table).select("slug").eq(flag, true);
+              // Pending Steam imports stay usable in personal lists, but are not public directory pages to crawl yet.
+              if (table === "games") query = query.not("directory_approved_at", "is", null);
+              const { data, error } = await query.order("id").range(offset, offset + pageSize - 1);
               if (error) throw error;
               if (!data || data.length === 0) break;
               for (const row of data as { slug: string }[]) {
