@@ -4,7 +4,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { communityOpen } from "@/lib/launch";
 import { blocksQuery, favoritesQuery, followsQuery, gamesByIdsQuery, listsQuery, logsQuery, memberQuery, meta, ownMemberQuery, useViewer } from "@/lib/community";
 import { myAccessQuery } from "@/lib/writer";
-import { formatDate } from "@/lib/articles";
 import { Empty, GameCard, LogCard, buttonClass } from "@/components/Community";
 import { AchievementThread } from "@/components/AchievementThread";
 import { ListPost } from "@/components/ReaderLists";
@@ -56,7 +55,6 @@ function Profile() {
         <div className="flex size-16 items-center justify-center rounded-full bg-primary font-display text-3xl text-primary-foreground">{username.charAt(0).toUpperCase()}</div>
         <h1 className="mt-5 break-words font-display text-4xl">@{username}</h1>
         <p className="mt-3 max-w-xl whitespace-pre-wrap text-muted-foreground">{member.bio || "One game at a time."}</p>
-        <p className="mt-4 text-xs text-muted-foreground">Gamer since {formatDate(member.created_at)}</p>
         <div><SteamBadge memberId={member.user_id} /></div>
         {mine ? <Link to="/me" className={buttonClass + " mt-5"}>Edit my profile</Link> : <Link to="/contact" className="mt-4 inline-flex min-h-11 items-center text-xs text-muted-foreground underline">Report this profile</Link>}
         {communityOpen && !mine && <Social memberId={member.user_id} viewerId={id} />}
