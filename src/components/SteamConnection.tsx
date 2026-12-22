@@ -114,17 +114,21 @@ export function SteamConnection({ userId, back, hasProfile }: { userId: string; 
         {notice && <p role={notice.good ? "status" : "alert"} className={notice.good ? "text-primary" : "text-destructive"}>{notice.text}</p>}
         {link.isPending ? <p className="text-muted-foreground">Checking your Steam connection…</p> : link.error ? <p role="alert">Your Steam connection could not be loaded. Please refresh.</p> : !linked ? (
           <>
-            <p className="max-w-2xl text-muted-foreground">Connect Steam to put the games you own into a list in one tap and see which ones are already in your library or wishlist. You sign in on Steam's own site.</p>
-            <details className="max-w-2xl rounded-sm border border-border">
-              <summary className="min-h-11 cursor-pointer content-center px-3 text-sm text-muted-foreground">What gameode saves from Steam</summary>
-              <p className="px-3 pb-3 text-muted-foreground">We save your Steam account number, Steam name and picture. For games that are in the gameode directory we also save whether you own or wishlisted them and how long you played. We read this from Steam only when you connect or press Refresh, and only what your Steam privacy settings make public. Nothing is shown to anyone else unless you switch on the badge, and disconnecting deletes all of it. More in our <Link to="/privacy" hash="steam" className={textLink}>privacy policy</Link>.</p>
-            </details>
             {steamTab ? <a href={steamTab} target="_blank" rel="noopener" className={buttonClass}>Continue on Steam in a new tab</a> : (
               <button type="button" disabled={begin.isPending || complete.isPending} onClick={() => begin.mutate()} className="block min-h-11 disabled:opacity-50">
                 <img src={steamSignInButton} alt="Sign in through Steam" width={180} height={35} />
               </button>
             )}
-            <p className="text-xs text-muted-foreground">gameode is not associated with Valve Corp. Steam is a trademark of Valve Corporation.</p>
+            <div className="max-w-2xl space-y-2">
+              <h3 className="font-bold">Why gameode needs an API key</h3>
+              <p className="text-muted-foreground">Steam sign-in confirms your account, but Valve requires a Steam Web API key before gameode can read your games, playtime or wishlist. The site owner adds gameode's free key once; you never need your own.</p>
+              <p className="text-muted-foreground">Until that key is added, you can connect your account, but turning your games into a list and seeing library or wishlist markers will not work.</p>
+            </div>
+            <details className="max-w-2xl rounded-sm border border-border">
+              <summary className="min-h-11 cursor-pointer content-center px-3 text-sm text-muted-foreground">What gameode saves from Steam</summary>
+              <p className="px-3 pb-3 text-muted-foreground">We save your Steam account number, Steam name and picture. For games that are in the gameode directory we also save whether you own or wishlisted them and how long you played. We read this from Steam only when you connect or press Refresh, and only what your Steam privacy settings make public. Nothing is shown to anyone else unless you switch on the badge, and disconnecting deletes all of it. More in our <Link to="/privacy" hash="steam" className={textLink}>privacy policy</Link>.</p>
+            </details>
+            <p className="text-xs text-muted-foreground">You sign in on Steam's own site, and gameode never sees your Steam password. gameode is not associated with Valve Corp. Steam is a trademark of Valve Corporation.</p>
           </>
         ) : (
           <>
