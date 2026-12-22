@@ -25,7 +25,7 @@ export function AchievementThread({ userId, own = false, publicProfile = true }:
                 <span aria-hidden="true" className="absolute -left-4 top-3 flex size-8 items-center justify-center rounded-full border border-primary bg-background text-primary"><Crosshair size={16} strokeWidth={1.8} /></span>
                 <article className="rounded-sm border border-border bg-card p-4">
                   <p className="text-[10px] font-bold uppercase tracking-[.18em] text-primary">
-                    {post.kicker}{post.key === "santa_again" ? ` · repeat hit no. ${post.times}` : ""} · <time dateTime={post.at}>{day.format(new Date(post.at))}</time>
+                    {post.kicker} · <time dateTime={post.at}>{day.format(new Date(post.at))}</time>
                   </p>
                   <h3 className="mt-1 font-display text-xl uppercase leading-tight">{post.title}</h3>
                   <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{post.message}</p>

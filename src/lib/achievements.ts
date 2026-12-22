@@ -20,20 +20,20 @@ export type AchievementRow = { id: string; key: string; created_at: string };
 
 const isKey = (key: string): key is AchievementKey => Object.hasOwn(achievements, key);
 
-/** The first Santa hit on an account is the Bullseye; every later one is a repeat. */
-export function santaAchievementKey(earned: readonly string[]): AchievementKey {
-  return earned.includes("santa_hit") ? "santa_again" : "santa_hit";
+/** Which Santa achievement a new hit earns: the Bullseye first, then the repeat once, then nothing more. */
+export function santaAchievementKey(earned: readonly string[]): AchievementKey | null {
+  if (!earned.includes("santa_hit")) return "santa_hit";
+  return earned.includes("santa_again") ? null : "santa_again";
 }
 
-/** Turns saved rows into thread posts, newest first, numbering repeat hits and skipping anything unknown. */
+/** Turns saved rows into thread posts, newest first, showing each achievement once (the first time it was earned) and skipping anything unknown. */
 export function achievementThread(rows: readonly AchievementRow[]) {
   const oldestFirst = [...rows].sort((a, b) => a.created_at.localeCompare(b.created_at));
-  const seen = new Map<string, number>();
+  const seen = new Set<string>();
   const posts = oldestFirst.flatMap((row) => {
-    if (!isKey(row.key)) return [];
-    const times = (seen.get(row.key) ?? 0) + 1;
-    seen.set(row.key, times);
-    return [{ id: row.id, key: row.key, at: row.created_at, times, ...achievements[row.key] }];
+    if (!isKey(row.key) || seen.has(row.key)) return [];
+    seen.add(row.key);
+    return [{ id: row.id, key: row.key, at: row.created_at, ...achievements[row.key] }];
   });
   return posts.reverse();
 }
@@ -47,15 +47,17 @@ export const achievementsQuery = (userId: string) => queryOptions({
   },
 });
 
-/** Adds a Santa hit to the signed-in person's thread. Signed-out visitors and failures are ignored: the shot still works. */
+/** Adds a Santa hit to the signed-in person's thread, each achievement once. Signed-out visitors and failures are ignored: the shot still works. */
 export async function saveSantaShot(): Promise<void> {
   try {
     const { data } = await supabase.auth.getSession();
     const userId = data.session?.user.id;
     if (!userId) return;
-    const earlier = await supabase.from("achievements").select("key").eq("user_id", userId).eq("key", "santa_hit").limit(1);
+    const earlier = await supabase.from("achievements").select("key").eq("user_id", userId).in("key", ["santa_hit", "santa_again"]);
     if (earlier.error) return;
-    await supabase.from("achievements").insert({ user_id: userId, key: santaAchievementKey(earlier.data.map((row) => row.key)) });
+    const key = santaAchievementKey(earlier.data.map((row) => row.key));
+    // The database also refuses a second copy of the same achievement.
+    if (key) await supabase.from("achievements").insert({ user_id: userId, key });
   } catch {
     // Achievements are a bonus; never block Santa on them.
   }
