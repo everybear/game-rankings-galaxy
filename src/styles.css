@@ -217,16 +217,49 @@
   86% { transform: translate3d(-220px, 0, 0); }
   100% { transform: translate3d(0, 0, 0); }
 }
-/* A stubby-legged scurry: each short leg flicks forward with a little lift, opposite its twin. */
-@keyframes santa-leg-scurry {
-  0%, 100% { transform: rotate(40deg); }
-  50% { transform: translate(0, -10px) rotate(-44deg); }
+/* An uneven six-step loop (short shuffles, one big leap, a quick catch-up step) so the run never ticks like a metronome. */
+@keyframes santa-leg-front {
+  0%, 100% { transform: rotate(-44deg); }
+  16.67% { transform: rotate(40deg); }
+  24.17% { transform: translate(0, -12px) rotate(-6deg); }
+  31.67% { transform: rotate(-44deg); }
+  54.17% { transform: rotate(40deg); }
+  61.67% { transform: translate(0, -12px) rotate(-6deg); }
+  69.17% { transform: rotate(-44deg); }
+  87.5% { transform: rotate(40deg); }
+  93.75% { transform: translate(0, -12px) rotate(-6deg); }
 }
-/* Squash on landing, stretch and tip forward in the air. */
+@keyframes santa-leg-back {
+  0%, 100% { transform: rotate(40deg); }
+  8.33% { transform: translate(0, -13px) rotate(-6deg); }
+  16.67% { transform: rotate(-44deg); }
+  31.67% { transform: rotate(40deg); }
+  42.92% { transform: translate(0, -15px) rotate(-6deg); }
+  54.17% { transform: rotate(-44deg); }
+  69.17% { transform: rotate(40deg); }
+  78.33% { transform: translate(0, -13px) rotate(-6deg); }
+  87.5% { transform: rotate(-44deg); }
+}
+/* Squash on landing, stretch and tip forward in the air; longer steps hop higher. */
 @keyframes santa-bounce {
   0%, 100% { transform: translate(0, 6px) rotate(-3deg) scale(1.06, 0.92); animation-timing-function: cubic-bezier(0.2, 0.9, 0.4, 1); }
-  14% { transform: translate(0, 2px) rotate(-1deg) scale(0.98, 1.03); animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
-  52% { transform: translate(0, -13px) rotate(4deg) scale(0.96, 1.05); animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.4); }
+  2.33% { transform: translate(0, 2px) rotate(-1deg) scale(0.98, 1.03); animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+  8.67% { transform: translate(0, -14px) rotate(4deg) scale(0.96, 1.05); animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.4); }
+  16.67% { transform: translate(0, 6px) rotate(-3deg) scale(1.06, 0.92); animation-timing-function: cubic-bezier(0.2, 0.9, 0.4, 1); }
+  18.77% { transform: translate(0, 2px) rotate(-1deg) scale(0.98, 1.03); animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+  24.47% { transform: translate(0, -13px) rotate(4deg) scale(0.96, 1.05); animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.4); }
+  31.67% { transform: translate(0, 6px) rotate(-3deg) scale(1.06, 0.92); animation-timing-function: cubic-bezier(0.2, 0.9, 0.4, 1); }
+  34.82% { transform: translate(0, 2px) rotate(-1deg) scale(0.98, 1.03); animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+  43.37% { transform: translate(0, -18px) rotate(5deg) scale(0.96, 1.05); animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.4); }
+  54.17% { transform: translate(0, 6px) rotate(-3deg) scale(1.06, 0.92); animation-timing-function: cubic-bezier(0.2, 0.9, 0.4, 1); }
+  56.27% { transform: translate(0, 2px) rotate(-1deg) scale(0.98, 1.03); animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+  61.97% { transform: translate(0, -13px) rotate(4deg) scale(0.96, 1.05); animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.4); }
+  69.17% { transform: translate(0, 6px) rotate(-3deg) scale(1.06, 0.92); animation-timing-function: cubic-bezier(0.2, 0.9, 0.4, 1); }
+  71.73% { transform: translate(0, 2px) rotate(-1deg) scale(0.98, 1.03); animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+  78.7% { transform: translate(0, -15px) rotate(4deg) scale(0.96, 1.05); animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.4); }
+  87.5% { transform: translate(0, 6px) rotate(-3deg) scale(1.06, 0.92); animation-timing-function: cubic-bezier(0.2, 0.9, 0.4, 1); }
+  89.25% { transform: translate(0, 2px) rotate(-1deg) scale(0.98, 1.03); animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+  94.0% { transform: translate(0, -12px) rotate(4deg) scale(0.96, 1.05); animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.4); }
 }
 @keyframes santa-puff {
   0% { transform: translate(0, 0) scale(0.3); opacity: 0; }
@@ -234,8 +267,18 @@
   100% { transform: translate(-120px, -80px) scale(1.5); opacity: 0; }
 }
 @keyframes santa-mound {
-  0%, 100% { transform: scale(1, 1); }
-  50% { transform: scale(1.05, 0.86); }
+  0%, 100% { transform: scale(1.06, 0.84); }
+  8.33% { transform: scale(1, 1); }
+  16.67% { transform: scale(1.06, 0.84); }
+  24.17% { transform: scale(1, 1); }
+  31.67% { transform: scale(1.06, 0.84); }
+  42.92% { transform: scale(1, 1); }
+  54.17% { transform: scale(1.06, 0.84); }
+  61.67% { transform: scale(1, 1); }
+  69.17% { transform: scale(1.06, 0.84); }
+  78.33% { transform: scale(1, 1); }
+  87.5% { transform: scale(1.06, 0.84); }
+  93.75% { transform: scale(1, 1); }
 }
 @utility santa-runner {
   animation: santa-crossing 20s linear infinite;
@@ -249,25 +292,50 @@
 }
 @utility santa-body {
   transform-origin: 230px 390px;
-  animation: santa-bounce 0.4s linear infinite;
+  animation: santa-bounce 2.4s linear infinite;
 }
 @utility santa-leg {
   transform-origin: 0 0;
-  animation: santa-leg-scurry 0.8s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+  animation: santa-leg-front 2.4s ease-in-out infinite;
 }
 @utility santa-back-leg {
-  animation-delay: -0.4s;
+  animation-name: santa-leg-back;
 }
 @utility santa-puff {
   opacity: 0;
   transform-origin: 0 0;
-  animation: santa-puff 0.56s ease-out infinite;
+  animation: santa-puff 0.67s ease-out infinite;
 }
 @utility santa-mound {
   transform-origin: 230px 412px;
-  animation: santa-mound 0.4s ease-out infinite;
+  animation: santa-mound 2.4s ease-out infinite;
+}
+/* Taking aim at Santa washes the whole page in a hot orange haze with dark edges, like a gunslinger's slowed-down focus. */
+@utility santa-deadeye {
+  opacity: 0;
+  transition: opacity 0.25s ease-out;
+  backdrop-filter: sepia(1) saturate(3.2) hue-rotate(-18deg) contrast(1.15) brightness(0.95);
+  background: radial-gradient(ellipse at center, rgb(255 140 20 / 0.12) 0%, rgb(190 70 0 / 0.3) 55%, rgb(40 10 0 / 0.78) 100%);
+}
+/* Shot: he staggers, then topples backward with his own weight and settles in the snow. No hop, no bounce. */
+@keyframes santa-fall {
+  0% { transform: translate(0, 0) rotate(0deg); animation-timing-function: ease-out; }
+  18% { transform: translate(-4px, 0) rotate(-7deg); animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.35); }
+  78% { transform: translate(-30px, -44px) rotate(-93deg); animation-timing-function: ease-out; }
+  100% { transform: translate(-32px, -46px) rotate(-91deg); }
+}
+@utility santa-fallen {
+  transform-origin: 230px 340px;
+  animation: santa-fall 0.95s linear forwards;
 }
 @utility santa-scene {
+  &[data-hit="true"] .santa-deadeye { opacity: 1; }
+  &[data-hit="true"] .santa-puff { animation: none; }
+  @media (hover: hover) {
+    &:has(.santa-runner:hover) .santa-deadeye { opacity: 1; }
+  }
+  &[data-hit="true"] .santa-runner,
+  &[data-hit="true"] .santa-part { animation-play-state: paused; }
   &[data-playing="false"] .santa-runner,
   &[data-playing="false"] .santa-part { animation-play-state: paused; }
   &:has(.santa-runner:hover) .santa-runner,

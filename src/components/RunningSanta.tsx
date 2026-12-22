@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { Link, useHydrated } from "@tanstack/react-router";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { Link, useHydrated, useNavigate } from "@tanstack/react-router";
 import { Pause, Play, X } from "lucide-react";
 import { isChristmasHatSeason } from "@/lib/seasonal";
 import santaArt from "@/assets/santa-torso.webp.asset.json";
@@ -31,10 +31,29 @@ function KickedSnow() {
   </g>;
 }
 
+/** How long Santa takes to topple before the winter lists open; matches the santa-fall animation. */
+const FALL_MS = 1150;
+
 export function RunningSanta() {
   const hydrated = useHydrated();
   const [playing, setPlaying] = useState(false);
   const [dismissed, setDismissed] = useState(false);
+  const [hit, setHit] = useState(false);
+  const navigate = useNavigate();
+  const fallTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(fallTimer.current), []);
+  // A shot (click) knocks Santa over first, then opens the winter lists. Without motion, or for
+  // "open in new tab" clicks, the link behaves like any other link.
+  const shoot = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (hit) return event.preventDefault();
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    event.preventDefault();
+    setHit(true);
+    fallTimer.current = window.setTimeout(() => {
+      void navigate({ to: "/topics/$slug", params: { slug: "winter-games" }, search: {} }).finally(() => setHit(false));
+    }, FALL_MS);
+  };
   useEffect(() => {
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
     const update = () => setPlaying(!preference.matches);
@@ -44,15 +63,18 @@ export function RunningSanta() {
   }, []);
   if (!hydrated || dismissed || !isChristmasHatSeason()) return null;
   return (
-    <aside aria-label="Santa's winter picks" className="santa-scene pointer-events-none fixed inset-x-0 bottom-10 z-40 h-40 sm:bottom-14 sm:h-48" data-playing={playing}>
+    <aside aria-label="Santa's winter picks" className="santa-scene pointer-events-none fixed inset-x-0 bottom-10 z-40 h-40 sm:bottom-14 sm:h-48" data-playing={playing} data-hit={hit}>
+      <div aria-hidden="true" data-testid="santa-deadeye" className="santa-deadeye pointer-events-none fixed inset-0" />
       <Link to="/topics/$slug" params={{ slug: "winter-games" }} search={{}}
         aria-label="Explore winter game lists with Santa" title="Santa's winter picks"
         className="santa-runner pointer-events-auto absolute -bottom-7 left-4 block sm:-bottom-9 focus-visible:outline-2 focus-visible:outline-primary"
-        data-testid="running-santa">
+        data-testid="running-santa" onClick={shoot}>
         <svg aria-hidden="true" viewBox="0 0 400 400" className="santa-sprite block">
-          <g className="santa-part santa-body">
-            <SantaLeg back /><SantaLeg />
-            <image href={santaArt.url} width="400" height="512" />
+          <g className={hit ? "santa-fallen" : undefined}>
+            <g className="santa-part santa-body">
+              <SantaLeg back /><SantaLeg />
+              <image href={santaArt.url} width="400" height="512" />
+            </g>
           </g>
           <KickedSnow />
         </svg>
