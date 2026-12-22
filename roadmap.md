@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Invite links stop working once their creator loses team-management access (trial run that undid itself passed).
+- [ ] Security finding on signed-out ratings left open: the only real fix is requiring an account to rate; waits on the owner's decision.
+
 - [x] Readers' ranking: every rating now counts (no minimum), and the list page no longer says how ratings move games. Editors' order tab unchanged. Owner's choice, replacing the earlier 3-rating minimum.
 
 - [x] Prepare one quiet manual AdSense slot after the fourth game, with reserved space, regional consent controls and a preview until the owner's AdSense client and slot IDs are added.

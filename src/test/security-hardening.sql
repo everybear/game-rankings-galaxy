@@ -33,6 +33,19 @@ BEGIN
     RAISE EXCEPTION 'set_team_permission no longer turns off invite links';
   END IF;
 END $$;
+
+-- An invite link stops working once its creator can no longer manage the team.
+DO $$
+DECLARE revoke_body text := pg_get_functiondef('public.set_team_permission(uuid, public.app_role, boolean)'::regprocedure);
+DECLARE accept_body text := pg_get_functiondef('public.accept_team_invite_link(text)'::regprocedure);
+BEGIN
+  IF revoke_body NOT LIKE '%delete from public.team_invite_links where created_by = _user%' THEN
+    RAISE EXCEPTION 'removing a manager no longer turns off the invite links they created';
+  END IF;
+  IF accept_body NOT LIKE '%user_id = link.created_by and role = ''team_manager''%' THEN
+    RAISE EXCEPTION 'invite links are accepted without checking that their creator still manages the team';
+  END IF;
+END $$;
 ROLLBACK;
 
 -- A five-game list earns its achievement only with real games, and Santa hits need a started run.
