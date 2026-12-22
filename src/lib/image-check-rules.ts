@@ -41,6 +41,28 @@ export function addImageUses(into: Map<string, ImageUse[]>, rows: readonly Image
 }
 
 /**
+ * Whether the checker may request this address: a secure, public web address on the standard port.
+ * Numeric addresses, single-word and private network names are refused, so a pasted link can never
+ * point the server at something that is not a public website.
+ */
+export function isPublicImageAddress(value: string): boolean {
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    return false;
+  }
+  if (url.protocol !== "https:" || url.port !== "" || url.username !== "" || url.password !== "") return false;
+  const host = url.hostname.toLowerCase().replace(/\.$/, "");
+  if (host.startsWith("[") || host.includes(":")) return false;
+  const labels = host.split(".");
+  const last = labels[labels.length - 1] ?? "";
+  // A real public name ends in letters; this also rules out every numeric address form.
+  if (labels.length < 2 || labels.some((l) => l === "") || !/^[a-z][a-z0-9-]*$/.test(last)) return false;
+  return !["local", "localhost", "internal", "intranet", "lan", "home", "corp", "test", "invalid", "example", "onion", "arpa"].includes(last);
+}
+
+/**
  * What a store's answer says about an image. "Not found" and a web page in place of a picture
  * are certain; timeouts, server errors and refusals may be temporary, so they are only "unsure".
  */

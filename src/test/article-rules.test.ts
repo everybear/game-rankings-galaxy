@@ -1,6 +1,6 @@
 import { officialStore, affiliateStore, entryImage, storeLabel } from "@/lib/stores";
 import { describe, expect, it } from "vitest";
-import { isStoreLink, quickRatingSchema } from "@/lib/rating-rules";
+import { isStoreLink, mayChangeRating, quickRatingSchema } from "@/lib/rating-rules";
 import { steamAppId } from "@/lib/steam";
 import { mergeAddedGames, splitOpeningSentence } from "@/lib/articles";
 
@@ -91,5 +91,12 @@ describe("saving a list that changed while it was open", () => {
     const merged = mergeAddedGames([g("Alpha")], loaded, [g("Alpha"), g("Bravo")]);
     expect(merged.added).toEqual([]);
     expect(merged.entries.map((e) => e.title)).toEqual(["Alpha"]);
+  });
+
+  it("lets only the sender who made a rating change it", () => {
+    expect(mayChangeRating("sender-a", "sender-a")).toBe(true);
+    expect(mayChangeRating(null, "sender-b")).toBe(true);
+    expect(mayChangeRating("sender-a", "sender-b")).toBe(false);
+    expect(mayChangeRating("sender-a", null)).toBe(false);
   });
 });

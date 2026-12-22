@@ -21,7 +21,8 @@ export async function savePrivacyRequest(input: PrivacyRequestInput): Promise<Pr
     return { ok: false, reason: "unavailable" };
   }
   if ((today.count ?? 0) >= DAILY_PRIVACY_REQUESTS) return { ok: false, reason: "limit" };
-  if ((lastHour.count ?? 0) >= HOURLY_PRIVACY_CAP) return { ok: false, reason: "full" };
+  // A busy hour answers like any other failure, so outsiders cannot read how many requests are waiting.
+  if ((lastHour.count ?? 0) >= HOURLY_PRIVACY_CAP) return { ok: false, reason: "unavailable" };
 
   const { error } = await supabaseAdmin.from("privacy_requests").insert({
     kind: input.kind,

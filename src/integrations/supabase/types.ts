@@ -767,7 +767,6 @@ export type Database = {
           votes: number
         }[]
       }
-      blocked_with: { Args: { target: string }; Returns: boolean }
       create_team_invite_link: {
         Args: { _can_publish: boolean }
         Returns: string

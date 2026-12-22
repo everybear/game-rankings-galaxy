@@ -27,12 +27,11 @@ export const privacyRequestSchema = z.object({
 });
 export type PrivacyRequestInput = z.infer<typeof privacyRequestSchema>;
 
-export type PrivacyRequestResult = { ok: true } | { ok: false; reason: "limit" | "full" | "unavailable" };
+export type PrivacyRequestResult = { ok: true } | { ok: false; reason: "limit" | "unavailable" };
 
 export function privacyRequestMessage(reason: Exclude<PrivacyRequestResult, { ok: true }>["reason"]): string {
   switch (reason) {
     case "limit": return `You've sent ${DAILY_PRIVACY_REQUESTS} requests today. We'll read those first; come back tomorrow if you need to add something.`;
-    case "full": return "We're receiving a lot of requests right now. Please try again in an hour.";
-    case "unavailable": return "We couldn't send your request. Please try again.";
+    case "unavailable": return "We couldn't take your request right now. Please try again in an hour.";
   }
 }

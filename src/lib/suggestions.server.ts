@@ -40,8 +40,8 @@ export async function saveGameSuggestion(input: GameSuggestion): Promise<Suggest
     return { ok: false, reason: "unavailable" };
   }
   if ((today.count ?? 0) >= DAILY_SUGGESTION_LIMIT) return { ok: false, reason: "limit" };
-  if ((lastHour.count ?? 0) >= HOURLY_SUGGESTION_CAP) return { ok: false, reason: "full" };
-  if ((waiting.count ?? 0) >= WAITING_PER_LIST_LIMIT) return { ok: false, reason: "full" };
+  // A full queue answers like any other failure, so outsiders cannot read how busy the team's queue is.
+  if ((lastHour.count ?? 0) >= HOURLY_SUGGESTION_CAP || (waiting.count ?? 0) >= WAITING_PER_LIST_LIMIT) return { ok: false, reason: "unavailable" };
 
   const { error: saveError } = await supabaseAdmin.from("game_suggestions").insert({
     article_id: input.articleId,

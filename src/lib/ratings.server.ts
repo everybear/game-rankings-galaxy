@@ -1,5 +1,5 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { DAILY_RATINGS_PER_LIST, type QuickRating } from "./rating-rules";
+import { DAILY_RATINGS_PER_LIST, mayChangeRating, type QuickRating } from "./rating-rules";
 import { requesterHash } from "./requester.server";
 
 export async function saveQuickRating(input: QuickRating): Promise<{ ok: boolean }> {
@@ -29,6 +29,7 @@ export async function saveQuickRating(input: QuickRating): Promise<{ ok: boolean
     console.error("rating lookup failed", existingError.message);
     return { ok: false };
   }
+  if (existing && !mayChangeRating(existing.rater_hash, sender)) return { ok: false };
   // Changing your own rating is always allowed; new ratings from one sender are capped per list per day.
   if (!existing && sender) {
     const dayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();

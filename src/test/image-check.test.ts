@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addImageUses, classifyImageResponse, imageForSource, nextImageState, UNSURE_CHECKS_TO_FLAG, type ImageUse } from "../lib/image-check-rules";
+import { addImageUses, classifyImageResponse, isPublicImageAddress, imageForSource, nextImageState, UNSURE_CHECKS_TO_FLAG, type ImageUse } from "../lib/image-check-rules";
 
 const row = { source: "list", page_slug: "best-spy-games-mxt1u9e8", page_title: "Best Spy Games", game_title: "Hitman", store_url: "https://store.steampowered.com/app/1659040/HITMAN/", image_url: null, steam_app_id: null };
 const header = "https://cdn.akamai.steamstatic.com/steam/apps/1659040/header.jpg";
@@ -48,5 +48,14 @@ describe("broken image check", () => {
       expect(state.failing_since).toBe("t1");
     }
     expect(nextImageState(state, "ok", "t9")).toEqual({ result: "ok", failures: 0, flagged: false, failing_since: null });
+  });
+
+  it("only requests secure public web addresses, never numeric, private or odd-port ones", () => {
+    for (const ok of [header, "https://assets.nintendo.com/image/a.jpg", "https://cdn1.epicgames.com/x.png"]) expect(isPublicImageAddress(ok)).toBe(true);
+    for (const bad of [
+      "http://cdn.akamai.steamstatic.com/a.jpg", "https://127.0.0.1/a.jpg", "https://10.0.0.5/a.jpg", "https://169.254.169.254/latest", "https://2130706433/a.jpg",
+      "https://0x7f.1/a.jpg", "https://[::1]/a.jpg", "https://localhost/a.jpg", "https://intranet/a.jpg", "https://db.internal/a.jpg", "https://printer.local/a.jpg",
+      "https://example.com:8443/a.jpg", "https://user:pw@example.com/a.jpg", "not a link",
+    ]) expect(isPublicImageAddress(bad), bad).toBe(false);
   });
 });
