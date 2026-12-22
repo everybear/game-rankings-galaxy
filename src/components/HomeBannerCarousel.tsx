@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
+import { Pause, Play } from "lucide-react";
 import { ChristmasHat } from "@/components/ChristmasHat";
 import { SiteSearchForm } from "@/components/SiteSearchForm";
 import { buttonClass } from "@/components/Community";
 
-const controlClass = "inline-flex size-11 items-center justify-center rounded-sm border border-border bg-background/70 text-foreground transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-primary";
+const controlClass = "inline-flex min-h-11 items-center gap-2 text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary";
 
 export function HomeBannerCarousel({ showChristmasHat }: { showChristmasHat: boolean }) {
   const [slide, setSlide] = useState(0);
@@ -33,11 +33,6 @@ export function HomeBannerCarousel({ showChristmasHat }: { showChristmasHat: boo
     const timer = window.setInterval(() => setSlide((current) => 1 - current), 7000);
     return () => window.clearInterval(timer);
   }, [playing, hovered, focused, visible]);
-
-  function choose(next: number) {
-    setSlide(next);
-    setPlaying(false);
-  }
 
   return (
     <div aria-label="Discover gameode" aria-roledescription="carousel" role="region"
@@ -68,14 +63,8 @@ export function HomeBannerCarousel({ showChristmasHat }: { showChristmasHat: boo
           </div>
         </div>
       </div>
-      <div className="mt-6 flex flex-wrap items-center gap-2" aria-label="Banner controls">
-        <button type="button" aria-label="Previous slide" className={controlClass} onClick={() => choose(1 - slide)}><ChevronLeft size={18} /></button>
-        <button type="button" aria-label="Show game discovery" aria-pressed={slide === 0} className={controlClass} onClick={() => choose(0)}><span className={`size-2 rounded-full ${slide === 0 ? "bg-primary" : "bg-muted-foreground"}`} /></button>
-        <button type="button" aria-label="Show profiles and game lists" aria-pressed={slide === 1} className={controlClass} onClick={() => choose(1)}><span className={`size-2 rounded-full ${slide === 1 ? "bg-primary" : "bg-muted-foreground"}`} /></button>
-        <button type="button" aria-label="Next slide" className={controlClass} onClick={() => choose(1 - slide)}><ChevronRight size={18} /></button>
-        <button type="button" aria-label={playing ? "Pause banner" : "Play banner"} className={controlClass + " ml-2"} onClick={() => setPlaying((current) => !current)}>{playing ? <Pause size={16} /> : <Play size={16} />}</button>
-      </div>
       <div className="mt-6"><SiteSearchForm editorial /></div>
+      <button type="button" aria-label={playing ? "Pause banner" : "Play banner"} className={controlClass + " mt-1"} onClick={() => setPlaying((current) => !current)}>{playing ? <Pause size={12} /> : <Play size={12} />}{playing ? "Pause" : "Play"}</button>
     </div>
   );
 }
