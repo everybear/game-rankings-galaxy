@@ -85,8 +85,9 @@ function Privacy() {
         <p>Creating an account is optional. If you register, we keep your email address, a password that is stored in scrambled form, and the name you typed when registering. We use the email only to sign you in, confirm the account and send password-reset links you ask for. Signing in saves a sign-in token in your browser until you sign out.</p>
         <ul className={list}>
           <li>The games and best-of lists you heart are saved with the time. Until you choose a username they are visible only to you.</li>
-          <li>Choosing a gamer username creates a public profile. It shows your username, your bio, your favorites and the lists you tick to show. Lists stay private unless you tick that box. Please use a custom username, not your real name.</li>
-          <li>You can delete your profile, lists and favorites yourself, at once, from your own page. To delete the account itself, including your email, use the request form below. Team managers may remove a public list that breaks the law or abuses others.</li>
+          <li>Choosing a gamer username creates a public profile. It shows your username, your bio, your favorites, your achievements and the lists you tick to show. Lists stay private unless you tick that box. Please use a custom username, not your real name.</li>
+          <li>Achievements you earn while signed in, such as hitting the Santa who runs across the home page in late December, are saved to your account with the time. Until you choose a username they are visible only to you.</li>
+          <li>You can delete your profile, lists, favorites and achievements yourself, at once, from your own page. To delete the account itself, including your email, use the request form below. Team managers may remove a public list that breaks the law or abuses others.</li>
         </ul>
       </Section>
 
@@ -122,7 +123,7 @@ function Privacy() {
       </Section>
 
       <Section id="keeping" heading="How long we keep things">
-        <p>Ratings and suggestions are kept for as long as the list they belong to exists, so that rankings stay stable. They are removed when a list is deleted, or sooner if you ask us. Reader accounts, favorites and lists are kept until you delete them or ask us to. Team accounts are kept until they are removed from the team. Privacy requests are deleted a year after we handle them, or earlier once nothing more needs doing.</p>
+        <p>Ratings and suggestions are kept for as long as the list they belong to exists, so that rankings stay stable. They are removed when a list is deleted, or sooner if you ask us. Reader accounts, favorites, lists and achievements are kept until you delete them or ask us to. Team accounts are kept until they are removed from the team. Privacy requests are deleted a year after we handle them, or earlier once nothing more needs doing.</p>
       </Section>
 
       <Section id="rights" heading="Your rights">

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { favoritesQuery, gamesByIdsQuery, listsQuery, ownMemberQuery, suggestUsername, usernameSchema } from "@/lib/community";
 import { Empty, GameCard, buttonClass, inputClass } from "@/components/Community";
+import { AchievementThread } from "@/components/AchievementThread";
 import { ListPost, ReaderListEditor, type ReaderList } from "@/components/ReaderLists";
 
 const h2 = "font-display text-2xl uppercase";
@@ -46,6 +47,7 @@ export function ReaderProfile({ userId, displayName }: { userId: string; display
         supabase.from("community_lists").delete().eq("user_id", userId),
         supabase.from("favorite_games").delete().eq("user_id", userId),
         supabase.from("favorite_lists").delete().eq("user_id", userId),
+        supabase.from("achievements").delete().eq("user_id", userId),
       ]);
       const gone = results.some((r) => r.error) ? { error: true } : await supabase.from("community_members").delete().eq("user_id", userId);
       if (gone.error) throw new Error("Your profile could not be deleted. Please try again.");
@@ -63,13 +65,15 @@ export function ReaderProfile({ userId, displayName }: { userId: string; display
           <h2 className={h2}>{hasProfile ? "Your public profile" : "Choose your gamer username"}</h2>
           {member.data && <Link to="/members/$username" params={{ username: member.data.username }} className={`text-sm ${textLink}`}>See my public profile</Link>}
         </div>
-        <p className="text-sm text-muted-foreground">{hasProfile ? "Your username, bio, favorites and the lists you choose to show are public." : "A username creates your public profile. It shows your favorites and the lists you choose to show. Pick a custom name, not your real one. Until then, your favorites are visible only to you."}</p>
+        <p className="text-sm text-muted-foreground">{hasProfile ? "Your username, bio, favorites, achievements and the lists you choose to show are public." : "A username creates your public profile. It shows your favorites, your achievements and the lists you choose to show. Pick a custom name, not your real one. Until then, your favorites and achievements are visible only to you."}</p>
         <label className="block text-sm">Gamer username<input required minLength={3} maxLength={24} className={inputClass} value={username} onChange={(e) => setUsername(e.target.value)} placeholder="e.g. pixelwanderer" /></label>
         <label className="block text-sm">Bio (optional)<textarea rows={2} maxLength={500} className={inputClass} value={bio} onChange={(e) => setBio(e.target.value)} placeholder="What do you play?" /></label>
         <button disabled={saveProfile.isPending} className={buttonClass}>{saveProfile.isPending ? "Saving…" : hasProfile ? "Save profile" : "Create my profile"}</button>
         {saveProfile.isSuccess && <p role="status" className="text-sm text-primary">Profile saved.</p>}
         {saveProfile.error && <p role="alert" className="text-sm text-destructive">{saveProfile.error.message}</p>}
       </form>
+
+      <AchievementThread userId={userId} own publicProfile={hasProfile} />
 
       <section aria-labelledby="my-lists" className="mt-12">
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4">
@@ -110,8 +114,8 @@ export function ReaderProfile({ userId, displayName }: { userId: string; display
       {hasProfile && (
         <section aria-labelledby="leave" className="mt-14 border-t border-border pt-6">
           <h2 id="leave" className="text-sm font-bold">Delete my profile</h2>
-          <p className="mt-2 max-w-2xl text-sm text-muted-foreground">Removes your username, bio, lists and favorites right away. To delete the account itself, including your email, send a request from the <Link to="/privacy" hash="request" className={textLink}>privacy page</Link>.</p>
-          <button disabled={erase.isPending} onClick={() => { if (confirm("Delete your profile, lists and favorites? This cannot be undone.")) erase.mutate(); }} className="mt-3 min-h-11 text-sm text-destructive underline">Delete my profile, lists and favorites</button>
+          <p className="mt-2 max-w-2xl text-sm text-muted-foreground">Removes your username, bio, lists, favorites and achievements right away. To delete the account itself, including your email, send a request from the <Link to="/privacy" hash="request" className={textLink}>privacy page</Link>.</p>
+          <button disabled={erase.isPending} onClick={() => { if (confirm("Delete your profile, lists, favorites and achievements? This cannot be undone.")) erase.mutate(); }} className="mt-3 min-h-11 text-sm text-destructive underline">Delete my profile, lists and favorites</button>
           {erase.error && <p role="alert" className="mt-2 text-sm text-destructive">{erase.error.message}</p>}
         </section>
       )}

@@ -121,3 +121,5 @@
 
 - [x] Add a separate **My profile** tab in the writer dashboard sharing all reader profile options (username/bio, personal lists, favorite games, favorite best-of lists, public profile link, profile deletion).
 - [x] Scanned all 338 published lists (titles, descriptions, 1,988 entries) and game summaries; fixed 11 lists with nonsensical phrasing, factual game-blurb errors, robotic disclaimer text, and mismatched numbered titles (8/10/12).
+
+- [x] Achievements thread on each profile: Santa hits saved per account, shown on the private profile and on public profiles (owner chose Everyone). Signed-out banner and public profile checked in the browser; saving while signed in not clicked through.

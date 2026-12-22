@@ -6,6 +6,7 @@ import { blocksQuery, favoritesQuery, followsQuery, gamesByIdsQuery, listsQuery,
 import { myAccessQuery } from "@/lib/writer";
 import { formatDate } from "@/lib/articles";
 import { Empty, GameCard, LogCard, buttonClass } from "@/components/Community";
+import { AchievementThread } from "@/components/AchievementThread";
 import { ListPost } from "@/components/ReaderLists";
 
 export const Route = createFileRoute("/members/$username")({
@@ -16,7 +17,7 @@ export const Route = createFileRoute("/members/$username")({
     return m;
   },
   head: ({ loaderData }) => {
-    const base = meta(loaderData ? `@${loaderData.username}` : "Gamer profile", "A gamer’s favorite games, favorite lists and their own game lists on gameode.");
+    const base = meta(loaderData ? `@${loaderData.username}` : "Gamer profile", "A gamer’s favorite games, favorite lists, achievements and their own game lists on gameode.");
     return { meta: [...base.meta, { name: "robots", content: "noindex" }] };
   },
   component: Profile,
@@ -91,6 +92,8 @@ function Profile() {
           ))}
         </ul>
       ) : !favorites.isPending && !favorites.error ? <div className="mt-5"><Empty title="No favorite lists yet" /></div> : null}
+
+      <AchievementThread userId={member.user_id} />
 
       {communityOpen && <Diary memberId={member.user_id} />}
     </div>

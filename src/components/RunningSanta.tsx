@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from 
 import { Link, useHydrated, useNavigate } from "@tanstack/react-router";
 import { Pause, Play, X } from "lucide-react";
 import { isSantaSeason } from "@/lib/seasonal";
+import { saveSantaShot } from "@/lib/achievements";
 import santaArt from "@/assets/santa-torso.webp.asset.json";
 
 // Short, stubby legs: one chunky piece each, so a quick scurry reads as a round Santa hurrying, not a sprinter.
@@ -53,6 +54,7 @@ function recordSantaShot(): "hit" | "again" {
   } catch {
     shotFallback = true;
   }
+  void saveSantaShot();
   return again ? "again" : "hit";
 }
 

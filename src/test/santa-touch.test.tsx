@@ -2,7 +2,8 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
 
-const state = vi.hoisted(() => ({ navigate: vi.fn() }));
+const state = vi.hoisted(() => ({ navigate: vi.fn(), save: vi.fn() }));
+vi.mock("@/lib/achievements", () => ({ saveSantaShot: state.save }));
 vi.mock("@tanstack/react-router", () => ({
   useHydrated: () => true,
   useNavigate: () => state.navigate,
@@ -76,5 +77,6 @@ describe("Santa touch controls", () => {
     fireEvent.pointerUp(santa);
     await act(() => vi.advanceTimersByTimeAsync(1150));
     expect(state.navigate).toHaveBeenNthCalledWith(2, { to: "/topics/$slug", params: { slug: "winter-games" }, search: { santa: "again" } });
+    expect(state.save).toHaveBeenCalledTimes(2);
   });
 });
