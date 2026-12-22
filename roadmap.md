@@ -116,3 +116,6 @@
 - [x] Mobile Santa: hold to aim with slow motion and highlight, release to shoot, slide away to cancel; phone-size touch events and desktop hover/click checked; three touch tests pass. Real iPhone/Android device not checked.
 
 - [x] Make Santa’s pause and close controls quieter: small, muted icons without a boxed background; keep 44px touch areas and keyboard focus. Phone pause/resume/hide checked.
+
+- [x] Add a separate **My profile** tab in the writer dashboard sharing all reader profile options (username/bio, personal lists, favorite games, favorite best-of lists, public profile link, profile deletion).
+- [x] Scanned all 338 published lists (titles, descriptions, 1,988 entries) and game summaries; fixed 11 lists with nonsensical phrasing, factual game-blurb errors, robotic disclaimer text, and mismatched numbered titles (8/10/12).

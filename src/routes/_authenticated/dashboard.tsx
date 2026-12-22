@@ -1,7 +1,7 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { createFileRoute, Link, Navigate, useHydrated, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { BookOpen, FilePenLine, Heart, Plus, Search, Settings2, UserCog } from "lucide-react";
+import { BookOpen, FilePenLine, Plus, Search, Settings2, UserCog } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { communityOpen } from "@/lib/launch";
 import { formatDate } from "@/lib/articles";
@@ -15,6 +15,7 @@ import { PrivacyRequests } from "@/components/PrivacyRequests";
 import { ImageHealth } from "@/components/ImageHealth";
 import { DirectoryGames } from "@/components/DirectoryGames";
 import { ContactMessages } from "@/components/ContactMessages";
+import { ReaderProfile } from "@/components/ReaderProfile";
 import { contactCountQuery } from "@/lib/contact";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
@@ -41,13 +42,16 @@ function Dashboard() {
   const qc = useQueryClient();
   const me = useQuery(myAccessQuery(userId));
   const isWriter = me.data?.isWriter ?? false;
-  const stats = useQuery({ ...dashboardStatsQuery(userId), enabled: isWriter });
-  const lists = useQuery({ ...dashboardListsQuery(userId, f), enabled: isWriter });
+  const showDirectory = search.tab === "directory";
+  const showMessages = search.tab === "messages";
+  const showProfile = search.tab === "profile";
+  const showLists = !showDirectory && !showMessages && !showProfile;
+  const stats = useQuery({ ...dashboardStatsQuery(userId), enabled: isWriter && showLists });
+  const lists = useQuery({ ...dashboardListsQuery(userId, f), enabled: isWriter && showLists });
   const [text, setText] = useState(search.q ?? "");
   useEffect(() => { setText(search.q ?? ""); }, [search.q]);
   const access = { isWriter, canPublish: me.data?.canPublish ?? false, canManageTeam: me.data?.canManageTeam ?? false };
   const contactCount = useQuery({ ...contactCountQuery(), enabled: access.canManageTeam });
-  const showMessages = search.tab === "messages";
   const accent = inkColor(me.data?.dashboardAccent);
   async function signOut() {
     await qc.cancelQueries(); qc.clear();
@@ -77,16 +81,16 @@ function Dashboard() {
           <Link to="/write/$id" params={{ id: "new" }} className={`${action} border-dash bg-dash text-primary-foreground`}><Plus aria-hidden="true" className="size-4" />New list</Link>
           <Link to="/editorial" className={action}><BookOpen aria-hidden="true" className="size-4" />Read the site</Link>
           <Link to="/profile" className={action}><UserCog aria-hidden="true" className="size-4" />Profile settings</Link>
-          <Link to="/me" className={action}><Heart aria-hidden="true" className="size-4" />My favorites and lists</Link>
         </div>}
       </header>
       {!isWriter ? <p className="mt-8 rounded-sm border border-border p-6 text-muted-foreground">You're signed in, but you don't have writing access yet. Ask whoever manages the team to add you.</p> : <>
         <nav aria-label="Workspace tabs" className="mt-7 flex flex-wrap gap-2">
-          <Link from={Route.fullPath} to="." search={{}} aria-current={search.tab !== "directory" && !showMessages ? "page" : undefined} className={`${action} ${search.tab !== "directory" && !showMessages ? "border-dash text-dash" : "text-muted-foreground"}`}>Game lists</Link>
-          <Link from={Route.fullPath} to="." search={{ tab: "directory" }} aria-current={search.tab === "directory" ? "page" : undefined} className={`${action} ${search.tab === "directory" ? "border-dash text-dash" : "text-muted-foreground"}`}>Game directory</Link>
+          <Link from={Route.fullPath} to="." search={{}} aria-current={showLists ? "page" : undefined} className={`${action} ${showLists ? "border-dash text-dash" : "text-muted-foreground"}`}>Game lists</Link>
+          <Link from={Route.fullPath} to="." search={{ tab: "directory" }} aria-current={showDirectory ? "page" : undefined} className={`${action} ${showDirectory ? "border-dash text-dash" : "text-muted-foreground"}`}>Game directory</Link>
+          <Link from={Route.fullPath} to="." search={{ tab: "profile" }} aria-current={showProfile ? "page" : undefined} className={`${action} ${showProfile ? "border-dash text-dash" : "text-muted-foreground"}`}>My profile</Link>
           {access.canManageTeam && <Link from={Route.fullPath} to="." search={{ tab: "messages" }} aria-current={showMessages ? "page" : undefined} className={`${action} ${showMessages ? "border-dash text-dash" : "text-muted-foreground"}`}>Messages{(contactCount.data ?? 0) > 0 && <span className="rounded-sm bg-secondary px-2 py-1 text-xs text-secondary-foreground">{contactCount.data} new</span>}</Link>}
         </nav>
-        {search.tab !== "directory" && !showMessages && <div aria-label="Your writing at a glance" className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {showLists && <div aria-label="Your writing at a glance" className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
           {tabs.map((tab) => <Link key={tab.value} from={Route.fullPath} to="." search={{ tab: tab.value }} className="group rounded-sm border border-border bg-card/40 p-4 transition hover:border-dash">
             <p className="font-display text-3xl text-dash">{stats.data?.[tab.value] ?? "—"}</p>
             <p className="mt-1 text-xs font-bold uppercase tracking-widest text-foreground">{tab.title}</p>
@@ -94,8 +98,8 @@ function Dashboard() {
         </div>
         }
         {contactCount.error && access.canManageTeam && <p role="alert" className="mt-2 text-sm text-destructive">New-message count could not be loaded. Open Messages to try again.</p>}
-        {search.tab !== "directory" && !showMessages && stats.error && <p role="alert" className="mt-2 text-sm text-destructive">List counts could not be loaded. Refresh to try again.</p>}
-        {showMessages ? access.canManageTeam ? <ContactMessages page={Math.max(1, Math.floor(search.page ?? 1))} /> : <p className="mt-6">Contact messages are only available to team managers.</p> : search.tab === "directory" ? <DirectoryGames userId={userId} canPublish={access.canPublish} /> : <>
+        {showLists && stats.error && <p role="alert" className="mt-2 text-sm text-destructive">List counts could not be loaded. Refresh to try again.</p>}
+        {showMessages ? access.canManageTeam ? <ContactMessages page={Math.max(1, Math.floor(search.page ?? 1))} /> : <p className="mt-6">Contact messages are only available to team managers.</p> : showDirectory ? <DirectoryGames userId={userId} canPublish={access.canPublish} /> : showProfile ? <ReaderProfile userId={userId} displayName={me.data?.displayName ?? ""} /> : <>
         <section aria-labelledby="lists-heading" className="mt-9">
           <h2 id="lists-heading" className="font-display text-2xl uppercase">Your next edit</h2>
           <p className="mt-1 text-sm text-muted-foreground">All team lists in one place. Your own work is one tap away.</p>
