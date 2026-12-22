@@ -19,6 +19,7 @@ class TestPointerEvent extends MouseEvent {
 beforeEach(() => {
   vi.useFakeTimers();
   vi.clearAllMocks();
+  window.localStorage.clear();
   state.navigate.mockResolvedValue(undefined);
   vi.stubGlobal("PointerEvent", TestPointerEvent);
   HTMLElement.prototype.setPointerCapture = vi.fn();
@@ -63,5 +64,17 @@ describe("Santa touch controls", () => {
     expect(screen.getByLabelText("Santa's winter picks")).toHaveAttribute("data-hit", "false");
     expect(screen.getByLabelText("Santa's winter picks")).toHaveAttribute("data-aiming", "false");
     expect(state.navigate).not.toHaveBeenCalled();
+  });
+  it("marks a repeat shot so the winter page shows the second-hit message", async () => {
+    render(<RunningSanta />);
+    const santa = screen.getByTestId("running-santa");
+    down(santa);
+    fireEvent.pointerUp(santa);
+    await act(() => vi.advanceTimersByTimeAsync(1150));
+    expect(state.navigate).toHaveBeenNthCalledWith(1, { to: "/topics/$slug", params: { slug: "winter-games" }, search: { santa: "hit" } });
+    down(santa);
+    fireEvent.pointerUp(santa);
+    await act(() => vi.advanceTimersByTimeAsync(1150));
+    expect(state.navigate).toHaveBeenNthCalledWith(2, { to: "/topics/$slug", params: { slug: "winter-games" }, search: { santa: "again" } });
   });
 });

@@ -36,7 +36,8 @@ function TopicPage() {
   const options = topicFilterOptions(lists);
   const shown = lists.filter((article) => matchesTopicFilters(article, filters));
   const filtered = !!(filters.platform || filters.genre || filters.players);
-  const santaArrival = slug === "winter-games" && filters.santa === "hit";
+  const santaArrival = slug === "winter-games" && (filters.santa === "hit" || filters.santa === "again");
+  const santaAgain = santaArrival && filters.santa === "again";
   const updateFilter = (key: "platform" | "genre" | "players", value: string) => {
     void navigate({ to: ".", search: (previous) => ({ ...previous, [key]: value === "all" ? undefined : value }), resetScroll: false });
   };
@@ -46,9 +47,9 @@ function TopicPage() {
       <div className="relative grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4">
         <span className="santa-arrival-target flex size-14 items-center justify-center rounded-full border border-primary bg-background text-primary sm:size-16" aria-hidden="true"><Crosshair size={34} strokeWidth={1.7} /></span>
         <div className="min-w-0">
-          <p className="text-xs font-bold uppercase tracking-[.2em] text-primary">Nice shot · Santa’s winter picks</p>
-          <h2 className="mt-1 font-display text-3xl uppercase leading-none sm:text-4xl">Bullseye! You got Santa.</h2>
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Don’t get too proud. He’s already dusting himself off for another lap, so enjoy the winter game lists while he’s still pretending that hurt.</p>
+          <p className="text-xs font-bold uppercase tracking-[.2em] text-primary">{santaAgain ? "Back for seconds · Santa’s winter picks" : "Nice shot · Santa’s winter picks"}</p>
+          <h2 className="mt-1 font-display text-3xl uppercase leading-none sm:text-4xl">{santaAgain ? "You got Santa again." : "Bullseye! You got Santa."}</h2>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{santaAgain ? "He barely finished brushing off the snow from last time. Go browse the winter game lists before he takes you off the nice list for good." : "Don’t get too proud. He’s already dusting himself off for another lap, so enjoy the winter game lists while he’s still pretending that hurt."}</p>
         </div>
       </div>
       <Snowflake aria-hidden="true" className="absolute -bottom-5 -right-4 size-24 rotate-12 text-primary/10" strokeWidth={1} />
