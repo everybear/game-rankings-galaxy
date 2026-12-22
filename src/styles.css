@@ -122,6 +122,7 @@
   --santa-outline: #17110f;
   --santa-sole: #594339;
   --santa-snow-edge: #c5d3e4;
+  --santa-target: sepia(1) saturate(9) hue-rotate(-42deg) brightness(1.2) contrast(1.15) drop-shadow(0 0 5px #ff2a12) drop-shadow(0 0 20px rgb(255 70 20 / 0.85));
   --holiday-trim: oklch(0.88 0.018 260);
   --holiday-trim-shade: oklch(0.68 0.025 260);
   /* Plain hex: Safari reads this color to fill the area under its bottom search bar. */
@@ -331,20 +332,21 @@
 @utility santa-scene {
   /* In Dead Eye and while he falls, the snow he kicks up disappears: only Santa stands out. */
   .santa-kicked-snow { transition: opacity 0.2s ease-out; }
+  /* The target lights up: Santa turns a single burning red with a hot glow around him. */
+  .santa-sprite { transition: filter 0.25s ease-out; }
+  &[data-hit="true"] .santa-sprite { filter: var(--santa-target); }
   &[data-hit="true"] .santa-deadeye { opacity: 1; }
   &[data-hit="true"] .santa-kicked-snow { opacity: 0; }
   @media (hover: hover) {
     &:has(.santa-runner:hover) .santa-deadeye { opacity: 1; }
+    &:has(.santa-runner:hover) .santa-sprite { filter: var(--santa-target); }
     &:has(.santa-runner:hover) .santa-kicked-snow { opacity: 0; }
   }
   &[data-hit="true"] .santa-runner,
   &[data-hit="true"] .santa-part { animation-play-state: paused; }
   &[data-playing="false"] .santa-runner,
   &[data-playing="false"] .santa-part { animation-play-state: paused; }
-  &:has(.santa-runner:hover) .santa-runner,
-  &:has(.santa-runner:hover) .santa-part,
-  &:has(.santa-runner:focus-visible) .santa-runner,
-  &:has(.santa-runner:focus-visible) .santa-part { animation-play-state: paused; }
+  /* Aiming at Santa no longer freezes him: RunningSanta slows these animations to slow motion instead. */
   @media (prefers-reduced-motion: reduce) {
     .santa-runner, .santa-part { animation: none; }
   }

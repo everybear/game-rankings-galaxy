@@ -33,12 +33,24 @@ function KickedSnow() {
 
 /** How long Santa takes to topple before the winter lists open; matches the santa-fall animation. */
 const FALL_MS = 1150;
+/** While the visitor aims at Santa he keeps running, at this fraction of his normal speed. */
+export const AIM_SPEED = 0.25;
 
 export function RunningSanta() {
   const hydrated = useHydrated();
   const [playing, setPlaying] = useState(false);
   const [dismissed, setDismissed] = useState(false);
   const [hit, setHit] = useState(false);
+  const [aiming, setAiming] = useState(false);
+  const scene = useRef<HTMLElement>(null);
+  // Slow motion changes the speed of the running animations in place, so Santa never jumps position.
+  useEffect(() => {
+    const rate = aiming ? AIM_SPEED : 1;
+    for (const animation of scene.current?.getAnimations({ subtree: true }) ?? []) {
+      const name = animation instanceof CSSAnimation ? animation.animationName : "";
+      if (name.startsWith("santa-") && name !== "santa-fall") animation.playbackRate = rate;
+    }
+  }, [aiming, hit, playing]);
   const navigate = useNavigate();
   const fallTimer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(fallTimer.current), []);
@@ -63,12 +75,16 @@ export function RunningSanta() {
   }, []);
   if (!hydrated || dismissed || !isChristmasHatSeason()) return null;
   return (
-    <aside aria-label="Santa's winter picks" className="santa-scene pointer-events-none fixed inset-x-0 bottom-10 z-40 h-40 sm:bottom-14 sm:h-48" data-playing={playing} data-hit={hit}>
+    <aside ref={scene} aria-label="Santa's winter picks" className="santa-scene pointer-events-none fixed inset-x-0 bottom-10 z-40 h-40 sm:bottom-14 sm:h-48" data-playing={playing} data-hit={hit} data-aiming={aiming}>
       <div aria-hidden="true" data-testid="santa-deadeye" className="santa-deadeye pointer-events-none fixed inset-0" />
       <Link to="/topics/$slug" params={{ slug: "winter-games" }} search={{}}
         aria-label="Explore winter game lists with Santa" title="Santa's winter picks"
         className="santa-runner pointer-events-auto absolute -bottom-7 left-4 block sm:-bottom-9 focus-visible:outline-2 focus-visible:outline-primary"
-        data-testid="running-santa" onClick={shoot}>
+        data-testid="running-santa" onClick={shoot}
+        onPointerEnter={(event) => { if (event.pointerType === "mouse") setAiming(true); }}
+        onPointerLeave={() => setAiming(false)}
+        onFocus={(event) => { if (event.currentTarget.matches(":focus-visible")) setAiming(true); }}
+        onBlur={() => setAiming(false)}>
         <svg aria-hidden="true" viewBox="0 0 400 400" className="santa-sprite block">
           <g className={hit ? "santa-fallen" : undefined}>
             <g className="santa-part santa-body">

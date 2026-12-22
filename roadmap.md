@@ -108,3 +108,4 @@
 - [x] Santa: short stubby legs, lower in the snow with kicked-up puffs, snappy hop with an uneven six-step rhythm. Still frames, pause, hide and winter link checked; the motion itself was not watched.
 - [x] Santa falls over when clicked (shot), then opens the winter games hub; plain link when reduced motion is on.
 - [x] Aiming the cursor at Santa turns the whole page orange (Dead Eye look) until the cursor leaves or he falls.
+- [x] In Dead Eye, Santa keeps running in slow motion instead of freezing, and he changes color and glows as the highlighted target.
