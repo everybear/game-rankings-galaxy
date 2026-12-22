@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Pause, Play } from "lucide-react";
 import { ChristmasHat } from "@/components/ChristmasHat";
 import { SiteSearchForm } from "@/components/SiteSearchForm";
 import { buttonClass } from "@/components/Community";
@@ -55,7 +54,7 @@ export function HomeBannerCarousel({ showChristmasHat }: { showChristmasHat: boo
         </div>
         <div aria-hidden={slide !== 1} inert={slide !== 1} className={`col-start-1 row-start-1 ${slide !== 1 ? "invisible" : "visible"}`}>
           <p className="text-xs font-bold uppercase tracking-[.25em] text-secondary">Free profile. Your own lists.</p>
-          <h1 className="mt-5 max-w-2xl font-display text-4xl uppercase leading-[1.08] sm:text-5xl md:text-7xl">Curate and share <span className="text-primary">your ultimate game lists.</span></h1>
+          <h1 className="mt-5 max-w-2xl font-display text-4xl uppercase leading-[1.08] sm:text-5xl md:text-7xl">Make and share <span className="text-primary">your ultimate game lists.</span></h1>
           <p className="mt-6 max-w-lg text-base leading-relaxed text-foreground/85">Build your profile, sync your Steam library, create unlimited lists for other gamers to explore, heart your favorites, and unlock achievements.</p>
           <div className="mt-6 flex flex-wrap items-center gap-6 text-sm">
             <Link to="/auth" search={{ mode: "signup" }} className={buttonClass}>Create a free profile</Link>
@@ -64,7 +63,7 @@ export function HomeBannerCarousel({ showChristmasHat }: { showChristmasHat: boo
         </div>
       </div>
       <div className="mt-6"><SiteSearchForm editorial /></div>
-      <button type="button" aria-label={playing ? "Pause banner" : "Play banner"} className={controlClass + " mt-1"} onClick={() => setPlaying((current) => !current)}>{playing ? <Pause size={12} /> : <Play size={12} />}{playing ? "Pause" : "Play"}</button>
+      <button type="button" aria-label={playing ? "Pause banner" : "Resume banner"} className={controlClass + " mt-1"} onClick={() => setPlaying((current) => !current)}>{playing ? "Pause" : "Resume"}</button>
     </div>
   );
 }

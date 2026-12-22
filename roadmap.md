@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Simplify the homepage banner controls, keep automatic switching and an accessible pause option, and change the profile headline to “Make and share your ultimate game lists.” Both automatic transitions and pause checked in the browser.
+
 - [x] Promote free profiles and unlimited personal game lists in a two-slide homepage banner and lower callout; manual controls, seven-second rotation, pause, fixed search, sign-up destination, reduced motion and phone layout checked.
 
 - [x] Add “Best Games to Make Friends”: seven researched community-focused picks, Roblox excluded, official artwork verified, desktop and phone checked.
