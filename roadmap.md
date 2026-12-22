@@ -112,3 +112,7 @@
 
 - [x] Make account creation prominent on the login screen with Sign in / Create account choices and direct signup; desktop/phone simulated confirmation checked, connection retry and invite tests pass. Real inbox delivery not tested.
 - [x] Show running Santa only December 20–27 inclusive every year; date-boundary tests pass, Santa visible on December 22 in preview; snow and hat schedules unchanged.
+
+- [x] Mobile Santa: hold to aim with slow motion and highlight, release to shoot, slide away to cancel; phone-size touch events and desktop hover/click checked; three touch tests pass. Real iPhone/Android device not checked.
+
+- [x] Make Santa’s pause and close controls quieter: small, muted icons without a boxed background; keep 44px touch areas and keyboard focus. Phone pause/resume/hide checked.

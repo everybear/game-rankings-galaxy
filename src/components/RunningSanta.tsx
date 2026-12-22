@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from "react";
 import { Link, useHydrated, useNavigate } from "@tanstack/react-router";
 import { Pause, Play, X } from "lucide-react";
 import { isSantaSeason } from "@/lib/seasonal";
@@ -53,18 +53,56 @@ export function RunningSanta() {
   }, [aiming, hit, playing]);
   const navigate = useNavigate();
   const fallTimer = useRef<number | undefined>(undefined);
+  const touch = useRef<{ id: number; x: number; y: number; cancelled: boolean } | null>(null);
+  const suppressTouchClick = useRef(false);
   useEffect(() => () => window.clearTimeout(fallTimer.current), []);
-  // A shot (click) knocks Santa over first, then opens the winter lists. Without motion, or for
-  // "open in new tab" clicks, the link behaves like any other link.
-  const shoot = (event: MouseEvent<HTMLAnchorElement>) => {
-    if (hit) return event.preventDefault();
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    event.preventDefault();
+  const fireShot = () => {
+    setAiming(false);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      void navigate({ to: "/topics/$slug", params: { slug: "winter-games" }, search: {} });
+      return;
+    }
     setHit(true);
     fallTimer.current = window.setTimeout(() => {
       void navigate({ to: "/topics/$slug", params: { slug: "winter-games" }, search: {} }).finally(() => setHit(false));
     }, FALL_MS);
+  };
+  const beginTouch = (event: PointerEvent<HTMLAnchorElement>) => {
+    if (event.pointerType === "mouse") { suppressTouchClick.current = false; return; }
+    if (!event.isPrimary || hit) return;
+    event.preventDefault();
+    suppressTouchClick.current = true;
+    touch.current = { id: event.pointerId, x: event.clientX, y: event.clientY, cancelled: false };
+    event.currentTarget.setPointerCapture(event.pointerId);
+    setAiming(true);
+  };
+  const moveTouch = (event: PointerEvent<HTMLAnchorElement>) => {
+    const active = touch.current;
+    if (!active || active.id !== event.pointerId) return;
+    // Capture keeps aiming stable as Santa runs beneath a stationary finger.
+    if (Math.hypot(event.clientX - active.x, event.clientY - active.y) > 24) {
+      active.cancelled = true;
+      setAiming(false);
+    }
+  };
+  const endTouch = (event: PointerEvent<HTMLAnchorElement>) => {
+    const active = touch.current;
+    if (!active || active.id !== event.pointerId) return;
+    event.preventDefault();
+    touch.current = null;
+    setAiming(false);
+    if (!active.cancelled && !hit) fireShot();
+  };
+  const cancelTouch = () => { touch.current = null; setAiming(false); };
+  // A shot (click) knocks Santa over first, then opens the winter lists. Without motion, or for
+  // "open in new tab" clicks, the link behaves like any other link.
+  const shoot = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (suppressTouchClick.current && event.detail !== 0) return event.preventDefault();
+    if (hit) return event.preventDefault();
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    event.preventDefault();
+    fireShot();
   };
   useEffect(() => {
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -79,10 +117,13 @@ export function RunningSanta() {
       <div aria-hidden="true" data-testid="santa-deadeye" className="santa-deadeye pointer-events-none fixed inset-0" />
       <Link to="/topics/$slug" params={{ slug: "winter-games" }} search={{}}
         aria-label="Explore winter game lists with Santa" title="Santa's winter picks"
-        className="santa-runner pointer-events-auto absolute -bottom-7 left-4 block sm:-bottom-9 focus-visible:outline-2 focus-visible:outline-primary"
+        className="santa-runner pointer-events-auto absolute -bottom-7 left-4 block touch-none select-none sm:-bottom-9 focus-visible:outline-2 focus-visible:outline-primary"
         data-testid="running-santa" onClick={shoot}
+        onPointerDown={beginTouch} onPointerMove={moveTouch} onPointerUp={endTouch}
+        onPointerCancel={cancelTouch} onLostPointerCapture={cancelTouch}
+        onContextMenu={(event) => { if (touch.current) event.preventDefault(); }}
         onPointerEnter={(event) => { if (event.pointerType === "mouse") setAiming(true); }}
-        onPointerLeave={() => setAiming(false)}
+        onPointerLeave={() => { if (!touch.current) setAiming(false); }}
         onFocus={(event) => { if (event.currentTarget.matches(":focus-visible")) setAiming(true); }}
         onBlur={() => setAiming(false)}>
         <svg aria-hidden="true" viewBox="0 0 400 400" className="santa-sprite block">
@@ -95,11 +136,11 @@ export function RunningSanta() {
           <KickedSnow />
         </svg>
       </Link>
-      <div className="pointer-events-auto absolute bottom-0 right-3 flex rounded-sm border border-border bg-background/90 text-muted-foreground">
-        <button type="button" aria-label={playing ? "Pause Santa" : "Resume Santa"} onClick={() => setPlaying(!playing)} className="flex size-11 items-center justify-center hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary">
-          {playing ? <Pause size={16} /> : <Play size={16} />}
+      <div className="pointer-events-auto absolute bottom-0 right-3 flex text-muted-foreground">
+        <button type="button" aria-label={playing ? "Pause Santa" : "Resume Santa"} onClick={() => setPlaying(!playing)} className="flex size-11 items-center justify-center opacity-50 transition-opacity hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-primary">
+          {playing ? <Pause size={13} /> : <Play size={13} />}
         </button>
-        <button type="button" aria-label="Hide Santa" onClick={() => setDismissed(true)} className="flex size-11 items-center justify-center hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary"><X size={16} /></button>
+        <button type="button" aria-label="Hide Santa" onClick={() => setDismissed(true)} className="flex size-11 items-center justify-center opacity-50 transition-opacity hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-primary"><X size={13} /></button>
       </div>
     </aside>
   );

@@ -334,14 +334,12 @@
   .santa-kicked-snow { transition: opacity 0.2s ease-out; }
   /* The target lights up: Santa turns a single burning red with a hot glow around him. */
   .santa-sprite { transition: filter 0.25s ease-out; }
-  &[data-hit="true"] .santa-sprite { filter: var(--santa-target); }
-  &[data-hit="true"] .santa-deadeye { opacity: 1; }
-  &[data-hit="true"] .santa-kicked-snow { opacity: 0; }
-  @media (hover: hover) {
-    &:has(.santa-runner:hover) .santa-deadeye { opacity: 1; }
-    &:has(.santa-runner:hover) .santa-sprite { filter: var(--santa-target); }
-    &:has(.santa-runner:hover) .santa-kicked-snow { opacity: 0; }
-  }
+  &[data-hit="true"] .santa-sprite,
+  &[data-aiming="true"] .santa-sprite { filter: var(--santa-target); }
+  &[data-hit="true"] .santa-deadeye,
+  &[data-aiming="true"] .santa-deadeye { opacity: 1; }
+  &[data-hit="true"] .santa-kicked-snow,
+  &[data-aiming="true"] .santa-kicked-snow { opacity: 0; }
   &[data-hit="true"] .santa-runner,
   &[data-hit="true"] .santa-part { animation-play-state: paused; }
   &[data-playing="false"] .santa-runner,
