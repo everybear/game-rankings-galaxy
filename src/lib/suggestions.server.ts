@@ -1,3 +1,4 @@
+import { notifyOwner } from "@lovable.dev/email-js";
 import { optionalAccountId } from "./achievement-account.server";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { requesterHash } from "./requester.server";
@@ -9,7 +10,7 @@ export async function saveGameSuggestion(input: GameSuggestion): Promise<Suggest
 
   const { data: article, error } = await supabaseAdmin
     .from("articles")
-    .select("id, entries, published")
+    .select("id, title, entries, published")
     .eq("id", input.articleId)
     .maybeSingle();
   if (error) {
@@ -43,7 +44,9 @@ export async function saveGameSuggestion(input: GameSuggestion): Promise<Suggest
     return account ? { ok: false, reason: "limit" } : { ok: true };
   }
 
+  const suggestionId = crypto.randomUUID();
   const { error: saveError } = await supabaseAdmin.from("game_suggestions").insert({
+    id: suggestionId,
     article_id: input.articleId,
     title: input.title,
     platforms: input.platforms,
@@ -61,5 +64,14 @@ export async function saveGameSuggestion(input: GameSuggestion): Promise<Suggest
     console.error("suggestion save failed", saveError.message);
     return { ok: false, reason: "unavailable" };
   }
+  // Email only a newly saved suggestion, never a honeypot, duplicate or limited request.
+  // Notification failure must not undo the reader's submission.
+  await notifyOwner(
+    {
+      subject: "New gameode game suggestion",
+      text: `A reader suggested a game for ${article.title}.\n\nGame: ${input.title}\nPlatforms: ${input.platforms || "Not specified"}\nSuggested by: ${input.suggestedBy || "a reader"}\n\n${input.reason}\n\nReview in your dashboard: https://gameode.net/dashboard`,
+    },
+    { apiKey: process.env["LOVABLE_API_KEY"], idempotencyKey: `game-suggestion-${suggestionId}` },
+  );
   return { ok: true };
 }
