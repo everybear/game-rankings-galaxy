@@ -2,8 +2,6 @@ import { z } from "zod";
 
 /** One sender may send at most this many privacy requests per day. */
 export const DAILY_PRIVACY_REQUESTS = 3;
-/** Across the whole site, at most this many privacy requests are accepted per hour. */
-export const HOURLY_PRIVACY_CAP = 20;
 
 export const privacyKinds = ["delete", "copy", "correct", "question"] as const;
 export type PrivacyKind = (typeof privacyKinds)[number];
@@ -32,6 +30,6 @@ export type PrivacyRequestResult = { ok: true } | { ok: false; reason: "limit" |
 export function privacyRequestMessage(reason: Exclude<PrivacyRequestResult, { ok: true }>["reason"]): string {
   switch (reason) {
     case "limit": return `You've sent ${DAILY_PRIVACY_REQUESTS} requests today. We'll read those first; come back tomorrow if you need to add something.`;
-    case "unavailable": return "We couldn't take your request right now. Please try again in an hour.";
+    case "unavailable": return "We couldn't take your request right now. Please try again in a little while.";
   }
 }

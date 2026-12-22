@@ -922,6 +922,7 @@ export type Database = {
         }[]
       }
       record_image_results: { Args: { _rows: Json }; Returns: undefined }
+      record_santa_hit: { Args: Record<PropertyKey, never>; Returns: string }
       record_team_activity: {
         Args: { _action: string; _details?: string; _subject: string }
         Returns: undefined

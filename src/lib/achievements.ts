@@ -68,17 +68,12 @@ export const achievementsQuery = (userId: string, own = false) => queryOptions({
   },
 });
 
-/** Adds a Santa hit to the signed-in person's thread, each achievement once. Signed-out visitors and failures are ignored: the shot still works. */
+/** Adds a Santa hit to the signed-in person's thread. The database picks the next achievement on the ladder, each once; the browser cannot choose one. Signed-out visitors and failures are ignored: the shot still works. */
 export async function saveSantaShot(): Promise<void> {
   try {
     const { data } = await supabase.auth.getSession();
-    const userId = data.session?.user.id;
-    if (!userId) return;
-    const earlier = await supabase.from("achievements").select("key").eq("user_id", userId).in("key", [...santaLadder]);
-    if (earlier.error) return;
-    const key = santaAchievementKey(earlier.data.map((row) => row.key));
-    // The database also refuses a second copy of the same achievement.
-    if (key) await supabase.from("achievements").insert({ user_id: userId, key });
+    if (!data.session) return;
+    await supabase.rpc("record_santa_hit");
   } catch {
     // Achievements are a bonus; never block Santa on them.
   }

@@ -75,7 +75,7 @@ export function TeamAccess({ userId }: { userId: string }) {
                 </label>
                 {m.user_id !== userId && (
                   <button type="button" disabled={setPermission.isPending} className="text-muted-foreground underline"
-                    onClick={() => { if (confirm(`Remove ${who} from the team?`)) setPermission.mutate({ user: m.user_id, role: "writer", enabled: false }); }}>
+                    onClick={() => { if (confirm(`Remove ${who} from the team? Any invite link you have shared will stop working too.`)) setPermission.mutate({ user: m.user_id, role: "writer", enabled: false }); }}>
                     Remove
                   </button>
                 )}

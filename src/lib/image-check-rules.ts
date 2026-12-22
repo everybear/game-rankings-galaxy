@@ -30,7 +30,7 @@ export function imageForSource(row: ImageSourceRow): string | null {
 export function addImageUses(into: Map<string, ImageUse[]>, rows: readonly ImageSourceRow[]): void {
   for (const row of rows) {
     const url = imageForSource(row);
-    if (!url || url.length > 2000) continue;
+    if (!url || url.length > 2000 || !isStoreImageAddress(url)) continue;
     const source = row.source === "game" ? "game" : "list";
     const slug = source === "list" ? canonicalArticleSlug(row.page_slug) : row.page_slug;
     const uses = into.get(url) ?? [];
@@ -60,6 +60,24 @@ export function isPublicImageAddress(value: string): boolean {
   // A real public name ends in letters; this also rules out every numeric address form.
   if (labels.length < 2 || labels.some((l) => l === "") || !/^[a-z][a-z0-9-]*$/.test(last)) return false;
   return !["local", "localhost", "internal", "intranet", "lan", "home", "corp", "test", "invalid", "example", "onion", "arpa"].includes(last);
+}
+
+/** Store and publisher image hosts the checker may contact: these names and anything under them. */
+export const STORE_IMAGE_HOSTS = [
+  "steamstatic.com", "steampowered.com", "epicgames.com", "nintendo.com", "playstation.com", "xboxlive.com", "microsoft.com",
+  "gog.com", "gog-statics.com", "itch.io", "itch.zone", "humblebundle.com", "ubisoft.com", "ea.com", "blizzard.com", "minecraft.net",
+  "blz-contentstack-images.akamaized.net", "cdn.prod.website-files.com", "garticphone.com",
+] as const;
+
+/**
+ * Whether the checker may request this address: a public address on one of the store hosts above.
+ * A link a writer pastes can therefore never send the server to a site of their choosing; images
+ * hosted elsewhere still show on the pages but are not tested.
+ */
+export function isStoreImageAddress(value: string): boolean {
+  if (!isPublicImageAddress(value)) return false;
+  const host = new URL(value).hostname.toLowerCase().replace(/\.$/, "");
+  return STORE_IMAGE_HOSTS.some((allowed) => host === allowed || host.endsWith(`.${allowed}`));
 }
 
 /**

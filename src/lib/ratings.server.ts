@@ -1,6 +1,6 @@
 import { optionalAccountId } from "./achievement-account.server";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { DAILY_RATINGS_PER_LIST, mayChangeRating, type QuickRating } from "./rating-rules";
+import { DAILY_RATINGS_PER_LIST, decideRating, type QuickRating } from "./rating-rules";
 import { requesterHash } from "./requester.server";
 
 export async function saveQuickRating(input: QuickRating): Promise<{ ok: boolean }> {
@@ -18,40 +18,51 @@ export async function saveQuickRating(input: QuickRating): Promise<{ ok: boolean
     (e) => typeof e === "object" && e !== null && !Array.isArray(e) && e["title"] === input.entryTitle,
   );
   if (!article?.published || !listed) return { ok: false };
-  const sender = await requesterHash();
-  const { data: existing, error: existingError } = await supabaseAdmin
+
+  const [sender, account] = await Promise.all([requesterHash(), optionalAccountId()]);
+  // Ratings this game already has from this account, this sender or this browser id (all server-made or validated values).
+  const mine = [`voter.eq.${input.voter}`, ...(sender ? [`rater_hash.eq.${sender}`] : []), ...(account ? [`user_id.eq.${account}`] : [])];
+  const { data: saved, error: savedError } = await supabaseAdmin
     .from("article_ratings")
-    .select("rater_hash")
+    .select("voter, rater_hash, user_id")
     .eq("article_id", input.articleId)
     .eq("entry_title", input.entryTitle)
-    .eq("voter", input.voter)
-    .maybeSingle();
-  if (existingError) {
-    console.error("rating lookup failed", existingError.message);
+    .or(mine.join(","))
+    .limit(100);
+  if (savedError) {
+    console.error("rating lookup failed", savedError.message);
     return { ok: false };
   }
-  if (existing && !mayChangeRating(existing.rater_hash, sender)) return { ok: false };
-  // Changing your own rating is always allowed; new ratings from one sender are capped per list per day.
-  if (!existing && sender) {
-    const dayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-    const { count, error: countError } = await supabaseAdmin
+  const decision = decideRating(saved ?? [], { voter: input.voter, sender, account });
+  if (decision.action === "refuse") return { ok: false };
+
+  if (decision.action === "update") {
+    const { error: changeError } = await supabaseAdmin
       .from("article_ratings")
-      .select("voter", { count: "exact", head: true })
+      .update({ rating: input.rating, ...(account ? { user_id: account } : {}) })
       .eq("article_id", input.articleId)
-      .eq("rater_hash", sender)
-      .gte("created_at", dayAgo);
-    if (countError) {
-      console.error("rating limit check failed", countError.message);
+      .eq("entry_title", input.entryTitle)
+      .eq("voter", decision.voter);
+    if (changeError) {
+      console.error("rating save failed", changeError.message);
       return { ok: false };
     }
-    if ((count ?? 0) >= DAILY_RATINGS_PER_LIST) return { ok: false };
+    return { ok: true };
   }
+
+  // New ratings from one sender (or one account, when the sender is unknown) are capped per list per day.
+  const dayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+  const recent = supabaseAdmin.from("article_ratings").select("voter", { count: "exact", head: true }).eq("article_id", input.articleId).gte("created_at", dayAgo);
+  const { count, error: countError } = await (sender ? recent.eq("rater_hash", sender) : recent.eq("user_id", account ?? ""));
+  if (countError) {
+    console.error("rating limit check failed", countError.message);
+    return { ok: false };
+  }
+  if ((count ?? 0) >= DAILY_RATINGS_PER_LIST) return { ok: false };
+  // The database keeps one rating per account or sender for each game, so two requests at once cannot both land.
   const { error: saveError } = await supabaseAdmin
     .from("article_ratings")
-    .upsert(
-      { article_id: input.articleId, entry_title: input.entryTitle, voter: input.voter, rating: input.rating, rater_hash: existing?.rater_hash ?? sender, user_id: await optionalAccountId() },
-      { onConflict: "article_id,entry_title,voter" },
-    );
+    .insert({ article_id: input.articleId, entry_title: input.entryTitle, voter: input.voter, rating: input.rating, rater_hash: sender, user_id: account });
   if (saveError) {
     console.error("rating save failed", saveError.message);
     return { ok: false };

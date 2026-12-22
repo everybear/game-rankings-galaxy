@@ -1,6 +1,6 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import type { Json } from "@/integrations/supabase/types";
-import { addImageUses, classifyImageResponse, IMAGES_PER_RUN, isPublicImageAddress, nextImageState, type ImageCheckProgress, type ImageOutcome, type ImageUse } from "./image-check-rules";
+import { addImageUses, classifyImageResponse, IMAGES_PER_RUN, isStoreImageAddress, nextImageState, type ImageCheckProgress, type ImageOutcome, type ImageUse } from "./image-check-rules";
 
 const SOURCE_PAGE = 1000;
 // The server allows six outside requests at a time; more would only queue.
@@ -16,11 +16,11 @@ const MAX_REDIRECTS = 3;
 
 async function probe(url: string): Promise<{ outcome: ImageOutcome; status: number | null }> {
   try {
-    // Each address is vetted before it is requested, redirects included, so the check only ever reaches public websites.
+    // Each address is vetted before it is requested, redirects included, so the check only ever reaches known store image hosts.
     let address = url;
     let res: Response | null = null;
     for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
-      if (!isPublicImageAddress(address)) return { outcome: "unsure", status: null };
+      if (!isStoreImageAddress(address)) return { outcome: "unsure", status: null };
       res = await fetch(address, {
         headers: { accept: "image/avif,image/webp,image/*,*/*;q=0.8", "user-agent": BROWSER_AGENT, referer: "https://gameode.net/" },
         redirect: "manual",

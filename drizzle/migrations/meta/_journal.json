@@ -232,6 +232,13 @@
       "when": 1797945427271,
       "tag": "0032_profile_action_achievements",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1797946327187,
+      "tag": "0033_security_hardening_achievements_ratings_invites",
+      "breakpoints": true
     }
   ]
 }
