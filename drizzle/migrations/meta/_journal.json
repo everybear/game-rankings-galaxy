@@ -379,6 +379,13 @@
       "when": 1797971699425,
       "tag": "0053_steam_achievements_tight_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 54,
+      "version": "7",
+      "when": 1797972384423,
+      "tag": "0054_reader_profile_pictures",
+      "breakpoints": true
     }
   ]
 }

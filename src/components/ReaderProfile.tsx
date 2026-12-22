@@ -131,7 +131,7 @@ export function ReaderProfile({ userId, displayName, steamBack = "/me" }: { user
         <h2 id="fav-games" className={h2}>Favorite games</h2>
         {favorites.isPending ? <p className="mt-4 text-sm text-muted-foreground">Loading your favorites…</p> : favorites.error ? <p role="alert" className="mt-4">Your favorites could not be loaded. Please refresh.</p> : favorites.data.games.length ? (
           <div className="mt-5 grid grid-cols-3 gap-4 sm:grid-cols-4 md:grid-cols-6">{favorites.data.games.map((g) => <GameCard key={g.id} game={g} />)}</div>
-        ) : <div className="mt-5"><Empty title="No favorite games yet">Tap the heart on any game page. <Link to="/games" className={textLink}>Discover games</Link></Empty></div>}
+        ) : <div className="mt-5"><Empty title="No favorite games yet">Tap the heart on any game. <Link to="/games" className={textLink}>Discover games</Link></Empty></div>}
       </section>
 
       <section aria-labelledby="fav-lists" className="mt-12">

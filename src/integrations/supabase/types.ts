@@ -189,6 +189,7 @@ export type Database = {
       }
       community_members: {
         Row: {
+          avatar_path: string | null
           bio: string
           created_at: string
           user_id: string
@@ -196,12 +197,14 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          avatar_path?: string | null
           bio?: string
           created_at?: string
           user_id: string
           username: string
         }
         Update: {
+          avatar_path?: string | null
           bio?: string
           created_at?: string
           user_id?: string

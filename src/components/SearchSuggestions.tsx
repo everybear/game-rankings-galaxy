@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import type { Article } from "@/lib/articles";
 import { gamesPageQuery } from "@/lib/community";
 import { searchArticles } from "@/lib/site-search";
+import { HeartButton } from "@/components/HeartButton";
 
 const row = "block min-h-11 content-center truncate px-4 py-2 text-sm text-foreground visited:text-foreground hover:bg-primary/10 focus-visible:bg-primary/10";
 const heading = "px-4 pb-1 pt-3 text-[10px] font-bold uppercase tracking-[.18em] text-muted-foreground";
@@ -17,7 +18,7 @@ export function SearchSuggestions({ term, articles, onPick }: { term: string; ar
       {found.length > 0 && (
         <>
           <p className={heading}>Games</p>
-          <ul>{found.map((g) => <li key={g.id}><Link to="/games/$slug" params={{ slug: g.slug }} onClick={onPick} className={row}>{g.title}{g.release_year ? <span className="text-muted-foreground"> · {g.release_year}</span> : null}</Link></li>)}</ul>
+          <ul>{found.map((g) => <li key={g.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center pr-1"><Link to="/games/$slug" params={{ slug: g.slug }} onClick={onPick} className={row}>{g.title}{g.release_year ? <span className="text-muted-foreground"> · {g.release_year}</span> : null}</Link><HeartButton kind="game" id={g.id} title={g.title} compact /></li>)}</ul>
         </>
       )}
       {lists.length > 0 && (

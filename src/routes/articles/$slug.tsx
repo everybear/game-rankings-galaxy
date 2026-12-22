@@ -174,7 +174,7 @@ function RankedList({ article }: { article: Article }) {
               {isStoreLink(g.store_url) && (
                 <a href={g.store_url} target="_blank" rel={affiliateStore(g.store_url) ? "sponsored nofollow noopener" : "noopener"} className="flex items-center justify-center rounded-sm border border-primary px-4 py-3 text-sm sm:inline-flex sm:py-2 font-bold text-link transition hover:bg-primary hover:text-primary-foreground hover:shadow-[0_0_24px_-4px_var(--primary)] visited:text-link-visited">{storeLabel(g.store_url)}</a>
               )}
-              {catalogGame && <AddToListButton gameId={catalogGame.id} gameTitle={catalogGame.title} />}
+              {catalogGame && <><HeartButton kind="game" id={catalogGame.id} title={catalogGame.title} /><AddToListButton gameId={catalogGame.id} gameTitle={catalogGame.title} /></>}
               </div>
               <EntryRating articleId={article.id} title={g.title} score={score} />
             </div>

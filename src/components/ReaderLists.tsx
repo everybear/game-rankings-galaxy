@@ -8,6 +8,7 @@ import { GameCard, buttonClass, inputClass } from "@/components/Community";
 import { listSteamAchievementsQuery, steamLinkQuery, steamPicksQuery } from "@/lib/steam-link";
 import { GenreStickers } from "@/components/GenreStickers";
 import { listGenreStickers } from "@/lib/list-genre-stickers";
+import { HeartButton } from "@/components/HeartButton";
 
 export type ReaderList = Database["public"]["Tables"]["community_lists"]["Row"];
 
@@ -28,7 +29,7 @@ export function ListPost({ list, games, own = false, children }: { list: ReaderL
       {list.description && <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">{list.description}</p>}
       {picks.length > 0 && (
         <ol className="mt-5 grid grid-cols-3 gap-3 sm:grid-cols-5">
-          {visible.map((g, index) => <li key={g.id} className={`min-w-0 ${long && !open && index === LIST_PREVIEW - 1 ? "max-sm:hidden" : ""}`}><p className="mb-1 text-xs font-bold text-primary">{index + 1}</p><GameCard game={g} /></li>)}
+          {visible.map((g, index) => <li key={g.id} className={`min-w-0 ${long && !open && index === LIST_PREVIEW - 1 ? "max-sm:hidden" : ""}`}><GameCard game={g} /></li>)}
         </ol>
       )}
       {long && (
@@ -140,7 +141,7 @@ export function ReaderListEditor({ userId, existing, onClose }: { userId: string
                 return (
                   <li key={g.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 p-2 pl-3 text-sm">
                     <span className="min-w-0 truncate">{g.title}{g.release_year ? <span className="text-muted-foreground"> · {g.release_year}</span> : null}</span>
-                    <button type="button" disabled={added} onClick={() => setPicks((list) => [...(list ?? []), { id: g.id, title: g.title }])} className={small}>{added ? "Added" : "Add"}</button>
+                    <span className="flex items-center gap-1"><HeartButton kind="game" id={g.id} title={g.title} compact /><button type="button" disabled={added} onClick={() => setPicks((list) => [...(list ?? []), { id: g.id, title: g.title }])} className={small}>{added ? "Added" : "Add"}</button></span>
                   </li>
                 );
               })}
