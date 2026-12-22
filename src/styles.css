@@ -118,6 +118,9 @@
   /* Plain hex: in-app browsers with weaker color support must still show true red. */
   --holiday-red: #db001c;
   --holiday-red-deep: #9e0000;
+  --santa-boot: #2c211d;
+  --santa-outline: #17110f;
+  --santa-sole: #594339;
   --holiday-trim: oklch(0.88 0.018 260);
   --holiday-trim-shade: oklch(0.68 0.025 260);
   /* Plain hex: Safari reads this color to fill the area under its bottom search bar. */
@@ -203,6 +206,59 @@
   }
   to {
     transform: translate3d(var(--snow-drift, 12px), 0, 0) rotate(var(--snow-sway, 12deg));
+  }
+}
+
+/* Continuous articulated legs avoid jerky, tangled sprite-frame swaps. */
+@keyframes santa-crossing {
+  0% { transform: translate3d(0, 0, 0); }
+  72% { transform: translate3d(calc(100vw + 180px), 0, 0); }
+  72.01% { transform: translate3d(-220px, 0, 0); }
+  86% { transform: translate3d(-220px, 0, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+@keyframes santa-thigh-swing {
+  0%, 100% { transform: rotate(-30deg); }
+  50% { transform: rotate(30deg); }
+}
+@keyframes santa-knee-bend {
+  0%, 100% { transform: rotate(12deg); }
+  50% { transform: rotate(65deg); }
+}
+@keyframes santa-bounce {
+  50% { translate: 0 -2px; }
+}
+@utility santa-runner {
+  animation: santa-crossing 20s linear infinite;
+  will-change: transform;
+}
+@utility santa-sprite {
+  width: 112px;
+  height: 144px;
+  overflow: visible;
+  animation: santa-bounce 0.5s ease-in-out infinite;
+  @media (min-width: 640px) { width: 140px; height: 180px; }
+}
+@utility santa-thigh {
+  transform-origin: 0 0;
+  animation: santa-thigh-swing 1s ease-in-out infinite;
+}
+@utility santa-calf {
+  transform-origin: 0 0;
+  animation: santa-knee-bend 1s ease-in-out infinite;
+}
+@utility santa-back-leg {
+  animation-delay: -0.5s;
+}
+@utility santa-scene {
+  &[data-playing="false"] .santa-runner,
+  &[data-playing="false"] .santa-part { animation-play-state: paused; }
+  &:has(.santa-runner:hover) .santa-runner,
+  &:has(.santa-runner:hover) .santa-part,
+  &:has(.santa-runner:focus-visible) .santa-runner,
+  &:has(.santa-runner:focus-visible) .santa-part { animation-play-state: paused; }
+  @media (prefers-reduced-motion: reduce) {
+    .santa-runner, .santa-part { animation: none; }
   }
 }
 

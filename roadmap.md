@@ -1,5 +1,9 @@
 # Roadmap
 
+- [x] Smooth Santa’s clunky movement with continuous articulated animation.
+- [x] Correct Santa’s crossing legs with separately animated thighs and knees, gentle bounce and smaller phone artwork.
+- [x] Add a December-only plump running Santa with a large toy sack, clickable winter-list hub, pause/hide controls and reduced-motion support.
+
 - [x] Add a public Contact form and private manager-only Messages tab in the dashboard, with no emails. Real submission, handling, reopening, deletion, signed-out privacy and desktop/phone layouts checked; test message removed, 135 tests pass, access review clean.
 
 - [x] Add ten previously uncovered long-tail game lists: checked against all 305 existing topics and Semrush US demand; 50 picks with verified Steam artwork and links, all ten pages browser-checked, live content and sitemap confirmed. Assistant-written under gameode team; no long reviews generated.

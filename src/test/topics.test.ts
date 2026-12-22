@@ -7,6 +7,10 @@ const list = (title: string, category = "Other", published = true): Article => (
   entries: [{ title: "Cozy Puzzle Co-op", blurb: "relaxing", platforms: "PC" }],
 });
 describe("genre discovery", () => {
+  it("collects published winter and holiday lists without including unrelated cozy lists", () => {
+    const articles = [list("Best Winter Games"), list("Best Christmas Co-op Games"), list("Best Snowboarding Games"), list("Best Frozen Survival Games"), list("Best Cozy Games", "Cozy"), list("Holiday Draft", "Other", false)];
+    expect(topicLists(findTopic("winter-games")!, articles).map((article) => article.title)).toEqual(["Best Christmas Co-op Games", "Best Frozen Survival Games", "Best Snowboarding Games", "Best Winter Games"]);
+  });
   it("links editorial neighbors without requiring shared games, excluding self, drafts and unrelated genres", () => {
     const articles = [list("RPG pick", "RPG"), list("Action pick", "Action RPG"), list("Story pick", "Adventure"), list("Hidden", "JRPG", false), list("Sport", "Sports")];
     articles.forEach((article) => { article.entries[0]!.title = article.title; });

@@ -1,9 +1,9 @@
 import { Link } from "@tanstack/react-router";
-import { Coffee, Puzzle, Users, BookOpen, Ghost, Blocks, Swords } from "lucide-react";
+import { Coffee, Puzzle, Users, BookOpen, Ghost, Blocks, Swords, Snowflake } from "lucide-react";
 import type { Article } from "@/lib/articles";
 import { topics, topicLists } from "@/lib/topics";
 
-const icons = { "cozy-games": Coffee, "puzzle-games": Puzzle, "co-op-games": Users, "rpg-story-games": BookOpen, "horror-survival-games": Ghost, "strategy-building-games": Blocks, "action-roguelike-games": Swords };
+const icons = { "winter-games": Snowflake, "cozy-games": Coffee, "puzzle-games": Puzzle, "co-op-games": Users, "rpg-story-games": BookOpen, "horror-survival-games": Ghost, "strategy-building-games": Blocks, "action-roguelike-games": Swords };
 
 export function TopicLinks({ articles, expanded = false }: { articles: readonly Article[]; expanded?: boolean }) {
   return <div className="grid gap-2 sm:grid-cols-3 sm:gap-4">
