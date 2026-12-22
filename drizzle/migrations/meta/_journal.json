@@ -358,6 +358,13 @@
       "when": 1797970721225,
       "tag": "0050_managers_grant_only_permissions_they_hold",
       "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1797971430505,
+      "tag": "0051_steam_achievements_import",
+      "breakpoints": true
     }
   ]
 }

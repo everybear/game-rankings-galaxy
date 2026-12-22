@@ -151,6 +151,7 @@ export type Database = {
           game_ids: string[]
           id: string
           is_public: boolean
+          show_steam_achievements: boolean
           title: string
           updated_at: string
           user_id: string
@@ -161,6 +162,7 @@ export type Database = {
           game_ids?: string[]
           id?: string
           is_public?: boolean
+          show_steam_achievements?: boolean
           title: string
           updated_at?: string
           user_id: string
@@ -170,6 +172,7 @@ export type Database = {
           game_ids?: string[]
           id?: string
           is_public?: boolean
+          show_steam_achievements?: boolean
           title?: string
           updated_at?: string
           user_id?: string
@@ -749,6 +752,45 @@ export type Database = {
           },
         ]
       }
+      steam_achievements: {
+        Row: {
+          api_name: string
+          app_id: number
+          description: string
+          game_title: string
+          title: string
+          unlocked_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          api_name: string
+          app_id: number
+          description?: string
+          game_title?: string
+          title: string
+          unlocked_at: string
+          user_id: string
+        }
+        Update: {
+          api_name?: string
+          app_id?: number
+          description?: string
+          game_title?: string
+          title?: string
+          unlocked_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "steam_achievements_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "steam_links"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       steam_games: {
         Row: {
           app_id: number
@@ -784,6 +826,11 @@ export type Database = {
       }
       steam_links: {
         Row: {
+          achievement_apps: number[]
+          achievements_mode: string
+          achievements_public: boolean
+          achievements_status: string
+          achievements_synced_at: string | null
           avatar_url: string | null
           library_status: string
           linked_at: string
@@ -796,6 +843,11 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          achievement_apps?: number[]
+          achievements_mode?: string
+          achievements_public?: boolean
+          achievements_status?: string
+          achievements_synced_at?: string | null
           avatar_url?: string | null
           library_status?: string
           linked_at?: string
@@ -807,6 +859,11 @@ export type Database = {
           user_id: string
         }
         Update: {
+          achievement_apps?: number[]
+          achievements_mode?: string
+          achievements_public?: boolean
+          achievements_status?: string
+          achievements_synced_at?: string | null
           avatar_url?: string | null
           library_status?: string
           linked_at?: string
@@ -1076,9 +1133,28 @@ export type Database = {
         }[]
       }
       is_writer: { Args: { _user_id: string }; Returns: boolean }
+      list_steam_achievements: {
+        Args: { _list: string }
+        Returns: {
+          game_id: string
+          latest: string[]
+          unlocked: number
+        }[]
+      }
       member_report: {
         Args: { _page?: number; _search?: string }
         Returns: Json
+      }
+      member_steam_achievements: {
+        Args: { _user: string }
+        Returns: {
+          api_name: string
+          app_id: number
+          description: string
+          game_title: string
+          title: string
+          unlocked_at: string
+        }[]
       }
       member_steam_badge: {
         Args: { _user: string }
@@ -1123,6 +1199,16 @@ export type Database = {
         Returns: string
       }
       save_game_genres: { Args: { _rows: Json }; Returns: number }
+      save_steam_achievements: {
+        Args: {
+          _apps: number[]
+          _mode: string
+          _rows: Json
+          _status: string
+          _user: string
+        }
+        Returns: number
+      }
       save_steam_artwork: { Args: { _rows: Json }; Returns: number }
       save_steam_library: {
         Args: { _games: Json; _user: string; _wishlist: number[] }

@@ -180,3 +180,7 @@
 - [x] Phone-only "Jump to a game" button on best-of lists and instant star feedback when rating.
 - [x] Phone shortcut bar for signed-in members (My lists, Favorites, Search, Profile); snow pile and Santa sit above it.
 - [ ] Steam connect button: make it less cluttered. Owner asked; choice open between keeping Valve's official badge, a cleaner button using Steam's own logo, or a quiet text link.
+
+- [ ] Steam achievements: reader chooses Recently played or Picked games, shown in the achievement feed, optional on personal lists; privacy page updated.
+- [ ] Rename "Create your own Best-of list" to a generic game list everywhere readers make lists; confirm readers can make any number of lists and that all show on profiles.
+- [ ] Security: an old team invitation must stop working once its sender loses access.
