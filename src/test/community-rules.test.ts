@@ -75,8 +75,8 @@ describe("community rules", () => {
 
   it("matches a list entry to its catalog game by Steam page first, then by title", () => {
     const games = [
-      { id: "1", title: "Hades", slug: "hades", steam_app_id: 1145360 },
-      { id: "2", title: "Celeste", slug: "celeste", steam_app_id: null },
+      { id: "1", title: "Hades", slug: "hades", steam_app_id: 1145360, genre: "Roguelike" },
+      { id: "2", title: "Celeste", slug: "celeste", steam_app_id: null, genre: "Platformer" },
     ];
     expect(entryGame(games, { title: "Hades (2020)", store_url: "https://store.steampowered.com/app/1145360/Hades/" })?.id).toBe("1");
     expect(entryGame(games, { title: " celeste " })?.id).toBe("2");

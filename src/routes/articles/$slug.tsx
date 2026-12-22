@@ -18,6 +18,7 @@ import { entryGame, entryGamesQuery } from "@/lib/community";
 import { FittedArt } from "@/components/GameArt";
 import { entryImage, officialStore, storeLabel, affiliateStore } from "@/lib/stores";
 import { ArticleCard } from "@/components/ArticleCard";
+import { ArticleGenreStickers } from "@/components/GenreStickers";
 import { ReviewAccordion } from "@/components/ReviewAccordion";
 import { RichText } from "@/components/RichText";
 import { countWords } from "@/lib/rich-text";
@@ -103,7 +104,7 @@ function RankedList({ article }: { article: Article }) {
     <article id="top" className="scroll-mt-24">
       <header className="mx-auto max-w-3xl px-6 pt-6 sm:pt-10 md:pt-16">
         <Link to="/editorial" className="text-sm font-bold text-link underline visited:text-link-visited">All best-of lists</Link>
-        <p className="mt-5 text-xs font-bold uppercase tracking-widest text-secondary sm:mt-8">{article.category}</p>
+        <div className="mt-5 sm:mt-8"><ArticleGenreStickers article={article} /></div>
         <h1 className="mt-3 break-words font-display text-4xl uppercase leading-tight sm:text-5xl md:text-6xl md:leading-none">{article.title}</h1>
         <p className="mt-4 text-base leading-relaxed text-muted-foreground sm:text-lg">{article.dek}</p>
         <p className="mt-4 text-sm text-muted-foreground">

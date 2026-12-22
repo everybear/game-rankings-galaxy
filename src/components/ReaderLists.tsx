@@ -6,6 +6,8 @@ import { addPicks, gamesByIdsQuery, gamesPageQuery, listSchema, myFavoritesQuery
 import { formatDate } from "@/lib/articles";
 import { GameCard, buttonClass, inputClass } from "@/components/Community";
 import { steamLinkQuery, steamPicksQuery } from "@/lib/steam-link";
+import { GenreStickers } from "@/components/GenreStickers";
+import { listGenreStickers } from "@/lib/list-genre-stickers";
 
 export type ReaderList = Database["public"]["Tables"]["community_lists"]["Row"];
 
@@ -22,6 +24,7 @@ export function ListPost({ list, games, own = false, children }: { list: ReaderL
     <article className="rounded-sm border border-border bg-card p-5 sm:p-6">
       <p className="text-xs text-muted-foreground">{formatDate(list.updated_at)} · {picks.length} {picks.length === 1 ? "game" : "games"}{own ? ` · ${list.is_public ? "On your profile" : "Private"}` : ""}</p>
       <h3 className="mt-2 break-words font-display text-2xl uppercase leading-tight">{list.title}</h3>
+      <div className="mt-3"><GenreStickers genres={listGenreStickers("", [], picks)} /></div>
       {list.description && <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">{list.description}</p>}
       {picks.length > 0 && (
         <ol className="mt-5 grid grid-cols-3 gap-3 sm:grid-cols-5">
