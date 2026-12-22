@@ -1,4 +1,6 @@
-export const adsenseClient = import.meta.env["VITE_ADSENSE_CLIENT_ID"]?.trim() ?? "";
+const defaultAdsenseClient = "ca-pub-4231958661792144";
+
+export const adsenseClient = import.meta.env["VITE_ADSENSE_CLIENT_ID"]?.trim() || defaultAdsenseClient;
 export const adsenseListSlot = import.meta.env["VITE_ADSENSE_LIST_SLOT_ID"]?.trim() ?? "";
 
 export function adsenseConfigReady(client: string, slot: string): boolean {
