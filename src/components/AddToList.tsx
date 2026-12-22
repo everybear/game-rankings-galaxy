@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Check, ListPlus, Plus } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { listSchema, listsQuery, ownMemberQuery, personalListLimit, toggleListGame, useViewer } from "@/lib/community";
+import { listSchema, listsQuery, ownMemberQuery, toggleListGame, useViewer } from "@/lib/community";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { buttonClass, inputClass } from "@/components/Community";
 
@@ -50,7 +50,6 @@ function Chooser({ gameId }: { gameId: string }) {
       const fresh = await supabase.from("community_lists").select("game_ids").eq("id", listId).eq("user_id", userId).maybeSingle();
       if (fresh.error || !fresh.data) throw new Error("That list could not be opened. Please try again.");
       const next = toggleListGame(fresh.data.game_ids, gameId);
-      if ("error" in next) throw new Error(next.error);
       const { error } = await supabase.from("community_lists").update({ game_ids: next.ids, updated_at: new Date().toISOString() }).eq("id", listId).eq("user_id", userId);
       if (error) throw new Error("Your list could not be saved. Please try again.");
       return next.added;
@@ -93,13 +92,12 @@ function Chooser({ gameId }: { gameId: string }) {
           <ul aria-label="Your lists" className="divide-y divide-border rounded-sm border border-border">
             {lists.data.map((list) => {
               const on = list.game_ids.includes(gameId);
-              const full = !on && list.game_ids.length >= personalListLimit;
               return (
                 <li key={list.id}>
-                  <button type="button" aria-pressed={on} disabled={busy || full} onClick={() => toggle.mutate(list.id)} className="grid min-h-12 w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-3 py-2 text-left text-sm disabled:opacity-50">
+                  <button type="button" aria-pressed={on} disabled={busy} onClick={() => toggle.mutate(list.id)} className="grid min-h-12 w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-3 py-2 text-left text-sm disabled:opacity-50">
                     <span className={`grid size-5 place-items-center rounded-sm border ${on ? "border-primary bg-primary text-primary-foreground" : "border-border"}`}>{on && <Check aria-hidden="true" className="size-3.5" />}</span>
                     <span className="min-w-0 truncate font-semibold">{list.title}</span>
-                    <span className="text-xs text-muted-foreground">{full ? "Full" : `${list.game_ids.length} ${list.game_ids.length === 1 ? "game" : "games"}`}</span>
+                    <span className="text-xs text-muted-foreground">{list.game_ids.length} {list.game_ids.length === 1 ? "game" : "games"}</span>
                   </button>
                 </li>
               );

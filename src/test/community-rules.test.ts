@@ -19,11 +19,11 @@ describe("community rules", () => {
     expect(result.data?.game_ids).toHaveLength(2000);
   });
 
-  it("rejects a personal list larger than 2,000 games", () => {
+  it("accepts game 2,001 without asking for a larger limit", () => {
     const game_ids = Array.from({ length: 2001 }, (_, i) => `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`);
     const result = listSchema.safeParse({ title: "Games I played", description: "", game_ids });
-    expect(result.success).toBe(false);
-    expect(result.error?.issues[0]?.message).toBe("A personal list can contain up to 2000 games.");
+    expect(result.success).toBe(true);
+    expect(result.data?.game_ids).toHaveLength(2001);
   });
 
   it("only accepts ratings from 1 to 5", () => {
@@ -44,19 +44,19 @@ describe("community rules", () => {
     expect(toggleListGame(["a", "b"], "a")).toEqual({ ids: ["b"], added: false });
   });
 
-  it("refuses a 2,001st game added from a game page, but still lets one be removed", () => {
+  it("adds a 2,001st game from a game page, and still lets one be removed", () => {
     const ids = Array.from({ length: 2000 }, (_, i) => `g${i}`);
-    expect(toggleListGame(ids, "new")).toEqual({ error: "This list already has 2000 games. Remove one to add another." });
+    expect(toggleListGame(ids, "new")).toEqual({ ids: [...ids, "new"], added: true });
     expect(toggleListGame(ids, "g0")).toMatchObject({ added: false });
   });
 
-  it("adds favorites to a list without repeating games or passing 2,000", () => {
+  it("adds favorites beyond 2,000 games without repeating any", () => {
     const pick = (id: string) => ({ id });
-    expect(addPicks([pick("a")], [pick("a"), pick("b")])).toEqual({ picks: [pick("a"), pick("b")], added: 1, left: 0 });
-    const full = Array.from({ length: 1999 }, (_, i) => pick(`g${i}`));
-    const result = addPicks(full, [pick("x"), pick("y")]);
-    expect(result.picks).toHaveLength(2000);
-    expect(result).toMatchObject({ added: 1, left: 1 });
+    expect(addPicks([pick("a")], [pick("a"), pick("b")])).toEqual({ picks: [pick("a"), pick("b")], added: 1 });
+    const existing = Array.from({ length: 2000 }, (_, i) => pick(`g${i}`));
+    const result = addPicks(existing, [pick("g0"), pick("x"), pick("y")]);
+    expect(result.picks).toHaveLength(2002);
+    expect(result).toMatchObject({ added: 2 });
   });
 
   it("sorts games A to Z unless the address names a known order", () => {

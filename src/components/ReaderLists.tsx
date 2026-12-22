@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
-import { addPicks, gamesByIdsQuery, gamesPageQuery, listSchema, myFavoritesQuery, personalListLimit, type Game } from "@/lib/community";
+import { addPicks, gamesByIdsQuery, gamesPageQuery, listSchema, myFavoritesQuery, type Game } from "@/lib/community";
 import { formatDate } from "@/lib/articles";
 import { GameCard, buttonClass, inputClass } from "@/components/Community";
 import { steamLinkQuery, steamPicksQuery } from "@/lib/steam-link";
@@ -57,14 +57,13 @@ export function ReaderListEditor({ userId, existing, onClose }: { userId: string
   function addSteam() {
     const result = addPicks(chosen, newSteam);
     setPicks(result.picks);
-    setImported(`Added ${result.added} Steam ${result.added === 1 ? "game" : "games"}.${result.left ? ` ${result.left} did not fit.` : ""}`);
+    setImported(`Added ${result.added} Steam ${result.added === 1 ? "game" : "games"}.`);
   }
   function addFavorites() {
     const result = addPicks(chosen, newFavorites.map((g) => ({ id: g.id, title: g.title })));
     setPicks(result.picks);
-    setImported(`Added ${result.added} favorite ${result.added === 1 ? "game" : "games"}.${result.left ? ` ${result.left} did not fit.` : ""}`);
+    setImported(`Added ${result.added} favorite ${result.added === 1 ? "game" : "games"}.`);
   }
-  const full = chosen.length >= personalListLimit;
   const save = useMutation({
     mutationFn: async () => {
       const values = listSchema.parse({ title, description, game_ids: chosen.map((p) => p.id), is_public: isPublic });
@@ -103,20 +102,19 @@ export function ReaderListEditor({ userId, existing, onClose }: { userId: string
                 return (
                   <li key={g.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 p-2 pl-3 text-sm">
                     <span className="min-w-0 truncate">{g.title}{g.release_year ? <span className="text-muted-foreground"> · {g.release_year}</span> : null}</span>
-                    <button type="button" disabled={added || full} onClick={() => setPicks((list) => [...(list ?? []), { id: g.id, title: g.title }])} className={small}>{added ? "Added" : "Add"}</button>
+                    <button type="button" disabled={added} onClick={() => setPicks((list) => [...(list ?? []), { id: g.id, title: g.title }])} className={small}>{added ? "Added" : "Add"}</button>
                   </li>
                 );
               })}
           </ul>
         )}
-        {picks !== null && newFavorites.length > 0 && <button type="button" disabled={full} onClick={addFavorites} className="mt-3 min-h-11 text-sm text-link underline disabled:opacity-50">Add my {newFavorites.length} favorite {newFavorites.length === 1 ? "game" : "games"} to this list</button>}
-        {picks !== null && newSteam.length > 0 && <button type="button" disabled={full} onClick={addSteam} className="mt-3 block min-h-11 text-sm text-link underline disabled:opacity-50">Add my {newSteam.length} Steam {newSteam.length === 1 ? "game" : "games"} to this list</button>}
+        {picks !== null && newFavorites.length > 0 && <button type="button" onClick={addFavorites} className="mt-3 min-h-11 text-sm text-link underline disabled:opacity-50">Add my {newFavorites.length} favorite {newFavorites.length === 1 ? "game" : "games"} to this list</button>}
+        {picks !== null && newSteam.length > 0 && <button type="button" onClick={addSteam} className="mt-3 block min-h-11 text-sm text-link underline disabled:opacity-50">Add my {newSteam.length} Steam {newSteam.length === 1 ? "game" : "games"} to this list</button>}
         {steamLink.data === null && <p className="mt-3 text-xs text-muted-foreground">Own these on Steam? <a href="#steam-connection" onClick={() => { const box = document.getElementById("steam-connection"); if (box instanceof HTMLDetailsElement) box.open = true; }} className="text-link underline">Connect Steam</a> to add your games in one tap.</p>}
         {imported && <p role="status" className="mt-2 text-sm text-primary">{imported}</p>}
       </div>
       <div>
-        <p className="text-sm">Games on this list ({chosen.length} of {personalListLimit})</p>
-        {full && <p role="status" className="mt-2 text-sm text-muted-foreground">This list has reached {personalListLimit} games. Remove a game to add another.</p>}
+        <p className="text-sm">Games on this list ({chosen.length.toLocaleString("en-US")})</p>
         {picks === null ? <p className="mt-2 text-sm text-muted-foreground">Loading your games…</p> : chosen.length === 0 ? <p className="mt-2 text-sm text-muted-foreground">Nothing added yet. Search above to add your first game.</p> : (
           <ol className="mt-2 space-y-2">
             {chosen.map((p, index) => (

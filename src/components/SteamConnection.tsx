@@ -8,7 +8,6 @@ import { steamListGap, steamNote, type SteamBack } from "@/lib/steam-link-rules"
 import { importSteamLibrary, steamBadgeQuery, steamLinkQuery, steamListQuery, steamListTitle, steamLogo, steamPicksQuery, steamProfileUrl, useSteamLibrary } from "@/lib/steam-link";
 import { formatDate } from "@/lib/articles";
 import { buttonClass } from "@/components/Community";
-import { personalListLimit } from "@/lib/community";
 
 const textLink = "text-link underline visited:text-link-visited";
 const quiet = "min-h-11 text-sm text-link underline disabled:opacity-50";
@@ -102,7 +101,7 @@ export function SteamConnection({ userId, back, hasProfile }: { userId: string; 
     mutationFn: () => importSteamLibrary(userId, picks.data ?? [], listPublic),
     onSuccess: (result) => {
       void refresh();
-      setNotice({ good: true, text: result.added ? `Added ${result.added} ${result.added === 1 ? "game" : "games"} to your ${result.isPublic ? "public" : "private"} list “${steamListTitle}”.${result.left ? ` ${result.left} did not fit.` : ""} You'll find it under My lists.` : `Your “${steamListTitle}” list already has all of these games.` });
+      setNotice({ good: true, text: result.added ? `Added ${result.added} ${result.added === 1 ? "game" : "games"} to your ${result.isPublic ? "public" : "private"} list “${steamListTitle}”. You'll find it under My lists.` : `Your “${steamListTitle}” list already has all of these games.` });
     },
     onError: (error) => setNotice({ good: false, text: error.message }),
   });
@@ -110,8 +109,8 @@ export function SteamConnection({ userId, back, hasProfile }: { userId: string; 
   const linked = link.data;
   const owned = picks.data?.length ?? 0;
   const steamList = list.data ?? null;
-  const gap = steamListGap(steamList?.game_ids ?? null, (picks.data ?? []).map((p) => p.id), personalListLimit);
-  const toAdd = Math.min(gap.missing, gap.room);
+  const gap = steamListGap(steamList?.game_ids ?? null, (picks.data ?? []).map((p) => p.id));
+  const toAdd = gap.missing;
   const canAdd = owned > 0 && hasProfile && !list.isPending && toAdd > 0;
   return (
     <details ref={box} id="steam-connection" className="mt-8 scroll-mt-24 rounded-sm border border-border p-5 sm:p-6">
@@ -150,7 +149,7 @@ export function SteamConnection({ userId, back, hasProfile }: { userId: string; 
               <button type="button" disabled={again.isPending} onClick={() => again.mutate()} className={quiet}>{again.isPending ? "Asking Steam…" : "Refresh from Steam"}</button>
             </div>
             {canAdd && !steamList?.is_public && <label className="flex min-h-11 items-center gap-3"><input type="checkbox" checked={listPublic} onChange={(e) => setListPublic(e.target.checked)} className="size-5" />Show this list on my public profile</label>}
-            {steamList && !canAdd && hasProfile && owned > 0 && <p data-testid="steam-list-done" className="max-w-2xl text-muted-foreground">Your list “{steamListTitle}” {gap.missing === 0 ? "has all of these games" : "is full, so no more games fit"}. {steamList.is_public ? "It is shown on your public profile." : "It is private. To show it on your public profile, open it under My lists, choose Edit list and tick the box."}</p>}
+            {steamList && !canAdd && hasProfile && owned > 0 && <p data-testid="steam-list-done" className="max-w-2xl text-muted-foreground">Your list “{steamListTitle}” has all of these games. {steamList.is_public ? "It is shown on your public profile." : "It is private. To show it on your public profile, open it under My lists, choose Edit list and tick the box."}</p>}
             {owned > 0 && !hasProfile && <p className="text-muted-foreground">Choose a gamer username to turn your Steam games into a list.</p>}
             <label className="flex min-h-11 items-center gap-3"><input type="checkbox" checked={linked.show_on_profile} disabled={show.isPending} onChange={(e) => show.mutate(e.target.checked)} className="size-5" />Show a Steam badge on my public profile</label>
             <p className="text-xs text-muted-foreground">Off unless you tick the box. The badge shows your Steam name and picture with a link to your Steam profile. Your games and hours are never shown to others.</p>

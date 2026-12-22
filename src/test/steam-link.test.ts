@@ -99,11 +99,12 @@ describe("Steam library", () => {
     expect(ownedGames({ response: { games: [{ appid: 620, name: "  Portal 2 ", playtime_forever: 5 }, { appid: 400, name: "" }, { appid: 7, name: 12 }] } })).toEqual([{ a: 620, m: 5, n: "Portal 2" }, { a: 400, m: 0 }, { a: 7, m: 0 }]);
   });
 
-  it("stops offering the Steam list once it holds every owned game or is full", () => {
-    expect(steamListGap(null, ["a", "b"], 2000)).toEqual({ missing: 2, room: 2000 });
-    expect(steamListGap(["a", "b", "x"], ["a", "b"], 2000)).toEqual({ missing: 0, room: 1997 });
-    expect(steamListGap(["a"], ["a", "b", "b"], 2000)).toEqual({ missing: 1, room: 1999 });
-    expect(steamListGap(["a", "b"], ["c"], 2)).toEqual({ missing: 1, room: 0 });
+  it("offers every missing Steam game, including game 2,001", () => {
+    expect(steamListGap(null, ["a", "b"])).toEqual({ missing: 2 });
+    expect(steamListGap(["a", "b", "x"], ["a", "b"])).toEqual({ missing: 0 });
+    expect(steamListGap(["a"], ["a", "b", "b"])).toEqual({ missing: 1 });
+    const ids = Array.from({ length: 2000 }, (_, i) => `id-${i}`);
+    expect(steamListGap(ids, [...ids, "id-2000"])).toEqual({ missing: 1 });
   });
 
   it("loads a 2,000-game list in requests of at most 100 games", () => {

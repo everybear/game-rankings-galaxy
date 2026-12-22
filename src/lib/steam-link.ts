@@ -45,9 +45,14 @@ export type SteamPick = { id: string; title: string };
 export const steamPicksQuery = (userId: string) => queryOptions({
   queryKey: ["community", "steam-picks", userId],
   queryFn: async (): Promise<SteamPick[]> => {
-    const { data: owned, error } = await supabase.from("steam_games").select("app_id,playtime_minutes").eq("user_id", userId).eq("owned", true).order("playtime_minutes", { ascending: false }).order("app_id").limit(1000);
-    if (error) throw Error(error.message);
-    const apps = (owned ?? []).map((g) => g.app_id);
+    const owned: { app_id: number; playtime_minutes: number }[] = [];
+    for (;;) {
+      const { data, error } = await supabase.from("steam_games").select("app_id,playtime_minutes").eq("user_id", userId).eq("owned", true).order("playtime_minutes", { ascending: false }).order("app_id").range(owned.length, owned.length + 999);
+      if (error) throw Error(error.message);
+      owned.push(...(data ?? []));
+      if (!data || data.length < 1000) break;
+    }
+    const apps = owned.map((g) => g.app_id);
     const found: { id: string; title: string; steam_app_id: number | null }[] = [];
     for (let i = 0; i < apps.length; i += 200) {
       const { data, error: gamesError } = await supabase.from("games").select("id,title,steam_app_id").eq("active", true).in("steam_app_id", apps.slice(i, i + 200)).order("id").limit(1000);
@@ -77,8 +82,8 @@ export const steamBadgeQuery = (memberId: string) => queryOptions({
   },
 });
 
-/** Puts the reader's owned games into their "My Steam library" list, adding to it when it already exists. Private unless the reader asks to show it. */
-export async function importSteamLibrary(userId: string, picks: readonly SteamPick[], isPublic: boolean): Promise<{ added: number; left: number; isPublic: boolean }> {
+/** Puts every owned game into the reader's "My Steam library" list, adding to it when it already exists. Private unless the reader asks to show it. */
+export async function importSteamLibrary(userId: string, picks: readonly SteamPick[], isPublic: boolean): Promise<{ added: number; isPublic: boolean }> {
   const { data: existing, error } = await supabase.from("community_lists").select("id,game_ids,is_public").eq("user_id", userId).eq("title", steamListTitle).order("updated_at").order("id").limit(1).maybeSingle();
   if (error) throw new Error("Your lists could not be read. Please try again.");
   const result = addPicks((existing?.game_ids ?? []).map((id) => ({ id })), picks.map((p) => ({ id: p.id })));
@@ -87,5 +92,5 @@ export async function importSteamLibrary(userId: string, picks: readonly SteamPi
     ? await supabase.from("community_lists").update({ game_ids, updated_at: new Date().toISOString(), ...(isPublic ? { is_public: true } : {}) }).eq("id", existing.id).eq("user_id", userId)
     : await supabase.from("community_lists").insert({ user_id: userId, title: steamListTitle, description: "Games I own on Steam, most played first.", game_ids, is_public: isPublic });
   if (saved.error) throw new Error("Your list could not be saved. Please try again.");
-  return { added: result.added, left: result.left, isPublic: isPublic || (existing?.is_public ?? false) };
+  return { added: result.added, isPublic: isPublic || (existing?.is_public ?? false) };
 }

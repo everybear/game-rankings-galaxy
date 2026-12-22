@@ -143,10 +143,10 @@ export function wishlistApps(payload: unknown): number[] {
   });
 }
 
-/** How many owned games the reader's Steam list still lacks, and how many more games the list can take. */
-export function steamListGap(listIds: readonly string[] | null, pickIds: readonly string[], limit: number): { missing: number; room: number } {
+/** How many owned games the reader's Steam list still lacks. Personal lists have no game limit. */
+export function steamListGap(listIds: readonly string[] | null, pickIds: readonly string[]): { missing: number } {
   const have = new Set(listIds ?? []);
-  return { missing: new Set(pickIds.filter((id) => !have.has(id))).size, room: Math.max(0, limit - have.size) };
+  return { missing: new Set(pickIds.filter((id) => !have.has(id))).size };
 }
 
 export type SteamGame = { app_id: number; owned: boolean; wishlisted: boolean; playtime_minutes: number };
