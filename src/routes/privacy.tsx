@@ -87,9 +87,10 @@ function Privacy() {
         <p>Team managers can monitor registered accounts in a private dashboard. This shows your email, gamer username if chosen, signup date, email confirmation status, last sign-in date, and counts of your favorites, personal lists and achievements. It helps us manage accounts and understand account use. The report does not show passwords or the content of private lists, and other readers and editors without team-management access cannot see it.</p>
         <ul className={list}>
           <li>The games and best-of lists you heart are saved with the time. Until you choose a username they are visible only to you.</li>
-          <li>Choosing a gamer username creates a public profile. It shows your username, your bio, your favorites, your achievements and the lists you tick to show. Lists stay private unless you tick that box. Please use a custom username, not your real name.</li>
+          <li>Choosing a gamer username creates a public profile. It shows your username, your bio, your profile picture if you upload one, your favorites, your achievements and the lists you tick to show. Lists stay private unless you tick that box. Please use a custom username, not your real name.</li>
+          <li>Profile pictures can be JPG, PNG or WebP images up to 2 MB. They are stored privately and shown through short-lived picture addresses only on your public profile. Uploading another picture replaces the first, and you can remove it yourself.</li>
           <li>Achievements you earn while signed in are saved once to your account with the time. They recognize profile setup, favorites, personal lists, game suggestions, reader ratings and hitting Santa in late December. Santa achievements are shown only to you, not on your public profile. Ratings and signed-in suggestions are linked to your account to recognize these actions; suggesting a game without an account remains available. Achievement posts do not reveal the contents of private lists. Until you choose a username they are visible only to you.</li>
-          <li>You can delete your profile, lists, favorites, achievements and Steam connection yourself, at once, from your own page. To delete the account itself, including your email, use the request form below. Team managers may remove a public list that breaks the law or abuses others.</li>
+          <li>You can delete your profile, picture, lists, favorites, achievements and Steam and Twitch connections yourself, at once, from your own page. To delete the account itself, including your email, use the request form below. Team managers may remove a public list that breaks the law or abuses others.</li>
         </ul>
       </Section>
 
@@ -107,6 +108,17 @@ function Privacy() {
           <li>This data is stored with the rest of our database in Germany, in the European Union.</li>
         </ul>
         <p>Steam information is provided as is, with no guarantee that it is complete or current. gameode is not associated with or endorsed by Valve Corp. Steam is a trademark of Valve Corporation.</p>
+      </Section>
+
+      <Section id="twitch" heading="Connecting a Twitch account">
+        <p>Connecting Twitch is optional and only possible when you are signed in. You authorize the connection on Twitch's own site. gameode never sees your Twitch password.</p>
+        <ul className={list}>
+          <li>We save only your Twitch account ID, username, display name and connection time. We do not save your Twitch email, access token, refresh token, followers, chat, live status or password.</li>
+          <li>Your Twitch details stay private unless you tick the box to show a Twitch badge on your public gameode profile. The badge shows your Twitch name and a link to your channel. It is off unless you tick it.</li>
+          <li>We use the connection only to confirm and display that account link. We do not use it for advertising, marketing messages or reading your Twitch activity.</li>
+          <li>Disconnecting Twitch from your own page deletes your Twitch details from gameode at once. Your gameode profile and lists stay.</li>
+          <li>This data is stored with the rest of our database in Germany, in the European Union.</li>
+        </ul>
       </Section>
 
       <Section id="team" heading="Team accounts">
@@ -142,6 +154,7 @@ function Privacy() {
         <ul className={list}>
           <li><strong>Lovable</strong> hosts the site and the database that holds ratings, suggestions, contact messages, privacy requests and team accounts.</li>
           <li><strong>Valve (Steam).</strong> If you connect a Steam account, you sign in on Steam's site, so Valve knows you connected it to gameode. When you connect or refresh, our server sends your Steam account number to Valve to read your public Steam details. Your Steam picture loads from Steam's servers.</li>
+          <li><strong>Twitch.</strong> If you connect a Twitch account, you authorize it on Twitch's site, so Twitch knows you connected it to gameode. Our server receives your basic Twitch account details once to confirm the link. gameode does not keep the access token.</li>
           <li><strong>Google AdSense.</strong> If manual ads are enabled and your consent choice allows them to load, Google receives the advertising information described above. Advertising cookies and personalization are off where consent is required until you accept.</li>
           <li><strong>Game stores and publishers.</strong> Game images load directly from the official store or publisher of each game, such as Steam, Nintendo, PlayStation or Epic Games. When your browser fetches an image, that company receives your network address and browser details, as with any website you visit.</li>
           <li><strong>Google Fonts.</strong> Our typefaces load from Google, which receives your network address and browser details when your browser fetches them.</li>
@@ -150,7 +163,7 @@ function Privacy() {
       </Section>
 
       <Section id="keeping" heading="How long we keep things">
-        <p>Ratings and suggestions are kept for as long as the list they belong to exists, so that rankings stay stable. They are removed when a list is deleted, or sooner if you ask us. Reader accounts, favorites, lists and achievements are kept until you delete them or ask us to. Steam details, saved Steam games and imported Steam achievements are kept until you disconnect Steam, delete your profile or ask us to. Team accounts are kept until they are removed from the team. Privacy requests are deleted a year after we handle them, or earlier once nothing more needs doing.</p>
+        <p>Ratings and suggestions are kept for as long as the list they belong to exists, so that rankings stay stable. They are removed when a list is deleted, or sooner if you ask us. Reader accounts, favorites, lists and achievements are kept until you delete them or ask us to. Profile pictures are kept until you replace or remove them, delete your profile or ask us to. Steam details, saved Steam games and imported Steam achievements are kept until you disconnect Steam, delete your profile or ask us to. Twitch account details are kept until you disconnect Twitch, delete your profile or ask us to. Team accounts are kept until they are removed from the team. Privacy requests are deleted a year after we handle them, or earlier once nothing more needs doing.</p>
       </Section>
 
       <Section id="rights" heading="Your rights">

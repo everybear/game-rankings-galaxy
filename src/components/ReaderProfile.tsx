@@ -1,13 +1,16 @@
 import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { favoritesQuery, gamesByIdsQuery, listsQuery, ownMemberQuery, suggestUsername, usernameSchema } from "@/lib/community";
 import { Empty, GameCard, buttonClass, inputClass } from "@/components/Community";
 import { AchievementThread } from "@/components/AchievementThread";
 import { ListPost, ReaderListEditor, type ReaderList } from "@/components/ReaderLists";
 import { SteamConnection } from "@/components/SteamConnection";
+import { TwitchConnection } from "@/components/TwitchConnection";
 import { ProfilePictureEditor } from "@/components/ProfilePictureEditor";
+import { setProfilePicture } from "@/lib/profile-picture.functions";
 import type { SteamBack } from "@/lib/steam-link-rules";
 
 const h2 = "scroll-mt-24 font-display text-2xl uppercase";
@@ -16,6 +19,7 @@ const textLink = "text-link underline visited:text-link-visited";
 /** Full private profile controls shared by reader accounts (/me) and the writer dashboard's My profile tab. */
 export function ReaderProfile({ userId, displayName, steamBack = "/me" }: { userId: string; displayName: string; steamBack?: SteamBack }) {
   const qc = useQueryClient();
+  const savePicture = useServerFn(setProfilePicture);
   const member = useQuery(ownMemberQuery(userId));
   const favorites = useQuery(favoritesQuery(userId));
   const lists = useQuery({ ...listsQuery(userId), enabled: !!member.data });
@@ -55,12 +59,14 @@ export function ReaderProfile({ userId, displayName, steamBack = "/me" }: { user
   });
   const erase = useMutation({
     mutationFn: async () => {
+      if (member.data?.avatar_path) await savePicture({ data: { enabled: false } });
       const results = await Promise.all([
         supabase.from("community_lists").delete().eq("user_id", userId),
         supabase.from("favorite_games").delete().eq("user_id", userId),
         supabase.from("favorite_lists").delete().eq("user_id", userId),
         supabase.from("achievements").delete().eq("user_id", userId),
         supabase.from("steam_links").delete().eq("user_id", userId),
+        supabase.from("twitch_links").delete().eq("user_id", userId),
       ]);
       const gone = results.some((r) => r.error) ? { error: true } : await supabase.from("community_members").delete().eq("user_id", userId);
       if (gone.error) throw new Error("Your profile could not be deleted. Please try again.");
@@ -89,8 +95,8 @@ export function ReaderProfile({ userId, displayName, steamBack = "/me" }: { user
       {hasProfile && (
         <section aria-labelledby="leave" className="mt-8 border-t border-border pt-6">
           <h2 id="leave" className="text-sm font-bold">Delete my profile</h2>
-          <p className="mt-2 max-w-2xl text-sm text-muted-foreground">Removes your username, bio, lists, favorites, achievements and Steam connection right away. To delete the account itself, including your email, send a request from the <Link to="/privacy" hash="request" className={textLink}>privacy page</Link>.</p>
-          <button disabled={erase.isPending} onClick={() => { if (confirm("Delete your profile, lists, favorites, achievements and Steam connection? This cannot be undone.")) erase.mutate(); }} className="mt-3 min-h-11 text-sm text-destructive underline">Delete my profile, lists and favorites</button>
+          <p className="mt-2 max-w-2xl text-sm text-muted-foreground">Removes your username, bio, profile picture, lists, favorites, achievements and Steam and Twitch connections right away. To delete the account itself, including your email, send a request from the <Link to="/privacy" hash="request" className={textLink}>privacy page</Link>.</p>
+          <button disabled={erase.isPending} onClick={() => { if (confirm("Delete your profile, picture, lists, favorites, achievements and Steam and Twitch connections? This cannot be undone.")) erase.mutate(); }} className="mt-3 min-h-11 text-sm text-destructive underline">Delete my profile, lists and favorites</button>
           {erase.error && <p role="alert" className="mt-2 text-sm text-destructive">{erase.error.message}</p>}
         </section>
       )}
@@ -146,7 +152,9 @@ export function ReaderProfile({ userId, displayName, steamBack = "/me" }: { user
 
       <SteamConnection userId={userId} back={steamBack} hasProfile={hasProfile} />
 
-      {hasProfile && <ProfilePictureEditor userId={userId} username={member.data.username} />}
+      <TwitchConnection userId={userId} back={steamBack} hasProfile={hasProfile} />
+
+      {member.data && <ProfilePictureEditor userId={userId} username={member.data.username} hasPicture={!!member.data.avatar_path} />}
 
       {hasProfile && profileForm}
     </>

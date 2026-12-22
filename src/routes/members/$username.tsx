@@ -9,6 +9,7 @@ import { AchievementThread } from "@/components/AchievementThread";
 import { ListPost } from "@/components/ReaderLists";
 import { SteamBadge } from "@/components/SteamConnection";
 import { ProfileAvatar } from "@/components/ProfileAvatar";
+import { TwitchBadge } from "@/components/TwitchConnection";
 
 export const Route = createFileRoute("/members/$username")({
   staticData: { sitemap: false },
@@ -56,16 +57,10 @@ function Profile() {
         <ProfileAvatar username={username} />
         <h1 className="mt-5 break-words font-display text-4xl">@{username}</h1>
         <p className="mt-3 max-w-xl whitespace-pre-wrap text-muted-foreground">{member.bio || "One game at a time."}</p>
-        <div><SteamBadge memberId={member.user_id} /></div>
+        <div className="mt-4 flex flex-wrap gap-3"><SteamBadge memberId={member.user_id} /><TwitchBadge memberId={member.user_id} /></div>
         {mine ? <Link to="/me" className={buttonClass + " mt-5"}>Edit my profile</Link> : <Link to="/contact" className="mt-4 inline-flex min-h-11 items-center text-xs text-muted-foreground underline">Report this profile</Link>}
         {communityOpen && !mine && <Social memberId={member.user_id} viewerId={id} />}
       </header>
-
-      {mine && <section aria-labelledby="create-list" className="mt-8 rounded-sm border border-primary/40 bg-card p-5 sm:p-6">
-        <h2 id="create-list" className="font-display text-2xl uppercase">Create a game list</h2>
-        <p className="mt-2 text-sm text-muted-foreground">Pick games from the directory and put them in any order. Make as many lists as you like, and share them here or keep them private.</p>
-        <Link to="/me" hash="new-list" className={buttonClass + " mt-4"}>New game list</Link>
-      </section>}
 
       <h2 className={h2}>Game lists by @{username}</h2>
       <div className="mt-5 space-y-5">

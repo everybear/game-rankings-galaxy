@@ -8,7 +8,7 @@ import { setProfilePicture } from "@/lib/profile-picture.functions";
 import { ProfileAvatar } from "@/components/ProfileAvatar";
 
 /** Uploads only into the signed-in reader's own private storage folder, then publishes its short-lived profile view. */
-export function ProfilePictureEditor({ userId, username }: { userId: string; username: string }) {
+export function ProfilePictureEditor({ userId, username, hasPicture }: { userId: string; username: string; hasPicture: boolean }) {
   const qc = useQueryClient();
   const fileInput = useRef<HTMLInputElement>(null);
   const [notice, setNotice] = useState("");
@@ -41,7 +41,7 @@ export function ProfilePictureEditor({ userId, username }: { userId: string; use
           <div className="mt-3 flex flex-wrap gap-3">
             <input ref={fileInput} type="file" accept={PROFILE_PICTURE_ACCEPT} className="sr-only" aria-label="Choose a profile picture" onChange={(event) => { const file = event.target.files?.[0]; if (file) upload.mutate(file); event.target.value = ""; }} />
             <button type="button" disabled={busy} onClick={() => fileInput.current?.click()} className="inline-flex min-h-11 items-center gap-2 rounded-sm border border-border px-4 text-sm font-bold hover:border-primary disabled:opacity-50"><Camera className="size-4" aria-hidden />{upload.isPending ? "Uploading…" : "Upload picture"}</button>
-            <button type="button" disabled={busy} onClick={() => { if (confirm("Remove your profile picture?")) remove.mutate(); }} className="inline-flex min-h-11 items-center gap-2 px-2 text-sm text-muted-foreground underline disabled:opacity-50"><Trash2 className="size-4" aria-hidden />{remove.isPending ? "Removing…" : "Remove"}</button>
+            {hasPicture && <button type="button" disabled={busy} onClick={() => { if (confirm("Remove your profile picture?")) remove.mutate(); }} className="inline-flex min-h-11 items-center gap-2 px-2 text-sm text-muted-foreground underline disabled:opacity-50"><Trash2 className="size-4" aria-hidden />{remove.isPending ? "Removing…" : "Remove"}</button>}
           </div>
         </div>
       </div>

@@ -4,6 +4,7 @@
 - [ ] Let readers upload a profile picture, show it on their profile and account settings, and replace or remove it safely.
 - [ ] Let readers link and unlink their own Twitch account through official Twitch consent, with clear privacy settings and profile display.
 - [ ] Remove the unwanted game numbers shown in the owner's latest screenshot without changing game ordering.
+- [ ] Remove the game-list creation prompt from public profile pages; keep creation on the signed-in member's own page only.
 
 - [x] Manager-only member account deletion in the dashboard Members tab, with typed-email confirmation, self/team/article protection, and refreshed member totals. Eight safeguard tests and simulated desktop/phone confirmation checks pass; no real account was deleted.
 - [x] Readers' personal lists and profiles remain ad-free: ad placement is editorial-only, public profile checked without ad units or ad scripts. Saved the owner's no-personal-list-ads rule.
