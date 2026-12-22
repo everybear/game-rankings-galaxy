@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from 
 import { Link, useHydrated, useNavigate } from "@tanstack/react-router";
 import { Pause, Play, X } from "lucide-react";
 import { isSantaSeason } from "@/lib/seasonal";
-import { saveSantaShot, startSantaRun } from "@/lib/achievements";
+import { hasAllSantaAchievements, santaLadder, saveSantaShot, startSantaRun } from "@/lib/achievements";
 import santaArt from "@/assets/santa-torso.webp.asset.json";
 
 // Short, stubby legs: one chunky piece each, so a quick scurry reads as a round Santa hurrying, not a sprinter.
@@ -72,6 +72,8 @@ export function RunningSanta() {
   const [hit, setHit] = useState(false);
   const [aiming, setAiming] = useState(false);
   const [shots, setShots] = useState(0);
+  const [allEarned, setAllEarned] = useState(false);
+  const [checked, setChecked] = useState(false);
   const scene = useRef<HTMLElement>(null);
   // Slow motion changes the speed of the running animations in place, so Santa never jumps position.
   useEffect(() => {
@@ -86,11 +88,30 @@ export function RunningSanta() {
   const touch = useRef<{ id: number; x: number; y: number; cancelled: boolean } | null>(null);
   const suppressTouchClick = useRef(false);
   useEffect(() => () => window.clearTimeout(fallTimer.current), []);
-  // Each run on the homepage is registered once, so a saved hit always follows a real run.
-  useEffect(() => { if (hydrated && isSantaSeason(new Date())) void startSantaRun(); }, [hydrated]);
+  // Check whether all three Santa achievements are already earned before showing him; otherwise register the run.
+  useEffect(() => {
+    if (!hydrated || !isSantaSeason(new Date())) return;
+    const localShots = santaShots();
+    setShots(localShots);
+    if (localShots >= santaLadder.length) {
+      setAllEarned(true);
+      setChecked(true);
+      return;
+    }
+    let cancelled = false;
+    void hasAllSantaAchievements().then((done) => {
+      if (cancelled) return;
+      setAllEarned(done);
+      setChecked(true);
+      if (!done) void startSantaRun();
+    });
+    return () => { cancelled = true; };
+  }, [hydrated]);
   const fireShot = () => {
     const outcome = recordSantaShot();
-    setShots(santaShots());
+    const nextShots = santaShots();
+    setShots(nextShots);
+    if (nextShots >= santaLadder.length) setAllEarned(true);
     setAiming(false);
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       void navigate({ to: "/topics/$slug", params: { slug: "winter-games" }, search: { santa: outcome } });
@@ -135,26 +156,29 @@ export function RunningSanta() {
     if (hit) return event.preventDefault();
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
       recordSantaShot();
-      setShots(santaShots());
+      const nextShots = santaShots();
+      setShots(nextShots);
+      if (nextShots >= santaLadder.length) setAllEarned(true);
       return;
     }
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       recordSantaShot();
-      setShots(santaShots());
+      const nextShots = santaShots();
+      setShots(nextShots);
+      if (nextShots >= santaLadder.length) setAllEarned(true);
       return;
     }
     event.preventDefault();
     fireShot();
   };
   useEffect(() => {
-    setShots(santaShots());
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
     const update = () => setPlaying(!preference.matches);
     update();
     preference.addEventListener("change", update);
     return () => preference.removeEventListener("change", update);
   }, []);
-  if (!hydrated || dismissed || !isSantaSeason()) return null;
+  if (!hydrated || !checked || dismissed || (!hit && allEarned) || !isSantaSeason()) return null;
   return (
     <aside ref={scene} aria-label="Santa's winter picks" className="santa-scene pointer-events-none fixed inset-x-0 bottom-10 z-40 h-40 sm:bottom-14 sm:h-48" data-playing={playing} data-hit={hit} data-aiming={aiming}>
       <div aria-hidden="true" data-testid="santa-deadeye" className="santa-deadeye pointer-events-none fixed inset-0" />

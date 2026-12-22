@@ -1,7 +1,9 @@
 # Roadmap
 
 - [x] Prepare one quiet manual AdSense slot after the fourth game, with reserved space, regional consent controls and a preview until the owner's AdSense client and slot IDs are added.
-- [ ] Live AdSense ads wait on the owner's manual display ad-slot ID and AdSense approval; the publisher ID is saved, and no live ad request has been tested.
+- [x] Wire up the owner's in-article AdSense unit (`ca-pub-4231958661792144`, slot `3531815076`, fluid in-article layout) behind regional advertising consent.
+- [ ] Live AdSense fill waits on Google AdSense site approval and publishing to gameode.net.
+- [x] Hide running Santa from the homepage once all three Santa achievements have been earned.
 
 - [x] Steam connection: official Steam sign-in, private library and wishlist markers, one-tap list import, optional public badge, disconnect-and-delete, privacy page. Sign-in start, refused forged answer and simulated connected state checked on a phone-sized screen.
 - [ ] Steam library reading waits on the owner's Steam Web API key (steamcommunity.com/dev/apikey, domain gameode.net); a real Steam sign-in has not been completed end to end.

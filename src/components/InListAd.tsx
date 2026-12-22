@@ -80,11 +80,11 @@ export function InListAd() {
       <div className="mt-3 min-h-[218px]">
         <ins
           className="adsbygoogle block min-h-[218px]"
-          style={{ display: "block" }}
+          style={{ display: "block", textAlign: "center" }}
+          data-ad-layout="in-article"
+          data-ad-format="fluid"
           data-ad-client={adsenseClient}
           data-ad-slot={adsenseListSlot}
-          data-ad-format="auto"
-          data-full-width-responsive="true"
         />
       </div>
     </aside>

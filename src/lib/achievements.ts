@@ -79,6 +79,23 @@ export async function startSantaRun(): Promise<void> {
   }
 }
 
+/** True once a signed-in visitor has earned all three Santa achievements. */
+export async function hasAllSantaAchievements(): Promise<boolean> {
+  try {
+    const { data } = await supabase.auth.getSession();
+    if (!data.session) return false;
+    const { data: rows, error } = await supabase
+      .from("achievements")
+      .select("key")
+      .eq("user_id", data.session.user.id)
+      .in("key", [...santaLadder]);
+    if (error || !rows) return false;
+    return santaAchievementKey(rows.map((row) => row.key)) === null;
+  } catch {
+    return false;
+  }
+}
+
 /** Adds a Santa hit to the signed-in person's thread. The database picks the next achievement on the ladder, each once; the browser cannot choose one. Signed-out visitors and failures are ignored: the shot still works. */
 export async function saveSantaShot(): Promise<void> {
   try {

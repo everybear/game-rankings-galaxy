@@ -180,7 +180,7 @@ function RankedList({ article }: { article: Article }) {
           </li>
           {rank === 4 && ranked.length > 4 && (
             <li role="presentation">
-              <InListAd />
+              <InListAd key={article.id} />
             </li>
           )}
           </Fragment>
