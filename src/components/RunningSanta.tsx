@@ -4,17 +4,30 @@ import { Pause, Play, X } from "lucide-react";
 import { isChristmasHatSeason } from "@/lib/seasonal";
 import santaArt from "@/assets/santa-torso.webp.asset.json";
 
+// Short, stubby legs: one chunky piece each, so a quick scurry reads as a round Santa hurrying, not a sprinter.
 function SantaLeg({ back = false }: { back?: boolean }) {
-  return <g transform={`translate(${back ? 218 : 274} 308)`}>
-    <g className={`santa-part santa-thigh ${back ? "santa-back-leg" : ""}`}>
-      <path d="M0 0 L0 50" stroke={back ? "var(--holiday-red-deep)" : "var(--holiday-red)"} strokeWidth="35" strokeLinecap="round" />
-      <g transform="translate(0 48)"><g className={`santa-part santa-calf ${back ? "santa-back-leg" : ""}`}>
-        <path d="M0 0 L0 43" stroke={back ? "var(--holiday-red-deep)" : "var(--holiday-red)"} strokeWidth="32" strokeLinecap="round" />
-        <path d="M-18 37 Q0 33 18 37 L18 54 Q0 59 -18 54 Z" fill="var(--holiday-trim)" />
-        <path d="M-16 54 L16 54 L18 70 Q36 67 43 75 Q46 86 34 89 L-17 89 Q-22 77 -16 54 Z" fill="var(--santa-boot)" stroke="var(--santa-outline)" strokeWidth="2" />
-        <path d="M-16 85 Q9 89 37 85" fill="none" stroke="var(--santa-sole)" strokeWidth="3" />
-      </g></g>
+  const red = back ? "var(--holiday-red-deep)" : "var(--holiday-red)";
+  return <g transform={`translate(${back ? 196 : 250} 304)`}>
+    <g className={`santa-part santa-leg ${back ? "santa-back-leg" : ""}`}>
+      <path d="M0 0 L0 30" stroke={red} strokeWidth="50" strokeLinecap="round" />
+      <path d="M-27 28 Q0 22 27 28 L27 46 Q0 52 -27 46 Z" fill="var(--holiday-trim)" stroke="var(--holiday-trim-shade)" strokeWidth="1.5" />
+      <path d="M-24 46 L22 46 Q26 54 40 56 Q58 60 56 74 Q54 82 40 82 L-18 82 Q-30 82 -28 66 Z" fill="var(--santa-boot)" stroke="var(--santa-outline)" strokeWidth="2.5" strokeLinejoin="round" />
+      <path d="M-24 77 Q14 81 52 77" fill="none" stroke="var(--santa-sole)" strokeWidth="4" strokeLinecap="round" />
     </g>
+  </g>;
+}
+
+// Snow kicked up behind the boots and a little mound he plows through.
+function KickedSnow() {
+  const puffs = [
+    { x: 172, y: 348, r: 22, delay: 0 }, { x: 190, y: 354, r: 16, delay: -0.19 }, { x: 160, y: 356, r: 13, delay: -0.37 },
+    { x: 180, y: 342, r: 8, delay: -0.09 }, { x: 200, y: 350, r: 7, delay: -0.28 }, { x: 164, y: 346, r: 6, delay: -0.46 },
+  ];
+  return <g>
+    {puffs.map((p) => <g key={p.delay} transform={`translate(${p.x} ${p.y})`}>
+      <circle r={p.r} className="santa-part santa-puff" style={{ animationDelay: `${p.delay}s` }} fill="var(--snow-drift)" stroke="var(--santa-snow-edge)" strokeWidth="2.5" />
+    </g>)}
+    <path className="santa-part santa-mound" d="M112 412 Q136 344 178 350 Q204 328 238 344 Q268 326 298 344 Q332 342 348 412 Z" fill="var(--snow-drift)" stroke="var(--santa-snow-edge)" strokeWidth="2" strokeLinejoin="round" />
   </g>;
 }
 
@@ -34,11 +47,14 @@ export function RunningSanta() {
     <aside aria-label="Santa's winter picks" className="santa-scene pointer-events-none fixed inset-x-0 bottom-10 z-40 h-40 sm:bottom-14 sm:h-48" data-playing={playing}>
       <Link to="/topics/$slug" params={{ slug: "winter-games" }} search={{}}
         aria-label="Explore winter game lists with Santa" title="Santa's winter picks"
-        className="santa-runner pointer-events-auto absolute bottom-0 left-4 block focus-visible:outline-2 focus-visible:outline-primary"
+        className="santa-runner pointer-events-auto absolute -bottom-7 left-4 block sm:-bottom-9 focus-visible:outline-2 focus-visible:outline-primary"
         data-testid="running-santa">
-        <svg aria-hidden="true" viewBox="0 0 400 512" className="santa-part santa-sprite block">
-          <SantaLeg back /><SantaLeg />
-          <image href={santaArt.url} width="400" height="512" />
+        <svg aria-hidden="true" viewBox="0 0 400 400" className="santa-sprite block">
+          <g className="santa-part santa-body">
+            <SantaLeg back /><SantaLeg />
+            <image href={santaArt.url} width="400" height="512" />
+          </g>
+          <KickedSnow />
         </svg>
       </Link>
       <div className="pointer-events-auto absolute bottom-0 right-3 flex rounded-sm border border-border bg-background/90 text-muted-foreground">

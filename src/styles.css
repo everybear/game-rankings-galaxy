@@ -121,6 +121,7 @@
   --santa-boot: #2c211d;
   --santa-outline: #17110f;
   --santa-sole: #594339;
+  --santa-snow-edge: #c5d3e4;
   --holiday-trim: oklch(0.88 0.018 260);
   --holiday-trim-shade: oklch(0.68 0.025 260);
   /* Plain hex: Safari reads this color to fill the area under its bottom search bar. */
@@ -209,7 +210,6 @@
   }
 }
 
-/* Continuous articulated legs avoid jerky, tangled sprite-frame swaps. */
 @keyframes santa-crossing {
   0% { transform: translate3d(0, 0, 0); }
   72% { transform: translate3d(calc(100vw + 180px), 0, 0); }
@@ -217,38 +217,54 @@
   86% { transform: translate3d(-220px, 0, 0); }
   100% { transform: translate3d(0, 0, 0); }
 }
-@keyframes santa-thigh-swing {
-  0%, 100% { transform: rotate(-30deg); }
-  50% { transform: rotate(30deg); }
+/* A stubby-legged scurry: each short leg flicks forward with a little lift, opposite its twin. */
+@keyframes santa-leg-scurry {
+  0%, 100% { transform: rotate(40deg); }
+  50% { transform: translate(0, -10px) rotate(-44deg); }
 }
-@keyframes santa-knee-bend {
-  0%, 100% { transform: rotate(12deg); }
-  50% { transform: rotate(65deg); }
-}
+/* Squash on landing, stretch and tip forward in the air. */
 @keyframes santa-bounce {
-  50% { translate: 0 -2px; }
+  0%, 100% { transform: translate(0, 6px) rotate(-2deg) scale(1.04, 0.95); }
+  50% { transform: translate(0, -12px) rotate(4deg) scale(0.97, 1.04); }
+}
+@keyframes santa-puff {
+  0% { transform: translate(0, 0) scale(0.3); opacity: 0; }
+  15% { opacity: 1; }
+  100% { transform: translate(-120px, -80px) scale(1.5); opacity: 0; }
+}
+@keyframes santa-mound {
+  0%, 100% { transform: scale(1, 1); }
+  50% { transform: scale(1.05, 0.86); }
 }
 @utility santa-runner {
   animation: santa-crossing 20s linear infinite;
   will-change: transform;
 }
 @utility santa-sprite {
-  width: 112px;
-  height: 144px;
+  width: 120px;
+  height: 120px;
   overflow: visible;
-  animation: santa-bounce 0.5s ease-in-out infinite;
-  @media (min-width: 640px) { width: 140px; height: 180px; }
+  @media (min-width: 640px) { width: 156px; height: 156px; }
 }
-@utility santa-thigh {
-  transform-origin: 0 0;
-  animation: santa-thigh-swing 1s ease-in-out infinite;
+@utility santa-body {
+  transform-origin: 230px 390px;
+  animation: santa-bounce 0.24s ease-in-out infinite;
 }
-@utility santa-calf {
+@utility santa-leg {
   transform-origin: 0 0;
-  animation: santa-knee-bend 1s ease-in-out infinite;
+  animation: santa-leg-scurry 0.48s ease-in-out infinite;
 }
 @utility santa-back-leg {
-  animation-delay: -0.5s;
+  animation-delay: -0.24s;
+}
+@utility santa-puff {
+  opacity: 0;
+  transform-origin: 0 0;
+  animation: santa-puff 0.56s ease-out infinite;
+}
+@utility santa-mound {
+  transform-origin: 230px 412px;
+  animation: santa-mound 0.24s ease-in-out infinite;
 }
 @utility santa-scene {
   &[data-playing="false"] .santa-runner,
