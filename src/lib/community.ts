@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { supabase } from '@/integrations/supabase/client';
 import type { Database } from '@/integrations/supabase/types';
 import { steamAppId } from '@/lib/steam';
+import type { RankedGame } from '@/lib/articles';
 /** A game as pages use it; `art_checked_at` is server bookkeeping for the Steam artwork lookup. */
 export type Game = Omit<Database['public']['Tables']['games']['Row'], 'art_checked_at' | 'genres_checked_at' | 'genres_source' | 'genres'> & { genres?: string[] };
 export type GameLog = Database['public']['Tables']['game_logs']['Row'];
@@ -39,7 +40,22 @@ type EntryGame={id:string;title:string;slug:string;steam_app_id:number|null;genr
 export const entryGamesQuery=(articleId:string,entries:readonly EntryRef[])=>queryOptions({queryKey:['community','entry-games',articleId],queryFn:async():Promise<EntryGame[]>=>{const apps=[...new Set(entries.flatMap(e=>{const id=steamAppId(e.store_url);return id===null?[]:[id];}))];const titles=[...new Set(entries.map(e=>e.title.trim()).filter(Boolean))];const base=()=>supabase.from('games').select('id,title,slug,steam_app_id,genre,genres').eq('active',true).limit(1000);const [a,b]=await Promise.all([apps.length?base().in('steam_app_id',apps):null,titles.length?base().in('title',titles):null]);const error=a?.error??b?.error;if(error)throw Error(error.message);const rows=[...(a?.data??[]),...(b?.data??[])];return rows.filter((g,i)=>rows.findIndex(x=>x.id===g.id)===i);}});
 export function entryGame(games:readonly EntryGame[],entry:EntryRef):EntryGame|null{const app=steamAppId(entry.store_url);const title=entry.title.trim().toLowerCase();return (app===null?undefined:games.find(g=>g.steam_app_id===app))??games.find(g=>g.title.trim().toLowerCase()===title)??null;}
 export const genresQuery=()=>queryOptions({queryKey:['community','genres'],queryFn:async()=>{const {data,error}=await supabase.rpc('game_genres');if(error)throw Error(error.message);return (data??[]).map(r=>r.genre);}});
-export const gameListsQuery=(gameId:string)=>queryOptions({queryKey:['community','game-lists',gameId],queryFn:async()=>{const {data,error}=await supabase.rpc('game_lists',{_game:gameId});if(error)throw Error(error.message);return data??[];}});
+export const gameListsQuery=(gameId:string)=>queryOptions({queryKey:['community','game-lists',gameId],queryFn:async()=>{
+  const {data,error}=await supabase.rpc('game_lists',{_game:gameId});
+  if(error)throw Error(error.message);
+  const lists=data??[];
+  const articles: Pick<Database['public']['Tables']['articles']['Row'], 'id' | 'slug' | 'category' | 'genres' | 'entries'>[]=[];
+  // Fetch just these cards' metadata in short batches, never their long reviews.
+  for(const slugs of idBatches(lists.map(list=>list.slug))){
+    const result=await supabase.from('articles').select('id,slug,category,genres,entries').eq('published',true).in('slug',slugs);
+    if(result.error)throw Error(result.error.message);
+    articles.push(...(result.data??[]));
+  }
+  return lists.map(list=>{
+    const article=articles.find(row=>row.slug===list.slug);
+    return {...list,article:article?{id:article.id,category:article.category,genres:article.genres,entries:article.entries as RankedGame[]}:null};
+  });
+}});
 /** Where an account lands after signing in: invited writers go to their workspace, readers to their own page. */
 export function accountHome(isWriter:boolean):'/dashboard'|'/me'{return isWriter?'/dashboard':'/me';}
 /** Turns a sign-up name into a suggestion that fits the username rule; empty when nothing usable is left. */

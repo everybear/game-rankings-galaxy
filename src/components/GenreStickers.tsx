@@ -18,7 +18,7 @@ export function GenreStickers({ genres, overlay = false, compact = false, small 
   );
 }
 
-export function ArticleGenreStickers({ article, overlay = false, small = false }: { article: Article; overlay?: boolean; small?: boolean }) {
+export function ArticleGenreStickers({ article, overlay = false, small = false }: { article: Pick<Article, "id" | "category" | "genres" | "entries">; overlay?: boolean; small?: boolean }) {
   const { data: games } = useQuery(entryGamesQuery(article.id, article.entries));
   const represented = article.entries.flatMap((entry) => {
     const game = entryGame(games ?? [], entry);
