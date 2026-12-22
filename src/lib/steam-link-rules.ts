@@ -119,15 +119,17 @@ type Json = Record<string, unknown>;
 const isObject = (v: unknown): v is Json => typeof v === "object" && v !== null && !Array.isArray(v);
 const appNumber = (v: unknown) => (typeof v === "number" && Number.isInteger(v) && v > 0 && v < 2147483647 ? v : null);
 
-/** Owned games from Steam's answer as app number and minutes played; null when the reader keeps game details private on Steam. */
-export function ownedGames(payload: unknown): { a: number; m: number }[] | null {
+/** Owned games from Steam's answer as app number, minutes played and Steam's title when it sent one; null when the reader keeps game details private on Steam. */
+export function ownedGames(payload: unknown): { a: number; m: number; n?: string }[] | null {
   const response = isObject(payload) ? payload["response"] : null;
   if (!isObject(response) || !Array.isArray(response["games"])) return null;
   return response["games"].flatMap((g) => {
     const a = isObject(g) ? appNumber(g["appid"]) : null;
     if (a === null || !isObject(g)) return [];
     const minutes = g["playtime_forever"];
-    return [{ a, m: typeof minutes === "number" && minutes > 0 ? Math.min(Math.floor(minutes), 2000000000) : 0 }];
+    const m = typeof minutes === "number" && minutes > 0 ? Math.min(Math.floor(minutes), 2000000000) : 0;
+    const n = typeof g["name"] === "string" ? g["name"].trim().slice(0, 120) : "";
+    return [n ? { a, m, n } : { a, m }];
   });
 }
 
@@ -139,6 +141,12 @@ export function wishlistApps(payload: unknown): number[] {
     const a = isObject(item) ? appNumber(item["appid"]) : null;
     return a === null ? [] : [a];
   });
+}
+
+/** How many owned games the reader's Steam list still lacks, and how many more games the list can take. */
+export function steamListGap(listIds: readonly string[] | null, pickIds: readonly string[], limit: number): { missing: number; room: number } {
+  const have = new Set(listIds ?? []);
+  return { missing: new Set(pickIds.filter((id) => !have.has(id))).size, room: Math.max(0, limit - have.size) };
 }
 
 export type SteamGame = { app_id: number; owned: boolean; wishlisted: boolean; playtime_minutes: number };

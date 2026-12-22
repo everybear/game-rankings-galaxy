@@ -6,7 +6,11 @@
 - [x] Hide running Santa from the homepage once all three Santa achievements have been earned.
 
 - [x] Steam connection: official Steam sign-in, private library and wishlist markers, one-tap list import, optional public badge, disconnect-and-delete, privacy page. Sign-in start, refused forged answer and simulated connected state checked on a phone-sized screen.
-- [ ] Steam library reading waits on the owner's Steam Web API key (steamcommunity.com/dev/apikey, domain gameode.net); a real Steam sign-in has not been completed end to end.
+- [x] Steam Web API key added by the owner.
+- [x] Steam list fixes: owned Steam games missing from Discover games are added to it from every reader (title, Steam page, genre "PC", no description); a tick box shows the Steam list on the public profile; the make-a-list button disappears once the list holds every Steam game. Database trial run (undone), 15 tests and a signed-in check with simulated Steam data pass.
+- [ ] A real Steam sign-in and refresh has not been completed end to end: waits on the owner reconnecting Steam on the published site.
+- [ ] Steam-added games have no description or real genre and are not reviewed (adult titles included); owner to decide whether editors should tidy them.
+- [x] AdSense verification: `google-adsense-account` meta tag on every page and /ads.txt; the ad script stays behind consent (owner's choice).
 
 - [x] Raise personal lists to 500 games and prioritize My lists above compact profile editing; nine rule tests pass, reader/writer phone layouts checked, 51-game save checked with simulated data (no real account changes).
 

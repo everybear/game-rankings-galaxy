@@ -267,6 +267,13 @@
       "when": 1797954625658,
       "tag": "0037_santa_achievements_owner_only",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1797955768098,
+      "tag": "0038_steam_library_adds_directory_games",
+      "breakpoints": true
     }
   ]
 }

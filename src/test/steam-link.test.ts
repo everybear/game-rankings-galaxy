@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   STEAM_CALLBACK_PATH, STEAM_OPENID, claimedSteamId, linkOrigin, mayRefreshSteam, ownedGames, playtimeLabel, readToken,
-  signToken, steamCheckBody, steamConfirmed, steamLoginUrl, steamNote, wishlistApps,
+  signToken, steamCheckBody, steamConfirmed, steamListGap, steamLoginUrl, steamNote, wishlistApps,
 } from "@/lib/steam-link-rules";
 
 const origin = "https://gameode.net";
@@ -92,6 +92,17 @@ describe("Steam library", () => {
     expect(ownedGames({ response: { game_count: 0, games: [] } })).toEqual([]);
     expect(wishlistApps({ response: { items: [{ appid: 1145360, priority: 1 }, { appid: 0 }] } })).toEqual([1145360]);
     expect(wishlistApps({ response: {} })).toEqual([]);
+  });
+
+  it("carries Steam's own title so a missing game can be added to the directory", () => {
+    expect(ownedGames({ response: { games: [{ appid: 620, name: "  Portal 2 ", playtime_forever: 5 }, { appid: 400, name: "" }, { appid: 7, name: 12 }] } })).toEqual([{ a: 620, m: 5, n: "Portal 2" }, { a: 400, m: 0 }, { a: 7, m: 0 }]);
+  });
+
+  it("stops offering the Steam list once it holds every owned game or is full", () => {
+    expect(steamListGap(null, ["a", "b"], 500)).toEqual({ missing: 2, room: 500 });
+    expect(steamListGap(["a", "b", "x"], ["a", "b"], 500)).toEqual({ missing: 0, room: 497 });
+    expect(steamListGap(["a"], ["a", "b", "b"], 500)).toEqual({ missing: 1, room: 499 });
+    expect(steamListGap(["a", "b"], ["c"], 2)).toEqual({ missing: 1, room: 0 });
   });
 
   it("describes a game for its owner", () => {

@@ -4,10 +4,11 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { finishSteamLink, refreshSteam, startSteamLink } from "@/lib/steam-link.functions";
-import { steamNote, type SteamBack } from "@/lib/steam-link-rules";
-import { importSteamLibrary, steamBadgeQuery, steamLinkQuery, steamListTitle, steamLogo, steamPicksQuery, steamProfileUrl, useSteamLibrary } from "@/lib/steam-link";
+import { steamListGap, steamNote, type SteamBack } from "@/lib/steam-link-rules";
+import { importSteamLibrary, steamBadgeQuery, steamLinkQuery, steamListQuery, steamListTitle, steamLogo, steamPicksQuery, steamProfileUrl, useSteamLibrary } from "@/lib/steam-link";
 import { formatDate } from "@/lib/articles";
 import { buttonClass } from "@/components/Community";
+import { personalListLimit } from "@/lib/community";
 
 const textLink = "text-link underline visited:text-link-visited";
 const quiet = "min-h-11 text-sm text-link underline disabled:opacity-50";
@@ -31,6 +32,8 @@ export function SteamConnection({ userId, back, hasProfile }: { userId: string; 
   const qc = useQueryClient();
   const link = useQuery(steamLinkQuery(userId));
   const picks = useQuery({ ...steamPicksQuery(userId), enabled: !!link.data });
+  const list = useQuery({ ...steamListQuery(userId), enabled: !!link.data });
+  const [listPublic, setListPublic] = useState(false);
   const start = useServerFn(startSteamLink);
   const finish = useServerFn(finishSteamLink);
   const sync = useServerFn(refreshSteam);
@@ -96,16 +99,20 @@ export function SteamConnection({ userId, back, hasProfile }: { userId: string; 
     onError: (error) => setNotice({ good: false, text: error.message }),
   });
   const makeList = useMutation({
-    mutationFn: () => importSteamLibrary(userId, picks.data ?? []),
+    mutationFn: () => importSteamLibrary(userId, picks.data ?? [], listPublic),
     onSuccess: (result) => {
       void refresh();
-      setNotice({ good: true, text: result.added ? `Added ${result.added} ${result.added === 1 ? "game" : "games"} to your private list “${steamListTitle}”.${result.left ? ` ${result.left} did not fit.` : ""} You'll find it under My lists.` : `Your “${steamListTitle}” list already has all of these games.` });
+      setNotice({ good: true, text: result.added ? `Added ${result.added} ${result.added === 1 ? "game" : "games"} to your ${result.isPublic ? "public" : "private"} list “${steamListTitle}”.${result.left ? ` ${result.left} did not fit.` : ""} You'll find it under My lists.` : `Your “${steamListTitle}” list already has all of these games.` });
     },
     onError: (error) => setNotice({ good: false, text: error.message }),
   });
 
   const linked = link.data;
   const owned = picks.data?.length ?? 0;
+  const steamList = list.data ?? null;
+  const gap = steamListGap(steamList?.game_ids ?? null, (picks.data ?? []).map((p) => p.id), personalListLimit);
+  const toAdd = Math.min(gap.missing, gap.room);
+  const canAdd = owned > 0 && hasProfile && !list.isPending && toAdd > 0;
   return (
     <details ref={box} id="steam-connection" className="mt-8 scroll-mt-24 rounded-sm border border-border p-5 sm:p-6">
       <summary className="min-h-11 cursor-pointer content-center text-sm font-bold">Steam connection{linked ? <span className="font-normal text-muted-foreground"> · connected{linked.persona_name ? ` as ${linked.persona_name}` : ""}</span> : null}</summary>
@@ -122,7 +129,7 @@ export function SteamConnection({ userId, back, hasProfile }: { userId: string; 
             )}
             <details className="max-w-2xl rounded-sm border border-border">
               <summary className="min-h-11 cursor-pointer content-center px-3 text-sm text-muted-foreground">What gameode saves from Steam</summary>
-              <p className="px-3 pb-3 text-muted-foreground">We save your Steam account number, Steam name and picture. For games that are in the gameode directory we also save whether you own or wishlisted them and how long you played. We read this from Steam only when you connect or press Refresh, and only what your Steam privacy settings make public. Nothing is shown to anyone else unless you switch on the badge, and disconnecting deletes all of it. More in our <Link to="/privacy" hash="steam" className={textLink}>privacy policy</Link>.</p>
+              <p className="px-3 pb-3 text-muted-foreground">We save your Steam account number, Steam name and picture. We also save which games you own, how long you played them, and which listed games are on your wishlist. Games you own that gameode does not list yet are added to our public game directory by title, with nothing that connects them to you. We read this from Steam only when you connect or press Refresh, and only what your Steam privacy settings make public. Nothing is shown to anyone else unless you switch on the badge, and disconnecting deletes all of it. More in our <Link to="/privacy" hash="steam" className={textLink}>privacy policy</Link>.</p>
             </details>
             <p className="text-xs text-muted-foreground">You sign in on Steam's own site, and gameode never sees your Steam password. Steam is a trademark of Valve Corporation.</p>
           </>
@@ -139,9 +146,11 @@ export function SteamConnection({ userId, back, hasProfile }: { userId: string; 
             {linked.library_status === "private" && <p role="status" className="max-w-2xl text-muted-foreground">Steam did not share your games because your game details are private there. In Steam, open your profile, choose Edit Profile, then Privacy Settings, set Game details to Public, and press Refresh here.</p>}
             {(linked.library_status === "unavailable" || linked.library_status === "pending") && !notice && <p role="status" className="max-w-2xl text-muted-foreground">{syncProblems["off"]}</p>}
             <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
-              {owned > 0 && hasProfile && <button type="button" disabled={makeList.isPending} onClick={() => makeList.mutate()} className={buttonClass}>{makeList.isPending ? "Making your list…" : `Make a list from my ${owned} Steam ${owned === 1 ? "game" : "games"}`}</button>}
+              {canAdd && <button type="button" disabled={makeList.isPending} onClick={() => makeList.mutate()} className={buttonClass}>{makeList.isPending ? "Saving your list…" : steamList ? `Add ${toAdd} more Steam ${toAdd === 1 ? "game" : "games"} to my list` : `Make a list from my ${owned} Steam ${owned === 1 ? "game" : "games"}`}</button>}
               <button type="button" disabled={again.isPending} onClick={() => again.mutate()} className={quiet}>{again.isPending ? "Asking Steam…" : "Refresh from Steam"}</button>
             </div>
+            {canAdd && !steamList?.is_public && <label className="flex min-h-11 items-center gap-3"><input type="checkbox" checked={listPublic} onChange={(e) => setListPublic(e.target.checked)} className="size-5" />Show this list on my public profile</label>}
+            {steamList && !canAdd && hasProfile && owned > 0 && <p data-testid="steam-list-done" className="max-w-2xl text-muted-foreground">Your list “{steamListTitle}” {gap.missing === 0 ? "has all of these games" : "is full, so no more games fit"}. {steamList.is_public ? "It is shown on your public profile." : "It is private. To show it on your public profile, open it under My lists, choose Edit list and tick the box."}</p>}
             {owned > 0 && !hasProfile && <p className="text-muted-foreground">Choose a gamer username to turn your Steam games into a list.</p>}
             <label className="flex min-h-11 items-center gap-3"><input type="checkbox" checked={linked.show_on_profile} disabled={show.isPending} onChange={(e) => show.mutate(e.target.checked)} className="size-5" />Show a Steam badge on my public profile</label>
             <p className="text-xs text-muted-foreground">Off unless you tick the box. The badge shows your Steam name and picture with a link to your Steam profile. Your games and hours are never shown to others.</p>

@@ -20,6 +20,7 @@ import { MobileDock } from "@/components/MobileDock";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { CookieConsent, CookieSettingsButton } from "@/components/CookieConsent";
+import { adsenseClient } from "@/lib/ads";
 
 const consentDefaults = `window.consentAskEverywhere = false;
 window.dataLayer = window.dataLayer || [];
@@ -147,6 +148,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "description", content: "Best-of game lists, rankings and recommendations made by gamers." },
       { name: "author", content: "Lovable" },
       { name: "google-site-verification", content: "_-KaotNrkHA7CugP6WShnWeMCiNp_EvE0pdg1vroDt4" },
+      // Lets AdSense verify the site on every page without loading its script before consent.
+      { name: "google-adsense-account", content: adsenseClient },
       { property: "og:title", content: "gameode" },
       { property: "og:description", content: "Best-of game lists, rankings and recommendations made by gamers." },
       { property: "og:type", content: "website" },

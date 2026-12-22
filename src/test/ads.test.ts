@@ -18,4 +18,10 @@ describe("manual AdSense setup", () => {
     expect(adsenseListSlot).toBe("3531815076");
     expect(adsenseConfigured).toBe(true);
   });
+
+  it("publishes the owner's publisher ID for AdSense site verification", async () => {
+    const { readFileSync } = await import("node:fs");
+    expect(readFileSync("public/ads.txt", "utf8").trim()).toBe("google.com, pub-4231958661792144, DIRECT, f08c47fec0942fa0");
+    expect(readFileSync("src/routes/__root.tsx", "utf8")).toContain('{ name: "google-adsense-account", content: adsenseClient }');
+  });
 });
