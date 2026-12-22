@@ -134,9 +134,9 @@ export function ReaderProfile({ userId, displayName, steamBack = "/me" }: { user
         ) : !favorites.isPending && !favorites.error ? <div className="mt-5"><Empty title="No favorite lists yet">Tap the heart at the top of any best-of list. <Link to="/editorial" className={textLink}>Browse the lists</Link></Empty></div> : null}
       </section>
 
-      <AchievementThread userId={userId} own publicProfile={hasProfile} />
-
       <SteamConnection userId={userId} back={steamBack} hasProfile={hasProfile} />
+
+      <AchievementThread userId={userId} own publicProfile={hasProfile} />
 
       {hasProfile && profileForm}
     </>
