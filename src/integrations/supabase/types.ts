@@ -968,6 +968,42 @@ export type Database = {
         }
         Relationships: []
       }
+      twitch_links: {
+        Row: {
+          display_name: string
+          linked_at: string
+          login: string
+          show_on_profile: boolean
+          twitch_user_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          display_name?: string
+          linked_at?: string
+          login: string
+          show_on_profile?: boolean
+          twitch_user_id: string
+          user_id: string
+        }
+        Update: {
+          display_name?: string
+          linked_at?: string
+          login?: string
+          show_on_profile?: boolean
+          twitch_user_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "twitch_links_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           id: string
@@ -1165,6 +1201,13 @@ export type Database = {
           avatar_url: string
           persona_name: string
           steam_id: string
+        }[]
+      }
+      member_twitch_badge: {
+        Args: { _user: string }
+        Returns: {
+          display_name: string
+          login: string
         }[]
       }
       privacy_requests_for_team: {

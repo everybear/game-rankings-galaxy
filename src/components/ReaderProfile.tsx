@@ -7,6 +7,7 @@ import { Empty, GameCard, buttonClass, inputClass } from "@/components/Community
 import { AchievementThread } from "@/components/AchievementThread";
 import { ListPost, ReaderListEditor, type ReaderList } from "@/components/ReaderLists";
 import { SteamConnection } from "@/components/SteamConnection";
+import { ProfilePictureEditor } from "@/components/ProfilePictureEditor";
 import type { SteamBack } from "@/lib/steam-link-rules";
 
 const h2 = "scroll-mt-24 font-display text-2xl uppercase";
@@ -144,6 +145,8 @@ export function ReaderProfile({ userId, displayName, steamBack = "/me" }: { user
       <AchievementThread userId={userId} own publicProfile={hasProfile} />
 
       <SteamConnection userId={userId} back={steamBack} hasProfile={hasProfile} />
+
+      {hasProfile && <ProfilePictureEditor userId={userId} username={member.data.username} />}
 
       {hasProfile && profileForm}
     </>

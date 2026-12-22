@@ -20,6 +20,9 @@ export async function deleteMemberAccount(caller: SupabaseClient<Database>, call
   if (account.data.user.email?.toLowerCase() !== data.confirmationEmail.toLowerCase()) {
     throw new Error("Type the member's exact email address to confirm deletion.");
   }
+  // Private profile pictures do not cascade with the account, so remove the member's own object first.
+  const picture = await supabaseAdmin.storage.from("profile-pictures").remove([`${data.memberId}/avatar`]);
+  if (picture.error) throw new Error("The member's profile picture could not be removed. Please try again.");
   // Auth's supported deletion API removes the account and its cascading personal data together.
   // Ratings and suggestions keep their existing SET NULL retention behavior.
   const result = await supabaseAdmin.auth.admin.deleteUser(data.memberId);

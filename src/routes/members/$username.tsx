@@ -8,6 +8,7 @@ import { Empty, GameCard, LogCard, buttonClass } from "@/components/Community";
 import { AchievementThread } from "@/components/AchievementThread";
 import { ListPost } from "@/components/ReaderLists";
 import { SteamBadge } from "@/components/SteamConnection";
+import { ProfileAvatar } from "@/components/ProfileAvatar";
 
 export const Route = createFileRoute("/members/$username")({
   staticData: { sitemap: false },
@@ -52,7 +53,7 @@ function Profile() {
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
       <header className="rounded-sm border border-border bg-linear-to-br from-card to-background p-6 sm:p-8">
-        <div className="flex size-16 items-center justify-center rounded-full bg-primary font-display text-3xl text-primary-foreground">{username.charAt(0).toUpperCase()}</div>
+        <ProfileAvatar username={username} />
         <h1 className="mt-5 break-words font-display text-4xl">@{username}</h1>
         <p className="mt-3 max-w-xl whitespace-pre-wrap text-muted-foreground">{member.bio || "One game at a time."}</p>
         <div><SteamBadge memberId={member.user_id} /></div>

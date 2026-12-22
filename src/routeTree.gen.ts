@@ -37,6 +37,7 @@ import { Route as AuthenticatedWriteIdRouteImport } from './routes/_authenticate
 import { Route as ApiPublicImageCheckRouteImport } from './routes/api/public/image-check'
 import { Route as ArticlesSlugSuggestRouteImport } from './routes/articles/$slug_.suggest'
 import { Route as ApiPublicSteamCallbackRouteImport } from './routes/api/public/steam/callback'
+import { Route as ApiPublicTwitchCallbackRouteImport } from './routes/api/public/twitch/callback'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -177,6 +178,11 @@ const ApiPublicSteamCallbackRoute = ApiPublicSteamCallbackRouteImport.update({
   path: '/api/public/steam/callback',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicTwitchCallbackRoute = ApiPublicTwitchCallbackRouteImport.update({
+  id: '/api/public/twitch/callback',
+  path: '/api/public/twitch/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -206,6 +212,7 @@ export interface FileRoutesByFullPath {
   '/api/public/image-check': typeof ApiPublicImageCheckRoute
   '/articles/$slug/suggest': typeof ArticlesSlugSuggestRoute
   '/api/public/steam/callback': typeof ApiPublicSteamCallbackRoute
+  '/api/public/twitch/callback': typeof ApiPublicTwitchCallbackRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -235,6 +242,7 @@ export interface FileRoutesByTo {
   '/api/public/image-check': typeof ApiPublicImageCheckRoute
   '/articles/$slug/suggest': typeof ArticlesSlugSuggestRoute
   '/api/public/steam/callback': typeof ApiPublicSteamCallbackRoute
+  '/api/public/twitch/callback': typeof ApiPublicTwitchCallbackRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -266,6 +274,7 @@ export interface FileRoutesById {
   '/api/public/image-check': typeof ApiPublicImageCheckRoute
   '/articles/$slug_/suggest': typeof ArticlesSlugSuggestRoute
   '/api/public/steam/callback': typeof ApiPublicSteamCallbackRoute
+  '/api/public/twitch/callback': typeof ApiPublicTwitchCallbackRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -297,6 +306,7 @@ export interface FileRouteTypes {
     | '/api/public/image-check'
     | '/articles/$slug/suggest'
     | '/api/public/steam/callback'
+    | '/api/public/twitch/callback'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -326,6 +336,7 @@ export interface FileRouteTypes {
     | '/api/public/image-check'
     | '/articles/$slug/suggest'
     | '/api/public/steam/callback'
+    | '/api/public/twitch/callback'
   id:
     | '__root__'
     | '/'
@@ -356,6 +367,7 @@ export interface FileRouteTypes {
     | '/api/public/image-check'
     | '/articles/$slug_/suggest'
     | '/api/public/steam/callback'
+    | '/api/public/twitch/callback'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -381,6 +393,7 @@ export interface RootRouteChildren {
   ApiPublicImageCheckRoute: typeof ApiPublicImageCheckRoute
   ArticlesSlugSuggestRoute: typeof ArticlesSlugSuggestRoute
   ApiPublicSteamCallbackRoute: typeof ApiPublicSteamCallbackRoute
+  ApiPublicTwitchCallbackRoute: typeof ApiPublicTwitchCallbackRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -581,6 +594,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicSteamCallbackRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/twitch/callback': {
+      id: '/api/public/twitch/callback'
+      path: '/api/public/twitch/callback'
+      fullPath: '/api/public/twitch/callback'
+      preLoaderRoute: typeof ApiPublicTwitchCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -628,6 +648,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicImageCheckRoute: ApiPublicImageCheckRoute,
   ArticlesSlugSuggestRoute: ArticlesSlugSuggestRoute,
   ApiPublicSteamCallbackRoute: ApiPublicSteamCallbackRoute,
+  ApiPublicTwitchCallbackRoute: ApiPublicTwitchCallbackRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
