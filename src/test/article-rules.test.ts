@@ -1,6 +1,6 @@
 import { officialStore, affiliateStore, entryImage, storeLabel } from "@/lib/stores";
 import { describe, expect, it } from "vitest";
-import { isStoreLink, decideRating, quickRatingSchema } from "@/lib/rating-rules";
+import { isStoreLink, quickRatingSchema } from "@/lib/rating-rules";
 import { steamAppId } from "@/lib/steam";
 import { mergeAddedGames, splitOpeningSentence } from "@/lib/articles";
 
@@ -91,32 +91,5 @@ describe("saving a list that changed while it was open", () => {
     const merged = mergeAddedGames([g("Alpha")], loaded, [g("Alpha"), g("Bravo")]);
     expect(merged.added).toEqual([]);
     expect(merged.entries.map((e) => e.title)).toEqual(["Alpha"]);
-  });
-
-  describe("who a rating belongs to", () => {
-    const v1 = "11111111-1111-4111-8111-111111111111", v2 = "22222222-2222-4222-8222-222222222222";
-    const row = (voter: string, rater_hash: string | null, user_id: string | null = null) => ({ voter, rater_hash, user_id });
-
-    it("counts one sender once per game, however many browser ids it sends", () => {
-      expect(decideRating([], { voter: v1, sender: "a", account: null })).toEqual({ action: "insert" });
-      expect(decideRating([row(v1, "a")], { voter: v1, sender: "a", account: null })).toEqual({ action: "update", voter: v1 });
-    });
-    it("does not let another reader on the same network change a signed-out rating", () => {
-      expect(decideRating([row(v1, "a")], { voter: v2, sender: "a", account: null })).toEqual({ action: "shared" });
-    });
-    it("never lets a browser id alone change a rating", () => {
-      expect(decideRating([row(v1, "a")], { voter: v1, sender: "b", account: null })).toEqual({ action: "refuse" });
-      expect(decideRating([row(v1, null)], { voter: v1, sender: "b", account: null })).toEqual({ action: "refuse" });
-      expect(decideRating([row(v1, null)], { voter: v1, sender: "b", account: "u1" })).toEqual({ action: "refuse" });
-    });
-    it("gives a signed-in account one rating per game and moves its own earlier rating to it", () => {
-      expect(decideRating([row(v1, "a", "u1")], { voter: v2, sender: "b", account: "u1" })).toEqual({ action: "update", voter: v1 });
-      expect(decideRating([row(v1, "a")], { voter: v1, sender: "a", account: "u1" })).toEqual({ action: "update", voter: v1 });
-      expect(decideRating([row(v1, "a")], { voter: v2, sender: "a", account: "u1" })).toEqual({ action: "insert" });
-      expect(decideRating([row(v1, "a", "u2")], { voter: v2, sender: "a", account: null })).toEqual({ action: "insert" });
-    });
-    it("refuses a rating when the server knows neither the sender nor an account", () => {
-      expect(decideRating([], { voter: v1, sender: null, account: null })).toEqual({ action: "refuse" });
-    });
   });
 });

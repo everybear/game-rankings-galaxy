@@ -65,7 +65,7 @@ function Home() {
             <span className="text-primary">there's a game for it.</span>
           </h1>
           <p className="mt-6 max-w-lg text-base leading-relaxed text-foreground/85">
-            A cozy night in, something tense, a game to share with a partner. Best-of lists from gamers who play too much. Rate the picks as you read, no account needed.
+            A cozy night in, something tense, a game to share with a partner. Best-of lists from gamers who play too much. Join free to rate the picks as you read.
           </p>
           <div className="mt-8">
             <SiteSearchForm editorial />

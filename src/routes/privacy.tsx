@@ -39,7 +39,7 @@ function Privacy() {
       <h1 className="mt-3 font-display text-4xl uppercase md:text-5xl">Privacy policy</h1>
       <p className="mt-3 text-sm text-muted-foreground">Last updated December 22, 2026</p>
       <p className="mt-6 leading-relaxed text-foreground/85">
-        gameode publishes best-of game lists and is run from Latvia. You can read everything, rate games and suggest games without an account or a real name. A free account is optional and only needed to save favorites and make your own lists. The Contact form requires a reply email; the privacy request form does not. This page says what we record, and why.
+        gameode publishes best-of game lists and is run from Latvia. You can read everything and suggest games without an account or a real name. A free account is optional and only needed to rate games, save favorites and make your own lists. The Contact form requires a reply email; the privacy request form does not. This page says what we record, and why.
       </p>
 
       <Section id="contact" heading="Who to contact">
@@ -56,9 +56,9 @@ function Privacy() {
 
       <Section id="ratings" heading="When you rate a game">
         <ul className={list}>
-          <li>We save your star rating, the game and list it belongs to, and the time.</li>
+          <li>Rating a game needs a free account. We save your star rating, the game and list it belongs to, the time and the account that gave it, so each account counts once per game.</li>
           <li>Your browser creates a random number that is saved in your browser and sent with each rating. It says nothing about who you are.</li>
-          <li>We also save a scrambled marker made from your network address. It cannot be turned back into the address, and we use it only so that each sender counts once per game. A rating given without an account can be changed only from the browser that gave it. The address itself is not stored.</li>
+          <li>Ratings given before December 22, 2026 did not need an account. For those we keep a scrambled marker made from the network address, which cannot be turned back into the address. We no longer create that marker for ratings.</li>
           <li>Nobody sees individual ratings. Lists show only the average and the number of readers who rated.</li>
         </ul>
       </Section>
@@ -87,7 +87,7 @@ function Privacy() {
         <ul className={list}>
           <li>The games and best-of lists you heart are saved with the time. Until you choose a username they are visible only to you.</li>
           <li>Choosing a gamer username creates a public profile. It shows your username, your bio, your favorites, your achievements and the lists you tick to show. Lists stay private unless you tick that box. Please use a custom username, not your real name.</li>
-          <li>Achievements you earn while signed in are saved once to your account with the time. They recognize profile setup, favorites, personal lists, game suggestions, reader ratings and hitting Santa in late December. Santa achievements are shown only to you, not on your public profile. Signed-in ratings and suggestions are linked to your account to recognize these actions; anonymous participation remains available. Achievement posts do not reveal the contents of private lists. Until you choose a username they are visible only to you.</li>
+          <li>Achievements you earn while signed in are saved once to your account with the time. They recognize profile setup, favorites, personal lists, game suggestions, reader ratings and hitting Santa in late December. Santa achievements are shown only to you, not on your public profile. Ratings and signed-in suggestions are linked to your account to recognize these actions; suggesting a game without an account remains available. Achievement posts do not reveal the contents of private lists. Until you choose a username they are visible only to you.</li>
           <li>You can delete your profile, lists, favorites, achievements and Steam connection yourself, at once, from your own page. To delete the account itself, including your email, use the request form below. Team managers may remove a public list that breaks the law or abuses others.</li>
         </ul>
       </Section>
@@ -151,7 +151,7 @@ function Privacy() {
       </Section>
 
       <Section id="rights" heading="Your rights">
-        <p>Under EU data protection law you can ask us for a copy of your data, to correct it, to delete it, or to stop using it. Because we don't know who readers are, send the request from the browser you rated with and leave the box ticked that attaches its rating number. If you can't, tell us which game and list you rated or suggested, and roughly when. We answer within one month.</p>
+        <p>Under EU data protection law you can ask us for a copy of your data, to correct it, to delete it, or to stop using it. You can make the request from the browser you rated or suggested with and leave the box ticked that attaches its rating number. If you can't, tell us which game and list you rated or suggested, and roughly when. We answer within one month.</p>
         <p>
           If you think we have handled your data wrongly, you can complain to Latvia's data protection authority, the Data State Inspectorate (Datu valsts inspekcija), at{" "}
           <a href="https://www.dvi.gov.lv" target="_blank" rel="noopener" className={link}>dvi.gov.lv</a>.

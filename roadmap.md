@@ -1,7 +1,7 @@
 # Roadmap
 
 - [x] Invite links stop working once their creator loses team-management access (trial run that undid itself passed).
-- [ ] Security finding on signed-out ratings left open: the only real fix is requiring an account to rate; waits on the owner's decision.
+- [x] Rating a game now needs a free account; signed-out readers see a "Join in to rate" link. Earlier account-free ratings still count.
 
 - [x] Readers' ranking: every rating now counts (no minimum), and the list page no longer says how ratings move games. Editors' order tab unchanged. Owner's choice, replacing the earlier 3-rating minimum.
 

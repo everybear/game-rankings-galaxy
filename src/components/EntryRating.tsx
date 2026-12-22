@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
+import { Link, useHydrated } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { rateEntry } from "@/lib/ratings.functions";
+import { useViewer } from "@/lib/community";
 
 export type EntryScore = { title: string; average: number; votes: number };
 
@@ -10,6 +12,10 @@ export function EntryRating({ articleId, title, score }: { articleId: string; ti
   const rate = useServerFn(rateEntry);
   const storageKey = `gameode-rating:${articleId}:${title}`;
   const [mine, setMine] = useState<number | null>(null);
+  // Ratings need an account, so signed-out readers get a link to join instead of stars.
+  const hydrated = useHydrated();
+  const viewer = useViewer();
+  const signedOut = hydrated && !viewer.isPending && !viewer.data;
 
   useEffect(() => {
     const saved = Number(localStorage.getItem(storageKey));
@@ -24,7 +30,7 @@ export function EntryRating({ articleId, title, score }: { articleId: string; ti
         localStorage.setItem("gameode-voter", voter);
       }
       const result = await rate({ data: { articleId, entryTitle: title, voter, rating } });
-      if (!result.ok) throw new Error(result.reason === "shared" ? "Someone on your network already rated this game without an account. Join to add your own rating." : "Could not save your rating. Try again.");
+      if (!result.ok) throw new Error(result.reason === "signin" ? "Sign in to rate this game." : "Could not save your rating. Try again.");
       localStorage.setItem(storageKey, String(rating));
       return rating;
     },
@@ -50,12 +56,15 @@ export function EntryRating({ articleId, title, score }: { articleId: string; ti
             "No ratings yet. Be the first."
           )}
         </p>
+        {signedOut ? (
+          <Link to="/auth" className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-sm border border-primary px-4 text-sm font-bold text-primary visited:text-primary">Join in to rate</Link>
+        ) : (
         <div role="group" aria-label={`Rate ${title}`} className="-ml-2 flex shrink-0 sm:ml-0">
           {[1, 2, 3, 4, 5].map((n) => (
             <button
               key={n}
               type="button"
-              disabled={mutation.isPending}
+              disabled={mutation.isPending || !viewer.data}
               aria-label={`${n} out of 5 stars`}
               aria-pressed={mine === n}
               onClick={() => mutation.mutate(n)}
@@ -66,10 +75,11 @@ export function EntryRating({ articleId, title, score }: { articleId: string; ti
             </button>
           ))}
         </div>
+        )}
       </div>
       {mutation.isSuccess && <p role="status" className="mt-2 text-xs font-bold text-primary">Saved: you gave it {mine} out of 5. Your rating now counts toward the ranking.</p>}
       {mutation.error && <p role="alert" className="mt-2 text-xs text-destructive">{mutation.error.message}</p>}
-      <p className="mt-2 text-[11px] text-muted-foreground">No account needed. Your rating is remembered on this device.</p>
+      <p className="mt-2 text-[11px] text-muted-foreground">{signedOut ? "Rating needs a free account, so every vote comes from a real reader." : "Your rating is saved to your account."}</p>
     </div>
   );
 }
