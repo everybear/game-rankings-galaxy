@@ -2,8 +2,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 
-const mocks = vi.hoisted(() => ({ from: vi.fn(), getUser: vi.fn(), remove: vi.fn(), rpc: vi.fn() }));
-vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: { from: mocks.from, auth: { admin: { getUserById: mocks.getUser, deleteUser: mocks.remove } } } }));
+const mocks = vi.hoisted(() => ({ from: vi.fn(), getUser: vi.fn(), remove: vi.fn(), pictureRemove: vi.fn(), rpc: vi.fn() }));
+vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: { from: mocks.from, auth: { admin: { getUserById: mocks.getUser, deleteUser: mocks.remove } }, storage: { from: () => ({ remove: mocks.pictureRemove }) } } }));
 import { deleteMemberAccount } from "@/lib/members.server";
 const actor = "11111111-1111-4111-8111-111111111111";
 const target = "22222222-2222-4222-8222-222222222222";
@@ -17,6 +17,7 @@ describe("manager member deletion", () => {
     mocks.from.mockReturnValue({ select: () => ({ eq: () => ({ limit: async () => ({ data: [], error: null }) }) }) });
     mocks.getUser.mockResolvedValue({ data: { user: { email: input.confirmationEmail } }, error: null });
     mocks.remove.mockResolvedValue({ error: null });
+    mocks.pictureRemove.mockResolvedValue({ error: null });
   });
   it("refuses anyone without manager permission before privileged reads", async () => {
     mocks.rpc.mockResolvedValue({ data: false, error: null });
@@ -47,7 +48,13 @@ describe("manager member deletion", () => {
   });
   it("deletes only the confirmed reader with the supported Auth API", async () => {
     expect(await deleteMemberAccount(caller, actor, input)).toEqual({ ok: true });
+    expect(mocks.pictureRemove).toHaveBeenCalledExactlyOnceWith([`${target}/avatar`]);
     expect(mocks.remove).toHaveBeenCalledExactlyOnceWith(target);
+  });
+  it("does not delete the account if picture cleanup fails", async () => {
+    mocks.pictureRemove.mockResolvedValue({ error: { message: "failure" } });
+    await expect(deleteMemberAccount(caller, actor, input)).rejects.toThrow("profile picture");
+    expect(mocks.remove).not.toHaveBeenCalled();
   });
   it("does not report success when account deletion fails", async () => {
     mocks.remove.mockResolvedValue({ error: { message: "failure" } });

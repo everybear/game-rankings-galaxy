@@ -9,7 +9,6 @@ import { AchievementThread } from "@/components/AchievementThread";
 import { ListPost } from "@/components/ReaderLists";
 import { SteamBadge } from "@/components/SteamConnection";
 import { ProfileAvatar } from "@/components/ProfileAvatar";
-import { TwitchBadge } from "@/components/TwitchConnection";
 
 export const Route = createFileRoute("/members/$username")({
   staticData: { sitemap: false },
@@ -57,8 +56,8 @@ function Profile() {
         <ProfileAvatar username={username} />
         <h1 className="mt-5 break-words font-display text-4xl">@{username}</h1>
         <p className="mt-3 max-w-xl whitespace-pre-wrap text-muted-foreground">{member.bio || "One game at a time."}</p>
-        <div className="mt-4 flex flex-wrap gap-3"><SteamBadge memberId={member.user_id} /><TwitchBadge memberId={member.user_id} /></div>
-        {mine ? <Link to="/me" className={buttonClass + " mt-5"}>Edit my profile</Link> : <Link to="/contact" className="mt-4 inline-flex min-h-11 items-center text-xs text-muted-foreground underline">Report this profile</Link>}
+        <div><SteamBadge memberId={member.user_id} /></div>
+        {mine && <Link to="/me" className={buttonClass + " mt-5"}>Edit my profile</Link>}
         {communityOpen && !mine && <Social memberId={member.user_id} viewerId={id} />}
       </header>
 
@@ -98,6 +97,8 @@ function Profile() {
       <AchievementThread userId={member.user_id} />
 
       {communityOpen && <Diary memberId={member.user_id} />}
+
+      {!mine && <div className="mt-16 border-t border-border pt-6"><Link to="/contact" className="inline-flex min-h-11 items-center text-xs text-muted-foreground underline">Report this profile</Link></div>}
     </div>
   );
 }

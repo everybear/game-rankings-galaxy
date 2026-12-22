@@ -8,7 +8,6 @@ import { Empty, GameCard, buttonClass, inputClass } from "@/components/Community
 import { AchievementThread } from "@/components/AchievementThread";
 import { ListPost, ReaderListEditor, type ReaderList } from "@/components/ReaderLists";
 import { SteamConnection } from "@/components/SteamConnection";
-import { TwitchConnection } from "@/components/TwitchConnection";
 import { ProfilePictureEditor } from "@/components/ProfilePictureEditor";
 import { setProfilePicture } from "@/lib/profile-picture.functions";
 import type { SteamBack } from "@/lib/steam-link-rules";
@@ -151,8 +150,6 @@ export function ReaderProfile({ userId, displayName, steamBack = "/me" }: { user
       <AchievementThread userId={userId} own publicProfile={hasProfile} />
 
       <SteamConnection userId={userId} back={steamBack} hasProfile={hasProfile} />
-
-      <TwitchConnection userId={userId} back={steamBack} hasProfile={hasProfile} />
 
       {member.data && <ProfilePictureEditor userId={userId} username={member.data.username} hasPicture={!!member.data.avatar_path} />}
 
