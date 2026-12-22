@@ -5,7 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { finishSteamLink, refreshSteam, startSteamLink } from "@/lib/steam-link.functions";
 import { steamNote, type SteamBack } from "@/lib/steam-link-rules";
-import { importSteamLibrary, steamBadgeQuery, steamLinkQuery, steamListTitle, steamPicksQuery, steamProfileUrl, steamSignInButton, useSteamLibrary } from "@/lib/steam-link";
+import { importSteamLibrary, steamBadgeQuery, steamLinkQuery, steamListTitle, steamLogo, steamPicksQuery, steamProfileUrl, useSteamLibrary } from "@/lib/steam-link";
 import { formatDate } from "@/lib/articles";
 import { buttonClass } from "@/components/Community";
 
@@ -115,8 +115,9 @@ export function SteamConnection({ userId, back, hasProfile }: { userId: string; 
         {link.isPending ? <p className="text-muted-foreground">Checking your Steam connection…</p> : link.error ? <p role="alert">Your Steam connection could not be loaded. Please refresh.</p> : !linked ? (
           <>
             {steamTab ? <a href={steamTab} target="_blank" rel="noopener" className={buttonClass}>Continue on Steam in a new tab</a> : (
-              <button type="button" disabled={begin.isPending || complete.isPending} onClick={() => begin.mutate()} className="block min-h-11 disabled:opacity-50">
-                <img src={steamSignInButton} alt="Sign in through Steam" width={180} height={35} />
+              <button type="button" disabled={begin.isPending || complete.isPending} onClick={() => begin.mutate()} aria-label="Sign in through Steam" className="inline-flex min-h-11 items-center gap-3 rounded-sm border border-border bg-muted/30 px-4 py-2.5 transition-colors hover:border-primary/60 disabled:opacity-50">
+                <img src={steamLogo} alt="" width={76} height={23} className="shrink-0" />
+                <span className="text-sm font-bold">Sign in</span>
               </button>
             )}
             <details className="max-w-2xl rounded-sm border border-border">

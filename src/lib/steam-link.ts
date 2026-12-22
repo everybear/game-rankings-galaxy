@@ -4,8 +4,8 @@ import { addPicks, useViewer } from "@/lib/community";
 import type { SteamGame } from "@/lib/steam-link-rules";
 
 export const steamProfileUrl = (steamId: string) => `https://steamcommunity.com/profiles/${steamId}`;
-/** Valve asks sites to use its own button for the link to Steam's sign-in page; shown straight from Steam, never copied. */
-export const steamSignInButton = "https://community.fastly.steamstatic.com/public/images/signinthroughsteam/sits_01.png";
+/** Valve's own Steam logo, hotlinked straight from Steam's CDN and never copied into the site. */
+export const steamLogo = "https://community.fastly.steamstatic.com/public/shared/images/header/logo_steam.svg";
 export const steamListTitle = "My Steam library";
 
 export const steamLinkQuery = (userId: string) => queryOptions({
