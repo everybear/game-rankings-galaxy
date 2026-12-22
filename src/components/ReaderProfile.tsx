@@ -7,7 +7,7 @@ import { Empty, GameCard, buttonClass, inputClass } from "@/components/Community
 import { AchievementThread } from "@/components/AchievementThread";
 import { ListPost, ReaderListEditor, type ReaderList } from "@/components/ReaderLists";
 
-const h2 = "font-display text-2xl uppercase";
+const h2 = "scroll-mt-24 font-display text-2xl uppercase";
 const textLink = "text-link underline visited:text-link-visited";
 
 /** Full private profile controls shared by reader accounts (/me) and the writer dashboard's My profile tab. */
@@ -24,6 +24,12 @@ export function ReaderProfile({ userId, displayName }: { userId: string; display
   useEffect(() => { if (member.data) { setUsername(member.data.username); setBio(member.data.bio); } }, [member.data]);
   useEffect(() => { if (member.data === null && displayName) setUsername((u) => u || suggestUsername(displayName)); }, [member.data, displayName]);
   const refresh = () => qc.invalidateQueries({ queryKey: ["community"] });
+  // Shortcuts open this page at "My lists" or "Favorite games"; those sections only exist once the profile has loaded.
+  const loaded = !member.isPending;
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (loaded && (id === "my-lists" || id === "fav-games")) document.getElementById(id)?.scrollIntoView();
+  }, [loaded]);
 
   const saveProfile = useMutation({
     mutationFn: async () => {

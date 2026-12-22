@@ -16,6 +16,7 @@ import { useQuery } from "@tanstack/react-query";
 import { accountHome, useViewer } from "@/lib/community";
 import { myAccessQuery } from "@/lib/writer";
 import { SeasonalSnow } from "@/components/SeasonalSnow";
+import { MobileDock } from "@/components/MobileDock";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
@@ -145,7 +146,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <div className="min-h-screen bg-background font-sans text-foreground">
+      <div className="min-h-screen bg-background pb-(--dock-h) font-sans text-foreground">
         <SeasonalSnow />
         <a href="#main-content" className="fixed left-4 top-4 z-50 -translate-y-24 rounded-sm bg-link px-4 py-2 text-sm font-bold text-background transition-transform focus:translate-y-0">Skip to content</a>
         <CommunityHeader />
@@ -155,6 +156,7 @@ function RootComponent() {
             <p className="mb-5 max-w-3xl text-xs">Game names and images belong to their publishers. Images are shown directly from official stores and publishers, with links to their game pages. gameode is not affiliated with these stores or publishers.</p><div className="flex flex-wrap justify-between gap-5"><p>© 2026 gameode. Lists of games, ranked by gamers.</p><div className="flex flex-wrap gap-5"><Link to="/editorial">Best-of lists</Link><Link to="/contact">Contact</Link><Link to="/privacy">Privacy</Link>{communityOpen && <Link to="/legal">Community safeguards</Link>}</div></div>
           </div>
         </footer>
+        <MobileDock />
       </div>
     </QueryClientProvider>
   );

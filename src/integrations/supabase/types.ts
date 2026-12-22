@@ -853,6 +853,25 @@ export type Database = {
           title: string
         }[]
       }
+      games_browse: {
+        Args: { _genres?: string[]; _match_all?: boolean }
+        Returns: {
+          active: boolean
+          cover_url: string
+          genre: string
+          id: string
+          image_url: string
+          list_count: number
+          reader_score: number
+          reader_votes: number
+          release_year: number
+          slug: string
+          steam_app_id: number
+          store_url: string
+          summary: string
+          title: string
+        }[]
+      }
       games_by_genres: {
         Args: { _genres: string[]; _match_all?: boolean }
         Returns: {

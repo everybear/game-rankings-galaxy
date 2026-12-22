@@ -28,6 +28,9 @@ export function EntryRating({ articleId, title, score }: { articleId: string; ti
       localStorage.setItem(storageKey, String(rating));
       return rating;
     },
+    // The stars fill in at once; a failed save puts the earlier rating back.
+    onMutate: (rating) => { const before = mine; setMine(rating); return before; },
+    onError: (_error, _rating, before) => setMine(before ?? null),
     onSuccess: (rating) => {
       setMine(rating);
       qc.invalidateQueries({ queryKey: ["articles", "scores", articleId] });
@@ -35,7 +38,7 @@ export function EntryRating({ articleId, title, score }: { articleId: string; ti
   });
 
   return (
-    <div className="mt-5 rounded-sm border border-border bg-card/60 p-4">
+    <div data-rated={mutation.isSuccess} className="mt-5 rounded-sm border border-border bg-card/60 p-4 transition-colors duration-500 data-[rated=true]:border-primary">
       <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-4">
         <p className="min-w-0 text-sm text-muted-foreground">
           {score ? (
@@ -56,14 +59,15 @@ export function EntryRating({ articleId, title, score }: { articleId: string; ti
               aria-label={`${n} out of 5 stars`}
               aria-pressed={mine === n}
               onClick={() => mutation.mutate(n)}
-              className={`grid size-11 place-items-center text-3xl leading-none transition hover:scale-110 sm:size-9 sm:text-2xl ${mine !== null && n <= mine ? "text-primary" : "text-muted-foreground"}`}
+              className={`grid size-11 place-items-center text-3xl leading-none transition hover:scale-110 sm:size-9 sm:text-2xl ${mine !== null && n <= mine ? "text-primary" : "text-muted-foreground"}${mutation.isSuccess && mine !== null && n <= mine ? " vote-pop" : ""}`}
+              style={{ animationDelay: `${(n - 1) * 60}ms` }}
             >
               {mine !== null && n <= mine ? "★" : "☆"}
             </button>
           ))}
         </div>
       </div>
-      {mutation.isSuccess && <p role="status" className="mt-2 text-xs text-primary">Thanks, your rating is saved and counts toward the ranking.</p>}
+      {mutation.isSuccess && <p role="status" className="mt-2 text-xs font-bold text-primary">Saved: you gave it {mine} out of 5. Your rating now counts toward the ranking.</p>}
       {mutation.error && <p role="alert" className="mt-2 text-xs text-destructive">{mutation.error.message}</p>}
       <p className="mt-2 text-[11px] text-muted-foreground">No account needed. Your rating is remembered on this device.</p>
     </div>

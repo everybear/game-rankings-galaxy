@@ -42,7 +42,7 @@ function Home() {
   return (
     <div>
       <RunningSanta />
-      <section className="relative isolate overflow-hidden border-b border-border">
+      <section className="relative isolate z-10 overflow-x-clip border-b border-border">
         <img src={heroArt} alt="" fetchPriority="high" width={1920} height={1080} className="absolute inset-0 -z-20 size-full object-cover" />
         <video autoPlay muted loop playsInline poster={heroArt} aria-hidden="true" className="absolute inset-0 -z-20 size-full object-cover motion-reduce:hidden">
           <source src={heroLoop} type="video/mp4" />

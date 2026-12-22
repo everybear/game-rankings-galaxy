@@ -1,13 +1,16 @@
 import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
 import { canonicalArticleSlug } from "@/lib/article-urls";
 import { z } from "zod";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { articleBySlugQuery, articleScoresQuery, publishedArticlesQuery, formatDate, type Article } from "@/lib/articles";
 import { inEditorsOrder, rankByReaders, RATINGS_NEEDED_TO_MOVE } from "@/lib/ranking";
 import { artFor } from "@/lib/artwork";
 import { isStoreLink } from "@/lib/rating-rules";
 import { EntryRating } from "@/components/EntryRating";
 import { HeartButton } from "@/components/HeartButton";
+import { AddToListButton } from "@/components/AddToList";
+import { JumpToGame } from "@/components/JumpToGame";
+import { entryGame, entryGamesQuery } from "@/lib/community";
 import { FittedArt } from "@/components/GameArt";
 import { entryImage, officialStore, storeLabel, affiliateStore } from "@/lib/stores";
 import { ArticleCard } from "@/components/ArticleCard";
@@ -82,6 +85,8 @@ function RankedList({ article }: { article: Article }) {
   const { order } = Route.useSearch();
   const { data: articles } = useSuspenseQuery(publishedArticlesQuery());
   const { data: scores } = useSuspenseQuery(articleScoresQuery(article.id));
+  // Each entry's catalog game, looked up in the browser so readers can add it to their own lists.
+  const entryGames = useQuery(entryGamesQuery(article.id, article.entries));
   const editorsOrder = order === "editors";
   const ranked = editorsOrder ? inEditorsOrder(article.entries, scores) : rankByReaders(article.entries, scores);
   const totalVotes = scores.reduce((sum, s) => sum + s.votes, 0);
@@ -121,7 +126,7 @@ function RankedList({ article }: { article: Article }) {
             </div>
           </div>
         </div>
-        <nav aria-label="Games in this list" className="mx-auto mt-8 max-w-3xl">
+        <nav id="jump-index" aria-label="Games in this list" className="mx-auto mt-8 max-w-3xl">
           <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Jump to a game</p>
           <ol className="-mx-6 mt-3 flex snap-x scroll-px-6 gap-2 overflow-x-auto px-6 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0">
             {ranked.map(({ game, rank, editorRank }) => (
@@ -141,6 +146,7 @@ function RankedList({ article }: { article: Article }) {
       <ol data-testid="ranked-games" className="mx-auto max-w-3xl space-y-10 px-6 py-8 sm:py-12 md:py-16">
         {ranked.map(({ game: g, rank, editorRank, score, counted }) => {
           const moved = counted ? editorRank - rank : 0;
+          const catalogGame = entryGame(entryGames.data ?? [], g);
           return (
           <li id={`game-${rank}`} key={`${editorRank}-${g.title}`} data-testid="ranked-game" className="scroll-mt-20 border-b border-border pb-10 sm:grid sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-6">
             <span className="mb-4 block font-display text-4xl leading-none text-primary neon-text sm:mb-0 sm:text-6xl">{String(rank).padStart(2, "0")}</span>
@@ -157,15 +163,19 @@ function RankedList({ article }: { article: Article }) {
                 {g.suggested_by && <span className="text-link">Reader pick · suggested by {g.suggested_by}</span>}
               </p>
               {g.review ? <ReviewAccordion review={g.review} /> : <RichText text={g.blurb} className="mt-4 leading-relaxed text-foreground/90" />}
+              <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
               {isStoreLink(g.store_url) && (
-                <a href={g.store_url} target="_blank" rel={affiliateStore(g.store_url) ? "sponsored nofollow noopener" : "noopener"} className="mt-5 flex items-center justify-center rounded-sm border border-primary px-4 py-3 text-sm sm:inline-flex sm:py-2 font-bold text-link transition hover:bg-primary hover:text-primary-foreground hover:shadow-[0_0_24px_-4px_var(--primary)] visited:text-link-visited">{storeLabel(g.store_url)}</a>
+                <a href={g.store_url} target="_blank" rel={affiliateStore(g.store_url) ? "sponsored nofollow noopener" : "noopener"} className="flex items-center justify-center rounded-sm border border-primary px-4 py-3 text-sm sm:inline-flex sm:py-2 font-bold text-link transition hover:bg-primary hover:text-primary-foreground hover:shadow-[0_0_24px_-4px_var(--primary)] visited:text-link-visited">{storeLabel(g.store_url)}</a>
               )}
+              {catalogGame && <AddToListButton gameId={catalogGame.id} gameTitle={catalogGame.title} />}
+              </div>
               <EntryRating articleId={article.id} title={g.title} score={score} />
             </div>
           </li>
           );
         })}
       </ol>
+      <JumpToGame indexId="jump-index" items={ranked.map(({ game, rank }) => ({ rank, title: game.title }))} />
       <section aria-labelledby="suggest-heading" className="mx-auto max-w-3xl px-6 pb-12">
         <div className="grid gap-5 rounded-sm border border-border bg-card/60 p-6 neon-frame sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
           <div className="min-w-0">

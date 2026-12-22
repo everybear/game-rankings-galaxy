@@ -132,3 +132,9 @@
 - [x] Achievements thread on each profile: Santa hits saved per account, shown on the private profile and on public profiles (owner chose Everyone). Signed-out banner and public profile checked in the browser; saving while signed in not clicked through.
 
 - [ ] Clarify the cut-off message "The new here c" with the owner.
+
+- [x] Add a game to your own lists from Discover games, a game page or any best-of list entry (pick a list or start a new one); add all favorite games to a list in one tap. Phone check passed with simulated saves; no real account data changed.
+- [x] Sort Discover games by A to Z, newest, on most lists or top rated; sorting and paging happen in the database.
+- [x] Live suggestions for games and lists while typing in the site search; typing is not recorded.
+- [x] Phone-only "Jump to a game" button on best-of lists and instant star feedback when rating.
+- [x] Phone shortcut bar for signed-in members (My lists, Favorites, Search, Profile); snow pile and Santa sit above it.

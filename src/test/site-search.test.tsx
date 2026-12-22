@@ -15,6 +15,8 @@ vi.mock("@tanstack/react-query", async (original) => ({
   useSuspenseQuery: () => ({ data: [article] }),
 }));
 
+vi.mock("@/components/SearchSuggestions", () => ({ SearchSuggestions: () => null }));
+
 const article: Article = {
   id: "1",
   slug: "best-cozy-games",

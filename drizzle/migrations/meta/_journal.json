@@ -239,6 +239,13 @@
       "when": 1797946327187,
       "tag": "0033_security_hardening_achievements_ratings_invites",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1797948009269,
+      "tag": "0034_games_browse_sorting",
+      "breakpoints": true
     }
   ]
 }

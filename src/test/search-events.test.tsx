@@ -102,7 +102,7 @@ describe("Search analytics", () => {
     fireEvent.keyDown(open("/games/"), { key: "Enter" });
     await waitFor(() => expect(track).toHaveBeenCalledTimes(2));
     expect(track).toHaveBeenLastCalledWith("project.search_no_results", { search_area: "games", query_length: 4, has_genre_filter: true, result_count: 0 });
-    expect(state.ensureQueryData.mock.calls[0]?.[0].queryKey[2]).toEqual({ q: "zzzz", genres: ["indie"], all: false, page: 1 });
+    expect(state.ensureQueryData.mock.calls[0]?.[0].queryKey[2]).toEqual({ q: "zzzz", genres: ["indie"], all: false, page: 1, sort: "az" });
   });
   it("does not classify a failed game request as no results", async () => {
     state.search.q = "game";

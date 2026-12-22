@@ -2,6 +2,7 @@ import { queryOptions, useQuery } from '@tanstack/react-query';
 import { z } from 'zod';
 import { supabase } from '@/integrations/supabase/client';
 import type { Database } from '@/integrations/supabase/types';
+import { steamAppId } from '@/lib/steam';
 export type Game = Database['public']['Tables']['games']['Row'];
 export type GameLog = Database['public']['Tables']['game_logs']['Row'];
 export const statusLabels: Record<string,string> = {want:'Want to play',playing:'Playing',completed:'Completed',dropped:'Dropped'};
@@ -22,7 +23,21 @@ export const followsQuery=(userId:string)=>queryOptions({queryKey:['community','
 export const blocksQuery=(userId:string)=>queryOptions({queryKey:['community','blocks',userId],queryFn:async()=>{const {data,error}=await supabase.from('member_blocks').select('blocked_id').eq('user_id',userId).limit(1000);if(error)throw Error(error.message);return data??[];}});
 export const gamesPageSize=60;
 // Genres are matched in the database: a game counts for its own genre and for the genres of every published list it is on.
-export const gamesPageQuery=(filter:{q:string;genres:string[];all:boolean;page:number})=>queryOptions({queryKey:['community','games-page',filter],queryFn:async()=>{const from=(Math.max(1,filter.page)-1)*gamesPageSize;let q=supabase.rpc('games_by_genres',{_genres:filter.genres,_match_all:filter.all},{count:'exact'}).order('title').order('id').range(from,from+gamesPageSize-1);const term=filter.q.trim().replace(/[%_\\]/g,'\\$&');if(term)q=q.ilike('title',`%${term}%`);const {data,error,count}=await q;if(error)throw Error(error.message);return {games:data??[],total:count??0};}});
+export type GameSort='az'|'newest'|'lists'|'rated';
+export const gameSorts:{value:GameSort;label:string}[]=[{value:'az',label:'A to Z'},{value:'newest',label:'Newest'},{value:'lists',label:'On most lists'},{value:'rated',label:'Top rated'}];
+/** Reads the sort choice from the URL; anything unknown falls back to A to Z. */
+export function gameSort(value:unknown):GameSort{return gameSorts.find(s=>s.value===value)?.value??'az';}
+// Sorting happens in the database too (games_browse adds each game's list count and reader score), so every page is in order.
+export const gamesPageQuery=(filter:{q:string;genres:string[];all:boolean;page:number;sort?:GameSort})=>queryOptions({queryKey:['community','games-page',{...filter,sort:filter.sort??'az'}],queryFn:async()=>{const from=(Math.max(1,filter.page)-1)*gamesPageSize;let q=supabase.rpc('games_browse',{_genres:filter.genres,_match_all:filter.all},{count:'exact'});const sort=filter.sort??'az';if(sort==='newest')q=q.order('release_year',{ascending:false,nullsFirst:false});if(sort==='lists')q=q.order('list_count',{ascending:false});if(sort==='rated')q=q.order('reader_score',{ascending:false,nullsFirst:false}).order('reader_votes',{ascending:false});q=q.order('title').order('id').range(from,from+gamesPageSize-1);const term=filter.q.trim().replace(/[%_\\]/g,'\\$&');if(term)q=q.ilike('title',`%${term}%`);const {data,error,count}=await q;if(error)throw Error(error.message);return {games:data??[],total:count??0};}});
+/** Adds a game to a personal list, or takes it off when it is already there; a full list refuses another game. */
+export function toggleListGame(ids:readonly string[],gameId:string):{ids:string[];added:boolean}|{error:string}{if(ids.includes(gameId))return {ids:ids.filter(id=>id!==gameId),added:false};if(ids.length>=personalListLimit)return {error:`This list already has ${personalListLimit} games. Remove one to add another.`};return {ids:[...ids,gameId],added:true};}
+/** Appends games that are not on the list yet, in order, until the list is full. */
+export function addPicks<T extends {id:string}>(current:readonly T[],extra:readonly T[]):{picks:T[];added:number;left:number}{const picks=[...current];let added=0,left=0;for(const item of extra){if(picks.some(p=>p.id===item.id))continue;if(picks.length>=personalListLimit){left++;continue;}picks.push(item);added++;}return {picks,added,left};}
+type EntryRef={title:string;store_url?:string};
+type EntryGame={id:string;title:string;slug:string;steam_app_id:number|null};
+/** The catalog games behind a best-of list's entries, matched the way the catalog is built: Steam page first, then title. */
+export const entryGamesQuery=(articleId:string,entries:readonly EntryRef[])=>queryOptions({queryKey:['community','entry-games',articleId],queryFn:async():Promise<EntryGame[]>=>{const apps=[...new Set(entries.flatMap(e=>{const id=steamAppId(e.store_url);return id===null?[]:[id];}))];const titles=[...new Set(entries.map(e=>e.title.trim()).filter(Boolean))];const base=()=>supabase.from('games').select('id,title,slug,steam_app_id').eq('active',true).limit(1000);const [a,b]=await Promise.all([apps.length?base().in('steam_app_id',apps):null,titles.length?base().in('title',titles):null]);const error=a?.error??b?.error;if(error)throw Error(error.message);const rows=[...(a?.data??[]),...(b?.data??[])];return rows.filter((g,i)=>rows.findIndex(x=>x.id===g.id)===i);}});
+export function entryGame(games:readonly EntryGame[],entry:EntryRef):EntryGame|null{const app=steamAppId(entry.store_url);const title=entry.title.trim().toLowerCase();return (app===null?undefined:games.find(g=>g.steam_app_id===app))??games.find(g=>g.title.trim().toLowerCase()===title)??null;}
 export const genresQuery=()=>queryOptions({queryKey:['community','genres'],queryFn:async()=>{const {data,error}=await supabase.rpc('game_genres');if(error)throw Error(error.message);return (data??[]).map(r=>r.genre);}});
 export const gameListsQuery=(gameId:string)=>queryOptions({queryKey:['community','game-lists',gameId],queryFn:async()=>{const {data,error}=await supabase.rpc('game_lists',{_game:gameId});if(error)throw Error(error.message);return data??[];}});
 /** Where an account lands after signing in: invited writers go to their workspace, readers to their own page. */

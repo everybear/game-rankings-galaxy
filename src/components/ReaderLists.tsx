@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
-import { gamesByIdsQuery, gamesPageQuery, listSchema, personalListLimit, type Game } from "@/lib/community";
+import { addPicks, gamesByIdsQuery, gamesPageQuery, listSchema, myFavoritesQuery, personalListLimit, type Game } from "@/lib/community";
 import { formatDate } from "@/lib/articles";
 import { GameCard, buttonClass, inputClass } from "@/components/Community";
 
@@ -44,6 +44,16 @@ export function ReaderListEditor({ userId, existing, onClose }: { userId: string
   }, [existing, picks, saved.data]);
   const found = useQuery({ ...gamesPageQuery({ q: term, genres: [], all: false, page: 1 }), enabled: term.length >= 2 });
   const chosen = picks ?? [];
+  // Hearted games can be dropped onto the list in one tap, skipping any that are already on it.
+  const favoriteIds = useQuery(myFavoritesQuery(userId));
+  const favoriteGames = useQuery({ ...gamesByIdsQuery(favoriteIds.data?.games ?? []), enabled: (favoriteIds.data?.games.length ?? 0) > 0 });
+  const newFavorites = (favoriteGames.data ?? []).filter((g) => g.active && !chosen.some((p) => p.id === g.id)).sort((a, b) => a.title.localeCompare(b.title));
+  const [imported, setImported] = useState("");
+  function addFavorites() {
+    const result = addPicks(chosen, newFavorites.map((g) => ({ id: g.id, title: g.title })));
+    setPicks(result.picks);
+    setImported(`Added ${result.added} favorite ${result.added === 1 ? "game" : "games"}.${result.left ? ` ${result.left} did not fit.` : ""}`);
+  }
   const full = chosen.length >= personalListLimit;
   const save = useMutation({
     mutationFn: async () => {
@@ -89,6 +99,8 @@ export function ReaderListEditor({ userId, existing, onClose }: { userId: string
               })}
           </ul>
         )}
+        {picks !== null && newFavorites.length > 0 && <button type="button" disabled={full} onClick={addFavorites} className="mt-3 min-h-11 text-sm text-link underline disabled:opacity-50">Add my {newFavorites.length} favorite {newFavorites.length === 1 ? "game" : "games"} to this list</button>}
+        {imported && <p role="status" className="mt-2 text-sm text-primary">{imported}</p>}
       </div>
       <div>
         <p className="text-sm">Games on this list ({chosen.length} of {personalListLimit})</p>
