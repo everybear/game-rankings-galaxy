@@ -6,7 +6,7 @@ import { suggestGame } from "@/lib/suggestions.functions";
 import { gameSuggestionSchema, suggestionMessage } from "@/lib/suggestion-rules";
 
 const field = "mt-2 w-full rounded-sm border border-input bg-background px-3 py-3 text-sm outline-hidden focus:border-link";
-const blank = { title: "", platforms: "", reason: "", storeUrl: "", suggestedBy: "", website: "" };
+const blank = { title: "", platforms: "", reason: "", suggestedBy: "", website: "" };
 
 export function SuggestGame({ articleId, slug }: { articleId: string; slug: string }) {
   const send = useServerFn(suggestGame);
@@ -71,10 +71,7 @@ export function SuggestGame({ articleId, slug }: { articleId: string; slug: stri
                 <input className={field} maxLength={30} value={form.suggestedBy} onChange={(e) => set({ suggestedBy: e.target.value })} placeholder="Not your real name" />
               </label>
             </div>
-            <label className="block text-sm font-semibold">
-              Store page link <span className="font-normal text-muted-foreground">(optional)</span>
-              <input className={field} type="url" inputMode="url" maxLength={500} value={form.storeUrl} onChange={(e) => set({ storeUrl: e.target.value })} placeholder="https://store.steampowered.com/app/…" />
-            </label>
+            <p className="text-xs text-muted-foreground">Suggest the game by name. Our editors will add its official store link if approved.</p>
             <div aria-hidden="true" className="hidden">
               <label>
                 Leave this empty

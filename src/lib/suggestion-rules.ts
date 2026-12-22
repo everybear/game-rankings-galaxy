@@ -12,12 +12,8 @@ export const gameSuggestionSchema = z.object({
   title: oneLine(120).min(2, "Enter the game's title"),
   platforms: oneLine(120).default(""),
   reason: z.string().trim().min(20, "Tell us in a sentence or two why it belongs").max(600),
-  storeUrl: z
-    .string()
-    .trim()
-    .max(500)
-    .refine((v) => v === "" || /^https:\/\/[^\s]+$/.test(v), "Paste a link that starts with https://")
-    .default(""),
+  // Reader submissions cannot supply store links, even through a handcrafted request.
+  storeUrl: z.literal("").default(""),
   suggestedBy: oneLine(30).default(""),
   /** Hidden field real readers never fill in. */
   website: z.string().max(200).default(""),

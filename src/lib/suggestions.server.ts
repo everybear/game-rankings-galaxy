@@ -48,7 +48,7 @@ export async function saveGameSuggestion(input: GameSuggestion): Promise<Suggest
     title: input.title,
     platforms: input.platforms,
     reason: input.reason,
-    store_url: input.storeUrl,
+    store_url: "",
     suggested_by: input.suggestedBy,
     device: input.device,
     requester_hash: sender,

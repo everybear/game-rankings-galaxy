@@ -57,12 +57,16 @@ describe("game suggestions from readers", () => {
     expect(Object.keys(parsed)).not.toContain("email");
   });
 
-  it("rejects a missing title, a too-short reason and an insecure store link", () => {
+  it("rejects a missing title and a too-short reason", () => {
     expect(gameSuggestionSchema.safeParse({ ...base, title: " " }).success).toBe(false);
     expect(gameSuggestionSchema.safeParse({ ...base, reason: "Good." }).success).toBe(false);
-    expect(gameSuggestionSchema.safeParse({ ...base, storeUrl: "http://store.example.com/game" }).success).toBe(false);
-    expect(gameSuggestionSchema.safeParse({ ...base, storeUrl: "javascript:alert(1)" }).success).toBe(false);
-    expect(gameSuggestionSchema.safeParse({ ...base, storeUrl: "https://store.steampowered.com/app/367520/" }).success).toBe(true);
+  });
+
+  it("rejects every reader-supplied store link, including official secure links", () => {
+    for (const storeUrl of ["http://store.example.com/game", "javascript:alert(1)", "https://store.steampowered.com/app/367520/"]) {
+      expect(gameSuggestionSchema.safeParse({ ...base, storeUrl }).success).toBe(false);
+    }
+    expect(gameSuggestionSchema.safeParse({ ...base, storeUrl: "" }).success).toBe(true);
   });
 
   it("treats a game already on the list as the same whatever its capitals or spacing", () => {

@@ -59,5 +59,6 @@ describe("daily suggestion limit", () => {
     const db = database(DAILY_SUGGESTION_LIMIT - 1);
     expect(await saveGameSuggestion(suggestion)).toEqual({ ok: true });
     expect(db.insert).toHaveBeenCalledTimes(1);
+    expect(db.insert).toHaveBeenCalledWith(expect.objectContaining({ store_url: "" }));
   });
 });
