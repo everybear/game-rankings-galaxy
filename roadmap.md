@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Give the profile slide pink accents and a matching signup button, with smooth fades between both slides. Browser checked the fade in progress, finished colors, and reduced-motion behavior.
+
 - [x] Replace the unclear lower profile callout headline with “Your favorite games. Your own lists.” Browser display checked.
 
 - [x] Simplify the homepage banner controls, keep automatic switching and an accessible pause option, and change the profile headline to “Make and share your ultimate game lists.” Both automatic transitions and pause checked in the browser.
