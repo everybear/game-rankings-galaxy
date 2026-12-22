@@ -4,20 +4,12 @@ import { entryGame, entryGamesQuery } from "@/lib/community";
 import { listGenreStickers } from "@/lib/list-genre-stickers";
 import { shortGenreLabel } from "@/lib/genre-label";
 
-const colors = [
-  "genre-sticker-lime",
-  "genre-sticker-pink",
-  "genre-sticker-blue",
-  "genre-sticker-purple",
-  "genre-sticker-paper",
-] as const;
-
 export function GenreStickers({ genres, overlay = false, compact = false, small = false }: { genres: readonly string[]; overlay?: boolean; compact?: boolean; small?: boolean }) {
   if (!genres.length) return null;
   return (
     <ul aria-label={compact ? "Game genres" : "List genres"} className={`genre-stickers ${compact ? "genre-stickers-compact" : ""} ${small ? "genre-stickers-small" : ""} flex flex-wrap items-center gap-x-2 gap-y-3 ${overlay ? "absolute inset-x-3 bottom-4 z-10 sm:inset-x-4 sm:bottom-5" : "py-2"}`}>
       {genres.slice(0, compact ? 3 : 4).map((genre, index) => (
-        <li key={genre.toLowerCase()} title={genre} aria-label={genre} className={`genre-sticker ${colors[index]}`}>
+        <li key={genre.toLowerCase()} title={genre} aria-label={genre} className={`genre-sticker ${index === 0 ? "genre-sticker-lime" : "genre-sticker-paper"}`}>
           <span>{shortGenreLabel(genre)}</span>
         </li>
       ))}
