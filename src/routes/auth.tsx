@@ -11,10 +11,10 @@ export const Route = createFileRoute("/auth")({
   }),
   head: () => ({
     meta: [
-      { title: "Sign in — gameode" },
-      { name: "description", content: "Sign in or create a free gameode account to save favorite games and lists and make your own." },
-      { property: "og:title", content: "Sign in — gameode" },
-      { property: "og:description", content: "Sign in to gameode." },
+      { title: "Join gameode" },
+      { name: "description", content: "Jump back in or create a free gameode account to save favorite games and lists and make your own." },
+      { property: "og:title", content: "Join gameode" },
+      { property: "og:description", content: "Join gameode to save favorite games and lists and make your own." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
@@ -100,11 +100,11 @@ function AuthPage() {
         {(["signin", "signup"] as const).map((option) => <button key={option} type="button" disabled={busy} aria-pressed={mode === option}
           onClick={() => { setMode(option); setMsg(null); }}
           className={`min-h-11 border-b-2 px-2 font-bold ${mode === option ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground"}`}>
-          {option === "signin" ? "Sign in" : "Create account"}
+          {option === "signin" ? "Welcome back" : "Create account"}
         </button>)}
       </div>
-      <h1 className="font-display text-4xl uppercase">{mode === "recovery" ? "Forgot password?" : mode === "signin" ? "Sign in" : "Join gameode"}</h1>
-      <p className="mt-3 text-sm text-muted-foreground">{mode === "recovery" ? "Enter your account email to request a link to set a new password." : mode === "signin" ? "Sign in to heart your favorite games and lists, and to make your own." : "A free account lets you heart your favorite games and lists, and post your own game lists on your profile."}</p>
+      <h1 className="font-display text-4xl uppercase">{mode === "recovery" ? "Forgot password?" : mode === "signin" ? "Welcome back" : "Join gameode"}</h1>
+      <p className="mt-3 text-sm text-muted-foreground">{mode === "recovery" ? "Enter your account email to request a link to set a new password." : mode === "signin" ? "Jump back in to heart your favorite games and lists, and to make your own." : "A free account lets you heart your favorite games and lists, and post your own game lists on your profile."}</p>
       <form onSubmit={submit} className="mt-8 space-y-4">
         {mode === "signup" && (
           <label className="block text-sm">Gamer username
@@ -122,11 +122,11 @@ function AuthPage() {
         {mode === "signin" && <button type="button" disabled={busy} onClick={() => { setMode("recovery"); setMsg(null); setPassword(""); }} className="text-sm text-link underline">Forgot password?</button>}
         {msg && <p role="status" className="text-sm text-secondary">{msg}</p>}
         <button disabled={busy} className="min-h-11 w-full rounded-sm bg-primary px-4 py-2 font-bold text-primary-foreground disabled:opacity-50">
-          {busy ? "Please wait…" : mode === "recovery" ? "Send reset link" : mode === "signin" ? "Sign in" : "Sign up"}
+          {busy ? "Please wait…" : mode === "recovery" ? "Send reset link" : mode === "signin" ? "Jump in" : "Sign up"}
         </button>
       </form>
       <button disabled={busy} onClick={() => { setMode(mode === "signin" ? "signup" : "signin"); setMsg(null); }} className="mt-4 text-sm text-link underline">
-        {mode === "recovery" ? "Back to sign in" : mode === "signin" ? "New here? Create an account" : "Already have an account? Sign in"}
+        {mode === "recovery" ? "Back to login" : mode === "signin" ? "New here? Create an account" : "Already have an account? Jump in"}
       </button>
       <p className="mt-8 border-t border-border pt-4 text-xs text-muted-foreground">Anyone can create a reader account. Writing for gameode is by invitation only.</p>
     </div>

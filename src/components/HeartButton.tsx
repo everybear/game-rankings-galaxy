@@ -25,7 +25,7 @@ export function HeartButton({ kind, id, className = "" }: { kind: "game" | "list
   });
 
   if (hydrated && !viewer.isPending && !userId) {
-    return <Link to="/auth" className={`${shape} ${className}`}><Heart aria-hidden="true" className="size-4" />Sign in to favorite</Link>;
+    return <Link to="/auth" className={`${shape} ${className}`}><Heart aria-hidden="true" className="size-4" />Join in to favorite</Link>;
   }
   return (
     <span className={className}>
