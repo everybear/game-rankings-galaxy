@@ -29,8 +29,8 @@ describe("Steam sign-in", () => {
   it("starts only from gameode's own addresses", () => {
     expect(linkOrigin("https://gameode.net")).toBe("https://gameode.net");
     expect(linkOrigin("https://www.gameode.net")).toBe("https://www.gameode.net");
-    expect(linkOrigin("https://id-preview--a57fbcaa-4a0d-5afc-a2cb-122502f662ff.lovable.app")).not.toBeNull();
-    expect(linkOrigin("https://evil.lovable.app")).toBeNull();
+    expect(linkOrigin("https://id-preview--a57fbcaa-4a0d-5afc-a2cb-122502f662ff.lovable.app")).toBeNull();
+    expect(linkOrigin("https://gameode.lovable.app")).toBeNull();
     expect(linkOrigin("https://gameode.net.evil.com")).toBeNull();
     expect(linkOrigin("http://gameode.net")).toBeNull();
   });

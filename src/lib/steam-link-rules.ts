@@ -4,7 +4,6 @@
 export const STEAM_OPENID = "https://steamcommunity.com/openid/login";
 export const STEAM_CALLBACK_PATH = "/api/public/steam/callback";
 const OPENID_NS = "http://specs.openid.net/auth/2.0";
-const PROJECT = "a57fbcaa-4a0d-5afc-a2cb-122502f662ff";
 
 export const steamBacks = ["/me", "/dashboard"] as const;
 export type SteamBack = (typeof steamBacks)[number];
@@ -12,8 +11,7 @@ export type SteamBack = (typeof steamBacks)[number];
 /** Only gameode's own addresses may start a Steam sign-in or receive its answer. */
 export function linkOrigin(origin: string): string | null {
   const o = origin.trim().toLowerCase();
-  if (o === "https://gameode.net" || o === "https://www.gameode.net" || o === "https://gameode.lovable.app") return o;
-  if (new RegExp(`^https://[a-z0-9-]*${PROJECT}[a-z0-9-]*\\.lovable\\.app$`).test(o)) return o;
+  if (o === "https://gameode.net" || o === "https://www.gameode.net") return o;
   if (o === "http://localhost:8080") return o;
   return null;
 }
