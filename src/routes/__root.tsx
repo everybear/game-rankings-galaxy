@@ -19,10 +19,60 @@ import { SeasonalSnow } from "@/components/SeasonalSnow";
 import { MobileDock } from "@/components/MobileDock";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { CookieConsent, CookieSettingsButton } from "@/components/CookieConsent";
+
+const consentDefaults = `window.consentAskEverywhere = false;
+window.dataLayer = window.dataLayer || [];
+function gtag() {
+  dataLayer.push(arguments);
+}
+var outsideConsentRegions = window.consentAskEverywhere === true ? "denied" : "granted";
+gtag("consent", "default", {
+  analytics_storage: outsideConsentRegions,
+  ad_storage: outsideConsentRegions,
+  ad_user_data: outsideConsentRegions,
+  ad_personalization: outsideConsentRegions,
+});
+gtag("consent", "default", {
+  analytics_storage: "denied",
+  ad_storage: "denied",
+  ad_user_data: "denied",
+  ad_personalization: "denied",
+  wait_for_update: 500,
+  region:
+    "AT,BE,BG,HR,CY,CZ,DK,EE,FI,FR,DE,GR,HU,IE,IT,LV,LT,LU,MT,NL,PL,PT,RO,SK,SI,ES,SE,IS,LI,NO,GB,CH,RE,GP,MQ,GF,YT,MF,AX,CA-QC".split(
+      ",",
+    ),
+});
+(function () {
+  var signals = {
+    analytics: ["analytics_storage"],
+    advertising: ["ad_storage", "ad_user_data", "ad_personalization"],
+  };
+  for (var purpose in signals) {
+    var choice = null;
+    try {
+      var saved = JSON.parse(localStorage.getItem("cookie_consent_" + purpose) || "null");
+      if (
+        saved &&
+        (saved.choice === "denied" || (saved.choice === "granted" && Date.now() - saved.at < 365 * 86400000))
+      ) {
+        choice = saved.choice;
+      }
+    } catch (e) {}
+    if (navigator.globalPrivacyControl === true) choice = "denied";
+    if (!choice) continue;
+    var update = {};
+    signals[purpose].forEach(function (signal) {
+      update[signal] = choice;
+    });
+    gtag("consent", "update", update);
+  }
+})();`;
 
 function NotFoundComponent() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+    <div id="site-page" className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <h1 className="text-7xl font-bold text-foreground">404</h1>
         <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
@@ -37,6 +87,7 @@ function NotFoundComponent() {
             Go home
           </Link>
         </div>
+        <div className="mt-5 text-sm"><CookieSettingsButton /></div>
       </div>
     </div>
   );
@@ -50,7 +101,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   }, [error]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+    <div id="site-page" className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <h1 className="text-xl font-semibold tracking-tight text-foreground">
           This page didn't load
@@ -75,6 +126,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
             Go home
           </a>
         </div>
+        <div className="mt-5 text-sm"><CookieSettingsButton /></div>
       </div>
     </div>
   );
@@ -83,6 +135,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   staticData: { sitemap: false },
   head: () => ({
+    scripts: [{ children: consentDefaults }],
     // Replace these placeholders with the app's name and description when first building the app.
     // Each content route, / included, must still set its own head(). Never add og:image or
     // twitter:image here: every page without its own would inherit the root's preview image.
@@ -124,6 +177,7 @@ function RootShell({ children }: { children: ReactNode }) {
       </head>
       <body>
         {children}
+        <CookieConsent />
         <Scripts />
       </body>
     </html>
@@ -146,14 +200,14 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <div className="min-h-screen bg-background pb-(--dock-h) font-sans text-foreground">
+      <div id="site-page" className="min-h-screen bg-background pb-(--dock-h) font-sans text-foreground">
         <SeasonalSnow />
         <a href="#main-content" className="fixed left-4 top-4 z-50 -translate-y-24 rounded-sm bg-link px-4 py-2 text-sm font-bold text-background transition-transform focus:translate-y-0">Skip to content</a>
         <CommunityHeader />
         <main id="main-content" tabIndex={-1}><Outlet /></main>
         <footer className="border-t border-border">
           <div className="mx-auto max-w-6xl px-6 py-8 text-sm text-muted-foreground">
-            <p className="mb-5 max-w-3xl text-xs">Game names and images belong to their publishers. Images are shown directly from official stores and publishers, with links to their game pages. gameode is not affiliated with these stores or publishers.</p><div className="flex flex-wrap justify-between gap-5"><p>© 2026 gameode. Lists of games, ranked by gamers.</p><div className="flex flex-wrap gap-5"><Link to="/editorial">Best-of lists</Link><Link to="/contact">Contact</Link><Link to="/privacy">Privacy</Link>{communityOpen && <Link to="/legal">Community safeguards</Link>}</div></div>
+            <p className="mb-5 max-w-3xl text-xs">Game names and images belong to their publishers. Images are shown directly from official stores and publishers, with links to their game pages. gameode is not affiliated with these stores or publishers.</p><div className="flex flex-wrap justify-between gap-5"><p>© 2026 gameode. Lists of games, ranked by gamers.</p><div className="flex flex-wrap gap-5"><Link to="/editorial">Best-of lists</Link><Link to="/contact">Contact</Link><Link to="/privacy">Privacy</Link><CookieSettingsButton />{communityOpen && <Link to="/legal">Community safeguards</Link>}</div></div>
           </div>
         </footer>
         <MobileDock />

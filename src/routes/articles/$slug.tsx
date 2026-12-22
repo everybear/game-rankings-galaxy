@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
 import { canonicalArticleSlug } from "@/lib/article-urls";
 import { z } from "zod";
@@ -12,6 +13,7 @@ import { AddToListButton } from "@/components/AddToList";
 import { SteamOwned } from "@/components/SteamConnection";
 import { steamAppId } from "@/lib/steam";
 import { JumpToGame } from "@/components/JumpToGame";
+import { InListAd } from "@/components/InListAd";
 import { entryGame, entryGamesQuery } from "@/lib/community";
 import { FittedArt } from "@/components/GameArt";
 import { entryImage, officialStore, storeLabel, affiliateStore } from "@/lib/stores";
@@ -150,7 +152,8 @@ function RankedList({ article }: { article: Article }) {
           const moved = counted ? editorRank - rank : 0;
           const catalogGame = entryGame(entryGames.data ?? [], g);
           return (
-          <li id={`game-${rank}`} key={`${editorRank}-${g.title}`} data-testid="ranked-game" className="scroll-mt-20 border-b border-border pb-10 sm:grid sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-6">
+          <Fragment key={`${editorRank}-${g.title}`}>
+          <li id={`game-${rank}`} data-testid="ranked-game" className="scroll-mt-20 border-b border-border pb-10 sm:grid sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-6">
             <span className="mb-4 block font-display text-4xl leading-none text-primary neon-text sm:mb-0 sm:text-6xl">{String(rank).padStart(2, "0")}</span>
             <div className="min-w-0">
               {entryImage(g) && isStoreLink(g.store_url) && (
@@ -175,6 +178,12 @@ function RankedList({ article }: { article: Article }) {
               <EntryRating articleId={article.id} title={g.title} score={score} />
             </div>
           </li>
+          {rank === 4 && ranked.length > 4 && (
+            <li role="presentation">
+              <InListAd />
+            </li>
+          )}
+          </Fragment>
           );
         })}
       </ol>

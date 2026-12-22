@@ -37,7 +37,7 @@ function Privacy() {
     <div className="mx-auto max-w-3xl px-6 py-12 md:py-16">
       <p className="text-xs font-bold uppercase tracking-[.25em] text-primary">The small print, kept short</p>
       <h1 className="mt-3 font-display text-4xl uppercase md:text-5xl">Privacy policy</h1>
-      <p className="mt-3 text-sm text-muted-foreground">Last updated December 21, 2026</p>
+      <p className="mt-3 text-sm text-muted-foreground">Last updated December 22, 2026</p>
       <p className="mt-6 leading-relaxed text-foreground/85">
         gameode publishes best-of game lists and is run from Latvia. You can read everything, rate games and suggest games without an account or a real name. A free account is optional and only needed to save favorites and make your own lists. The Contact form requires a reply email; the privacy request form does not. This page says what we record, and why.
       </p>
@@ -120,11 +120,18 @@ function Privacy() {
         <p>Detailed data is kept for 90 days and daily summaries for a year.</p>
       </Section>
 
+      <Section id="advertising" heading="Advertising and your choices">
+        <p>If manual ads are enabled, Google AdSense may receive your network address, browser and device information, and interactions with ads. Google and its advertising partners may use cookies or similar storage to deliver and measure ads, limit how often you see them, and personalize them where permitted.</p>
+        <p>Where consent is required, gameode does not load AdSense until you allow advertising. You can reject or change your choice at any time through <strong>Cookie settings</strong> at the bottom of every page. Your browser's Global Privacy Control signal also keeps optional advertising off. Outside these regions, ads may load without a separate banner, subject to those choices.</p>
+        <p><a href="https://policies.google.com/privacy" target="_blank" rel="noopener" className={link}>Google's privacy policy</a> explains how Google handles information.</p>
+      </Section>
+
       <Section id="storage" heading="Cookies and what stays in your browser">
         <ul className={list}>
           <li>Our hosting provider sets one strictly necessary cookie. It makes sure every page you load comes from the same version of the site. It holds no information about you and expires within 7 days.</li>
           <li>If you rate or suggest a game, your browser keeps the random number described above and the ratings you gave, so the stars stay filled in when you come back. Clearing your browser's site data removes them.</li>
-          <li>We set no advertising or tracking cookies.</li>
+          <li>Your analytics and advertising choices are saved in your browser with the time you made them. Acceptance lasts up to a year; a refusal lasts 183 days before we ask again.</li>
+          <li>If you allow advertising, Google AdSense and its partners may set advertising cookies or use similar storage. Rejecting advertising keeps AdSense from loading in regions where consent is required.</li>
         </ul>
       </Section>
 
@@ -132,6 +139,7 @@ function Privacy() {
         <ul className={list}>
           <li><strong>Lovable</strong> hosts the site and the database that holds ratings, suggestions, contact messages, privacy requests and team accounts.</li>
           <li><strong>Valve (Steam).</strong> If you connect a Steam account, you sign in on Steam's site, so Valve knows you connected it to gameode. When you connect or refresh, our server sends your Steam account number to Valve to read your public Steam details. Your Steam picture loads from Steam's servers.</li>
+          <li><strong>Google AdSense.</strong> If manual ads are enabled and your consent choice allows them to load, Google receives the advertising information described above. Advertising cookies and personalization are off where consent is required until you accept.</li>
           <li><strong>Game stores and publishers.</strong> Game images load directly from the official store or publisher of each game, such as Steam, Nintendo, PlayStation or Epic Games. When your browser fetches an image, that company receives your network address and browser details, as with any website you visit.</li>
           <li><strong>Google Fonts.</strong> Our typefaces load from Google, which receives your network address and browser details when your browser fetches them.</li>
           <li><strong>Store links.</strong> Links to buy a game take you to another site with its own privacy policy. Some are affiliate links: the store may record that you arrived from gameode so we can earn a commission. We mark pages that contain them.</li>
