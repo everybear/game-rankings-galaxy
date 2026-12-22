@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Add “Best Games to Make Friends”: seven researched community-focused picks, Roblox excluded, official artwork verified, desktop and phone checked.
+- [x] Keep large collections of favorite Best-of lists compact on private and public profiles: more than four lists use a collapsible, scrollable section; twelve-list desktop and phone checks passed without changing saved favorites.
+
 - [x] Favorite a game anywhere it appears: shared heart on cards, search suggestions, editorial entries, personal lists and game pages, with synchronized account state and signed-out sign-in handling. Real add/remove checks passed.
 - [x] Readers can upload, replace and remove a profile picture; click their own photo at the top of My gameode or on their public profile to open the chooser. Desktop, phone and visitor-only display checked; four picture validation tests pass. Earlier real upload/removal checks remain valid.
 - [ ] Paused by the owner on 22 December 2026: resume direct Twitch linking only when asked; unfinished controls stay hidden.

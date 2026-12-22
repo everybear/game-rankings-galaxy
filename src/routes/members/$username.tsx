@@ -10,6 +10,7 @@ import { ListPost } from "@/components/ReaderLists";
 import { SteamBadge } from "@/components/SteamConnection";
 import { ProfileAvatar } from "@/components/ProfileAvatar";
 import { ProfilePictureEditor } from "@/components/ProfilePictureEditor";
+import { ProfileFavoriteLists } from "@/components/ProfileFavoriteLists";
 
 export const Route = createFileRoute("/members/$username")({
   staticData: { sitemap: false },
@@ -82,17 +83,7 @@ function Profile() {
 
       <h2 className={h2}>Favorite best-of lists</h2>
       {favorites.data?.lists.length ? (
-        <ul className="mt-5 grid gap-4 sm:grid-cols-2">
-          {favorites.data.lists.map((l) => (
-            <li key={l.slug}>
-              <Link to="/articles/$slug" params={{ slug: l.slug }} className="group block h-full rounded-sm neon-frame p-5">
-                <p className="text-[10px] font-bold uppercase tracking-[.18em] text-primary">{l.category}</p>
-                <p className="mt-2 font-display text-xl uppercase leading-tight group-hover:text-primary">{l.title}</p>
-                <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">{l.dek}</p>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <ProfileFavoriteLists lists={favorites.data.lists} />
       ) : !favorites.isPending && !favorites.error ? <div className="mt-5"><Empty title="No favorite lists yet" /></div> : null}
 
       <AchievementThread userId={member.user_id} />

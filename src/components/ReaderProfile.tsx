@@ -9,6 +9,7 @@ import { AchievementThread } from "@/components/AchievementThread";
 import { ListPost, ReaderListEditor, type ReaderList } from "@/components/ReaderLists";
 import { SteamConnection } from "@/components/SteamConnection";
 import { ProfilePictureEditor } from "@/components/ProfilePictureEditor";
+import { ProfileFavoriteLists } from "@/components/ProfileFavoriteLists";
 import { setProfilePicture } from "@/lib/profile-picture.functions";
 import type { SteamBack } from "@/lib/steam-link-rules";
 
@@ -144,7 +145,7 @@ export function ReaderProfile({ userId, displayName, steamBack = "/me" }: { user
       <section aria-labelledby="fav-lists" className="mt-12">
         <h2 id="fav-lists" className={h2}>Favorite best-of lists</h2>
         {favorites.data?.lists.length ? (
-          <ul className="mt-5 grid gap-4 sm:grid-cols-2">{favorites.data.lists.map((l) => <li key={l.slug}><FavoriteList list={l} /></li>)}</ul>
+          <ProfileFavoriteLists lists={favorites.data.lists} />
         ) : !favorites.isPending && !favorites.error ? <div className="mt-5"><Empty title="No favorite lists yet">Tap the heart at the top of any best-of list. <Link to="/editorial" className={textLink}>Browse the lists</Link></Empty></div> : null}
       </section>
 
@@ -154,15 +155,5 @@ export function ReaderProfile({ userId, displayName, steamBack = "/me" }: { user
 
       {hasProfile && profileForm}
     </>
-  );
-}
-
-function FavoriteList({ list }: { list: { slug: string; title: string; dek: string; category: string } }) {
-  return (
-    <Link to="/articles/$slug" params={{ slug: list.slug }} className="group block h-full rounded-sm neon-frame p-5">
-      <p className="text-[10px] font-bold uppercase tracking-[.18em] text-primary">{list.category}</p>
-      <p className="mt-2 font-display text-xl uppercase leading-tight group-hover:text-primary">{list.title}</p>
-      <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">{list.dek}</p>
-    </Link>
   );
 }
