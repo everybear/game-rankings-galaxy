@@ -1,7 +1,7 @@
 # Roadmap
 
 - [x] Favorite a game anywhere it appears: shared heart on cards, search suggestions, editorial entries, personal lists and game pages, with synchronized account state and signed-out sign-in handling. Real add/remove checks passed.
-- [x] Readers can upload, replace and remove a profile picture; private storage and short-lived public display checked with a real upload and removal.
+- [x] Readers can upload, replace and remove a profile picture; click their own photo at the top of My gameode or on their public profile to open the chooser. Desktop, phone and visitor-only display checked; four picture validation tests pass. Earlier real upload/removal checks remain valid.
 - [ ] Paused by the owner on 22 December 2026: resume direct Twitch linking only when asked; unfinished controls stay hidden.
 - [x] Removed numbers from personal game-list cards without changing game ordering; real list display checked.
 - [x] Removed the game-list creation prompt from public profile pages; creation stays on the signed-in member's own page only.

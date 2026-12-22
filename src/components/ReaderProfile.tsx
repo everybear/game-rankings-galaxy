@@ -104,6 +104,7 @@ export function ReaderProfile({ userId, displayName, steamBack = "/me" }: { user
 
   return (
     <>
+      {member.data && <div className="mt-6"><ProfilePictureEditor userId={userId} username={member.data.username} hasPicture={!!member.data.avatar_path} compact /></div>}
       {member.data && <div className="mt-6"><Link to="/members/$username" params={{ username: member.data.username }} className={buttonClass}>View my public profile</Link></div>}
       {!hasProfile && profileForm}
       <section aria-labelledby="my-lists" className="mt-12">
@@ -150,8 +151,6 @@ export function ReaderProfile({ userId, displayName, steamBack = "/me" }: { user
       <AchievementThread userId={userId} own publicProfile={hasProfile} />
 
       <SteamConnection userId={userId} back={steamBack} hasProfile={hasProfile} />
-
-      {member.data && <ProfilePictureEditor userId={userId} username={member.data.username} hasPicture={!!member.data.avatar_path} />}
 
       {hasProfile && profileForm}
     </>
