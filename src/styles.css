@@ -224,8 +224,9 @@
 }
 /* Squash on landing, stretch and tip forward in the air. */
 @keyframes santa-bounce {
-  0%, 100% { transform: translate(0, 5px) rotate(-2deg) scale(1.03, 0.96); }
-  50% { transform: translate(0, -10px) rotate(3deg) scale(0.98, 1.03); }
+  0%, 100% { transform: translate(0, 6px) rotate(-3deg) scale(1.06, 0.92); animation-timing-function: cubic-bezier(0.2, 0.9, 0.4, 1); }
+  14% { transform: translate(0, 2px) rotate(-1deg) scale(0.98, 1.03); animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+  52% { transform: translate(0, -13px) rotate(4deg) scale(0.96, 1.05); animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.4); }
 }
 @keyframes santa-puff {
   0% { transform: translate(0, 0) scale(0.3); opacity: 0; }
@@ -248,14 +249,14 @@
 }
 @utility santa-body {
   transform-origin: 230px 390px;
-  animation: santa-bounce 0.6s ease-in-out infinite;
+  animation: santa-bounce 0.4s linear infinite;
 }
 @utility santa-leg {
   transform-origin: 0 0;
-  animation: santa-leg-scurry 0.6s ease-in-out infinite;
+  animation: santa-leg-scurry 0.8s cubic-bezier(0.5, 0, 0.5, 1) infinite;
 }
 @utility santa-back-leg {
-  animation-delay: -0.3s;
+  animation-delay: -0.4s;
 }
 @utility santa-puff {
   opacity: 0;
@@ -264,7 +265,7 @@
 }
 @utility santa-mound {
   transform-origin: 230px 412px;
-  animation: santa-mound 0.6s ease-in-out infinite;
+  animation: santa-mound 0.4s ease-out infinite;
 }
 @utility santa-scene {
   &[data-playing="false"] .santa-runner,
