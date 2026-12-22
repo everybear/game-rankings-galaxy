@@ -1,3 +1,4 @@
+import { optionalAccountId } from "./achievement-account.server";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { DAILY_RATINGS_PER_LIST, mayChangeRating, type QuickRating } from "./rating-rules";
 import { requesterHash } from "./requester.server";
@@ -48,7 +49,7 @@ export async function saveQuickRating(input: QuickRating): Promise<{ ok: boolean
   const { error: saveError } = await supabaseAdmin
     .from("article_ratings")
     .upsert(
-      { article_id: input.articleId, entry_title: input.entryTitle, voter: input.voter, rating: input.rating, rater_hash: existing?.rater_hash ?? sender },
+      { article_id: input.articleId, entry_title: input.entryTitle, voter: input.voter, rating: input.rating, rater_hash: existing?.rater_hash ?? sender, user_id: await optionalAccountId() },
       { onConflict: "article_id,entry_title,voter" },
     );
   if (saveError) {

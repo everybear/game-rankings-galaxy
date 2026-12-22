@@ -7,7 +7,7 @@ const day = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", y
 
 /** A person's earned achievements as a thread of posts, newest first. `own` is the private profile; `publicProfile` says whether others can see it yet. */
 export function AchievementThread({ userId, own = false, publicProfile = true }: { userId: string; own?: boolean; publicProfile?: boolean }) {
-  const rows = useQuery(achievementsQuery(userId));
+  const rows = useQuery(achievementsQuery(userId, own));
   const posts = achievementThread(rows.data ?? []);
   return (
     <section aria-labelledby="achievements" className="mt-12">
@@ -17,7 +17,7 @@ export function AchievementThread({ userId, own = false, publicProfile = true }:
       </div>
       {rows.isPending ? <p className="mt-4 text-sm text-muted-foreground">Loading achievements…</p>
         : rows.error ? <p role="alert" className="mt-4">Achievements could not be loaded. Please refresh.</p>
-        : posts.length === 0 ? <div className="mt-5"><Empty title="No achievements yet">{own ? "Rumor has it someone in a red suit runs across the home page in late December. Take the shot." : "Nothing earned so far."}</Empty></div>
+        : posts.length === 0 ? <div className="mt-5"><Empty title="No achievements yet">{own ? "Choose your gamer username, write a bio, heart a game or create your own list. Your first achievement is closer than your next finished backlog game." : "Nothing earned so far."}</Empty></div>
         : (
           <ol data-testid="achievement-thread" className="mt-5 max-w-2xl border-l border-border">
             {posts.map((post) => (

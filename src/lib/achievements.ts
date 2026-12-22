@@ -18,6 +18,16 @@ export const achievements = {
     title: "Three hits. Santa has filed a complaint.",
     message: "This stopped being a lucky shot and became a grudge. He is no longer pretending it hurts, he is taking notes, and your name is now on a list that is not one of ours. Go read the winter game lists and give the man some peace.",
   },
+  profile_handle: { kicker: "Identity", title: "Identity Crisis Averted", message: "You finally gave yourself a proper tag. Nobody has to call you anonymous reader number 4,812 anymore." },
+  profile_bio: { kicker: "On the record", title: "The Manifesto", message: "You filled in your bio. Whether it is your top three RPGs or an unhinged rant about camera controls, it is on the record now." },
+  favorite_first: { kicker: "Playing favorites", title: "First Love", message: "You saved your very first favorite. Admitting your taste in public is brave, especially if it is a farming simulator." },
+  favorite_five: { kicker: "Growing collection", title: "Hoarder in Training", message: "Five games pinned to your wall. Your backlog is officially judging you, but at least your profile is taking shape." },
+  favorite_list: { kicker: "Saved for later", title: "Bookmarks Are for Quitters", message: "You saved an entire list to your profile. Now you can find it later when you want to argue with our placements." },
+  list_first: { kicker: "Your picks", title: "Armchair Editor", message: "You started your own list because our writers clearly missed the point. Show everyone how it is done." },
+  list_five: { kicker: "Five picks deep", title: "Full Party", message: "Five picks deep. Your list has enough games to look like real curation rather than an impulsive draft." },
+  list_public: { kicker: "Out in the open", title: "Going Public", message: "You published your list for the whole community to see. Prepare your defenses for when someone asks why their favorite wasn't included." },
+  suggestion_first: { kicker: "Editorial interference", title: "Backseat Curator", message: "You sent the editorial team a game they missed. Your suggestion is in the queue waiting for an editor to either nod or sigh." },
+  rating_three: { kicker: "A matter of taste", title: "Taste Critic", message: "Three different games rated. Whether the rankings move is another matter, but your opinions are officially taking up space." },
 } as const;
 
 /** Santa achievements in the order they are earned, one per hit; hits after the last earn nothing new. */
@@ -45,9 +55,13 @@ export function achievementThread(rows: readonly AchievementRow[]) {
   return posts.reverse();
 }
 
-export const achievementsQuery = (userId: string) => queryOptions({
-  queryKey: ["community", "achievements", userId],
+export const achievementsQuery = (userId: string, own = false) => queryOptions({
+  queryKey: ["community", "achievements", userId, own],
   queryFn: async (): Promise<AchievementRow[]> => {
+    if (own) {
+      const sync = await supabase.rpc("sync_profile_achievements");
+      if (sync.error) throw new Error(sync.error.message);
+    }
     const { data, error } = await supabase.from("achievements").select("id,key,created_at").eq("user_id", userId).order("created_at", { ascending: false }).limit(200);
     if (error) throw new Error(error.message);
     return data ?? [];

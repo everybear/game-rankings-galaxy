@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Add and check ten automatic profile achievements with one post per achievement, verified account attribution and privacy coverage.
+
 - [x] Add a private manager-only Members tab with signup totals, searchable account details and activity counts; owner dashboard, search/reload, phone layout, signed-out denial and six tests pass.
 - [x] Add ingridakuzborskaja@gmail.com to the editorial team with writing access; owner team controls confirmed the existing account and refreshed Members classification.
 
@@ -126,3 +128,5 @@
 - [x] Scanned all 338 published lists (titles, descriptions, 1,988 entries) and game summaries; fixed 11 lists with nonsensical phrasing, factual game-blurb errors, robotic disclaimer text, and mismatched numbered titles (8/10/12).
 
 - [x] Achievements thread on each profile: Santa hits saved per account, shown on the private profile and on public profiles (owner chose Everyone). Signed-out banner and public profile checked in the browser; saving while signed in not clicked through.
+
+- [ ] Clarify the cut-off message "The new here c" with the owner.

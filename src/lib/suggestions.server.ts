@@ -1,3 +1,4 @@
+import { optionalAccountId } from "./achievement-account.server";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { requesterHash } from "./requester.server";
 import { DAILY_SUGGESTION_LIMIT, HOURLY_SUGGESTION_CAP, WAITING_PER_LIST_LIMIT, sameGame, type GameSuggestion, type SuggestionResult } from "./suggestion-rules";
@@ -52,6 +53,7 @@ export async function saveGameSuggestion(input: GameSuggestion): Promise<Suggest
     suggested_by: input.suggestedBy,
     device: input.device,
     requester_hash: sender,
+    user_id: await optionalAccountId(),
   });
   if (saveError) {
     if (saveError.code === "23505") return { ok: false, reason: "duplicate" };

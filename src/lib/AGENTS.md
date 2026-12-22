@@ -1,3 +1,5 @@
 # src/lib rules
 
 - A list's genres are `articles.category` plus the extra `articles.genres`, read through `listGenres` (src/lib/topics.ts); games are filtered by the `games_by_genres` RPC, which counts a game's own genre and those of its published lists. The `genre` URL param on /editorial and /games holds one genre or an array, with `match=all` to require every one. Why: one rule for hubs, chips and the editor's title suggestions (`suggestGenres`), and old single-genre links keep working.
+- Profile-action achievements are awarded by Cloud triggers and the caller-only sync_profile_achievements RPC; ratings and suggestions attach only server-verified account IDs. Why: achievements follow saved actions without trusting browser claims or exposing private lists.
+- Write-up formatting is a parsed tree from the existing string fields (src/lib/rich-text.ts), rendered by RichText, never raw HTML; game summaries use the same renderer and plainText for metadata. Why: keep the existing list and catalog shapes without running typed markup.

@@ -51,6 +51,7 @@ export type Database = {
           entry_title: string
           rater_hash: string | null
           rating: number
+          user_id: string | null
           voter: string
         }
         ComputedFields: never
@@ -60,6 +61,7 @@ export type Database = {
           entry_title: string
           rater_hash?: string | null
           rating: number
+          user_id?: string | null
           voter: string
         }
         Update: {
@@ -68,6 +70,7 @@ export type Database = {
           entry_title?: string
           rater_hash?: string | null
           rating?: number
+          user_id?: string | null
           voter?: string
         }
         Relationships: [
@@ -76,6 +79,13 @@ export type Database = {
             columns: ["article_id"]
             isOneToOne: false
             referencedRelation: "articles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "article_ratings_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -417,6 +427,7 @@ export type Database = {
           store_url: string
           suggested_by: string
           title: string
+          user_id: string | null
         }
         ComputedFields: never
         Insert: {
@@ -434,6 +445,7 @@ export type Database = {
           store_url?: string
           suggested_by?: string
           title: string
+          user_id?: string | null
         }
         Update: {
           article_id?: string
@@ -450,6 +462,7 @@ export type Database = {
           store_url?: string
           suggested_by?: string
           title?: string
+          user_id?: string | null
         }
         Relationships: [
           {
@@ -457,6 +470,13 @@ export type Database = {
             columns: ["article_id"]
             isOneToOne: false
             referencedRelation: "articles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "game_suggestions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -797,6 +817,10 @@ export type Database = {
           votes: number
         }[]
       }
+      award_profile_achievements: {
+        Args: { actor: string }
+        Returns: undefined
+      }
       create_team_invite_link: {
         Args: { _can_publish: boolean }
         Returns: string
@@ -926,6 +950,10 @@ export type Database = {
         Returns: undefined
       }
       sync_list_games: { Args: Record<PropertyKey, never>; Returns: undefined }
+      sync_profile_achievements: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       team_members: {
         Args: Record<PropertyKey, never>
         Returns: {
