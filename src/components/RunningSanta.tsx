@@ -23,7 +23,7 @@ function KickedSnow() {
     { x: 172, y: 348, r: 22, delay: 0 }, { x: 190, y: 354, r: 16, delay: -0.19 }, { x: 160, y: 356, r: 13, delay: -0.37 },
     { x: 180, y: 342, r: 8, delay: -0.09 }, { x: 200, y: 350, r: 7, delay: -0.28 }, { x: 164, y: 346, r: 6, delay: -0.46 },
   ];
-  return <g>
+  return <g className="santa-kicked-snow">
     {puffs.map((p) => <g key={p.delay} transform={`translate(${p.x} ${p.y})`}>
       <circle r={p.r} className="santa-part santa-puff" style={{ animationDelay: `${p.delay}s` }} fill="var(--snow-drift)" stroke="var(--santa-snow-edge)" strokeWidth="2.5" />
     </g>)}

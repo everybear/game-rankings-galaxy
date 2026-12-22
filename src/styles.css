@@ -329,10 +329,13 @@
   animation: santa-fall 0.95s linear forwards;
 }
 @utility santa-scene {
+  /* In Dead Eye and while he falls, the snow he kicks up disappears: only Santa stands out. */
+  .santa-kicked-snow { transition: opacity 0.2s ease-out; }
   &[data-hit="true"] .santa-deadeye { opacity: 1; }
-  &[data-hit="true"] .santa-puff { animation: none; }
+  &[data-hit="true"] .santa-kicked-snow { opacity: 0; }
   @media (hover: hover) {
     &:has(.santa-runner:hover) .santa-deadeye { opacity: 1; }
+    &:has(.santa-runner:hover) .santa-kicked-snow { opacity: 0; }
   }
   &[data-hit="true"] .santa-runner,
   &[data-hit="true"] .santa-part { animation-play-state: paused; }
