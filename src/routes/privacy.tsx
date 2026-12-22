@@ -91,7 +91,7 @@ function Privacy() {
       </Section>
 
       <Section id="team" heading="Team accounts">
-        <p>Writers and editors join by invitation only. For them we keep an email address, a password that is stored in scrambled form, a username, their permissions, their chosen dashboard color, and a record of the changes they make to lists and team access. Signing in saves a sign-in token in the browser until they sign out.</p>
+        <p>Writers and editors join by invitation only, either by an invited email or a private link a team manager creates. Private links expire after 7 days, and joining is recorded in the team activity feed. Writer profiles can be public; their dashboard and invite controls are private. For them we keep an email address, a password that is stored in scrambled form, a username, their permissions, their chosen dashboard color, and a record of the changes they make to lists and team access. Signing in saves a sign-in token in the browser until they sign out.</p>
       </Section>
 
       <Section id="statistics" heading="Visitor statistics">

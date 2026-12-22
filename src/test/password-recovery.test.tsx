@@ -9,7 +9,7 @@ const state = vi.hoisted(() => ({
 vi.mock("@tanstack/react-router", () => ({
   createFileRoute: (path: string) => (config: { component: ComponentType }) => {
     state.components[path] = config.component;
-    return {};
+    return { useSearch: () => ({}) };
   },
   useNavigate: () => vi.fn(),
   Link: ({ children }: { children: React.ReactNode }) => <span>{children}</span>,

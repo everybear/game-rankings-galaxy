@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { myAccessQuery } from "@/lib/writer";
 import { inkColor, inkColors, type InkColor } from "@/lib/rich-text";
 import { TeamAccess } from "@/components/TeamAccess";
+import { TeamInviteLink } from "@/components/TeamInviteLink";
 
 export const Route = createFileRoute("/_authenticated/profile")({
   staticData: { sitemap: false },
@@ -76,6 +77,7 @@ function ProfileSettings() {
       )}
       {me.data?.canManageTeam && (
         <>
+          <TeamInviteLink />
           <TeamAccess userId={userId} />
           <p className="mt-3 text-xs text-muted-foreground">Writing for gameode is by invitation only. An invited person gets writing access when they register with the email you add here; anyone else who registers gets a reader account.</p>
         </>

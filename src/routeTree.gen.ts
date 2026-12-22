@@ -28,6 +28,7 @@ import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticate
 import { Route as ArticlesSlugRouteImport } from './routes/articles/$slug'
 import { Route as GamesIndexRouteImport } from './routes/games/index'
 import { Route as GamesSlugRouteImport } from './routes/games/$slug'
+import { Route as JoinTokenRouteImport } from './routes/join/$token'
 import { Route as MembersUsernameRouteImport } from './routes/members/$username'
 import { Route as TopicsIndexRouteImport } from './routes/topics.index'
 import { Route as TopicsSlugRouteImport } from './routes/topics.$slug'
@@ -129,6 +130,11 @@ const GamesSlugRoute = GamesSlugRouteImport.update({
   path: '/games/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const JoinTokenRoute = JoinTokenRouteImport.update({
+  id: '/join/$token',
+  path: '/join/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MembersUsernameRoute = MembersUsernameRouteImport.update({
   id: '/members/$username',
   path: '/members/$username',
@@ -178,6 +184,7 @@ export interface FileRoutesByFullPath {
   '/profile': typeof AuthenticatedProfileRoute
   '/articles/$slug': typeof ArticlesSlugRoute
   '/games/$slug': typeof GamesSlugRoute
+  '/join/$token': typeof JoinTokenRoute
   '/members/$username': typeof MembersUsernameRoute
   '/topics/$slug': typeof TopicsSlugRoute
   '/games/': typeof GamesIndexRoute
@@ -204,6 +211,7 @@ export interface FileRoutesByTo {
   '/profile': typeof AuthenticatedProfileRoute
   '/articles/$slug': typeof ArticlesSlugRoute
   '/games/$slug': typeof GamesSlugRoute
+  '/join/$token': typeof JoinTokenRoute
   '/members/$username': typeof MembersUsernameRoute
   '/topics/$slug': typeof TopicsSlugRoute
   '/games': typeof GamesIndexRoute
@@ -232,6 +240,7 @@ export interface FileRoutesById {
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/articles/$slug': typeof ArticlesSlugRoute
   '/games/$slug': typeof GamesSlugRoute
+  '/join/$token': typeof JoinTokenRoute
   '/members/$username': typeof MembersUsernameRoute
   '/topics/$slug': typeof TopicsSlugRoute
   '/games/': typeof GamesIndexRoute
@@ -260,6 +269,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/articles/$slug'
     | '/games/$slug'
+    | '/join/$token'
     | '/members/$username'
     | '/topics/$slug'
     | '/games/'
@@ -286,6 +296,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/articles/$slug'
     | '/games/$slug'
+    | '/join/$token'
     | '/members/$username'
     | '/topics/$slug'
     | '/games'
@@ -313,6 +324,7 @@ export interface FileRouteTypes {
     | '/_authenticated/profile'
     | '/articles/$slug'
     | '/games/$slug'
+    | '/join/$token'
     | '/members/$username'
     | '/topics/$slug'
     | '/games/'
@@ -336,6 +348,7 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ArticlesSlugRoute: typeof ArticlesSlugRoute
   GamesSlugRoute: typeof GamesSlugRoute
+  JoinTokenRoute: typeof JoinTokenRoute
   MembersUsernameRoute: typeof MembersUsernameRoute
   TopicsSlugRoute: typeof TopicsSlugRoute
   GamesIndexRoute: typeof GamesIndexRoute
@@ -479,6 +492,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GamesSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/join/$token': {
+      id: '/join/$token'
+      path: '/join/$token'
+      fullPath: '/join/$token'
+      preLoaderRoute: typeof JoinTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/members/$username': {
       id: '/members/$username'
       path: '/members/$username'
@@ -559,6 +579,7 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   ArticlesSlugRoute: ArticlesSlugRoute,
   GamesSlugRoute: GamesSlugRoute,
+  JoinTokenRoute: JoinTokenRoute,
   MembersUsernameRoute: MembersUsernameRoute,
   TopicsSlugRoute: TopicsSlugRoute,
   GamesIndexRoute: GamesIndexRoute,

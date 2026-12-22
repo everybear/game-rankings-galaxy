@@ -678,6 +678,31 @@ export type Database = {
         }
         Relationships: []
       }
+      team_invite_links: {
+        Row: {
+          can_publish: boolean
+          created_at: string
+          created_by: string
+          expires_at: string
+          token: string
+        }
+        ComputedFields: never
+        Insert: {
+          can_publish?: boolean
+          created_at?: string
+          created_by: string
+          expires_at?: string
+          token?: string
+        }
+        Update: {
+          can_publish?: boolean
+          created_at?: string
+          created_by?: string
+          expires_at?: string
+          token?: string
+        }
+        Relationships: []
+      }
       team_invites: {
         Row: {
           can_manage_team: boolean
@@ -724,6 +749,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      accept_team_invite_link: { Args: { _token: string }; Returns: string }
       add_directory_game: { Args: { _game: Json; _lists: Json }; Returns: Json }
       add_team_member: {
         Args: {
@@ -742,6 +768,10 @@ export type Database = {
         }[]
       }
       blocked_with: { Args: { target: string }; Returns: boolean }
+      create_team_invite_link: {
+        Args: { _can_publish: boolean }
+        Returns: string
+      }
       directory_list_candidates: {
         Args: { _game: Json; _search?: string }
         Returns: {

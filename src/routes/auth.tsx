@@ -5,6 +5,7 @@ import { accountHome } from "@/lib/community";
 
 export const Route = createFileRoute("/auth")({
   staticData: { sitemap: false },
+  validateSearch: (s: Record<string, unknown>): { invite?: string } => typeof s["invite"] === "string" && /^[a-f0-9]{64}$/.test(s["invite"]) ? { invite: s["invite"] } : {},
   head: () => ({
     meta: [
       { title: "Sign in — gameode" },
@@ -14,6 +15,7 @@ export const Route = createFileRoute("/auth")({
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
+      { name: "referrer", content: "no-referrer" },
     ],
   }),
   component: AuthPage,
@@ -23,6 +25,7 @@ const input = "w-full rounded-sm border border-input bg-background px-3 py-2 out
 
 function AuthPage() {
   const navigate = useNavigate();
+  const { invite } = Route.useSearch();
   const [mode, setMode] = useState<"signin" | "signup" | "recovery">("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -36,12 +39,13 @@ function AuthPage() {
       const { data } = await supabase.auth.getUser();
       if (!data.user) return false;
       const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", data.user.id);
-      navigate({ to: accountHome((roles ?? []).some((r) => r.role === "writer")), replace: true });
+      if (invite) navigate({ to: "/join/$token", params: { token: invite }, replace: true });
+      else navigate({ to: accountHome((roles ?? []).some((r) => r.role === "writer")), replace: true });
       return true;
     } catch {
       return false;
     }
-  }, [navigate]);
+  }, [navigate, invite]);
   // Already signed in, or arriving from the confirmation email: skip the form.
   useEffect(() => { void goHome(); }, [goHome]);
 
@@ -72,7 +76,7 @@ function AuthPage() {
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
-        options: { emailRedirectTo: `${window.location.origin}/auth`, data: { display_name: name.trim() } },
+        options: { emailRedirectTo: `${window.location.origin}/auth${invite ? `?invite=${invite}` : ""}`, data: { display_name: name.trim() } },
       });
       if (error) { setBusy(false); return setMsg(error.message); }
       if (data.session) await goHome();

@@ -93,3 +93,5 @@
 - [x] Combined genre filters on Best-of lists and Discover games ("Any of these" / "All of these"), lists can carry extra genres, and the list editor quietly suggests genres from the title. Checked on a phone-sized screen and in the signed-in editor; saving a list with extra genres was not exercised. 12 lists whose titles name a second genre were given it.
 
 - [x] Writer sign-up is invite-only, reader accounts are open (hearts for games and lists, own lists as posts on public profiles, private until shared), and team managers have the invite tool in Profile settings. Reader flow checked in the preview at phone size with a test account; access review clean. Not exercised: a real email registration, the invite tool as a manager, a manager removing a reader's list
+
+- [x] Copyable private editor invite link in Profile settings: 7-day expiry, drafts or publishing, regenerate and turn off; tested manager creation, signup handoff, rejected revoked link and reader joining as writer without management permissions. Reader signup confirmation email sending itself not tested.

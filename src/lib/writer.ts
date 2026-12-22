@@ -162,6 +162,7 @@ export function formatTeamActivity(entry: Pick<TeamActivityEntry, "actor_name" |
     case "privacy_request_reopened": return `${actor} reopened a privacy request (${subject})`;
     case "privacy_request_deleted": return `${actor} removed a privacy request (${subject})`;
     case "privacy_data_erased": return `${actor} deleted a reader's data on request (${subject})`;
+    case "invite_link_created": return `${actor} created a private writer invite link (${subject})`;
     case "invite_removed": return `${actor} removed the invitation for ${subject}`;
     default: return `${actor} recorded team activity${entry.subject ? `: ${subject}` : ""}`;
   }
