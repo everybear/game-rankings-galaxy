@@ -17,6 +17,7 @@ import { DirectoryGames } from "@/components/DirectoryGames";
 import { ContactMessages } from "@/components/ContactMessages";
 import { ReaderProfile } from "@/components/ReaderProfile";
 import { contactCountQuery } from "@/lib/contact";
+import { MemberMonitor } from "@/components/MemberMonitor";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   staticData: { sitemap: false },
@@ -45,7 +46,8 @@ function Dashboard() {
   const showDirectory = search.tab === "directory";
   const showMessages = search.tab === "messages";
   const showProfile = search.tab === "profile";
-  const showLists = !showDirectory && !showMessages && !showProfile;
+  const showMembers = search.tab === "members";
+  const showLists = !showDirectory && !showMessages && !showProfile && !showMembers;
   const stats = useQuery({ ...dashboardStatsQuery(userId), enabled: isWriter && showLists });
   const lists = useQuery({ ...dashboardListsQuery(userId, f), enabled: isWriter && showLists });
   const [text, setText] = useState(search.q ?? "");
@@ -88,6 +90,7 @@ function Dashboard() {
           <Link from={Route.fullPath} to="." search={{}} aria-current={showLists ? "page" : undefined} className={`${action} ${showLists ? "border-dash text-dash" : "text-muted-foreground"}`}>Game lists</Link>
           <Link from={Route.fullPath} to="." search={{ tab: "directory" }} aria-current={showDirectory ? "page" : undefined} className={`${action} ${showDirectory ? "border-dash text-dash" : "text-muted-foreground"}`}>Game directory</Link>
           <Link from={Route.fullPath} to="." search={{ tab: "profile" }} aria-current={showProfile ? "page" : undefined} className={`${action} ${showProfile ? "border-dash text-dash" : "text-muted-foreground"}`}>My profile</Link>
+          {access.canManageTeam && <Link from={Route.fullPath} to="." search={{ tab: "members" }} aria-current={showMembers ? "page" : undefined} className={`${action} ${showMembers ? "border-dash text-dash" : "text-muted-foreground"}`}>Members</Link>}
           {access.canManageTeam && <Link from={Route.fullPath} to="." search={{ tab: "messages" }} aria-current={showMessages ? "page" : undefined} className={`${action} ${showMessages ? "border-dash text-dash" : "text-muted-foreground"}`}>Messages{(contactCount.data ?? 0) > 0 && <span className="rounded-sm bg-secondary px-2 py-1 text-xs text-secondary-foreground">{contactCount.data} new</span>}</Link>}
         </nav>
         {showLists && <div aria-label="Your writing at a glance" className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -99,7 +102,7 @@ function Dashboard() {
         }
         {contactCount.error && access.canManageTeam && <p role="alert" className="mt-2 text-sm text-destructive">New-message count could not be loaded. Open Messages to try again.</p>}
         {showLists && stats.error && <p role="alert" className="mt-2 text-sm text-destructive">List counts could not be loaded. Refresh to try again.</p>}
-        {showMessages ? access.canManageTeam ? <ContactMessages page={Math.max(1, Math.floor(search.page ?? 1))} /> : <p className="mt-6">Contact messages are only available to team managers.</p> : showDirectory ? <DirectoryGames userId={userId} canPublish={access.canPublish} /> : showProfile ? <ReaderProfile userId={userId} displayName={me.data?.displayName ?? ""} /> : <>
+        {showMembers ? access.canManageTeam ? <MemberMonitor userId={userId} search={(search.q ?? "").trim().slice(0, 200)} page={Math.max(1, Math.min(1000000, Math.floor(search.page ?? 1)))} /> : <p className="mt-6">Members are only available to team managers.</p> : showMessages ? access.canManageTeam ? <ContactMessages page={Math.max(1, Math.floor(search.page ?? 1))} /> : <p className="mt-6">Contact messages are only available to team managers.</p> : showDirectory ? <DirectoryGames userId={userId} canPublish={access.canPublish} /> : showProfile ? <ReaderProfile userId={userId} displayName={me.data?.displayName ?? ""} /> : <>
         <section aria-labelledby="lists-heading" className="mt-9">
           <h2 id="lists-heading" className="font-display text-2xl uppercase">Your next edit</h2>
           <p className="mt-1 text-sm text-muted-foreground">All team lists in one place. Your own work is one tap away.</p>

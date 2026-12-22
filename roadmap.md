@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Add a private manager-only Members tab with signup totals, searchable account details and activity counts; owner dashboard, search/reload, phone layout, signed-out denial and six tests pass.
+- [x] Add ingridakuzborskaja@gmail.com to the editorial team with writing access; owner team controls confirmed the existing account and refreshed Members classification.
+
 - [x] Make Santa’s winter games arrival clearly confirm the hit with a festive Bullseye message and brief celebration; desktop shot, ordinary visit, phone layout, reduced-motion arrival and all 157 tests pass.
 
 - [x] Smooth Santa’s clunky movement with continuous articulated animation.

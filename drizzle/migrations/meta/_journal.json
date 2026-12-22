@@ -218,6 +218,13 @@
       "when": 1797943531005,
       "tag": "0030_one_achievement_per_account",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1797945051107,
+      "tag": "0031_private_member_monitoring",
+      "breakpoints": true
     }
   ]
 }

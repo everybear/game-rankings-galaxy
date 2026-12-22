@@ -83,6 +83,7 @@ function Privacy() {
 
       <Section id="accounts" heading="Reader accounts">
         <p>Creating an account is optional. If you register, we keep your email address, a password that is stored in scrambled form, and the name you typed when registering. We use the email only to sign you in, confirm the account and send password-reset links you ask for. Signing in saves a sign-in token in your browser until you sign out.</p>
+        <p>Team managers can monitor registered accounts in a private dashboard. This shows your email, gamer username if chosen, signup date, email confirmation status, last sign-in date, and counts of your favorites, personal lists and achievements. It helps us manage accounts and understand account use. The report does not show passwords or the content of private lists, and other readers and editors without team-management access cannot see it.</p>
         <ul className={list}>
           <li>The games and best-of lists you heart are saved with the time. Until you choose a username they are visible only to you.</li>
           <li>Choosing a gamer username creates a public profile. It shows your username, your bio, your favorites, your achievements and the lists you tick to show. Lists stay private unless you tick that box. Please use a custom username, not your real name.</li>

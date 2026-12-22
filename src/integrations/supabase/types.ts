@@ -876,6 +876,10 @@ export type Database = {
         }[]
       }
       is_writer: { Args: { _user_id: string }; Returns: boolean }
+      member_report: {
+        Args: { _page?: number; _search?: string }
+        Returns: Json
+      }
       privacy_requests_for_team: {
         Args: Record<PropertyKey, never>
         Returns: {
