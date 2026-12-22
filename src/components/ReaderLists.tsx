@@ -9,9 +9,15 @@ import { steamLinkQuery, steamPicksQuery } from "@/lib/steam-link";
 
 export type ReaderList = Database["public"]["Tables"]["community_lists"]["Row"];
 
+/** Long lists start folded to two rows (three rows of three on phones) so a big library does not take over a profile. */
+export const LIST_PREVIEW = 10;
+
 /** One reader-made list shown as a post: title, date, note and its games in the reader's order. */
 export function ListPost({ list, games, own = false, children }: { list: ReaderList; games: Game[]; own?: boolean; children?: React.ReactNode }) {
   const picks = list.game_ids.flatMap((id) => { const g = games.find((x) => x.id === id); return g ? [g] : []; });
+  const [open, setOpen] = useState(false);
+  const long = picks.length > LIST_PREVIEW;
+  const visible = long && !open ? picks.slice(0, LIST_PREVIEW) : picks;
   return (
     <article className="rounded-sm border border-border bg-card p-5 sm:p-6">
       <p className="text-xs text-muted-foreground">{formatDate(list.updated_at)} · {picks.length} {picks.length === 1 ? "game" : "games"}{own ? ` · ${list.is_public ? "On your profile" : "Private"}` : ""}</p>
@@ -19,8 +25,13 @@ export function ListPost({ list, games, own = false, children }: { list: ReaderL
       {list.description && <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">{list.description}</p>}
       {picks.length > 0 && (
         <ol className="mt-5 grid grid-cols-3 gap-3 sm:grid-cols-5">
-          {picks.map((g, index) => <li key={g.id} className="min-w-0"><p className="mb-1 text-xs font-bold text-primary">{index + 1}</p><GameCard game={g} /></li>)}
+          {visible.map((g, index) => <li key={g.id} className={`min-w-0 ${long && !open && index === LIST_PREVIEW - 1 ? "max-sm:hidden" : ""}`}><p className="mb-1 text-xs font-bold text-primary">{index + 1}</p><GameCard game={g} /></li>)}
         </ol>
+      )}
+      {long && (
+        <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="mt-4 inline-flex min-h-11 items-center text-sm font-bold text-link underline underline-offset-4">
+          {open ? "Show fewer games" : `Show all ${picks.length} games`}
+        </button>
       )}
       {children && <div className="mt-4 flex flex-wrap gap-5 text-sm">{children}</div>}
     </article>
