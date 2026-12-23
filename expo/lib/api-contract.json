@@ -1,0 +1,1334 @@
+{
+  "apiVersion": 1,
+  "unknownEnumValue": "__unknown__",
+  "operations": [
+    {
+      "name": "createMyList",
+      "method": "POST",
+      "path": "/api/public/me/lists",
+      "file": "src/routes/api/public/me.lists.ts",
+      "summary": "Starts a private game list for the member, optionally with a first game.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "gameId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "title"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "title": {
+            "type": "string"
+          },
+          "isPublic": {
+            "type": "boolean"
+          },
+          "gameCount": {
+            "type": "number"
+          },
+          "covers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "isPublic",
+          "gameCount",
+          "covers"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "deleteMyAccount",
+      "method": "DELETE",
+      "path": "/api/public/me",
+      "file": "src/routes/api/public/me.ts",
+      "summary": "Deletes the caller's own account and everything saved with it.",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "deleteMyList",
+      "method": "DELETE",
+      "path": "/api/public/me/lists/$id",
+      "file": "src/routes/api/public/me.lists.$id.ts",
+      "summary": "Deletes one of the member's own game lists.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getBestOfList",
+      "method": "GET",
+      "path": "/api/public/lists/$slug",
+      "file": "src/routes/api/public/lists.$slug.ts",
+      "summary": "One published best-of list with its games in readers' order.",
+      "public": true,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "slug"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "dek": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "byline": {
+            "type": "string"
+          },
+          "webUrl": {
+            "type": "string"
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "rank": {
+                  "type": "number"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "platforms": {
+                  "type": "string"
+                },
+                "blurb": {
+                  "type": "string"
+                },
+                "image": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "storeUrl": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "storeLabel": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "affiliate": {
+                  "type": "boolean"
+                },
+                "gameId": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "gameSlug": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "rank",
+                "title",
+                "platforms",
+                "blurb",
+                "image",
+                "storeUrl",
+                "storeLabel",
+                "affiliate",
+                "gameId",
+                "gameSlug"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "title",
+          "dek",
+          "category",
+          "byline",
+          "webUrl",
+          "entries"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getGame",
+      "method": "GET",
+      "path": "/api/public/games/$slug",
+      "file": "src/routes/api/public/games.$slug.ts",
+      "summary": "One game with the best-of lists it is on and its shared community score.",
+      "public": true,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "slug"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "game": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "slug": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "genres": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "releaseYear": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "summary": {
+                "type": "string"
+              },
+              "cover": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "wide": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "storeUrl": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "storeLabel": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "affiliate": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "slug",
+              "title",
+              "genres",
+              "releaseYear",
+              "summary",
+              "cover",
+              "wide",
+              "storeUrl",
+              "storeLabel",
+              "affiliate"
+            ],
+            "additionalProperties": false
+          },
+          "webUrl": {
+            "type": "string"
+          },
+          "lists": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "slug": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "category": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "slug",
+                "title",
+                "category"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "score": {
+            "type": "object",
+            "properties": {
+              "average": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "ratings": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "average",
+              "ratings"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "game",
+          "webUrl",
+          "lists",
+          "score"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getGamePicks",
+      "method": "GET",
+      "path": "/api/public/picks",
+      "file": "src/routes/api/public/picks.ts",
+      "summary": "Game picks: from the genres of the member's favorites, else what the community rates and saves.",
+      "public": true,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 24
+          }
+        }
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "personal": {
+            "type": "boolean"
+          },
+          "heading": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "games": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "slug": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "genres": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "releaseYear": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "summary": {
+                  "type": "string"
+                },
+                "cover": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "wide": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "storeUrl": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "storeLabel": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "affiliate": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "slug",
+                "title",
+                "genres",
+                "releaseYear",
+                "summary",
+                "cover",
+                "wide",
+                "storeUrl",
+                "storeLabel",
+                "affiliate"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "personal",
+          "heading",
+          "reason",
+          "games"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getMe",
+      "method": "GET",
+      "path": "/api/public/me",
+      "file": "src/routes/api/public/me.ts",
+      "summary": "The signed-in member's profile, newest favorites and own game lists.",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "bio": {
+            "type": "string"
+          },
+          "favoriteGames": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "slug": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "genres": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "releaseYear": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "summary": {
+                  "type": "string"
+                },
+                "cover": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "wide": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "storeUrl": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "storeLabel": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "affiliate": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "slug",
+                "title",
+                "genres",
+                "releaseYear",
+                "summary",
+                "cover",
+                "wide",
+                "storeUrl",
+                "storeLabel",
+                "affiliate"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "favoriteLists": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "slug": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "category": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "slug",
+                "title",
+                "category"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "lists": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "isPublic": {
+                  "type": "boolean"
+                },
+                "gameCount": {
+                  "type": "number"
+                },
+                "covers": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "isPublic",
+                "gameCount",
+                "covers"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "username",
+          "bio",
+          "favoriteGames",
+          "favoriteLists",
+          "lists"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getMyList",
+      "method": "GET",
+      "path": "/api/public/me/lists/$id",
+      "file": "src/routes/api/public/me.lists.$id.ts",
+      "summary": "One of the member's own game lists, with a page of its games in list order.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 40
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "title": {
+            "type": "string"
+          },
+          "isPublic": {
+            "type": "boolean"
+          },
+          "gameCount": {
+            "type": "number"
+          },
+          "description": {
+            "type": "string"
+          },
+          "games": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "slug": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "genres": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "releaseYear": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "summary": {
+                  "type": "string"
+                },
+                "cover": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "wide": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "storeUrl": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "storeLabel": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "affiliate": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "slug",
+                "title",
+                "genres",
+                "releaseYear",
+                "summary",
+                "cover",
+                "wide",
+                "storeUrl",
+                "storeLabel",
+                "affiliate"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextOffset": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "isPublic",
+          "gameCount",
+          "description",
+          "games",
+          "nextOffset"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getSiteLinks",
+      "method": "GET",
+      "path": "/api/public/links",
+      "file": "src/routes/api/public/links.ts",
+      "summary": "Website addresses the app opens in a browser.",
+      "public": true,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "siteUrl": {
+            "type": "string"
+          },
+          "privacyUrl": {
+            "type": "string"
+          },
+          "resetPasswordUrl": {
+            "type": "string"
+          },
+          "accountUrl": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "siteUrl",
+          "privacyUrl",
+          "resetPasswordUrl",
+          "accountUrl"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "listBestOfLists",
+      "method": "GET",
+      "path": "/api/public/lists",
+      "file": "src/routes/api/public/lists.ts",
+      "summary": "Published best-of lists, newest first, optionally searched by title, genre or description.",
+      "public": true,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 40
+          }
+        }
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "lists": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "slug": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "dek": {
+                  "type": "string"
+                },
+                "category": {
+                  "type": "string"
+                },
+                "byline": {
+                  "type": "string"
+                },
+                "image": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "gameCount": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "id",
+                "slug",
+                "title",
+                "dek",
+                "category",
+                "byline",
+                "image",
+                "gameCount"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextOffset": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "lists",
+          "nextOffset"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "listGames",
+      "method": "GET",
+      "path": "/api/public/games",
+      "file": "src/routes/api/public/games.ts",
+      "summary": "The approved game directory, searched by title and sorted in the database.",
+      "public": true,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "sort": {
+            "type": "string",
+            "enum": [
+              "az",
+              "newest",
+              "lists",
+              "rated"
+            ]
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 40
+          }
+        }
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "games": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "slug": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "genres": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "releaseYear": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "summary": {
+                  "type": "string"
+                },
+                "cover": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "wide": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "storeUrl": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "storeLabel": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "affiliate": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "slug",
+                "title",
+                "genres",
+                "releaseYear",
+                "summary",
+                "cover",
+                "wide",
+                "storeUrl",
+                "storeLabel",
+                "affiliate"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextOffset": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "games",
+          "nextOffset"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "listMyFavoriteIds",
+      "method": "GET",
+      "path": "/api/public/me/favorites",
+      "file": "src/routes/api/public/me.favorites.ts",
+      "summary": "Ids of every game and best-of list the member has hearted.",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "games": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          "lists": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        },
+        "required": [
+          "games",
+          "lists"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "saveMyProfile",
+      "method": "PUT",
+      "path": "/api/public/me/profile",
+      "file": "src/routes/api/public/me.profile.ts",
+      "summary": "Saves the member's gamer username; a taken username answers 409.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]{3,24}$"
+          }
+        },
+        "required": [
+          "username"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "username"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "setFavorite",
+      "method": "PUT",
+      "path": "/api/public/me/favorites",
+      "file": "src/routes/api/public/me.favorites.ts",
+      "summary": "Hearts or un-hearts a game or a best-of list for the member.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "game",
+              "list"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "on": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "on"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "on": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "on"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "updateMyList",
+      "method": "PATCH",
+      "path": "/api/public/me/lists/$id",
+      "file": "src/routes/api/public/me.lists.$id.ts",
+      "summary": "Renames a list, shares or hides it, or adds or removes one game.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "isPublic": {
+            "type": "boolean"
+          },
+          "addGameId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "removeGameId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "title": {
+            "type": "string"
+          },
+          "isPublic": {
+            "type": "boolean"
+          },
+          "gameCount": {
+            "type": "number"
+          },
+          "added": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "isPublic",
+          "gameCount",
+          "added"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "sources": {
+    "expo/lib/lovable-api-version.ts": "sha256:bbc28bb4d07a1e7199dd69f190bbfaac8cdd318c897aebaf1647153f5536ce16",
+    "src/integrations/supabase/client.server.ts": "sha256:56ec7f9ac40ccdf96d8aba4f7fe33a586590ac63420b81e6cd5dc1e4777ee28e",
+    "src/integrations/supabase/cron-auth.ts": "sha256:18430aa4c7faff5b44c572a8a4dfa6482daa52acbea09f384b872f087e58e738",
+    "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
+    "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
+    "src/lib/api-schemas/phone.ts": "sha256:c07bbf5cda23fb5c2c7bfaa41fbd4b00e2f519b87eb8f16e1fca3ca4a134207d",
+    "src/lib/article-urls.ts": "sha256:0e51e059fbc9c18a004228ed41237d399b124d1759420ded42d3cc7e8a943895",
+    "src/lib/game-genres.server.ts": "sha256:1e745db1f0a159ba1aa6d2919ef7bd02f5d931ec57aba39b15d274993a12011a",
+    "src/lib/game-genres.ts": "sha256:e1af0b816172b2e7682d0bc75b46b80e5099f54e4953892b928d96aa65ad9b5c",
+    "src/lib/genre-label.ts": "sha256:52e701327e9788e36d9600d8390d0f70aefb58fb4c2d02fde4a04b42f649a463",
+    "src/lib/image-check-rules.ts": "sha256:2b0ad7c15e131bad47386cab4f10efa6e9d5ecb9f0dbf6c5f11ce8f38874217e",
+    "src/lib/image-check.server.ts": "sha256:96eb465fc3a0e778c0466c152f19b19f3b235b874e26fe64aa564e2c0ec58c70",
+    "src/lib/list-games.ts": "sha256:07bbeadd0763df9cfe5532bcfe6f168e3eddd99c8728327fac34d20851bb6133",
+    "src/lib/phone-account.server.ts": "sha256:e9e6dddca3048476245bdf312930cea0d01d36c594c1ff4c90db57d7e2598e2f",
+    "src/lib/phone-api.ts": "sha256:5e7924ddde7a7173fc47f494cc5a1e6c204232f4ef7f8c08ad0e234c9563aa6c",
+    "src/lib/ranking.ts": "sha256:53d3cf7f38a4f49b13975d62361efc4dfd9f6671b256a38f248585c08cb92af2",
+    "src/lib/rating-rules.ts": "sha256:46cb7b0e24791e4a85b82457eaa0533bf1368782bacea8f12ec676c7d57a0e52",
+    "src/lib/steam-art-rules.ts": "sha256:a8c914cc26e53adf55e7bdb54a41741c03cc627b043ea531bb8118668dee2b89",
+    "src/lib/steam-art.server.ts": "sha256:74edfc4ef9e7e7573fb8e5be2dab1d6946e3313baed0de44e034ba68bbabf0d9",
+    "src/lib/steam-link-rules.ts": "sha256:0382e8217368ebba54f56567eef72ca2d17285fb4ad7f68728e2c18aa0828219",
+    "src/lib/steam-link.server.ts": "sha256:dd21a62f5fa403a7b511bb8972de6a1460544759eb3da69c2fb163c45b34f261",
+    "src/lib/steam.ts": "sha256:da0b9ea65652be9f0102e2aff07e0b5ea99903f895062a05641eb977ff3dd07e",
+    "src/lib/stores.ts": "sha256:6102b0d85655eb6ee279ce6c41efd24df553e09a925c5b29d6e15a372de53845",
+    "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
+    "src/lib/taste-label.ts": "sha256:16f31f3d29917df82dd380ded1d822b1bda70a8429a76a74caaee2e4811ab6c5",
+    "src/lib/twitch-link-rules.ts": "sha256:b82dc19a383a5fa21126496e96fea8faeb579a605018a4e448cfe71388111fc6",
+    "src/lib/twitch-link.server.ts": "sha256:d6f0d9234a344556f80e5c392a37b099353014e0281aec30be7ed91f9826acdf",
+    "src/routes/api/public/games.$slug.ts": "sha256:4ab9451531d9be9faf6668f9ebf585e3b943b9cb8b3e6cfe6194a62d6e291ec4",
+    "src/routes/api/public/games.ts": "sha256:6a5382666cbb7ed5ccf7e1f9d2f0a2d25b9e2aaf5b9573661856207d9e97615b",
+    "src/routes/api/public/image-check.ts": "sha256:92c79c1e097249b73f7d04827ffd5e790e817f74e65d7909741e762f61e569b6",
+    "src/routes/api/public/links.ts": "sha256:fb4022bf817f04654c1665b7db1a0400d1f7a205e1e54310b4ffcebf1ce2803e",
+    "src/routes/api/public/lists.$slug.ts": "sha256:760eadd43fe50105a89212a14eeae7ccb387a48762cc1097da586fac84cb470b",
+    "src/routes/api/public/lists.ts": "sha256:bc65a684d66dd3b5ee7920d0b8e6f3efd3ebb957f4c72de3e2e8abde1d50884b",
+    "src/routes/api/public/me.favorites.ts": "sha256:cd61d556854dfdac8c7c22a980206c1537d618b9db0d9d0239c4b20018ef94a9",
+    "src/routes/api/public/me.lists.$id.ts": "sha256:004a559d6195a9da5774d7b1b15e589a8b9504c17ccdea7ffc7f3ef311b533ce",
+    "src/routes/api/public/me.lists.ts": "sha256:aa3a2d35cda6b45c1cce11764950f8dbfec141afe8d73b50a6dae0b69db6931d",
+    "src/routes/api/public/me.profile.ts": "sha256:b1a3174198b7c6682d3360e05da6271667fc44f1ac119f1a7f575d77e01b42fe",
+    "src/routes/api/public/me.ts": "sha256:a02ecbfe967d863205a30cb8a3c804463b0f7116d8100edef83d33e2535c7711",
+    "src/routes/api/public/picks.ts": "sha256:fc939ff7b0f88460904f8a08ef12e7d7e89dbc43cc11ff2998d82c7798145105",
+    "src/routes/api/public/steam/callback.ts": "sha256:164e0d7f850ee84f423c805808154101969256c9d2437b67d307c20468e201bd",
+    "src/routes/api/public/twitch/callback.ts": "sha256:6486fd07f3c2d0adc2c658fd9abefaf15c64343fd7a90fb9d3a87d492d17550f",
+    "src/routes/api/public/version.ts": "sha256:703194780c2457ac82ae61033d342d3a458b38c182f8fa077e520840df8c6b1e"
+  }
+}

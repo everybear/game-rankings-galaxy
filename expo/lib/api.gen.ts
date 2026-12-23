@@ -1,0 +1,343 @@
+// lovable-skill: expo-backend-api@14. Generated from src/routes/api/public/ by `bun run gen:api`; do not edit.
+import { api, setTokenProvider } from "./lovable-api";
+import { getAccessToken } from "./api-auth";
+
+export { ApiError } from "./lovable-api";
+
+setTokenProvider(getAccessToken);
+
+// An enum value in a response that this build was not generated with reaches screens as this literal.
+export const UNKNOWN_ENUM_VALUE = "__unknown__";
+
+interface EnumShape {
+  enum?: unknown[];
+  props?: Record<string, EnumShape>;
+  items?: EnumShape;
+  anyOf?: Record<string, EnumShape>;
+}
+
+function _knownEnums(value: unknown, shape: EnumShape): unknown {
+  if (shape.enum) return shape.enum.includes(value) ? value : UNKNOWN_ENUM_VALUE;
+  if (shape.anyOf) {
+    const branch = shape.anyOf[value === null ? "null" : Array.isArray(value) ? "array" : typeof value];
+    return branch ? _knownEnums(value, branch) : value;
+  }
+  if (Array.isArray(value)) {
+    const items = shape.items;
+    return items ? value.map((item) => _knownEnums(item, items)) : value;
+  }
+  if (value !== null && typeof value === "object" && shape.props) {
+    const record = value as Record<string, unknown>;
+    for (const [key, prop] of Object.entries(shape.props)) {
+      if (Object.prototype.hasOwnProperty.call(record, key)) record[key] = _knownEnums(record[key], prop);
+    }
+  }
+  return value;
+}
+
+export interface CreateMyListInput {
+  title: string;
+  gameId?: string;
+}
+export interface CreateMyListOutput {
+  id: string;
+  title: string;
+  isPublic: boolean;
+  gameCount: number;
+  covers: string[];
+}
+/** Starts a private game list for the member, optionally with a first game. */
+export function createMyList(input: CreateMyListInput): Promise<CreateMyListOutput> {
+  return api.post<CreateMyListOutput>(`/api/public/me/lists`, input);
+}
+
+export interface DeleteMyAccountOutput {
+  ok: true | "__unknown__";
+}
+/** Deletes the caller's own account and everything saved with it. */
+export function deleteMyAccount(): Promise<DeleteMyAccountOutput> {
+  return api.delete<DeleteMyAccountOutput>(`/api/public/me`).then((data) => _knownEnums(data, {"props":{"ok":{"enum":[true]}}}) as DeleteMyAccountOutput);
+}
+
+export interface DeleteMyListInput {
+  id: string;
+}
+export interface DeleteMyListOutput {
+  ok: true | "__unknown__";
+}
+/** Deletes one of the member's own game lists. */
+export function deleteMyList(input: DeleteMyListInput): Promise<DeleteMyListOutput> {
+  const { id, ...rest } = input;
+  return api.delete<DeleteMyListOutput>(`/api/public/me/lists/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest))).then((data) => _knownEnums(data, {"props":{"ok":{"enum":[true]}}}) as DeleteMyListOutput);
+}
+
+export interface GetBestOfListInput {
+  slug: string;
+}
+export interface GetBestOfListOutput {
+  id: string;
+  slug: string;
+  title: string;
+  dek: string;
+  category: string;
+  byline: string;
+  webUrl: string;
+  entries: {
+    rank: number;
+    title: string;
+    platforms: string;
+    blurb: string;
+    image: string | null;
+    storeUrl: string | null;
+    storeLabel: string | null;
+    affiliate: boolean;
+    gameId: string | null;
+    gameSlug: string | null;
+  }[];
+}
+/** One published best-of list with its games in readers' order. */
+export function getBestOfList(input: GetBestOfListInput): Promise<GetBestOfListOutput> {
+  const { slug, ...rest } = input;
+  return api.get<GetBestOfListOutput>(`/api/public/lists/${encodeURIComponent(String(slug))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
+export interface GetGameInput {
+  slug: string;
+}
+export interface GetGameOutput {
+  game: {
+    id: string;
+    slug: string;
+    title: string;
+    genres: string[];
+    releaseYear: number | null;
+    summary: string;
+    cover: string | null;
+    wide: string | null;
+    storeUrl: string | null;
+    storeLabel: string | null;
+    affiliate: boolean;
+  };
+  webUrl: string;
+  lists: {
+    slug: string;
+    title: string;
+    category: string;
+  }[];
+  score: {
+    average: number | null;
+    ratings: number;
+  };
+}
+/** One game with the best-of lists it is on and its shared community score. */
+export function getGame(input: GetGameInput): Promise<GetGameOutput> {
+  const { slug, ...rest } = input;
+  return api.get<GetGameOutput>(`/api/public/games/${encodeURIComponent(String(slug))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
+export interface GetGamePicksInput {
+  limit?: number;
+}
+export interface GetGamePicksOutput {
+  personal: boolean;
+  heading: string;
+  reason: string;
+  games: {
+    id: string;
+    slug: string;
+    title: string;
+    genres: string[];
+    releaseYear: number | null;
+    summary: string;
+    cover: string | null;
+    wide: string | null;
+    storeUrl: string | null;
+    storeLabel: string | null;
+    affiliate: boolean;
+  }[];
+}
+/** Game picks: from the genres of the member's favorites, else what the community rates and saves. */
+export function getGamePicks(input: GetGamePicksInput = {}): Promise<GetGamePicksOutput> {
+  return api.get<GetGamePicksOutput>(`/api/public/picks` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface GetMeOutput {
+  username: string | null;
+  bio: string;
+  favoriteGames: {
+    id: string;
+    slug: string;
+    title: string;
+    genres: string[];
+    releaseYear: number | null;
+    summary: string;
+    cover: string | null;
+    wide: string | null;
+    storeUrl: string | null;
+    storeLabel: string | null;
+    affiliate: boolean;
+  }[];
+  favoriteLists: {
+    id: string;
+    slug: string;
+    title: string;
+    category: string;
+  }[];
+  lists: {
+    id: string;
+    title: string;
+    isPublic: boolean;
+    gameCount: number;
+    covers: string[];
+  }[];
+}
+/** The signed-in member's profile, newest favorites and own game lists. */
+export function getMe(): Promise<GetMeOutput> {
+  return api.get<GetMeOutput>(`/api/public/me`);
+}
+
+export interface GetMyListInput {
+  id: string;
+  offset?: number;
+  limit?: number;
+}
+export interface GetMyListOutput {
+  id: string;
+  title: string;
+  isPublic: boolean;
+  gameCount: number;
+  description: string;
+  games: {
+    id: string;
+    slug: string;
+    title: string;
+    genres: string[];
+    releaseYear: number | null;
+    summary: string;
+    cover: string | null;
+    wide: string | null;
+    storeUrl: string | null;
+    storeLabel: string | null;
+    affiliate: boolean;
+  }[];
+  nextOffset: number | null;
+}
+/** One of the member's own game lists, with a page of its games in list order. */
+export function getMyList(input: GetMyListInput): Promise<GetMyListOutput> {
+  const { id, ...rest } = input;
+  return api.get<GetMyListOutput>(`/api/public/me/lists/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
+export interface GetSiteLinksOutput {
+  siteUrl: string;
+  privacyUrl: string;
+  resetPasswordUrl: string;
+  accountUrl: string;
+}
+/** Website addresses the app opens in a browser. */
+export function getSiteLinks(): Promise<GetSiteLinksOutput> {
+  return api.get<GetSiteLinksOutput>(`/api/public/links`);
+}
+
+export interface ListBestOfListsInput {
+  q?: string;
+  offset?: number;
+  limit?: number;
+}
+export interface ListBestOfListsOutput {
+  lists: {
+    id: string;
+    slug: string;
+    title: string;
+    dek: string;
+    category: string;
+    byline: string;
+    image: string | null;
+    gameCount: number;
+  }[];
+  nextOffset: number | null;
+}
+/** Published best-of lists, newest first, optionally searched by title, genre or description. */
+export function listBestOfLists(input: ListBestOfListsInput = {}): Promise<ListBestOfListsOutput> {
+  return api.get<ListBestOfListsOutput>(`/api/public/lists` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface ListGamesInput {
+  q?: string;
+  sort?: "az" | "newest" | "lists" | "rated";
+  offset?: number;
+  limit?: number;
+}
+export interface ListGamesOutput {
+  games: {
+    id: string;
+    slug: string;
+    title: string;
+    genres: string[];
+    releaseYear: number | null;
+    summary: string;
+    cover: string | null;
+    wide: string | null;
+    storeUrl: string | null;
+    storeLabel: string | null;
+    affiliate: boolean;
+  }[];
+  nextOffset: number | null;
+}
+/** The approved game directory, searched by title and sorted in the database. */
+export function listGames(input: ListGamesInput = {}): Promise<ListGamesOutput> {
+  return api.get<ListGamesOutput>(`/api/public/games` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface ListMyFavoriteIdsOutput {
+  games: string[];
+  lists: string[];
+}
+/** Ids of every game and best-of list the member has hearted. */
+export function listMyFavoriteIds(): Promise<ListMyFavoriteIdsOutput> {
+  return api.get<ListMyFavoriteIdsOutput>(`/api/public/me/favorites`);
+}
+
+export interface SaveMyProfileInput {
+  username: string;
+}
+export interface SaveMyProfileOutput {
+  username: string;
+}
+/** Saves the member's gamer username; a taken username answers 409. */
+export function saveMyProfile(input: SaveMyProfileInput): Promise<SaveMyProfileOutput> {
+  return api.put<SaveMyProfileOutput>(`/api/public/me/profile`, input);
+}
+
+export interface SetFavoriteInput {
+  kind: "game" | "list";
+  id: string;
+  on: boolean;
+}
+export interface SetFavoriteOutput {
+  on: boolean;
+}
+/** Hearts or un-hearts a game or a best-of list for the member. */
+export function setFavorite(input: SetFavoriteInput): Promise<SetFavoriteOutput> {
+  return api.put<SetFavoriteOutput>(`/api/public/me/favorites`, input);
+}
+
+export interface UpdateMyListInput {
+  id: string;
+  title?: string;
+  isPublic?: boolean;
+  addGameId?: string;
+  removeGameId?: string;
+}
+export interface UpdateMyListOutput {
+  id: string;
+  title: string;
+  isPublic: boolean;
+  gameCount: number;
+  added: boolean;
+}
+/** Renames a list, shares or hides it, or adds or removes one game. */
+export function updateMyList(input: UpdateMyListInput): Promise<UpdateMyListOutput> {
+  const { id, ...rest } = input;
+  return api.patch<UpdateMyListOutput>(`/api/public/me/lists/${encodeURIComponent(String(id))}`, rest);
+}

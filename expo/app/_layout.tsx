@@ -1,7 +1,7 @@
 // Gesture handler must load before navigation modules (Expo Router requirement).
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import "../global.css";
-import Constants from "expo-constants";
+import { Anton_400Regular, useFonts } from "@expo-google-fonts/anton";
 import { Stack, ThemeProvider } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { colorScheme } from "nativewind";
@@ -9,6 +9,7 @@ import { useLayoutEffect } from "react";
 import { Platform } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
+import { LovableApiGate } from "../components/lovable-api-gate";
 import { LovablePreviewErrorReporter } from "../components/lovable-preview-error-reporter";
 import { isEmbeddedWeb, LovablePreviewSafeArea } from "../components/lovable-preview-safe-area";
 import { LovablePreviewTextSelection } from "../components/lovable-preview-text-selection";
@@ -16,16 +17,15 @@ import { LovableSimulatorGuard } from "../components/lovable-simulator-guard";
 import { platformStackOptions } from "../components/native/stackOptions";
 import { OSBridge } from "../components/os/OSBridge";
 import { ExpandHost } from "../components/ui/ExpandCard";
+import { AccountProvider } from "../lib/account";
 import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
-import { navigationThemes, useAppColorScheme } from "../lib/theme";
+import { navigationThemes, palette, useAppColorScheme } from "../lib/theme";
 import { ToastHost } from "../components/ui/Toast";
 
 // Only Quick view has a document; the phone's type check has no DOM types.
 declare const document: {
   documentElement: { classList: { toggle(token: string, force?: boolean): void } };
 };
-
-const userInterfaceStyle = Constants.expoConfig?.userInterfaceStyle ?? "light";
 
 // A screen opened directly by a reload gets the home screen under it, so back works.
 // Resolved from existing routes: an anchor naming a missing route throws on launch.
@@ -54,14 +54,26 @@ export const unstable_settings = {
   },
 };
 
+// Screens pushed over the tabs keep the system's back button on a bar the color of the ground.
+const pushed = {
+  headerShown: true,
+  title: "",
+  headerBackButtonDisplayMode: "minimal",
+  headerShadowVisible: false,
+  headerStyle: { backgroundColor: palette.dark.background },
+  headerTintColor: palette.dark.foreground,
+} as const;
+
 export default function RootLayout() {
   const scheme = useAppColorScheme();
   const entranceReady = useEntranceReady();
+  // The marquee face; a failed load falls back to the system face rather than holding the app.
+  const [fontsLoaded, fontsFailed] = useFonts({ Anton_400Regular });
 
   useLayoutEffect(() => {
     // Native applies app.json's userInterfaceStyle itself; on web nothing reads it, so seed NativeWind's store.
     if (Platform.OS !== "web") return;
-    colorScheme.set(userInterfaceStyle === "automatic" ? "system" : userInterfaceStyle);
+    colorScheme.set("dark");
   }, []);
 
   useLayoutEffect(() => {
@@ -71,7 +83,7 @@ export default function RootLayout() {
   }, [scheme]);
 
   // A few milliseconds on Android and web, while storage answers which screens have had their entrance.
-  if (!entranceReady) return null;
+  if (!entranceReady || (!fontsLoaded && !fontsFailed)) return null;
 
   return (
     // Native gesture components need this root, and Expo Router does not provide it.
@@ -84,15 +96,29 @@ export default function RootLayout() {
                 <LovablePreviewTextSelection />
                 <ReduceMotionSync />
                 <OSBridge />
-                <StatusBar style="auto" />
-                <ExpandHost>
-                  <Stack
-                    screenOptions={{
-                      headerShown: false,
-                      ...platformStackOptions,
-                    }}
-                  />
-                </ExpandHost>
+                <StatusBar style="light" />
+                <AccountProvider>
+                  <LovableApiGate>
+                    <ExpandHost>
+                      <Stack
+                        screenOptions={{
+                          headerShown: false,
+                          ...platformStackOptions,
+                          contentStyle: { backgroundColor: palette.dark.background },
+                        }}
+                      >
+                        <Stack.Screen name="(tabs)" />
+                        <Stack.Screen name="list/[slug]" options={pushed} />
+                        <Stack.Screen name="game/[slug]" options={pushed} />
+                        <Stack.Screen name="my-list/[id]" options={pushed} />
+                        <Stack.Screen name="add-to-list" options={pushed} />
+                        <Stack.Screen name="sign-in" options={pushed} />
+                        <Stack.Screen name="privacy" options={pushed} />
+                        <Stack.Screen name="delete-account" options={pushed} />
+                      </Stack>
+                    </ExpandHost>
+                  </LovableApiGate>
+                </AccountProvider>
                 <ToastHost />
               </ThemeProvider>
             </LovableSimulatorGuard>

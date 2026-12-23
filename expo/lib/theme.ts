@@ -11,47 +11,35 @@ export const space = { inline: 4, stack: 8, item: 12, inset: 16, margin: 20, gro
 export const hairline = StyleSheet.hairlineWidth;
 
 // Hex mirror of the RGB channels in global.css — change a token in both places.
-export const palette = {
-  light: {
-    background: "#f2f2f7",
-    foreground: "#000000",
-    card: "#ffffff",
-    cardForeground: "#000000",
-    primary: "#0040dd",
-    primaryForeground: "#ffffff",
-    secondary: "#e5e5ea",
-    secondaryForeground: "#000000",
-    muted: "#e5e5ea",
-    mutedForeground: "#5c5c61",
-    destructive: "#d70015",
-    destructiveForeground: "#ffffff",
-    border: "#e7e7e8",
-    input: "#e5e5ea",
-  },
-  dark: {
-    background: "#000000",
-    foreground: "#ffffff",
-    card: "#1c1c1e",
-    cardForeground: "#ffffff",
-    primary: "#409cff",
-    primaryForeground: "#000000",
-    secondary: "#2c2c2e",
-    secondaryForeground: "#ffffff",
-    muted: "#2c2c2e",
-    mutedForeground: "#98989d",
-    destructive: "#ff453a",
-    destructiveForeground: "#000000",
-    border: "#38383a",
-    input: "#2c2c2e",
-  },
+const gameode = {
+  background: "#0a0a13",
+  foreground: "#f1f1f8",
+  card: "#151421",
+  cardForeground: "#f1f1f8",
+  primary: "#93f64e",
+  primaryForeground: "#0a0a13",
+  secondary: "#1e1e2b",
+  secondaryForeground: "#f1f1f8",
+  muted: "#1e1e2b",
+  mutedForeground: "#9d9dab",
+  // Hearts only.
+  accent: "#ff80d0",
+  destructive: "#f94144",
+  destructiveForeground: "#0a0a13",
+  border: "#313142",
+  input: "#1e1e2b",
 } as const;
+
+// A lit arcade marquee over shelves of real game covers: dark in both appearances, as the website is.
+export const palette = { light: gameode, dark: gameode } as const;
 
 export type ColorScheme = keyof typeof palette;
 export type ThemeColors = (typeof palette)[ColorScheme];
 
 // NativeWind's store is what `dark:` utilities read, so hook colors and utilities cannot disagree.
 export function useAppColorScheme(): ColorScheme {
-  return useColorScheme().colorScheme === "dark" ? "dark" : "light";
+  // gameode is dark in both appearances, like the website, so nothing follows the system setting.
+  return "dark";
 }
 
 export function useThemeColors(): ThemeColors {
