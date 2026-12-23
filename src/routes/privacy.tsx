@@ -131,6 +131,17 @@ function Privacy() {
         </ul>
       </Section>
 
+      <Section id="phone-app" heading="The gameode phone app">
+        <p>The gameode app for iPhone and Android shows the same lists and games as this site and uses the same account. Browsing in the app needs no account.</p>
+        <ul className={list}>
+          <li>Signing in saves a sign-in token on your phone, locked with a key in the phone's secure storage, until you sign out. Hearts, your gamer username and your game lists are saved to the same account as on this site, under the rules described above.</li>
+          <li>With each request the app tells our server its version and whether it runs on iPhone or Android, so we can keep older versions working. What you type in the app's search is sent to find matches and is not saved.</li>
+          <li>Game pictures load straight from each game's store, as they do on this site.</li>
+          <li>The app shows no ads, uses no advertising or tracking tools, and asks for no access to your camera, photos, contacts or location.</li>
+          <li>You can delete your whole account from the app's Me tab. That removes your sign-in, profile and picture, hearts, game lists, ratings, achievements and any linked Steam or Twitch details at once. Ratings you gave inside best-of lists stay as anonymous scores, and suggestions you sent stay without your account attached.</li>
+        </ul>
+      </Section>
+
       <Section id="team" heading="Team accounts">
         <p>Writers and editors join by invitation only, either by an invited email or a private link a team manager creates. Private links expire after 7 days, and joining is recorded in the team activity feed. Writer profiles can be public; their dashboard and invite controls are private. For them we keep an email address, a password that is stored in scrambled form, a username, their permissions, their chosen dashboard color, and a record of the changes they make to lists and team access. Signing in saves a sign-in token in the browser until they sign out.</p>
       </Section>

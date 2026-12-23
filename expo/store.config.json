@@ -3,18 +3,20 @@
   "apple": {
     "info": {
       "en-US": {
-        "title": "Gameode",
-        "subtitle": "Your app, ready to grow",
-        "description": "Gameode is a new app in its earliest stage, built with a modern mobile foundation so it feels smooth and responsive on your device.\n\nThe experience is designed around fast navigation, clean visuals, and a polished look with soft gradients and glass-style effects.\n\nThis first release is a starting point. The core screens are in place, including a home screen and a simple way back if you land somewhere that does not exist.\n\nInstall it to follow along as the app takes shape.",
+        "title": "gameode",
+        "subtitle": "Best-of game lists by gamers",
+        "description": "gameode is where gamers find what to play next. Browse best-of lists made by gamers, each one a ranked set of games with a short take on why it belongs.\n\nOpen any game to see what it is about, which lists it is on and where to get it from its official store. Search across every list and game, or sort the whole game directory by what appears on the most lists.\n\nCreate a free account to heart your favorite games and lists and to make your own game lists. Your lists stay private until you choose to show them on your profile. It is the same account as on gameode.net, so everything you save is in both places.\n\nOnce you heart a few games, gameode suggests more that match your taste.\n\nNo ads in the app.",
         "keywords": [
-          "mobile",
-          "starter",
-          "template",
-          "builder",
-          "launch",
-          "project",
-          "design",
-          "interface"
+          "games",
+          "game lists",
+          "best games",
+          "rankings",
+          "recommendations",
+          "what to play",
+          "favorites",
+          "steam",
+          "backlog",
+          "discover"
         ],
         "promoText": ""
       }
@@ -23,9 +25,9 @@
   "play": {
     "info": {
       "en-US": {
-        "title": "Gameode",
-        "shortDescription": "A clean, responsive mobile app with a modern look and smooth navigation.",
-        "fullDescription": "Gameode is an early release built on a modern mobile foundation. It focuses on smooth navigation, a clean layout, and a polished visual style.\n\nThe current version includes a home screen as the starting point for the experience. If you land on a page that does not exist, a clear message and a shortcut take you straight back home.\n\nThe interface uses soft gradients, blur, and glass-style effects, along with gentle haptic feedback and fluid animations that make taps and transitions feel natural.\n\nThe app is built to support notifications, secure sign-in storage, and saved preferences on the device, which lays the groundwork for a personal and reliable experience as it develops.\n\nThis first version is intentionally simple. Install it to see the foundation and follow its progress over future updates."
+        "title": "gameode",
+        "shortDescription": "Best-of game lists made by gamers. Find what to play next.",
+        "fullDescription": "gameode is where gamers find what to play next. Browse best-of lists made by gamers, each one a ranked set of games with a short take on why it belongs.\n\nOpen any game to see what it is about, which lists it is on and where to get it from its official store. Search across every list and game, or sort the whole game directory by what appears on the most lists.\n\nCreate a free account to heart your favorite games and lists and to make your own game lists. Your lists stay private until you choose to show them on your profile. It is the same account as on gameode.net, so everything you save is in both places.\n\nOnce you heart a few games, gameode suggests more that match your taste.\n\nThe app shows no ads."
       }
     }
   }
