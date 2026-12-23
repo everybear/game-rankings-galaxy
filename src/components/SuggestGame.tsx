@@ -1,15 +1,19 @@
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Link } from "@tanstack/react-router";
+import { Link, useHydrated } from "@tanstack/react-router";
 import { suggestGame } from "@/lib/suggestions.functions";
 import { gameSuggestionSchema, suggestionMessage } from "@/lib/suggestion-rules";
+import { useViewer } from "@/lib/community";
 
 const field = "mt-2 w-full rounded-sm border border-input bg-background px-3 py-3 text-sm outline-hidden focus:border-link";
 const blank = { title: "", platforms: "", reason: "", suggestedBy: "", website: "" };
 
 export function SuggestGame({ articleId, slug }: { articleId: string; slug: string }) {
   const send = useServerFn(suggestGame);
+  const viewer = useViewer();
+  // The account is known only in the browser, so the first paint matches the server's.
+  const hydrated = useHydrated();
   const [form, setForm] = useState(blank);
   const [sentTitle, setSentTitle] = useState<string | null>(null);
   const set = (patch: Partial<typeof blank>) => setForm((f) => ({ ...f, ...patch }));
@@ -32,6 +36,20 @@ export function SuggestGame({ articleId, slug }: { articleId: string; slug: stri
       setForm(blank);
     },
   });
+
+  if (!hydrated || viewer.isPending) return <p role="status" className="rounded-sm border border-border p-6 text-sm text-muted-foreground">Checking your account…</p>;
+  if (!viewer.data) {
+    return (
+      <div data-testid="suggest-signin" className="rounded-sm border border-border bg-card/60 p-6 neon-frame">
+        <p className="font-bold">Sign in to suggest a game</p>
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Suggestions come from gameode readers with a free account. If an editor approves yours, you get a notice and an achievement. After signing in, come back to this list to send it.</p>
+        <div className="mt-5 flex flex-wrap gap-3">
+          <Link to="/auth" search={{ mode: "signup" }} className="inline-flex min-h-11 items-center justify-center rounded-sm bg-primary px-5 py-3 text-sm font-bold text-primary-foreground visited:text-primary-foreground">Create free account</Link>
+          <Link to="/auth" className="inline-flex min-h-11 items-center justify-center rounded-sm border border-border px-5 py-3 text-sm font-bold text-foreground visited:text-foreground">Sign in</Link>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="rounded-sm border border-border bg-card/60 p-6 neon-frame">
@@ -83,7 +101,7 @@ export function SuggestGame({ articleId, slug }: { articleId: string; slug: stri
               <button type="submit" disabled={mutation.isPending} className="inline-flex items-center justify-center rounded-sm bg-primary px-5 py-3 text-sm font-bold text-primary-foreground disabled:opacity-50">
                 {mutation.isPending ? "Sending…" : "Send suggestion"}
               </button>
-              <p className="text-xs text-muted-foreground">No email or account needed. If approved, your username is shown next to the game. <Link to="/privacy" className="text-link underline visited:text-link-visited">What we store</Link></p>
+              <p className="text-xs text-muted-foreground">If approved, your username is shown next to the game, and you get a notice and an achievement. <Link to="/privacy" className="text-link underline visited:text-link-visited">What we store</Link></p>
             </div>
           </form>
         )}

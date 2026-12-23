@@ -7,8 +7,8 @@ const action = "inline-flex min-h-11 shrink-0 items-center justify-center rounde
 export function ChristmasWishlistPrompt({ onStart, hasWishlist = false }: { onStart?: () => void; hasWishlist?: boolean }) {
   const label = hasWishlist ? "Open my wishlist" : "Start my wishlist";
   return (
-    <div className="grid gap-5 rounded-sm border border-wishlist-red/50 bg-card p-5 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center sm:p-6">
-      <Gift aria-hidden="true" className="size-9 text-wishlist-red" />
+    <div className="grid gap-5 wishlist-card rounded-sm p-5 pt-7 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center sm:p-6 sm:pt-8">
+      <Gift aria-hidden="true" className="size-9 text-wishlist-green" />
       <div className="min-w-0">
         <h3 className="font-display text-2xl uppercase">Your Christmas <span className="text-wishlist-red">game wishlist</span></h3>
         <p className="mt-2 text-sm text-muted-foreground">List the games you are hoping to unwrap, put them in order, and share the list from your profile with whoever is doing the shopping.</p>

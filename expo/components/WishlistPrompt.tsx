@@ -23,15 +23,21 @@ export function WishlistPrompt({ className }: { className?: string }) {
   };
 
   return (
-    <View className={cn("gap-item rounded-card border border-primary/40 bg-card p-inset", className)}>
+    <View className={cn("gap-item overflow-hidden rounded-card border border-festive-green/50 bg-festive-pine p-inset", className)}>
+      {/* Candy-cane strip along the top edge. */}
+      <View className="-mx-inset -mt-inset flex-row">
+        {Array.from({ length: 16 }, (_, i) => (
+          <View key={i} className={cn("h-[5px] flex-1", i % 2 ? "bg-foreground" : "bg-festive-red")} />
+        ))}
+      </View>
       <View className="flex-row items-center gap-item">
-        <SymbolView {...symbolProps("gift")} size={28} tintColor={c.primary} />
-        <Text accessibilityRole="header" className="flex-1 font-display text-[22px] uppercase leading-[28px] text-foreground">Your Christmas game wishlist</Text>
+        <SymbolView {...symbolProps("gift")} size={28} tintColor={c.festiveGreen} />
+        <Text accessibilityRole="header" className="flex-1 font-display text-[22px] uppercase leading-[28px] text-foreground">Your Christmas <Text className="text-festive-red">game wishlist</Text></Text>
       </View>
       <Text className="text-[15px] leading-[22px] text-muted-foreground">
         List the games you are hoping to unwrap, so whoever is doing the shopping knows what to get.
       </Text>
-      <Button onPress={start}>{mine ? "Open my wishlist" : userId ? "Start my wishlist" : "Join to start a wishlist"}</Button>
+      <Button className="bg-festive-red active:bg-festive-red/90" onPress={start}>{mine ? "Open my wishlist" : userId ? "Start my wishlist" : "Join to start a wishlist"}</Button>
     </View>
   );
 }

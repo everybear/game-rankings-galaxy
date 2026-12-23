@@ -1,7 +1,7 @@
 import { getRequestHeader } from "@tanstack/react-start/server";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
-/** Optional verified identity. Anonymous ratings and suggestions still work. */
+/** Optional verified identity. Callers decide what a missing account means; ratings and suggestions refuse without one. */
 export async function optionalAccountId(): Promise<string | null> {
   try {
     const header = getRequestHeader("authorization");

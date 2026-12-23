@@ -51,7 +51,7 @@ describe("game suggestions from readers", () => {
     reason: "Tight combat and a huge map that rewards wandering.",
   };
 
-  it("needs only a title and a reason, with no account or email", () => {
+  it("needs only a title and a reason, with no email", () => {
     const parsed = gameSuggestionSchema.parse(base);
     expect(parsed).toMatchObject({ platforms: "", storeUrl: "", suggestedBy: "", website: "" });
     expect(Object.keys(parsed)).not.toContain("email");

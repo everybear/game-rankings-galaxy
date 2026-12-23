@@ -14,9 +14,11 @@ export function isSantaSeason(date: Date = new Date()): boolean {
   return date.getMonth() === 11 && date.getDate() >= 20 && date.getDate() <= 27;
 }
 
-/** The Christmas wishlist prompts run December 1–25 inclusive every year in the visitor's local calendar. */
+/** The Christmas wishlist elements run November 25 through December 27 inclusive every year in the visitor's local calendar, and are gone from December 28. */
 export function isWishlistSeason(date: Date = new Date()): boolean {
-  return date.getMonth() === 11 && date.getDate() <= 25;
+  const month = date.getMonth();
+  const day = date.getDate();
+  return (month === 10 && day >= 25) || (month === 11 && day <= 27);
 }
 
 /** The name a new Christmas wishlist starts with; an existing list with this name is reopened instead of duplicated. */

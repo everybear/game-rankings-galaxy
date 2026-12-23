@@ -222,6 +222,8 @@
 - [x] Reader-made lists renamed to generic game lists; profiles now load every list a reader made (was the newest 40).
 - [x] Security: email invitations end when their sender loses team access.
 - [x] Declined reader suggestions can be restored from Recently reviewed; closed community reports can be reopened.
-- [ ] Approved suggestion: site notice and "Front Seat Curator" achievement for signed-in suggesters (built); email to the reader: owner put it on hold on 23 December 2026 (it would also need email sending set up for gameode.net).
-- [ ] Phone app: approval notice and achievements (including Front Seat Curator) on the Me and Lists screens.
-- [ ] Suggesting a game for a list requires a signed-in reader account (owner asked 23 December 2026).
+- [x] Approved suggestion: site notice and "Front Seat Curator" achievement for signed-in suggesters (built); email to the reader: owner put it on hold on 23 December 2026 (it would also need email sending set up for gameode.net).
+- [x] Phone app: approval notice and achievements (including Front Seat Curator) on the Me and Lists screens.
+- [x] Suggesting a game for a list requires a signed-in reader account (owner asked 23 December 2026).
+- [x] Christmas wishlist elements show November 25 to December 27 every year, gone from December 28 (owner asked 23 December 2026); keep it with the other seasonal rules.
+- [x] Christmas colors on the wishlist elements (website and phone app) while keeping the gameode look (owner asked 23 December 2026).

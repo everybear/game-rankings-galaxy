@@ -24,6 +24,10 @@ const gameode = {
   mutedForeground: "#9d9dab",
   // Hearts only.
   accent: "#ff80d0",
+  // Christmas wishlist only.
+  festiveRed: "#ff3d4d",
+  festiveGreen: "#2fd67b",
+  festivePine: "#10261c",
   destructive: "#f94144",
   destructiveForeground: "#0a0a13",
   border: "#313142",

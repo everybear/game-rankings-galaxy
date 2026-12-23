@@ -1,14 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { isChristmasHatSeason, isSnowSeason, isSantaSeason, isWishlist, isWishlistSeason } from "@/lib/seasonal";
 
-describe("Christmas wishlist prompts run December 1–25 every year", () => {
-  it("covers December 1 through Christmas Day and nothing else", () => {
+describe("Christmas wishlist elements run November 25 to December 27 every year", () => {
+  it("starts November 25, includes December 27 and is gone on December 28", () => {
     for (const year of [2026, 2027]) {
-      expect(isWishlistSeason(new Date(year, 10, 30, 23, 59))).toBe(false);
-      for (let day = 1; day <= 25; day++) expect(isWishlistSeason(new Date(year, 11, day))).toBe(true);
-      expect(isWishlistSeason(new Date(year, 11, 25, 23, 59))).toBe(true);
-      expect(isWishlistSeason(new Date(year, 11, 26))).toBe(false);
-      for (let month = 0; month < 11; month++) expect(isWishlistSeason(new Date(year, month, 10))).toBe(false);
+      expect(isWishlistSeason(new Date(year, 10, 24, 23, 59))).toBe(false);
+      for (let day = 25; day <= 30; day++) expect(isWishlistSeason(new Date(year, 10, day))).toBe(true);
+      for (let day = 1; day <= 27; day++) expect(isWishlistSeason(new Date(year, 11, day))).toBe(true);
+      expect(isWishlistSeason(new Date(year, 11, 27, 23, 59))).toBe(true);
+      expect(isWishlistSeason(new Date(year, 11, 28))).toBe(false);
+      for (let month = 0; month < 10; month++) expect(isWishlistSeason(new Date(year, month, 26))).toBe(false);
     }
   });
   it("recognizes an existing wishlist by its name, whatever the capitals or spaces", () => {

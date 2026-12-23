@@ -18,7 +18,7 @@ export const Route = createFileRoute("/articles/$slug_/suggest")({
   head: ({ loaderData }) => {
     const title = loaderData ? `Suggest a game for ${loaderData.title} — gameode` : "Suggest a game — gameode";
     const description = loaderData
-      ? `Tell the gameode editors which game is missing from ${loaderData.title}. No account needed.`
+      ? `Tell the gameode editors which game is missing from ${loaderData.title}. Free reader account needed.`
       : "Suggest a game for a gameode best-of list.";
     return {
       meta: [
@@ -62,7 +62,7 @@ function SuggestPage() {
       <Link to="/articles/$slug" params={{ slug }} className="text-sm font-bold text-link underline visited:text-link-visited">Back to {article.title}</Link>
       <p className="mt-8 text-xs font-bold uppercase tracking-widest text-secondary">Suggest a game</p>
       <h1 className="mt-3 break-words font-display text-4xl uppercase leading-tight sm:text-5xl">What's missing from {article.title}?</h1>
-      <p className="mt-4 text-lg leading-relaxed text-muted-foreground">Know a game that belongs on this list? Send it to our editors. No account and no email needed.</p>
+      <p className="mt-4 text-lg leading-relaxed text-muted-foreground">Know a game that belongs on this list? Send it to our editors with your free gameode account.</p>
 
       <ol className="mt-8 grid gap-3 sm:grid-cols-3">
         {steps.map((step, index) => (

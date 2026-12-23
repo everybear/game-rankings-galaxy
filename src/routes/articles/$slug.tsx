@@ -194,7 +194,7 @@ function RankedList({ article }: { article: Article }) {
           <div className="min-w-0">
             <p className="text-[10px] font-bold uppercase tracking-[.2em] text-secondary">Your turn</p>
             <h2 id="suggest-heading" className="mt-2 font-display text-3xl uppercase">Missing a game?</h2>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Tell our editors which game belongs here. No account needed.</p>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Tell our editors which game belongs here. All it takes is a free account.</p>
           </div>
           <Link to="/articles/$slug/suggest" params={{ slug: article.slug }} className="inline-flex shrink-0 items-center justify-center rounded-sm bg-primary px-5 py-3 text-sm font-bold text-primary-foreground visited:text-primary-foreground">Suggest a new game</Link>
         </div>

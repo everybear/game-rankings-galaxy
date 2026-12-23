@@ -39,7 +39,7 @@ function Privacy() {
       <h1 className="mt-3 font-display text-4xl uppercase md:text-5xl">Privacy policy</h1>
       <p className="mt-3 text-sm text-muted-foreground">Last updated December 22, 2026</p>
       <p className="mt-6 leading-relaxed text-foreground/85">
-        gameode publishes best-of game lists and is run from Latvia. You can read everything and suggest games without an account or a real name. A free account is optional and only needed to rate games, save favorites and make your own lists. The Contact form requires a reply email; the privacy request form does not. This page says what we record, and why.
+        gameode publishes best-of game lists and is run from Latvia. You can read everything without an account or a real name. A free account is optional and only needed to rate games, suggest games, save favorites and make your own lists. The Contact form requires a reply email; the privacy request form does not. This page says what we record, and why.
       </p>
 
       <Section id="contact" heading="Who to contact">
@@ -76,9 +76,9 @@ function Privacy() {
       <Section id="suggestions" heading="When you suggest a game">
         <ul className={list}>
           <li>We save what you type: the game, your reason, and the platforms and gamer username if you add them.</li>
-          <li>We save the same random number and scrambled sender marker as for ratings, to limit how many suggestions one sender can make.</li>
+          <li>Suggesting a game needs a free account. The suggestion is linked to your account, which limits how many one person can send in a day, and we save your browser's random rating number with it. Suggestions sent before December 23, 2026 did not need an account; for those we keep a scrambled sender marker, which we no longer create for suggestions.</li>
           <li>Our editors read your suggestion. If they approve it, the game appears on the list with the username you gave, or "a reader" if you gave none. Your reason may be edited and shown as the game's description.</li>
-          <li>If you were signed in when you suggested it, an approval shows you a notice on the site and adds an achievement to your account. We save the time you close that notice so it is not shown again. Suggestions sent without an account get no notice.</li>
+          <li>An approval shows you a notice on the site and in the app, and adds an achievement to your account. We save the time you close that notice so it is not shown again.</li>
           <li>New suggestions also send a notification through Lovable to the site owner's inbox. It includes the list, game, platforms, reason and gamer username, but no account ID, browser number or sender marker.</li>
           <li>Please use a gamer username rather than your real name, and don't put personal details in the text.</li>
         </ul>
@@ -100,7 +100,7 @@ function Privacy() {
           <li>The games and best-of lists you heart are saved with the time. Until you choose a username they are visible only to you.</li>
           <li>Choosing a gamer username creates a public profile. It shows your username, your bio, your profile picture if you upload one, your favorites, your achievements and the lists you tick to show. Lists stay private unless you tick that box. Please use a custom username, not your real name.</li>
           <li>Profile pictures can be JPG, PNG or WebP images up to 2 MB. They are stored privately and shown through short-lived picture addresses only on your public profile. Uploading another picture replaces the first, and you can remove it yourself.</li>
-          <li>Achievements you earn while signed in are saved once to your account with the time. They recognize profile setup, favorites, personal lists, game suggestions, reader ratings and hitting Santa in late December. Santa achievements are shown only to you, not on your public profile. Ratings and signed-in suggestions are linked to your account to recognize these actions; suggesting a game without an account remains available. Achievement posts do not reveal the contents of private lists. Until you choose a username they are visible only to you.</li>
+          <li>Achievements you earn while signed in are saved once to your account with the time. They recognize profile setup, favorites, personal lists, game suggestions, reader ratings and hitting Santa in late December. Santa achievements are shown only to you, not on your public profile. Ratings and suggestions are linked to your account to recognize these actions. Achievement posts do not reveal the contents of private lists. Until you choose a username they are visible only to you.</li>
           <li>You can delete your profile, picture, lists, favorites, achievements and Steam and Twitch connections yourself, at once, from your own page. To delete the account itself, including your email, use the request form below. Team managers may remove a public list that breaks the law or abuses others.</li>
         </ul>
       </Section>
