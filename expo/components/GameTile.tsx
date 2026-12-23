@@ -15,9 +15,9 @@ export function GameTile({ game, width, showGenres = true }: { game: Game; width
         <Text numberOfLines={2} className="mt-stack text-[15px] font-semibold leading-[20px] text-foreground">
           {game.title}
         </Text>
-        {showGenres && game.genres.length ? (
+        {showGenres && (game.genres.length || game.platforms?.length) ? (
           <Text numberOfLines={1} className="text-[13px] leading-[18px] text-muted-foreground">
-            {game.genres.slice(0, 2).join(", ")}
+            {game.genres.length ? game.genres.slice(0, 2).join(", ") : (game.platforms ?? []).slice(0, 2).join(", ")}
           </Text>
         ) : null}
       </ZoomLink>

@@ -36,7 +36,7 @@ export function SiteSearchForm({ initialQuery = "", editorial = false }: { initi
     const properties = { search_area: "all", query_length: term.length, has_genre_filter: false };
     window.__lovableEvents?.track?.("project.search_submitted", properties);
     try {
-      const result = await queryClient.ensureQueryData(gamesPageQuery({ q: term, genres: [], all: false, page: 1 }));
+      const result = await queryClient.ensureQueryData(gamesPageQuery({ q: term, genres: [], all: false, page: 1, sort: "newest" }));
       if (result.total + searchArticles(articles, term).length === 0) {
         window.__lovableEvents?.track?.("project.search_no_results", { ...properties, result_count: 0 });
       }

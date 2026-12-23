@@ -24,7 +24,7 @@ export const Route = createFileRoute("/search")({
   }),
   loader: ({ context, deps }) => Promise.all([
     context.queryClient.ensureQueryData(publishedArticlesQuery()),
-    context.queryClient.ensureQueryData(gamesPageQuery({ q: deps.q, genres: [], all: false, page: 1 })),
+    context.queryClient.ensureQueryData(gamesPageQuery({ q: deps.q, genres: [], all: false, page: 1, sort: "newest" })),
   ]),
   component: SearchPage,
   errorComponent: () => <Empty title="Search is unavailable">Try again, or browse the latest lists and games.</Empty>,
@@ -35,7 +35,7 @@ function SearchPage() {
   const { q = "" } = Route.useSearch();
   const term = q.trim();
   const { data: articles } = useSuspenseQuery(publishedArticlesQuery());
-  const { data } = useSuspenseQuery(gamesPageQuery({ q: term, genres: [], all: false, page: 1 }));
+  const { data } = useSuspenseQuery(gamesPageQuery({ q: term, genres: [], all: false, page: 1, sort: "newest" }));
   const lists = searchArticles(articles, term);
   const games = term ? data.games : [];
   const gameTotal = term ? data.total : 0;
@@ -83,7 +83,7 @@ function SearchPage() {
                 <section aria-labelledby="search-game-results">
                   <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
                     <h2 id="search-game-results" className="font-display text-3xl uppercase">Games <span className="text-primary">({gameTotal})</span></h2>
-                    {gameTotal > 12 && <Link to="/games" search={{ q: term }} className="py-2 text-sm font-bold text-link underline visited:text-link-visited">See all {gameTotal} games</Link>}
+                    {gameTotal > 12 && <Link to="/games" search={{ q: term, sort: "newest" }} className="py-2 text-sm font-bold text-link underline visited:text-link-visited">See all {gameTotal} games</Link>}
                   </div>
                   <div className="grid grid-cols-2 gap-x-5 gap-y-9 sm:grid-cols-3 lg:grid-cols-6">
                     {games.slice(0, 12).map((game, index) => <GameCard key={game.id} game={game} priority={index < 6} />)}

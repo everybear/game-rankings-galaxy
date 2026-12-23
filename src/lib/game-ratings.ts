@@ -92,7 +92,7 @@ export const wishlistIdeasQuery = () => queryOptions({
     if (trending.error) throw new Error(trending.error.message);
     const hot = (trending.data ?? []).map(wishlistIdea);
     if (hot.length >= WISHLIST_IDEAS) return hot;
-    const popular = await supabase.rpc("games_directory", { _genres: [], _match_all: false }).order("list_count", { ascending: false }).order("title").order("id").range(0, WISHLIST_IDEAS * 2 - 1);
+    const popular = await supabase.rpc("games_catalog", { _sort: "lists", _limit: WISHLIST_IDEAS * 2 });
     if (popular.error) throw new Error(popular.error.message);
     return fillIdeas(hot, (popular.data ?? []).map(wishlistIdea));
   },

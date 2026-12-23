@@ -42,7 +42,7 @@ export default function GameScreen() {
   const { game, lists, score } = data;
   const favorite = isFavorite("game", game.id);
   const chevron = <SymbolView {...symbolProps("chevron.right")} size={16} tintColor={c.mutedForeground} />;
-  const facts = [game.releaseYear ? String(game.releaseYear) : null, ...game.genres].filter((fact): fact is string => !!fact);
+  const facts = [game.releaseYear ? String(game.releaseYear) : null, ...game.genres, ...(game.platforms ?? [])].filter((fact): fact is string => !!fact);
 
   return (
     <ScrollView className="flex-1 bg-background" contentContainerStyle={{ ...readable, paddingBottom: insets.bottom + space.group }}>

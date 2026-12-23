@@ -42,6 +42,7 @@ import { Route as ApiPublicLinksRouteImport } from './routes/api/public/links'
 import { Route as ApiPublicListsRouteImport } from './routes/api/public/lists'
 import { Route as ApiPublicMeRouteImport } from './routes/api/public/me'
 import { Route as ApiPublicPicksRouteImport } from './routes/api/public/picks'
+import { Route as ApiPublicPlatformsRouteImport } from './routes/api/public/platforms'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as ApiPublicWishlistIdeasRouteImport } from './routes/api/public/wishlist-ideas'
 import { Route as ArticlesSlugSuggestRouteImport } from './routes/articles/$slug_.suggest'
@@ -219,6 +220,11 @@ const ApiPublicPicksRoute = ApiPublicPicksRouteImport.update({
   path: '/api/public/picks',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicPlatformsRoute = ApiPublicPlatformsRouteImport.update({
+  id: '/api/public/platforms',
+  path: '/api/public/platforms',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
   id: '/api/public/version',
   path: '/api/public/version',
@@ -314,6 +320,7 @@ export interface FileRoutesByFullPath {
   '/api/public/lists': typeof ApiPublicListsRouteWithChildren
   '/api/public/me': typeof ApiPublicMeRouteWithChildren
   '/api/public/picks': typeof ApiPublicPicksRoute
+  '/api/public/platforms': typeof ApiPublicPlatformsRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/wishlist-ideas': typeof ApiPublicWishlistIdeasRoute
   '/articles/$slug/suggest': typeof ArticlesSlugSuggestRoute
@@ -360,6 +367,7 @@ export interface FileRoutesByTo {
   '/api/public/lists': typeof ApiPublicListsRouteWithChildren
   '/api/public/me': typeof ApiPublicMeRouteWithChildren
   '/api/public/picks': typeof ApiPublicPicksRoute
+  '/api/public/platforms': typeof ApiPublicPlatformsRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/wishlist-ideas': typeof ApiPublicWishlistIdeasRoute
   '/articles/$slug/suggest': typeof ArticlesSlugSuggestRoute
@@ -408,6 +416,7 @@ export interface FileRoutesById {
   '/api/public/lists': typeof ApiPublicListsRouteWithChildren
   '/api/public/me': typeof ApiPublicMeRouteWithChildren
   '/api/public/picks': typeof ApiPublicPicksRoute
+  '/api/public/platforms': typeof ApiPublicPlatformsRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/wishlist-ideas': typeof ApiPublicWishlistIdeasRoute
   '/articles/$slug_/suggest': typeof ArticlesSlugSuggestRoute
@@ -456,6 +465,7 @@ export interface FileRouteTypes {
     | '/api/public/lists'
     | '/api/public/me'
     | '/api/public/picks'
+    | '/api/public/platforms'
     | '/api/public/version'
     | '/api/public/wishlist-ideas'
     | '/articles/$slug/suggest'
@@ -502,6 +512,7 @@ export interface FileRouteTypes {
     | '/api/public/lists'
     | '/api/public/me'
     | '/api/public/picks'
+    | '/api/public/platforms'
     | '/api/public/version'
     | '/api/public/wishlist-ideas'
     | '/articles/$slug/suggest'
@@ -549,6 +560,7 @@ export interface FileRouteTypes {
     | '/api/public/lists'
     | '/api/public/me'
     | '/api/public/picks'
+    | '/api/public/platforms'
     | '/api/public/version'
     | '/api/public/wishlist-ideas'
     | '/articles/$slug_/suggest'
@@ -591,6 +603,7 @@ export interface RootRouteChildren {
   ApiPublicListsRoute: typeof ApiPublicListsRouteWithChildren
   ApiPublicMeRoute: typeof ApiPublicMeRouteWithChildren
   ApiPublicPicksRoute: typeof ApiPublicPicksRoute
+  ApiPublicPlatformsRoute: typeof ApiPublicPlatformsRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
   ApiPublicWishlistIdeasRoute: typeof ApiPublicWishlistIdeasRoute
   ArticlesSlugSuggestRoute: typeof ArticlesSlugSuggestRoute
@@ -831,6 +844,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicPicksRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/platforms': {
+      id: '/api/public/platforms'
+      path: '/api/public/platforms'
+      fullPath: '/api/public/platforms'
+      preLoaderRoute: typeof ApiPublicPlatformsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/version': {
       id: '/api/public/version'
       path: '/api/public/version'
@@ -1020,6 +1040,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicListsRoute: ApiPublicListsRouteWithChildren,
   ApiPublicMeRoute: ApiPublicMeRouteWithChildren,
   ApiPublicPicksRoute: ApiPublicPicksRoute,
+  ApiPublicPlatformsRoute: ApiPublicPlatformsRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
   ApiPublicWishlistIdeasRoute: ApiPublicWishlistIdeasRoute,
   ArticlesSlugSuggestRoute: ArticlesSlugSuggestRoute,

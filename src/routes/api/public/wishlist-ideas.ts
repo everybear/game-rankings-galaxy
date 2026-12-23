@@ -22,7 +22,7 @@ export const Route = createFileRoute("/api/public/wishlist-ideas")({
           if (trending.error) throw trending.error;
           const hot = (trending.data ?? []).map(toPhoneGame);
           if (hot.length >= limit) return { games: hot };
-          const popular = await supabase.rpc("games_directory", { _genres: [], _match_all: false }).order("list_count", { ascending: false }).order("title").order("id").range(0, limit * 2 - 1);
+          const popular = await supabase.rpc("games_catalog", { _sort: "lists", _limit: limit * 2 });
           if (popular.error) throw popular.error;
           return { games: fillIdeas(hot, (popular.data ?? []).map(toPhoneGame), limit) };
         },

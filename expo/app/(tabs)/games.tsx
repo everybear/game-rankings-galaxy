@@ -3,11 +3,11 @@ import { ActivityIndicator, FlatList, RefreshControl, ScrollView, View } from "r
 
 import { GameTile } from "@/components/GameTile";
 import { Chip, LoadError, ScreenTitle, Skeleton } from "@/components/Screen";
-import { listGames, type ListGamesInput } from "@/lib/api.gen";
+import { listGamePlatforms, listGames, type ListGamesInput } from "@/lib/api.gen";
 import { useColumns } from "@/lib/layout";
 import { useTabPadding } from "@/lib/tab-padding";
 import { radius, space, useThemeColors } from "@/lib/theme";
-import { usePaged } from "@/lib/use-load";
+import { useLoad, usePaged } from "@/lib/use-load";
 
 type Sort = NonNullable<ListGamesInput["sort"]>;
 const sorts: { value: Sort; label: string }[] = [
@@ -22,14 +22,25 @@ export default function GamesScreen() {
   const c = useThemeColors();
   const [sort, setSort] = useState<Sort>("lists");
   const { columns, width } = useColumns(150);
-  const games = usePaged((offset) => listGames({ sort, offset, limit: 30 }).then((r) => ({ items: r.games, nextOffset: r.nextOffset })), `games:${sort}`);
+  // Platform sections (PC, PlayStation, Nintendo and so on); "" shows every platform.
+  const [platform, setPlatform] = useState("");
+  const sections = useLoad(() => listGamePlatforms(), "game-platforms");
+  const games = usePaged((offset) => listGames({ sort, offset, limit: 30, ...(platform ? { platform } : {}) }).then((r) => ({ items: r.games, nextOffset: r.nextOffset })), `games:${sort}:${platform}`);
 
   const header = (
     <View className="mb-inset">
       <View className="px-margin pt-inset">
         <ScreenTitle>Games</ScreenTitle>
       </View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.stack, paddingHorizontal: space.margin, paddingTop: space.item }}>
+      {sections.data?.sections.length ? (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityLabel="Platform sections" contentContainerStyle={{ gap: space.stack, paddingHorizontal: space.margin, paddingTop: space.item }}>
+          <Chip label="All platforms" selected={platform === ""} onPress={() => setPlatform("")} />
+          {sections.data.sections.map((section) => (
+            <Chip key={section.name} label={section.name} selected={platform === section.name} onPress={() => setPlatform(section.name)} />
+          ))}
+        </ScrollView>
+      ) : null}
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityLabel="Sort games" contentContainerStyle={{ gap: space.stack, paddingHorizontal: space.margin, paddingTop: space.item }}>
         {sorts.map((option) => (
           <Chip key={option.value} label={option.label} selected={sort === option.value} onPress={() => setSort(option.value)} />
         ))}

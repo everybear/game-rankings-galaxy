@@ -37,7 +37,7 @@ export default function SearchScreen() {
 
   const picks = useLoad(() => getGamePicks({ limit: 12 }), `picks:${userId ?? ""}`);
   const found = useLoad(
-    async () => (term.length < 2 ? null : Promise.all([listBestOfLists({ q: term, limit: 8 }), listGames({ q: term, sort: "lists", limit: 20 })]).then(([l, g]) => ({ lists: l.lists, games: g.games }))),
+    async () => (term.length < 2 ? null : Promise.all([listBestOfLists({ q: term, limit: 8 }), listGames({ q: term, sort: "newest", limit: 20 })]).then(([l, g]) => ({ lists: l.lists, games: g.games }))),
     `search:${term}`,
   );
 
@@ -128,7 +128,7 @@ export default function SearchScreen() {
                 <Art uri={item.game.cover} fallback={item.game.wide} ratio={TALL} radius={radius.control / 2} style={{ width: 40 }} />
                 <View className="flex-1">
                   <Text numberOfLines={1} className="text-[17px] font-semibold leading-[22px] text-foreground">{item.game.title}</Text>
-                  <Text numberOfLines={1} className="text-[13px] leading-[18px] text-muted-foreground">{item.game.genres.slice(0, 3).join(", ")}</Text>
+                  <Text numberOfLines={1} className="text-[13px] leading-[18px] text-muted-foreground">{[item.game.releaseYear ? String(item.game.releaseYear) : "", ...item.game.genres.slice(0, 2), ...(item.game.platforms ?? []).slice(0, 2)].filter(Boolean).join(" · ")}</Text>
                 </View>
               </Pressable>
             </Link>

@@ -1,6 +1,6 @@
 CREATE OR REPLACE FUNCTION public.games_catalog(_genres text[] DEFAULT '{}'::text[], _match_all boolean DEFAULT false, _family text DEFAULT NULL, _platform text DEFAULT NULL, _q text DEFAULT NULL, _sort text DEFAULT 'lists', _limit integer DEFAULT 60, _offset integer DEFAULT 0)
 RETURNS TABLE(id uuid, slug text, title text, genre text, release_year integer, summary text, active boolean, steam_app_id integer, store_url text, image_url text, cover_url text, list_count integer, reader_score numeric, reader_votes integer, genres text[], platforms text[], total integer)
-LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO 'public' AS $f$
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO 'public' SET work_mem TO '24MB' AS $f$
   with term as (
     select replace(replace(replace(btrim(coalesce(_q, '')), '\', '\\'), '%', '\%'), '_', '\_') as t
   ), fam as (
@@ -8,7 +8,7 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO 'public' AS $f$
   ), wanted as materialized (
     select distinct lower(btrim(w)) as genre from unnest(coalesce(_genres, '{}'::text[])) w where btrim(w) <> ''
   ), g0 as materialized (
-    select x.id, lower(x.title) as tkey, x.title, x.genre, x.genres, x.steam_app_id, x.release_year
+    select x.id, lower(x.title) as tkey, x.title, x.steam_app_id, x.release_year
     from public.games x cross join term cross join fam
     where x.active and x.directory_approved_at is not null and coalesce(x.steam_app_id, 0) not in (341190, 2828500)
       and (nullif(btrim(coalesce(_platform, '')), '') is null or x.platforms @> array[_platform])
@@ -25,8 +25,8 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO 'public' AS $f$
     select e.entry_key, e.app, lower(btrim(l)) as genre from e cross join lateral unnest(e.labels) l
     where lower(btrim(l)) in (select genre from wanted)
   ), gl as (
-    select g0.id, lower(btrim(l)) as genre from g0 cross join lateral unnest(array[g0.genre] || g0.genres) l
-    where lower(btrim(l)) in (select genre from wanted)
+    select x.id, lower(btrim(l)) as genre from g0 join public.games x on x.id = g0.id cross join lateral unnest(array[x.genre] || x.genres) l
+    where exists (select 1 from wanted) and lower(btrim(l)) in (select genre from wanted)
     union
     select g0.id, eg.genre from g0 join eg on eg.entry_key = g0.tkey
     union
@@ -38,9 +38,11 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO 'public' AS $f$
     select g0.id, g0.tkey, g0.title, g0.steam_app_id, g0.release_year from g0
     where not exists (select 1 from wanted) or g0.id in (select hits.id from hits)
   ), m as (
-    select x.id as game_id, e.article_id, e.entry_title from e join public.games x on lower(x.title) = e.entry_key
+    select x.id as game_id, e.article_id, e.entry_title
+    from e cross join lateral (select y.id from public.games y where lower(y.title) = e.entry_key offset 0) x
     union
-    select x.id, e.article_id, e.entry_title from e join public.games x on x.steam_app_id = e.app::integer where e.app is not null
+    select x.id, e.article_id, e.entry_title
+    from e cross join lateral (select y.id from public.games y where y.steam_app_id = e.app::integer offset 0) x where e.app is not null
   ), r as (
     select ar.article_id, ar.entry_title, sum(ar.rating)::numeric as total, count(*) as votes
     from public.article_ratings ar group by ar.article_id, ar.entry_title
@@ -65,8 +67,11 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO 'public' AS $f$
   )
   select x.id, x.slug, x.title, x.genre, x.release_year, x.summary, x.active, x.steam_app_id, x.store_url, x.image_url, x.cover_url,
          k.list_count, k.score, k.votes, x.genres, x.platforms, k.total::integer
-  from ranked k join public.games x on x.id = k.id
-  where k.rn > greatest(coalesce(_offset, 0), 0)
-    and k.rn <= greatest(coalesce(_offset, 0), 0) + least(greatest(coalesce(_limit, 60), 1), 100)
+  from (
+    select * from ranked
+    where rn > greatest(coalesce(_offset, 0), 0)
+      and rn <= greatest(coalesce(_offset, 0), 0) + least(greatest(coalesce(_limit, 60), 1), 100)
+    offset 0
+  ) k cross join lateral (select y.* from public.games y where y.id = k.id offset 0) x
   order by k.rn;
 $f$;

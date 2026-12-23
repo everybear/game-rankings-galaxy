@@ -129,6 +129,7 @@ export interface GetGameOutput {
     storeUrl: string | null;
     storeLabel: string | null;
     affiliate: boolean;
+    platforms: string[];
   };
   webUrl: string;
   lists: {
@@ -166,6 +167,7 @@ export interface GetGamePicksOutput {
     storeUrl: string | null;
     storeLabel: string | null;
     affiliate: boolean;
+    platforms: string[];
   }[];
 }
 /** Game picks: from the genres of the member's favorites, else what the community rates and saves. */
@@ -188,6 +190,7 @@ export interface GetMeOutput {
     storeUrl: string | null;
     storeLabel: string | null;
     affiliate: boolean;
+    platforms: string[];
   }[];
   favoriteLists: {
     id: string;
@@ -244,6 +247,7 @@ export interface GetMyListOutput {
     storeUrl: string | null;
     storeLabel: string | null;
     affiliate: boolean;
+    platforms: string[];
   }[];
   nextOffset: number | null;
 }
@@ -287,9 +291,25 @@ export function listBestOfLists(input: ListBestOfListsInput = {}): Promise<ListB
   return api.get<ListBestOfListsOutput>(`/api/public/lists` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
+export interface ListGamePlatformsOutput {
+  sections: {
+    name: string;
+    games: number;
+    platforms: {
+      name: string;
+      games: number;
+    }[];
+  }[];
+}
+/** The game directory's platform sections (PC, PlayStation, Nintendo and so on) with how many games each holds. */
+export function listGamePlatforms(): Promise<ListGamePlatformsOutput> {
+  return api.get<ListGamePlatformsOutput>(`/api/public/platforms`);
+}
+
 export interface ListGamesInput {
   q?: string;
   sort?: "az" | "newest" | "lists" | "rated";
+  platform?: string;
   offset?: number;
   limit?: number;
 }
@@ -306,10 +326,11 @@ export interface ListGamesOutput {
     storeUrl: string | null;
     storeLabel: string | null;
     affiliate: boolean;
+    platforms: string[];
   }[];
   nextOffset: number | null;
 }
-/** The approved game directory, searched by title and sorted in the database. */
+/** The approved game directory, searched by title, filtered by platform section and sorted in the database. */
 export function listGames(input: ListGamesInput = {}): Promise<ListGamesOutput> {
   return api.get<ListGamesOutput>(`/api/public/games` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
@@ -339,6 +360,7 @@ export interface ListWishlistIdeasOutput {
     storeUrl: string | null;
     storeLabel: string | null;
     affiliate: boolean;
+    platforms: string[];
   }[];
 }
 /** Games to tick onto a Christmas wishlist: what is trending, topped up with the games on the most lists. */

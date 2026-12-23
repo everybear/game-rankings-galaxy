@@ -107,7 +107,7 @@ export function ReaderListEditor({ userId, existing, startTitle = "", onClose, o
     if (!existing || picks !== null || !saved.data) return;
     setPicks(existing.game_ids.flatMap((id) => { const g = saved.data.find((x) => x.id === id); return g ? [pick(g)] : []; }));
   }, [existing, picks, saved.data]);
-  const found = useQuery({ ...gamesPageQuery({ q: term, genres: [], all: false, page: 1 }), enabled: term.length >= 2 });
+  const found = useQuery({ ...gamesPageQuery({ q: term, genres: [], all: false, page: 1, sort: "newest" }), enabled: term.length >= 2 });
   const chosen = picks ?? [];
   // A wishlist offers trending games as tick boxes, so nobody has to think of a title first.
   const ideas = useQuery({ ...wishlistIdeasQuery(), enabled: simple });

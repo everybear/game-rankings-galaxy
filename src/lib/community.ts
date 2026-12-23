@@ -5,7 +5,7 @@ import type { Database } from '@/integrations/supabase/types';
 import { steamAppId } from '@/lib/steam';
 import type { RankedGame } from '@/lib/articles';
 /** A game as pages use it; approval and store-lookup timestamps are server bookkeeping. */
-export type Game = Omit<Database['public']['Tables']['games']['Row'], 'art_checked_at' | 'directory_approved_at' | 'genres_checked_at' | 'genres_source' | 'genres'> & { genres?: string[] };
+export type Game = Omit<Database['public']['Tables']['games']['Row'], 'art_checked_at' | 'directory_approved_at' | 'genres_checked_at' | 'genres_source' | 'genres' | 'platforms' | 'source'> & { genres?: string[]; platforms?: string[]; source?: string | null };
 export type GameLog = Database['public']['Tables']['game_logs']['Row'];
 export const statusLabels: Record<string,string> = {played:'Played',want:'Want to play',playing:'Playing',completed:'Completed',dropped:'Dropped'};
 export const usernameSchema = z.string().trim().toLowerCase().regex(/^[a-z0-9_]{3,24}$/, 'Use 3–24 letters, numbers or underscores.');
@@ -33,11 +33,13 @@ export const blocksQuery=(userId:string)=>queryOptions({queryKey:['community','b
 export const gamesPageSize=60;
 // Genres are matched in the database: a game counts for its own genre and for the genres of every published list it is on.
 export type GameSort='az'|'newest'|'lists'|'rated';
-export const gameSorts:{value:GameSort;label:string}[]=[{value:'az',label:'A to Z'},{value:'newest',label:'Newest'},{value:'lists',label:'On most lists'},{value:'rated',label:'Top rated'}];
-/** Reads the sort choice from the URL; anything unknown falls back to A to Z. */
-export function gameSort(value:unknown):GameSort{return gameSorts.find(s=>s.value===value)?.value??'az';}
-// Sorting happens in the database too (games_browse adds each game's list count and reader score), so every page is in order.
-export const gamesPageQuery=(filter:{q:string;genres:string[];all:boolean;page:number;sort?:GameSort})=>queryOptions({queryKey:['community','games-page',{...filter,sort:filter.sort??'az'}],queryFn:async()=>{const from=(Math.max(1,filter.page)-1)*gamesPageSize;let q=supabase.rpc('games_directory',{_genres:filter.genres,_match_all:filter.all},{count:'exact'});const sort=filter.sort??'az';if(sort==='newest')q=q.order('release_year',{ascending:false,nullsFirst:false});if(sort==='lists')q=q.order('list_count',{ascending:false});if(sort==='rated')q=q.order('reader_score',{ascending:false,nullsFirst:false}).order('reader_votes',{ascending:false});q=q.order('title').order('id').range(from,from+gamesPageSize-1);const term=filter.q.trim().replace(/[%_\\]/g,'\\$&');if(term)q=q.ilike('title',`%${term}%`);const {data,error,count}=await q;if(error)throw Error(error.message);return {games:data??[],total:count??0};}});
+export const gameSorts:{value:GameSort;label:string}[]=[{value:'lists',label:'On most lists'},{value:'rated',label:'Top rated'},{value:'newest',label:'Newest'},{value:'az',label:'A to Z'}];
+/** Reads the sort choice from the URL; anything unknown falls back to the games on the most lists, so curated games lead the much larger classic catalog. */
+export function gameSort(value:unknown):GameSort{return gameSorts.find(s=>s.value===value)?.value??'lists';}
+// Filtering, sorting and paging all happen in the database (games_catalog), so every page is in order and only its own games are read.
+// `family` is a platform section such as Nintendo; `console` one platform inside it. Search callers pass sort 'newest' so newer releases lead.
+export type GamesFilter={q:string;genres:string[];all:boolean;page:number;sort?:GameSort;family?:string;console?:string};
+export const gamesPageQuery=(filter:GamesFilter)=>queryOptions({queryKey:['community','games-page',{q:filter.q,genres:filter.genres,all:filter.all,page:filter.page,sort:filter.sort??'lists',family:filter.family??'',console:filter.console??''}],queryFn:async()=>{const from=(Math.max(1,Math.floor(filter.page))-1)*gamesPageSize;const {data,error}=await supabase.rpc('games_catalog',{_genres:filter.genres,_match_all:filter.all,_q:filter.q.trim(),_sort:filter.sort??'lists',_limit:gamesPageSize,_offset:from,...(filter.family?{_family:filter.family}:{}),...(filter.console?{_platform:filter.console}:{})});if(error)throw Error(error.message);const games=data??[];return {games,total:games[0]?.total??0};}});
 export { toggleListGame } from '@/lib/list-games';
 /** Appends every game that is not on the list yet, in order. */
 export function addPicks<T extends {id:string}>(current:readonly T[],extra:readonly T[]):{picks:T[];added:number}{const picks=[...current];let added=0;for(const item of extra){if(picks.some(p=>p.id===item.id))continue;picks.push(item);added++;}return {picks,added};}

@@ -8,9 +8,9 @@ import { HeartButton } from "@/components/HeartButton";
 const row = "block min-h-11 content-center truncate px-4 py-2 text-sm text-foreground visited:text-foreground hover:bg-primary/10 focus-visible:bg-primary/10";
 const heading = "px-4 pb-1 pt-3 text-[10px] font-bold uppercase tracking-[.18em] text-muted-foreground";
 
-/** Matches shown while typing. Typing is never recorded; only a submitted search is counted. */
+/** Matches shown while typing, newest releases first. Typing is never recorded; only a submitted search is counted. */
 export function SearchSuggestions({ term, articles, onPick }: { term: string; articles: readonly Article[]; onPick: () => void }) {
-  const games = useQuery(gamesPageQuery({ q: term, genres: [], all: false, page: 1 }));
+  const games = useQuery(gamesPageQuery({ q: term, genres: [], all: false, page: 1, sort: "newest" }));
   const lists = searchArticles(articles, term).slice(0, 4);
   const found = games.data?.games.slice(0, 5) ?? [];
   return (

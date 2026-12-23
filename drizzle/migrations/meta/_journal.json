@@ -470,6 +470,20 @@
       "when": 1798054467945,
       "tag": "0066_games_catalog_faster_list_counts",
       "breakpoints": true
+    },
+    {
+      "idx": 67,
+      "version": "7",
+      "when": 1798054564641,
+      "tag": "0067_games_catalog_index_lookups",
+      "breakpoints": true
+    },
+    {
+      "idx": 68,
+      "version": "7",
+      "when": 1798055014211,
+      "tag": "0068_platforms_in_list_order",
+      "breakpoints": true
     }
   ]
 }

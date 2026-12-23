@@ -65,9 +65,10 @@ describe("community rules", () => {
     expect(result).toMatchObject({ added: 2 });
   });
 
-  it("sorts games A to Z unless the address names a known order", () => {
-    expect(gameSort(undefined)).toBe("az");
-    expect(gameSort("nonsense")).toBe("az");
+  it("shows the games on the most lists first unless the address names a known order", () => {
+    expect(gameSort(undefined)).toBe("lists");
+    expect(gameSort("nonsense")).toBe("lists");
+    expect(gameSort("az")).toBe("az");
     expect(gameSort("rated")).toBe("rated");
     expect(gameSort("lists")).toBe("lists");
     expect(gameSort("newest")).toBe("newest");

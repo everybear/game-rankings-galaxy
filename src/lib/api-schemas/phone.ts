@@ -18,6 +18,8 @@ export const PhoneGame = z.object({
   storeLabel: z.string().nullable(),
   /** True for links that may earn gameode a commission; the app shows the disclosure. */
   affiliate: z.boolean(),
+  /** Platforms the game is on, such as "PC" or "Nintendo 64"; empty when unknown. */
+  platforms: z.array(z.string()),
 });
 export type PhoneGameData = z.infer<typeof PhoneGame>;
 

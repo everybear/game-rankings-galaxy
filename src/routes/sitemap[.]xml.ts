@@ -74,7 +74,8 @@ export const Route = createFileRoute("/sitemap.xml")({
             for (let offset = 0; ; ) {
               let query = supabase.from(table).select("slug").eq(flag, true);
               // Pending Steam imports stay usable in personal lists, but are not public directory pages to crawl yet.
-              if (table === "games") query = query.not("directory_approved_at", "is", null);
+              // Imported classic titles are browsable but stay out of the sitemap: tens of thousands of bare pages would drown the curated ones.
+              if (table === "games") query = query.not("directory_approved_at", "is", null).is("source", null);
               const { data, error } = await query.order("id").range(offset, offset + pageSize - 1);
               if (error) throw error;
               if (!data || data.length === 0) break;

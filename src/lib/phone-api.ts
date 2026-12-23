@@ -9,9 +9,9 @@ import type { PhoneGameData } from "@/lib/api-schemas/phone";
 
 export type GameRow = {
   id: string; slug: string; title: string; genre: string; genres?: string[] | null; release_year: number | null; summary: string;
-  steam_app_id: number | null; store_url: string | null; image_url: string | null; cover_url?: string | null;
+  steam_app_id: number | null; store_url: string | null; image_url: string | null; cover_url?: string | null; platforms?: string[] | null;
 };
-export const gameColumns = "id, slug, title, genre, genres, release_year, summary, steam_app_id, store_url, image_url, cover_url";
+export const gameColumns = "id, slug, title, genre, genres, release_year, summary, steam_app_id, store_url, image_url, cover_url, platforms";
 
 /** Button text for a store link, without the web's arrow. */
 export function storeButton(url: string | null): { label: string | null; affiliate: boolean } {
@@ -39,7 +39,7 @@ export function toPhoneGame(row: GameRow): PhoneGameData {
   const store = storeButton(storeUrl);
   return {
     id: row.id, slug: row.slug, title: row.title, genres: genreLabels(row.genre, row.genres), releaseYear: row.release_year, summary: row.summary,
-    cover: gameCover(row), wide: gameImage(row), storeUrl, storeLabel: store.label, affiliate: store.affiliate,
+    cover: gameCover(row), wide: gameImage(row), storeUrl, storeLabel: store.label, affiliate: store.affiliate, platforms: row.platforms ?? [],
   };
 }
 

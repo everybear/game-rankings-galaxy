@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { fireEvent, render } from "@testing-library/react";
 import { CoverArt } from "@/components/GameArt";
-import { STEAM_ASSETS, steamArtwork } from "@/lib/steam-art-rules";
+import { STEAM_ASSETS, steamArtwork, steamReleaseYear } from "@/lib/steam-art-rules";
 
 const item = (appid: number, assets: Record<string, string>) => ({ appid, success: 1, assets: { asset_url_format: `steam/apps/${appid}/\${FILENAME}?t=1`, ...assets } });
 
@@ -26,6 +26,15 @@ describe("Steam artwork addresses", () => {
     const climbing = item(620, { header: "../../evil.jpg", library_capsule: "https://example.com/x.jpg" });
     expect(steamArtwork({ response: { store_items: [elsewhere] } }, [620])).toEqual([{ a: 620, w: "", t: "" }]);
     expect(steamArtwork({ response: { store_items: [climbing] } }, [620])).toEqual([{ a: 620, w: "", t: "" }]);
+  });
+
+  it("saves the year a game first came out, and none for unreleased games", () => {
+    const released = { ...item(620, { header: "header.jpg" }), release: { steam_release_date: 1303186800 } };
+    expect(steamArtwork({ response: { store_items: [released] } }, [620])?.[0]?.y).toBe(2011);
+    expect(steamReleaseYear({ original_release_date: 946684800, steam_release_date: 1303186800 })).toBe(2000);
+    expect(steamReleaseYear({ steam_release_date: 1303186800, is_coming_soon: true })).toBeUndefined();
+    expect(steamReleaseYear({})).toBeUndefined();
+    expect(steamReleaseYear(null)).toBeUndefined();
   });
 
   it("reports an unusable answer instead of marking games as looked up", () => {
