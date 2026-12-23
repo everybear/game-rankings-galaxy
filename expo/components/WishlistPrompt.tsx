@@ -1,8 +1,7 @@
 import { router } from "expo-router";
 import { SymbolView } from "expo-symbols";
-import { Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 
-import { Button } from "@/components/ui/Button";
 import { useAccount } from "@/lib/account";
 import { isWishlist, isWishlistSeason, wishlistTitle } from "@/lib/seasonal";
 import { symbolProps } from "@/lib/symbols";
@@ -23,21 +22,17 @@ export function WishlistPrompt({ className }: { className?: string }) {
   };
 
   return (
-    <View className={cn("gap-item overflow-hidden rounded-card border border-festive-green/50 bg-festive-pine p-inset", className)}>
-      {/* Candy-cane strip along the top edge. */}
-      <View className="-mx-inset -mt-inset flex-row">
-        {Array.from({ length: 16 }, (_, i) => (
-          <View key={i} className={cn("h-[5px] flex-1", i % 2 ? "bg-foreground" : "bg-festive-red")} />
-        ))}
-      </View>
+    <View className={cn("gap-item rounded-card border-2 border-dashed border-festive-icing/60 bg-festive-cocoa p-inset", className)}>
       <View className="flex-row items-center gap-item">
-        <SymbolView {...symbolProps("gift")} size={28} tintColor={c.festiveGreen} />
+        <SymbolView {...symbolProps("gift")} size={28} tintColor={c.festiveGold} />
         <Text accessibilityRole="header" className="flex-1 font-display text-[22px] uppercase leading-[28px] text-foreground">Your Christmas <Text className="text-festive-red">game wishlist</Text></Text>
       </View>
-      <Text className="text-[15px] leading-[22px] text-muted-foreground">
-        List the games you are hoping to unwrap, so whoever is doing the shopping knows what to get.
+      <Text className="text-[15px] leading-[22px] text-festive-icing/80">
+        Get cozy and list the games you are hoping to unwrap, so whoever is doing the shopping knows what to get.
       </Text>
-      <Button className="bg-festive-red active:bg-festive-red/90" onPress={start}>{mine ? "Open my wishlist" : userId ? "Start my wishlist" : "Join to start a wishlist"}</Button>
+      <Pressable accessibilityRole="button" onPress={start} className="min-h-[44px] items-center justify-center rounded-full bg-festive-berry px-4 py-3 active:bg-festive-berry/85">
+        <Text className="text-[17px] font-semibold leading-[22px] text-festive-icing">{mine ? "Open my wishlist" : userId ? "Start my wishlist" : "Join to start a wishlist"}</Text>
+      </Pressable>
     </View>
   );
 }

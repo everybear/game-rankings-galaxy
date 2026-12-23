@@ -227,3 +227,4 @@
 - [x] Suggesting a game for a list requires a signed-in reader account (owner asked 23 December 2026).
 - [x] Christmas wishlist elements show November 25 to December 27 every year, gone from December 28 (owner asked 23 December 2026); keep it with the other seasonal rules.
 - [x] Christmas colors on the wishlist elements (website and phone app) while keeping the gameode look (owner asked 23 December 2026).
+- [x] Wishlist elements: owner disliked the red and green candy-cane look; redo as warm, inviting, "delicious" (23 December 2026).

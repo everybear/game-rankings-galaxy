@@ -23,7 +23,7 @@ export default {
         muted: { DEFAULT: semantic("muted"), foreground: semantic("muted-foreground") },
         destructive: { DEFAULT: semantic("destructive"), foreground: semantic("destructive-foreground") },
         accent: semantic("accent"),
-        festive: { red: semantic("festive-red"), green: semantic("festive-green"), pine: semantic("festive-pine") },
+        festive: { red: semantic("festive-red"), berry: semantic("festive-berry"), gold: semantic("festive-gold"), icing: semantic("festive-icing"), cocoa: semantic("festive-cocoa") },
         border: semantic("border"),
         input: semantic("input"),
       },

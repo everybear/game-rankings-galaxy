@@ -17,10 +17,12 @@
     --muted: 30 30 43;
     --muted-foreground: 157 157 171;
     --accent: 255 128 208;
-    /* Christmas wishlist only: holly red, evergreen and a deep pine ground. */
-    --festive-red: 255 61 77;
-    --festive-green: 47 214 123;
-    --festive-pine: 16 38 28;
+    /* Christmas wishlist only: gingerbread and candlelight. */
+    --festive-red: 255 106 85;
+    --festive-berry: 185 45 43;
+    --festive-gold: 255 197 110;
+    --festive-icing: 255 243 224;
+    --festive-cocoa: 46 24 17;
     --destructive: 249 65 68;
     --destructive-foreground: 10 10 19;
     --border: 49 49 66;
@@ -39,10 +41,12 @@
     --muted: 30 30 43;
     --muted-foreground: 157 157 171;
     --accent: 255 128 208;
-    /* Christmas wishlist only: holly red, evergreen and a deep pine ground. */
-    --festive-red: 255 61 77;
-    --festive-green: 47 214 123;
-    --festive-pine: 16 38 28;
+    /* Christmas wishlist only: gingerbread and candlelight. */
+    --festive-red: 255 106 85;
+    --festive-berry: 185 45 43;
+    --festive-gold: 255 197 110;
+    --festive-icing: 255 243 224;
+    --festive-cocoa: 46 24 17;
     --destructive: 249 65 68;
     --destructive-foreground: 10 10 19;
     --border: 49 49 66;
