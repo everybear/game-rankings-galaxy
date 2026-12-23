@@ -26,6 +26,7 @@ export const achievements = {
   list_first: { kicker: "List maker", title: "Armchair Editor", message: "You started a game list of your own. Hand-picked favorites, a backlog, or your whole Steam library, it is officially on the record." },
   list_five: { kicker: "Five games deep", title: "Full Party", message: "One list, at least five games. Whether you chose every game or imported your Steam library, your collection is taking shape." },
   list_public: { kicker: "Out in the open", title: "Going Public", message: "You shared a list on your public profile. Other gamers can now browse it, whether you picked every game or brought your library over from Steam." },
+  wishlist_ready: { kicker: "Dear Santa", title: "Nice List Material", message: "Your Christmas game wishlist has a game on it. Send it to whoever is doing the shopping, then practice looking surprised." },
   suggestion_first: { kicker: "Editorial interference", title: "Backseat Curator", message: "You sent the editorial team a game they missed. Your suggestion is in the queue waiting for an editor to either nod or sigh." },
   suggestion_approved: { kicker: "Editors agreed", title: "Front Seat Curator", message: "An editor read your suggestion and actually agreed. The game is on the list now, credited to you. Try not to be unbearable about it." },
   rating_three: { kicker: "A matter of taste", title: "Taste Critic", message: "Three different games rated. Whether the rankings move is another matter, but your opinions are officially taking up space." },

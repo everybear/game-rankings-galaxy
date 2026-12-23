@@ -25,11 +25,12 @@ const gameode = {
   // Hearts only.
   accent: "#ff80d0",
   // Christmas wishlist only.
-  festiveRed: "#ff6a55",
-  festiveBerry: "#b92d2b",
-  festiveGold: "#ffc56e",
-  festiveIcing: "#fff3e0",
-  festiveCocoa: "#2e1811",
+  festiveRed: "#ff4f6d",
+  festiveBerry: "#b3203a",
+  festiveGround: "#2d151f",
+  festiveGreen: "#1f7a4d",
+  festiveLeaf: "#5fcf8a",
+  festiveLight: "#ffe9c4",
   destructive: "#f94144",
   destructiveForeground: "#0a0a13",
   border: "#313142",

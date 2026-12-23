@@ -17,12 +17,12 @@
     --muted: 30 30 43;
     --muted-foreground: 157 157 171;
     --accent: 255 128 208;
-    /* Christmas wishlist only: gingerbread and candlelight. */
-    --festive-red: 255 106 85;
-    --festive-berry: 185 45 43;
-    --festive-gold: 255 197 110;
-    --festive-icing: 255 243 224;
-    --festive-cocoa: 46 24 17;
+    /* Christmas wishlist only: cranberry accents on the usual card. */
+    --festive-red: 255 79 109;
+    --festive-berry: 179 32 58;
+    --festive-ground: 45 21 31;
+    --festive-green: 31 122 77;
+    --festive-leaf: 95 207 138;
     --destructive: 249 65 68;
     --destructive-foreground: 10 10 19;
     --border: 49 49 66;
@@ -41,12 +41,12 @@
     --muted: 30 30 43;
     --muted-foreground: 157 157 171;
     --accent: 255 128 208;
-    /* Christmas wishlist only: gingerbread and candlelight. */
-    --festive-red: 255 106 85;
-    --festive-berry: 185 45 43;
-    --festive-gold: 255 197 110;
-    --festive-icing: 255 243 224;
-    --festive-cocoa: 46 24 17;
+    /* Christmas wishlist only: cranberry accents on the usual card. */
+    --festive-red: 255 79 109;
+    --festive-berry: 179 32 58;
+    --festive-ground: 45 21 31;
+    --festive-green: 31 122 77;
+    --festive-leaf: 95 207 138;
     --destructive: 249 65 68;
     --destructive-foreground: 10 10 19;
     --border: 49 49 66;

@@ -11,6 +11,7 @@ import { listGenreStickers } from "@/lib/list-genre-stickers";
 import { HeartButton } from "@/components/HeartButton";
 import { RateGameButton } from "@/components/GameRating";
 import { memberRatingsQuery, myRatingsQuery } from "@/lib/game-ratings";
+import { isWishlist } from "@/lib/seasonal";
 
 export type ReaderList = Database["public"]["Tables"]["community_lists"]["Row"];
 
@@ -75,6 +76,8 @@ type Pick = { id: string; title: string };
 export function ReaderListEditor({ userId, existing, startTitle = "", onClose }: { userId: string; existing: ReaderList | null; startTitle?: string; onClose: () => void }) {
   const qc = useQueryClient();
   const [title, setTitle] = useState(existing?.title ?? startTitle);
+  // A Christmas wishlist keeps its set name and shows only what a wishlist needs: find games, order them, choose who sees it.
+  const simple = isWishlist(existing?.title ?? startTitle);
   const [description, setDescription] = useState(existing?.description ?? "");
   const [isPublic, setPublic] = useState(existing?.is_public ?? false);
   const [showSteam, setShowSteam] = useState(existing?.show_steam_achievements ?? false);
@@ -96,7 +99,7 @@ export function ReaderListEditor({ userId, existing, startTitle = "", onClose }:
   // Games owned on Steam can be added the same way, most played first, once Steam is connected.
   const steamLink = useQuery(steamLinkQuery(userId));
   const steamPicks = useQuery({ ...steamPicksQuery(userId), enabled: !!steamLink.data });
-  const newSteam = (steamPicks.data ?? []).filter((g) => !chosen.some((p) => p.id === g.id));
+  const newSteam = simple ? [] : (steamPicks.data ?? []).filter((g) => !chosen.some((p) => p.id === g.id));
   const [imported, setImported] = useState("");
   function addSteam() {
     const result = addPicks(chosen, newSteam);
@@ -131,12 +134,13 @@ export function ReaderListEditor({ userId, existing, startTitle = "", onClose }:
 
   return (
     <form onSubmit={(e) => { e.preventDefault(); save.mutate(); }} className="space-y-5 rounded-sm border border-primary/40 bg-card p-5 sm:p-6">
-      <h3 className="font-display text-2xl uppercase">{existing ? "Edit your game list" : "New game list"}</h3>
-      <label className="block text-sm">List title<input required maxLength={120} className={inputClass} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. My comfort games, Backlog, Best RPGs of all time" /></label>
+      <h3 className="font-display text-2xl uppercase">{simple ? "My Christmas game wishlist" : existing ? "Edit your game list" : "New game list"}</h3>
+      {simple && <p className="-mt-3 text-sm text-muted-foreground">Type a game’s name, press Add, then Save. The game you want most goes first.</p>}
+      {!simple && <><label className="block text-sm">List title<input required maxLength={120} className={inputClass} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. My comfort games, Backlog, Best RPGs of all time" /></label>
       <p className="-mt-3 text-xs text-muted-foreground">Any kind of list works: favorites, a backlog, a ranking. Put the games in any order, and make as many lists as you like.</p>
-      <label className="block text-sm">What is this list about? (optional)<textarea rows={3} maxLength={1000} className={inputClass} value={description} onChange={(e) => setDescription(e.target.value)} /></label>
+      <label className="block text-sm">What is this list about? (optional)<textarea rows={3} maxLength={1000} className={inputClass} value={description} onChange={(e) => setDescription(e.target.value)} /></label></>}
       <div>
-        <label className="block text-sm">Find a game to add<input type="search" className={inputClass} value={text} onChange={(e) => setText(e.target.value)} placeholder="Type a game title" /></label>
+        <label className="block text-sm">{simple ? "Which game do you want?" : "Find a game to add"}<input type="search" className={inputClass} value={text} onChange={(e) => setText(e.target.value)} placeholder="Type a game title" /></label>
         {term.length >= 2 && (
           <ul aria-label="Matching games" className="mt-2 divide-y divide-border rounded-sm border border-border">
             {found.isPending ? <li className="p-3 text-sm text-muted-foreground">Searching…</li>
@@ -155,11 +159,11 @@ export function ReaderListEditor({ userId, existing, startTitle = "", onClose }:
         )}
         {picks !== null && newFavorites.length > 0 && <button type="button" onClick={addFavorites} className="mt-3 min-h-11 text-sm text-link underline disabled:opacity-50">Add my {newFavorites.length} favorite {newFavorites.length === 1 ? "game" : "games"} to this list</button>}
         {picks !== null && newSteam.length > 0 && <button type="button" onClick={addSteam} className="mt-3 block min-h-11 text-sm text-link underline disabled:opacity-50">Add my {newSteam.length} Steam {newSteam.length === 1 ? "game" : "games"} to this list</button>}
-        {steamLink.data === null && <p className="mt-3 text-xs text-muted-foreground">Own these on Steam? <a href="#steam-connection" onClick={() => { const box = document.getElementById("steam-connection"); if (box instanceof HTMLDetailsElement) box.open = true; }} className="text-link underline">Connect Steam</a> to add your games in one tap.</p>}
+        {!simple && steamLink.data === null && <p className="mt-3 text-xs text-muted-foreground">Own these on Steam? <a href="#steam-connection" onClick={() => { const box = document.getElementById("steam-connection"); if (box instanceof HTMLDetailsElement) box.open = true; }} className="text-link underline">Connect Steam</a> to add your games in one tap.</p>}
         {imported && <p role="status" className="mt-2 text-sm text-primary">{imported}</p>}
       </div>
       <div>
-        <p className="text-sm">Games on this list ({chosen.length.toLocaleString("en-US")})</p>
+        <p className="text-sm">{simple ? "Games on my wishlist" : "Games on this list"} ({chosen.length.toLocaleString("en-US")})</p>
         {picks === null ? <p className="mt-2 text-sm text-muted-foreground">Loading your games…</p> : chosen.length === 0 ? <p className="mt-2 text-sm text-muted-foreground">Nothing added yet. Search above to add your first game.</p> : (
           <ol className="mt-2 space-y-2">
             {chosen.map((p, index) => (
@@ -175,16 +179,16 @@ export function ReaderListEditor({ userId, existing, startTitle = "", onClose }:
           </ol>
         )}
       </div>
-      <label className="flex min-h-11 items-center gap-3 text-sm"><input type="checkbox" checked={isPublic} onChange={(e) => setPublic(e.target.checked)} className="size-5" />Show this list on my public profile</label>
-      <p className="text-xs text-muted-foreground">Private unless you tick the box. A shown list appears as a post on your profile for everyone to see.</p>
-      {(showSteam || (steamLink.data && steamLink.data.achievements_mode !== "off")) && (
+      <label className="flex min-h-11 items-center gap-3 text-sm"><input type="checkbox" checked={isPublic} onChange={(e) => setPublic(e.target.checked)} className="size-5" />{simple ? "Let other people see my wishlist" : "Show this list on my public profile"}</label>
+      <p className="text-xs text-muted-foreground">{simple ? "Unticked, only you can see it. Ticked, it shows on your profile, and you get a link to send to whoever is doing the shopping." : "Private unless you tick the box. A shown list appears as a post on your profile for everyone to see."}</p>
+      {!simple && (showSteam || (steamLink.data && steamLink.data.achievements_mode !== "off")) && (
         <>
           <label className="flex min-h-11 items-center gap-3 text-sm"><input type="checkbox" checked={showSteam} onChange={(e) => setShowSteam(e.target.checked)} className="size-5" />Show my Steam achievements for the games on this list</label>
           <p className="text-xs text-muted-foreground">Shows what you unlocked in each game you imported from Steam. Anyone who can see this list will see them.</p>
         </>
       )}
       <div className="flex flex-wrap items-center gap-4">
-        <button disabled={save.isPending || picks === null} className={buttonClass}>{save.isPending ? "Saving…" : "Save list"}</button>
+        <button disabled={save.isPending || picks === null} className={buttonClass}>{save.isPending ? "Saving…" : simple ? "Save wishlist" : "Save list"}</button>
         <button type="button" onClick={onClose} className="min-h-11 text-sm text-muted-foreground underline">Cancel</button>
       </div>
       {save.error && <p role="alert" className="text-sm text-destructive">{save.error.message}</p>}

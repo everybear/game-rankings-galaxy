@@ -50,8 +50,8 @@
   --color-profile-pink: var(--profile-pink);
   --color-wishlist-red: var(--wishlist-red);
   --color-wishlist-berry: var(--wishlist-berry);
-  --color-wishlist-gold: var(--wishlist-gold);
-  --color-wishlist-icing: var(--wishlist-icing);
+  --color-wishlist-green: var(--wishlist-green);
+  --color-wishlist-leaf: var(--wishlist-leaf);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
@@ -95,12 +95,12 @@
   --secondary: oklch(0.65 0.25 340);
   --secondary-foreground: oklch(0.98 0 0);
   --profile-pink: #ff80d0;
-  /* Christmas wishlist: gingerbread and candlelight. Warm red lettering, a mulled-berry button, candle gold, icing white, cocoa ground. */
-  --wishlist-red: #ff6a55;
-  --wishlist-berry: #b92d2b;
-  --wishlist-gold: #ffc56e;
-  --wishlist-icing: #fff3e0;
-  --wishlist-cocoa: #2e1811;
+  /* Christmas wishlist: the usual dark card with cranberry accents. Rosy red lettering and a deep cranberry button. */
+  --wishlist-red: #ff4f6d;
+  --wishlist-berry: #b3203a;
+  --wishlist-green: #1f7a4d;
+  --wishlist-leaf: #5fcf8a;
+  --wishlist-light: #ffe9c4;
   --muted: oklch(0.24 0.025 285);
   --muted-foreground: oklch(0.7 0.02 285);
   --accent: oklch(0.65 0.25 340);
@@ -453,14 +453,25 @@
   animation: snow-sway 6s ease-in-out infinite alternate;
 }
 
-/* Christmas wishlist card: a gingerbread-brown ground lit by a candle glow, edged with piped icing. */
+/* Christmas wishlist card: a small card on a warm cranberry ground with a thick holly-green border strung with lights. */
 @utility wishlist-card {
-  border: 2px dashed color-mix(in oklab, var(--wishlist-icing) 60%, transparent);
-  border-radius: 0.75rem;
-  background:
-    radial-gradient(90% 160% at 0% 0%, color-mix(in oklab, var(--wishlist-gold) 26%, transparent), transparent 60%),
-    linear-gradient(120deg, var(--wishlist-cocoa), color-mix(in oklab, var(--wishlist-cocoa) 45%, var(--card)));
-  box-shadow: 0 0 40px -14px color-mix(in oklab, var(--wishlist-gold) 70%, transparent);
+  position: relative;
+  border: 3px solid var(--wishlist-green);
+  border-radius: 0.5rem;
+  background: color-mix(in oklab, var(--wishlist-berry) 20%, var(--card));
+  /* A string of lights wrapped around the card: the green border is the wire, the bulbs sit on it in red, warm white and green. */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -7.5px;
+    pointer-events: none;
+    /* Tiles hold three bulbs along the top and bottom and two down the sides; "space" fits whole tiles only, so no bulb is ever cut off at a corner. */
+    background:
+      radial-gradient(circle at 22px 50%, var(--wishlist-red) 0 4px, transparent 4.5px) 0 0 / 132px 12px space no-repeat, radial-gradient(circle at 66px 50%, var(--wishlist-light) 0 4px, transparent 4.5px) 0 0 / 132px 12px space no-repeat, radial-gradient(circle at 110px 50%, var(--wishlist-leaf) 0 4px, transparent 4.5px) 0 0 / 132px 12px space no-repeat,
+      radial-gradient(circle at 22px 50%, var(--wishlist-light) 0 4px, transparent 4.5px) 0 100% / 132px 12px space no-repeat, radial-gradient(circle at 66px 50%, var(--wishlist-leaf) 0 4px, transparent 4.5px) 0 100% / 132px 12px space no-repeat, radial-gradient(circle at 110px 50%, var(--wishlist-red) 0 4px, transparent 4.5px) 0 100% / 132px 12px space no-repeat,
+      radial-gradient(circle at 50% 22px, var(--wishlist-leaf) 0 4px, transparent 4.5px) 0 0 / 12px 88px no-repeat space, radial-gradient(circle at 50% 66px, var(--wishlist-red) 0 4px, transparent 4.5px) 0 0 / 12px 88px no-repeat space,
+      radial-gradient(circle at 50% 22px, var(--wishlist-red) 0 4px, transparent 4.5px) 100% 0 / 12px 88px no-repeat space, radial-gradient(circle at 50% 66px, var(--wishlist-light) 0 4px, transparent 4.5px) 100% 0 / 12px 88px no-repeat space;
+  }
 }
 
 @utility neon-frame {

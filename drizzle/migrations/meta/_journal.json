@@ -428,6 +428,13 @@
       "when": 1798029390195,
       "tag": "0060_suggestion_approval_notice_and_achievement",
       "breakpoints": true
+    },
+    {
+      "idx": 61,
+      "version": "7",
+      "when": 1798030610718,
+      "tag": "0061_christmas_wishlist_achievement",
+      "breakpoints": true
     }
   ]
 }

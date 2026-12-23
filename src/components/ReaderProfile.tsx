@@ -18,6 +18,18 @@ import type { SteamBack } from "@/lib/steam-link-rules";
 const h2 = "scroll-mt-24 font-display text-2xl uppercase";
 const textLink = "text-link underline visited:text-link-visited";
 
+/** Copies the address of the member's public profile, where a shared wishlist is shown. */
+function CopyLink({ username }: { username: string }) {
+  const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
+  const link = `${window.location.origin}/members/${username}`;
+  return (
+    <span className="flex flex-wrap items-center gap-3">
+      <button type="button" onClick={() => navigator.clipboard.writeText(link).then(() => setState("copied"), () => setState("failed"))} className="min-h-11 font-bold text-link underline">Copy link to share</button>
+      <span role="status" className="text-muted-foreground">{state === "copied" ? "Link copied. Paste it into a message." : state === "failed" ? `Copy this link: ${link}` : ""}</span>
+    </span>
+  );
+}
+
 /** Full private profile controls shared by reader accounts (/me) and the writer dashboard's My profile tab. */
 export function ReaderProfile({ userId, displayName, steamBack = "/me" }: { userId: string; displayName: string; steamBack?: SteamBack }) {
   const qc = useQueryClient();
@@ -142,7 +154,10 @@ export function ReaderProfile({ userId, displayName, steamBack = "/me" }: { user
               : lists.data.length === 0 ? (editing === null ? <Empty title="No game lists yet">Start with games you’ve played, your backlog or your all-time favorites.</Empty> : null)
               : lists.data.map((l) => (
                 <ListPost key={l.id} list={l} games={listGames.data ?? []} own>
-                  <button onClick={() => setEditing(l)} className="min-h-11 text-link underline">Edit list</button>
+                  <button onClick={() => setEditing(l)} className="min-h-11 text-link underline">{isWishlist(l.title) ? "Add or change games" : "Edit list"}</button>
+                  {isWishlist(l.title) && member.data && (l.is_public
+                    ? <CopyLink username={member.data.username} />
+                    : <span className="min-h-11 content-center text-muted-foreground">Only you can see this. To share it, open it and tick “Let other people see my wishlist”.</span>)}
                   <button disabled={removeList.isPending} onClick={() => { if (confirm(`Delete “${l.title}”?`)) removeList.mutate(l.id); }} className="min-h-11 text-muted-foreground underline">Delete list</button>
                 </ListPost>
               ))}

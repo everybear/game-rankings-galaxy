@@ -228,3 +228,9 @@
 - [x] Christmas wishlist elements show November 25 to December 27 every year, gone from December 28 (owner asked 23 December 2026); keep it with the other seasonal rules.
 - [x] Christmas colors on the wishlist elements (website and phone app) while keeping the gameode look (owner asked 23 December 2026).
 - [x] Wishlist elements: owner disliked the red and green candy-cane look; redo as warm, inviting, "delicious" (23 December 2026).
+- [x] Make Christmas wishlists functionally simple and easy for average users (website and phone app)
+- [x] Wishlist card looks "too AI" (owner, 23 December 2026): keep the cranberry colors, redesign the card so it feels hand-made and gameode
+- [x] Wishlist card (owner, 23 December 2026): the letter version is too huge and cold; make it smaller and warmer, and add green
+- [x] Achievement for preparing a Christmas wishlist (owner, 23 December 2026)
+- [x] Wishlist card button is ugly (owner, 23 December 2026): replace the bright acid green with a deep holly green
+- [x] Wishlist card (owner, 23 December 2026): thicker border with Christmas lights wrapped around it
