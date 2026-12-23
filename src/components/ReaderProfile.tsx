@@ -7,6 +7,8 @@ import { favoritesQuery, gamesByIdsQuery, listsQuery, ownMemberQuery, suggestUse
 import { Empty, GameCard, buttonClass, inputClass } from "@/components/Community";
 import { AchievementThread } from "@/components/AchievementThread";
 import { ListPost, ReaderListEditor, type ReaderList } from "@/components/ReaderLists";
+import { AchievementPopup } from "@/components/AchievementPopup";
+import type { AchievementKey } from "@/lib/achievements";
 import { SteamConnection } from "@/components/SteamConnection";
 import { ProfilePictureEditor } from "@/components/ProfilePictureEditor";
 import { ProfileFavoriteLists } from "@/components/ProfileFavoriteLists";
@@ -41,6 +43,8 @@ export function ReaderProfile({ userId, displayName, steamBack = "/me" }: { user
   const [username, setUsername] = useState("");
   const [bio, setBio] = useState("");
   const [editing, setEditing] = useState<ReaderList | "new" | "wishlist" | null>(null);
+  // Achievements a list save just earned, shown in a popup until closed.
+  const [earned, setEarned] = useState<AchievementKey[]>([]);
   const hasProfile = !!member.data;
   useEffect(() => { if (member.data) { setUsername(member.data.username); setBio(member.data.bio); } }, [member.data]);
   useEffect(() => { if (member.data === null && displayName) setUsername((u) => u || suggestUsername(displayName)); }, [member.data, displayName]);
@@ -148,7 +152,8 @@ export function ReaderProfile({ userId, displayName, steamBack = "/me" }: { user
         </div>}
         {!hasProfile ? <div className="mt-5"><Empty title="Choose a username first">Game lists are posted under your profile, so you need a username to make one.</Empty></div> : (
           <div className="mt-5 space-y-5">
-            {editing !== null && <ReaderListEditor key={typeof editing === "string" ? editing : editing.id} userId={userId} existing={typeof editing === "string" ? null : editing} startTitle={editing === "wishlist" ? wishlistTitle : ""} onClose={() => setEditing(null)} />}
+            {editing !== null && <ReaderListEditor key={typeof editing === "string" ? editing : editing.id} userId={userId} existing={typeof editing === "string" ? null : editing} startTitle={editing === "wishlist" ? wishlistTitle : ""} onClose={() => setEditing(null)} onSaved={setEarned} />}
+            <AchievementPopup earned={earned} onClose={() => setEarned([])} />
             {lists.isPending ? <p className="text-sm text-muted-foreground">Loading your lists…</p>
               : lists.error ? <p role="alert">Your lists could not be loaded. Please refresh.</p>
               : lists.data.length === 0 ? (editing === null ? <Empty title="No game lists yet">Start with games you’ve played, your backlog or your all-time favorites.</Empty> : null)

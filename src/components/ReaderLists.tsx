@@ -16,6 +16,7 @@ import { gameCover, gameImage } from "@/lib/stores";
 import { artFor } from "@/lib/artwork";
 import { memberRatingsQuery, myRatingsQuery, wishlistIdeasQuery } from "@/lib/game-ratings";
 import { isWishlist } from "@/lib/seasonal";
+import { achievementsToAnnounce, ownAchievementKeys, type AchievementKey } from "@/lib/achievements";
 
 export type ReaderList = Database["public"]["Tables"]["community_lists"]["Row"];
 
@@ -89,7 +90,7 @@ const iconButton = "grid size-11 place-items-center rounded-md text-foreground/7
 
 const festiveButton = "inline-flex min-h-11 items-center justify-center rounded-md bg-wishlist-green px-5 py-2 text-sm font-bold text-foreground transition-colors hover:bg-wishlist-green/85 disabled:opacity-50";
 
-export function ReaderListEditor({ userId, existing, startTitle = "", onClose }: { userId: string; existing: ReaderList | null; startTitle?: string; onClose: () => void }) {
+export function ReaderListEditor({ userId, existing, startTitle = "", onClose, onSaved }: { userId: string; existing: ReaderList | null; startTitle?: string; onClose: () => void; /** Told which achievements to show once a save has gone through. */ onSaved?: (earned: AchievementKey[]) => void }) {
   const qc = useQueryClient();
   const [title, setTitle] = useState(existing?.title ?? startTitle);
   // A Christmas wishlist keeps its set name and shows only what a wishlist needs: find games, order them, choose who sees it.
@@ -133,14 +134,18 @@ export function ReaderListEditor({ userId, existing, startTitle = "", onClose }:
     setImported(`Added ${result.added} favorite ${result.added === 1 ? "game" : "games"}.`);
   }
   const save = useMutation({
-    mutationFn: async () => {
+    mutationFn: async (): Promise<AchievementKey[]> => {
+      // What the account held before the save, so the popup can show what this save earned. A failed read never blocks the save.
+      const before = await ownAchievementKeys(userId).catch(() => null);
       const values = listSchema.parse({ title, description, game_ids: chosen.map((p) => p.id), is_public: isPublic, show_steam_achievements: showSteam });
       const result = existing
         ? await supabase.from("community_lists").update({ ...values, updated_at: new Date().toISOString() }).eq("id", existing.id).eq("user_id", userId)
         : await supabase.from("community_lists").insert({ ...values, user_id: userId });
       if (result.error) throw new Error("Your list could not be saved. Please try again.");
+      const after = before === null ? null : await ownAchievementKeys(userId).catch(() => null);
+      return before && after ? achievementsToAnnounce(before, after, simple && values.game_ids.length > 0) : [];
     },
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ["community"] }); onClose(); },
+    onSuccess: (earned) => { qc.invalidateQueries({ queryKey: ["community"] }); onSaved?.(earned); onClose(); },
   });
   function move(index: number, dir: number) {
     const next = index + dir;

@@ -57,6 +57,24 @@ export function achievementThread(rows: readonly AchievementRow[]) {
   return posts.reverse();
 }
 
+/** The achievement keys an account holds right now. */
+export async function ownAchievementKeys(userId: string): Promise<string[]> {
+  const { data, error } = await supabase.from("achievements").select("key").eq("user_id", userId).limit(500);
+  if (error) throw new Error(error.message);
+  return (data ?? []).map((row) => row.key);
+}
+
+/**
+ * The achievements to show in a popup after a list is saved: every one the save earned, and the wishlist
+ * achievement every time a Christmas wishlist with games on it is saved (owner's request), wishlist first.
+ */
+export function achievementsToAnnounce(before: readonly string[], after: readonly string[], savedWishlistWithGames: boolean): AchievementKey[] {
+  const fresh = [...new Set(after)].filter(isKey).filter((key) => !before.includes(key));
+  const rest = fresh.filter((key) => key !== "wishlist_ready");
+  const wishlist = after.includes("wishlist_ready") && (savedWishlistWithGames || fresh.includes("wishlist_ready"));
+  return wishlist ? ["wishlist_ready", ...rest] : rest;
+}
+
 export const achievementsQuery = (userId: string, own = false) => queryOptions({
   queryKey: ["community", "achievements", userId, own],
   queryFn: async (): Promise<AchievementRow[]> => {

@@ -57,6 +57,14 @@ export default function MyListScreen() {
     return () => { current = false; clearTimeout(wait); };
   }, [term]);
 
+  // An achievement earned while this list is open (the first game on a wishlist, a fifth game) is announced right away.
+  const known = useRef<Set<string> | null>(null);
+  useEffect(() => {
+    if (!me) return;
+    const fresh = known.current ? me.achievements.filter((a) => !known.current?.has(a.id)) : [];
+    known.current = new Set(me.achievements.map((a) => a.id));
+    for (const a of fresh) toast.show({ message: `Achievement unlocked: ${a.title}`, symbol: "trophy", duration: 6000 });
+  }, [me, toast]);
   // A wishlist offers trending games as tick boxes, so nobody has to think of a title first.
   const isWish = info ? isWishlist(info.title) : false;
   const [ideas, setIdeas] = useState<Game[]>([]);
