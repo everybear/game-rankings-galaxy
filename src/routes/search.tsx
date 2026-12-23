@@ -7,6 +7,7 @@ import { searchArticles } from "@/lib/site-search";
 import { ArticleCard } from "@/components/ArticleCard";
 import { Empty, GameCard, PageHeading } from "@/components/Community";
 import { SiteSearchForm } from "@/components/SiteSearchForm";
+import { Recommendations } from "@/components/Recommendations";
 
 const title = "Search games and lists";
 const description = "Search gameode's best-of lists and game catalog by title, genre, or mood.";
@@ -46,7 +47,8 @@ function SearchPage() {
       <SiteSearchForm initialQuery={q} />
 
       {!term ? (
-        <div className="mt-10">
+        <div className="mt-10 space-y-10">
+          <Recommendations />
           <Empty title="What are you in the mood to play?">
             <p>Try a game title, a genre, or a mood. You can also browse everything yourself.</p>
             <div className="mt-5 flex flex-wrap justify-center gap-4">

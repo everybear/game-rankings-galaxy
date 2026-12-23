@@ -7,9 +7,9 @@ import type { RankedGame } from '@/lib/articles';
 /** A game as pages use it; approval and store-lookup timestamps are server bookkeeping. */
 export type Game = Omit<Database['public']['Tables']['games']['Row'], 'art_checked_at' | 'directory_approved_at' | 'genres_checked_at' | 'genres_source' | 'genres'> & { genres?: string[] };
 export type GameLog = Database['public']['Tables']['game_logs']['Row'];
-export const statusLabels: Record<string,string> = {want:'Want to play',playing:'Playing',completed:'Completed',dropped:'Dropped'};
+export const statusLabels: Record<string,string> = {played:'Played',want:'Want to play',playing:'Playing',completed:'Completed',dropped:'Dropped'};
 export const usernameSchema = z.string().trim().toLowerCase().regex(/^[a-z0-9_]{3,24}$/, 'Use 3–24 letters, numbers or underscores.');
-export const logSchema = z.object({status:z.enum(['want','playing','completed','dropped']),rating:z.number().int().min(1).max(5).nullable(),review:z.string().max(5000),is_public:z.boolean().default(false),played_on:z.string().nullable()}).refine(v => !v.played_on || /^\d{4}-\d{2}-\d{2}$/.test(v.played_on),{message:'Choose a valid play date.'});
+export const logSchema = z.object({status:z.enum(['want','playing','completed','dropped','played']),rating:z.number().int().min(1).max(5).nullable(),review:z.string().max(5000),is_public:z.boolean().default(false),played_on:z.string().nullable()}).refine(v => !v.played_on || /^\d{4}-\d{2}-\d{2}$/.test(v.played_on),{message:'Choose a valid play date.'});
 export const listSchema = z.object({title:z.string().trim().min(1).max(120),description:z.string().max(1000),game_ids:z.array(z.string().uuid()),is_public:z.boolean().default(false),show_steam_achievements:z.boolean().default(false)});
 export function meta(title:string,description:string){return {meta:[{title:`${title} — gameode`},{name:'description',content:description},{property:'og:title',content:`${title} — gameode`},{property:'og:description',content:description},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary_large_image'}]};}
 export function useViewer(){return useQuery({queryKey:['viewer'],queryFn:async()=>{const {data}=await supabase.auth.getUser();return data.user ?? null;}});}

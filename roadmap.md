@@ -1,6 +1,9 @@
 # Roadmap
 
-- [x] Discussed member game ratings, optional comments, Community favorites and Trending now; no implementation requested yet.
+- [ ] Google Play app for gameode: owner asked on 23 December 2026; work out the route and what the owner must supply.
+
+- [x] Member game ratings: one 1-to-5 rating per member per game with an optional comment, private unless shared; shown on game pages and personal lists; public Community Favorites and Trending Now from shared activity; editors can review reports; privacy page updated. Database trial run (undone), 261 tests and a phone-size check with a private rating saved and removed pass. A shared rating was not posted on screen, and Community Favorites is empty until members share ratings.
+- [x] Personal game recommendations on the search screen (phone Search button): picks from the genres of the member's favorites, community picks for visitors and members without favorites. Checked signed in and signed out at phone size.
 
 - [x] Make profile photo uploads easier on phones with visible upload buttons, automatic resizing, and a separate upload section at the bottom of private account settings. Phone/desktop controls, large-photo conversion, visitor-only display and 256 tests pass; no real picture was overwritten.
 

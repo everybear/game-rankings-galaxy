@@ -1054,6 +1054,25 @@ export type Database = {
         Args: { actor: string }
         Returns: undefined
       }
+      community_favorites: {
+        Args: { _limit?: number }
+        Returns: {
+          active: boolean
+          average: number
+          cover_url: string
+          genre: string
+          genres: string[]
+          id: string
+          image_url: string
+          ratings: number
+          release_year: number
+          slug: string
+          steam_app_id: number
+          store_url: string
+          summary: string
+          title: string
+        }[]
+      }
       create_team_invite_link: {
         Args: { _can_publish: boolean }
         Returns: string
@@ -1069,6 +1088,13 @@ export type Database = {
           slug: string
           title: string
           updated_at: string
+        }[]
+      }
+      game_community_rating: {
+        Args: { _game: string }
+        Returns: {
+          average: number
+          ratings: number
         }[]
       }
       game_genres: {
@@ -1244,6 +1270,24 @@ export type Database = {
           suggestion_count: number
         }[]
       }
+      recommended_games: {
+        Args: { _limit?: number }
+        Returns: {
+          active: boolean
+          cover_url: string
+          genre: string
+          genres: string[]
+          id: string
+          image_url: string
+          matched: string[]
+          release_year: number
+          slug: string
+          steam_app_id: number
+          store_url: string
+          summary: string
+          title: string
+        }[]
+      }
       record_image_results: { Args: { _rows: Json }; Returns: undefined }
       record_santa_hit: { Args: Record<PropertyKey, never>; Returns: string }
       record_team_activity: {
@@ -1309,6 +1353,25 @@ export type Database = {
           display_name: string
           email: string
           user_id: string
+        }[]
+      }
+      trending_games: {
+        Args: { _limit?: number }
+        Returns: {
+          active: boolean
+          average: number
+          cover_url: string
+          genre: string
+          genres: string[]
+          id: string
+          image_url: string
+          ratings: number
+          release_year: number
+          slug: string
+          steam_app_id: number
+          store_url: string
+          summary: string
+          title: string
         }[]
       }
     }

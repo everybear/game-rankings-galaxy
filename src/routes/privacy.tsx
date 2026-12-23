@@ -54,12 +54,22 @@ function Privacy() {
         <p>Messages stay in the dashboard until a team manager removes them. You can use the privacy request form below to ask us to correct or delete a contact message; tell us enough to identify it without sharing sensitive information.</p>
       </Section>
 
-      <Section id="ratings" heading="When you rate a game">
+      <Section id="game-ratings" heading="When you rate a game on its page or in your lists">
+        <ul className={list}>
+          <li>This needs a free account with a username. We save one rating per game for your account: your 1 to 5 stars, your optional comment, whether you chose to share it, and the time.</li>
+          <li>A rating is private unless you tick the box to share it. A shared rating and comment appear with your username on the game's page and next to that game in your public game lists, and count toward the game's community score, Community Favorites and Trending Now.</li>
+          <li>Trending Now also counts favorites saved by members with a public profile. Private ratings are never shown or counted.</li>
+          <li>Game recommendations on the search page are worked out from the genres of your own favorite games each time you open it. Nothing extra is saved, and nobody else sees them.</li>
+          <li>You can change, unshare or remove a rating at any time from the same window. Signed-in members can report a shared rating or comment, and editors can hide ones that break the rules.</li>
+        </ul>
+      </Section>
+
+      <Section id="ratings" heading="When you rate a game inside a Best-of list">
         <ul className={list}>
           <li>Rating a game needs a free account. We save your star rating, the game and list it belongs to, the time and the account that gave it, so each account counts once per game.</li>
           <li>Your browser creates a random number that is saved in your browser and sent with each rating. It says nothing about who you are.</li>
           <li>Ratings given before December 22, 2026 did not need an account. For those we keep a scrambled marker made from the network address, which cannot be turned back into the address. We no longer create that marker for ratings.</li>
-          <li>Nobody sees individual ratings. Lists show only the average and the number of readers who rated.</li>
+          <li>Nobody sees these individual list ratings. Lists show only the average and the number of readers who rated.</li>
         </ul>
       </Section>
 

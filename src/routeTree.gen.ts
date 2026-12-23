@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CommunityRouteImport } from './routes/community'
+import { Route as CommunityFavoritesRouteImport } from './routes/community-favorites'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as EditorialRouteImport } from './routes/editorial'
 import { Route as LegalRouteImport } from './routes/legal'
@@ -21,6 +22,7 @@ import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as TrendingRouteImport } from './routes/trending'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedDiaryRouteImport } from './routes/_authenticated/diary'
 import { Route as AuthenticatedMeRouteImport } from './routes/_authenticated/me'
@@ -56,6 +58,11 @@ const AuthRoute = AuthRouteImport.update({
 const CommunityRoute = CommunityRouteImport.update({
   id: '/community',
   path: '/community',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CommunityFavoritesRoute = CommunityFavoritesRouteImport.update({
+  id: '/community-favorites',
+  path: '/community-favorites',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContactRoute = ContactRouteImport.update({
@@ -96,6 +103,11 @@ const SearchRoute = SearchRouteImport.update({
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TrendingRoute = TrendingRouteImport.update({
+  id: '/trending',
+  path: '/trending',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
@@ -188,6 +200,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/community': typeof CommunityRoute
+  '/community-favorites': typeof CommunityFavoritesRoute
   '/contact': typeof ContactRoute
   '/editorial': typeof EditorialRoute
   '/legal': typeof LegalRoute
@@ -196,6 +209,7 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/search': typeof SearchRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/trending': typeof TrendingRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/diary': typeof AuthenticatedDiaryRoute
   '/me': typeof AuthenticatedMeRoute
@@ -218,6 +232,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/community': typeof CommunityRoute
+  '/community-favorites': typeof CommunityFavoritesRoute
   '/contact': typeof ContactRoute
   '/editorial': typeof EditorialRoute
   '/legal': typeof LegalRoute
@@ -226,6 +241,7 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/search': typeof SearchRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/trending': typeof TrendingRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/diary': typeof AuthenticatedDiaryRoute
   '/me': typeof AuthenticatedMeRoute
@@ -250,6 +266,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/community': typeof CommunityRoute
+  '/community-favorites': typeof CommunityFavoritesRoute
   '/contact': typeof ContactRoute
   '/editorial': typeof EditorialRoute
   '/legal': typeof LegalRoute
@@ -258,6 +275,7 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/search': typeof SearchRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/trending': typeof TrendingRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/diary': typeof AuthenticatedDiaryRoute
   '/_authenticated/me': typeof AuthenticatedMeRoute
@@ -282,6 +300,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/community'
+    | '/community-favorites'
     | '/contact'
     | '/editorial'
     | '/legal'
@@ -290,6 +309,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/search'
     | '/sitemap.xml'
+    | '/trending'
     | '/dashboard'
     | '/diary'
     | '/me'
@@ -312,6 +332,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/community'
+    | '/community-favorites'
     | '/contact'
     | '/editorial'
     | '/legal'
@@ -320,6 +341,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/search'
     | '/sitemap.xml'
+    | '/trending'
     | '/dashboard'
     | '/diary'
     | '/me'
@@ -343,6 +365,7 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/auth'
     | '/community'
+    | '/community-favorites'
     | '/contact'
     | '/editorial'
     | '/legal'
@@ -351,6 +374,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/search'
     | '/sitemap.xml'
+    | '/trending'
     | '/_authenticated/dashboard'
     | '/_authenticated/diary'
     | '/_authenticated/me'
@@ -375,6 +399,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   CommunityRoute: typeof CommunityRoute
+  CommunityFavoritesRoute: typeof CommunityFavoritesRoute
   ContactRoute: typeof ContactRoute
   EditorialRoute: typeof EditorialRoute
   LegalRoute: typeof LegalRoute
@@ -383,6 +408,7 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   SearchRoute: typeof SearchRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  TrendingRoute: typeof TrendingRoute
   ArticlesSlugRoute: typeof ArticlesSlugRoute
   GamesSlugRoute: typeof GamesSlugRoute
   JoinTokenRoute: typeof JoinTokenRoute
@@ -424,6 +450,13 @@ declare module '@tanstack/react-router' {
       path: '/community'
       fullPath: '/community'
       preLoaderRoute: typeof CommunityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/community-favorites': {
+      id: '/community-favorites'
+      path: '/community-favorites'
+      fullPath: '/community-favorites'
+      preLoaderRoute: typeof CommunityFavoritesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contact': {
@@ -480,6 +513,13 @@ declare module '@tanstack/react-router' {
       path: '/sitemap.xml'
       fullPath: '/sitemap.xml'
       preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/trending': {
+      id: '/trending'
+      path: '/trending'
+      fullPath: '/trending'
+      preLoaderRoute: typeof TrendingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/dashboard': {
@@ -630,6 +670,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   CommunityRoute: CommunityRoute,
+  CommunityFavoritesRoute: CommunityFavoritesRoute,
   ContactRoute: ContactRoute,
   EditorialRoute: EditorialRoute,
   LegalRoute: LegalRoute,
@@ -638,6 +679,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   SearchRoute: SearchRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  TrendingRoute: TrendingRoute,
   ArticlesSlugRoute: ArticlesSlugRoute,
   GamesSlugRoute: GamesSlugRoute,
   JoinTokenRoute: JoinTokenRoute,

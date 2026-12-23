@@ -25,7 +25,7 @@ export function HeartButton({ kind, id, className = "", compact = false, title }
         : on ? await supabase.from("favorite_lists").delete().eq("user_id", userId).eq("article_id", id) : await supabase.from("favorite_lists").insert({ user_id: userId, article_id: id });
       if (result.error) throw new Error("Your favorite could not be saved. Please try again.");
     },
-    onSuccess: () => Promise.all([qc.invalidateQueries({ queryKey: ["community", "my-favorites"] }), qc.invalidateQueries({ queryKey: ["community", "favorites"] }), qc.invalidateQueries({ queryKey: ["community", "achievements"] })]),
+    onSuccess: () => Promise.all([qc.invalidateQueries({ queryKey: ["community", "my-favorites"] }), qc.invalidateQueries({ queryKey: ["community", "favorites"] }), qc.invalidateQueries({ queryKey: ["community", "recommended"] }), qc.invalidateQueries({ queryKey: ["community", "chart"] }), qc.invalidateQueries({ queryKey: ["community", "achievements"] })]),
   });
 
   if (hydrated && !viewer.isPending && !userId) {

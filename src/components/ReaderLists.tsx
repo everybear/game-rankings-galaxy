@@ -9,6 +9,8 @@ import { listSteamAchievementsQuery, steamLinkQuery, steamPicksQuery } from "@/l
 import { GenreStickers } from "@/components/GenreStickers";
 import { listGenreStickers } from "@/lib/list-genre-stickers";
 import { HeartButton } from "@/components/HeartButton";
+import { RateGameButton } from "@/components/GameRating";
+import { memberRatingsQuery, myRatingsQuery } from "@/lib/game-ratings";
 
 export type ReaderList = Database["public"]["Tables"]["community_lists"]["Row"];
 
@@ -19,6 +21,10 @@ export const LIST_PREVIEW = 10;
 export function ListPost({ list, games, own = false, children }: { list: ReaderList; games: Game[]; own?: boolean; children?: React.ReactNode }) {
   const picks = list.game_ids.flatMap((id) => { const g = games.find((x) => x.id === id); return g ? [g] : []; });
   const [open, setOpen] = useState(false);
+  // The owner sees every rating they gave; visitors see only the ratings the owner chose to share.
+  const mine = useQuery({ ...myRatingsQuery(list.user_id), enabled: own });
+  const shared = useQuery({ ...memberRatingsQuery(list.user_id), enabled: !own });
+  const ratingOf = (id: string) => (own ? mine.data?.[id]?.rating : shared.data?.[id]) ?? 0;
   const long = picks.length > LIST_PREVIEW;
   const visible = long && !open ? picks.slice(0, LIST_PREVIEW) : picks;
   return (
@@ -29,7 +35,7 @@ export function ListPost({ list, games, own = false, children }: { list: ReaderL
       {list.description && <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">{list.description}</p>}
       {picks.length > 0 && (
         <ol className="mt-5 grid grid-cols-3 gap-3 sm:grid-cols-5">
-          {visible.map((g, index) => <li key={g.id} className={`min-w-0 ${long && !open && index === LIST_PREVIEW - 1 ? "max-sm:hidden" : ""}`}><GameCard game={g} /></li>)}
+          {visible.map((g, index) => <li key={g.id} className={`min-w-0 ${long && !open && index === LIST_PREVIEW - 1 ? "max-sm:hidden" : ""}`}><GameCard game={g} note={ratingOf(g.id) ? `${own ? "You rated it" : "Rated"} ${ratingOf(g.id)}/5` : undefined} action={own ? <RateGameButton gameId={g.id} gameTitle={g.title} compact /> : undefined} /></li>)}
         </ol>
       )}
       {long && (

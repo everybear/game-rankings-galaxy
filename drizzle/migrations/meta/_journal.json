@@ -400,6 +400,20 @@
       "when": 1797976722943,
       "tag": "0056_steam_games_require_directory_approval",
       "breakpoints": true
+    },
+    {
+      "idx": 57,
+      "version": "7",
+      "when": 1798023874748,
+      "tag": "0057_community_game_ratings",
+      "breakpoints": true
+    },
+    {
+      "idx": 58,
+      "version": "7",
+      "when": 1798024020373,
+      "tag": "0058_recommended_games",
+      "breakpoints": true
     }
   ]
 }

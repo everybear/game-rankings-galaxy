@@ -5,6 +5,7 @@ import { gamesQuery, logsQuery, meta } from "@/lib/community";
 import { publishedArticlesQuery } from "@/lib/articles";
 import { heroArt, heroLoop } from "@/lib/artwork";
 import { communityOpen } from "@/lib/launch";
+import { trendingGamesQuery } from "@/lib/game-ratings";
 import { isChristmasHatSeason } from "@/lib/seasonal";
 import { HomeBannerCarousel } from "@/components/HomeBannerCarousel";
 import { RunningSanta } from "@/components/RunningSanta";
@@ -95,6 +96,8 @@ function Home() {
         </div>
       </section>
 
+      <TrendingRow />
+
       <section aria-label="Your gameode profile" className="mx-auto max-w-6xl px-6 py-12">
         <div className="grid gap-6 rounded-sm border border-primary/30 bg-card p-6 sm:p-8 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
           <div className="min-w-0">
@@ -146,5 +149,28 @@ function Home() {
       </section>
       )}
     </div>
+  );
+}
+
+/** Up to six games from Trending Now; hidden until members have shared activity. */
+function TrendingRow() {
+  const trending = useQuery(trendingGamesQuery(6));
+  if (!trending.data?.length) return null;
+  return (
+    <section aria-labelledby="home-trending" className="mx-auto max-w-6xl px-6 pt-12">
+      <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-[10px] font-bold uppercase tracking-[.2em] text-secondary">Made by the community</p>
+          <h2 id="home-trending" className="mt-2 font-display text-3xl uppercase">Trending now</h2>
+        </div>
+        <div className="flex gap-5 text-xs font-bold">
+          <Link to="/trending" className="py-2 text-link underline visited:text-link-visited">All trending</Link>
+          <Link to="/community-favorites" className="py-2 text-link underline visited:text-link-visited">Community Favorites</Link>
+        </div>
+      </div>
+      <div className="-mx-6 flex snap-x snap-mandatory scroll-px-6 gap-4 overflow-x-auto px-6 pb-3 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-x-5 sm:gap-y-8 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-6">
+        {trending.data.map((game) => <div key={game.id} className="w-36 shrink-0 snap-start sm:w-auto"><GameCard game={game} showGenres={false} /></div>)}
+      </div>
+    </section>
   );
 }

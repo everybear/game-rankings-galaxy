@@ -152,7 +152,7 @@ function Dashboard() {
           <ImageHealth />
           {access.canManageTeam && <><PrivacyRequests /><TeamAccess userId={userId} /><TeamActivity /></>}
         </details>
-        {communityOpen && <div className="mt-6 flex gap-5 text-sm"><Link to="/diary">My game diary</Link><Link to="/moderation">Community moderation</Link></div>}
+        <div className="mt-6 flex gap-5 text-sm">{communityOpen && <Link to="/diary">My game diary</Link>}<Link to="/moderation" className="font-bold text-link underline visited:text-link-visited">Reported ratings and comments</Link></div>
       </>}
     </div>
   );
