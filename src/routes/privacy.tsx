@@ -137,7 +137,7 @@ function Privacy() {
         <ul className={list}>
           <li>Signing in saves a sign-in token on your phone, locked with a key in the phone's secure storage, until you sign out. Hearts, your gamer username and your game lists are saved to the same account as on this site, under the rules described above.</li>
           <li>With each request the app tells our server its version and whether it runs on iPhone or Android, so we can keep older versions working. What you type in the app's search is sent to find matches and is not saved.</li>
-          <li>Game pictures load straight from each game's store, as they do on this site.</li>
+          <li>Game pictures load straight from each game's store, and classic box art from the libretro-thumbnails collection on GitHub, as they do on this site.</li>
           <li>The app shows no ads, uses no advertising or tracking tools, and asks for no access to your camera, photos, contacts or location.</li>
           <li>You can delete your whole account from the app's Me tab. That removes your sign-in, profile and picture, hearts, game lists, ratings, achievements and any linked Steam or Twitch details at once. Ratings you gave inside best-of lists stay as anonymous scores, and suggestions you sent stay without your account attached.</li>
         </ul>
@@ -179,6 +179,7 @@ function Privacy() {
           <li><strong>Twitch.</strong> If you connect a Twitch account, you authorize it on Twitch's site, so Twitch knows you connected it to gameode. Our server receives your basic Twitch account details once to confirm the link. gameode does not keep the access token.</li>
           <li><strong>Google AdSense.</strong> If manual ads are enabled and your consent choice allows them to load, Google receives the advertising information described above. Advertising cookies and personalization are off where consent is required until you accept.</li>
           <li><strong>Game stores and publishers.</strong> Game images load directly from the official store or publisher of each game, such as Steam, Nintendo, PlayStation or Epic Games. When your browser fetches an image, that company receives your network address and browser details, as with any website you visit.</li>
+          <li><strong>GitHub (classic box art).</strong> Box art for classic console games loads directly from the libretro-thumbnails picture collection, which is hosted by GitHub. When your browser fetches one of these pictures, GitHub receives your network address and browser details.</li>
           <li><strong>Google Fonts.</strong> Our typefaces load from Google, which receives your network address and browser details when your browser fetches them.</li>
           <li><strong>Store links.</strong> Links to buy a game take you to another site with its own privacy policy. Some are affiliate links: the store may record that you arrived from gameode so we can earn a commission. We mark pages that contain them.</li>
         </ul>

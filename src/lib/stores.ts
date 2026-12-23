@@ -34,3 +34,10 @@ export function gameCover(game: {steam_app_id: number | null; cover_url?: string
   if (game.cover_url && isStoreLink(game.cover_url)) return game.cover_url;
   return game.steam_app_id ? steamTall(game.steam_app_id) : null;
 }
+
+/** Where classic console box art is loaded from: the libretro-thumbnails collection, linked and never copied. */
+export const CLASSIC_ART_PREFIX = 'https://raw.githubusercontent.com/libretro-thumbnails/';
+/** Whether a picture is classic box art from libretro-thumbnails rather than a store's own artwork. */
+export function isClassicArt(url: string | null | undefined): boolean {
+  return !!url && url.startsWith(CLASSIC_ART_PREFIX);
+}

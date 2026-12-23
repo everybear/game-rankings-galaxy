@@ -10,7 +10,7 @@ import { GameCard, PageHeading, Empty, inputClass } from "@/components/Community
 import { genreSummary } from "@/components/GenreChips";
 import { GameGenreMenu } from "@/components/GameGenreMenu";
 import { genreList } from "@/lib/topics";
-import { chosenPlatform, classicSource, platformsQuery } from "@/lib/platforms";
+import { chosenPlatform, classicArtSource, classicSource, platformsQuery } from "@/lib/platforms";
 
 export const Route = createFileRoute("/games/")({
   staticData: { sitemap: true },
@@ -81,36 +81,19 @@ function Games() {
       </label>
       <nav aria-label="Platform sections" className="-mx-6 mb-3 overflow-x-auto px-6 pb-1">
         <ul className="flex w-max gap-2">
-          {[{ name: "", label: "All platforms", games: null as number | null }, ...sections.map((s) => ({ name: s.name, label: s.name, games: s.games as number | null }))].map((tab) => {
+          {[{ name: "", label: "All platforms" }, ...sections.map((s) => ({ name: s.name, label: s.name }))].map((tab) => {
             const on = (picked.section?.name ?? "") === tab.name;
             return (
               <li key={tab.name || "all"}>
                 <Link from={Route.fullPath} to="." resetScroll={false} aria-current={on ? "page" : undefined} search={(prev) => ({ ...prev, platform: tab.name || undefined, console: undefined, page: undefined })}
                   className={`inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-sm border px-4 text-sm font-bold ${on ? "border-primary bg-primary text-primary-foreground visited:text-primary-foreground" : "border-border bg-card text-foreground visited:text-foreground hover:border-primary"}`}>
-                  {tab.label}{tab.games !== null && <span className={`text-xs font-normal ${on ? "text-primary-foreground/80" : "text-muted-foreground"}`}>{tab.games.toLocaleString("en-US")}</span>}
+                  {tab.label}
                 </Link>
               </li>
             );
           })}
         </ul>
       </nav>
-      {picked.section && picked.section.platforms.length > 1 && (
-        <nav aria-label={`${picked.section.name} platforms`} className="-mx-6 mb-4 overflow-x-auto px-6 pb-1">
-          <ul className="flex w-max gap-2">
-            {[{ name: "", label: `All ${picked.section.name}`, games: picked.section.games }, ...picked.section.platforms.map((c) => ({ name: c.name, label: c.name, games: c.games }))].map((chip) => {
-              const on = (picked.platform ?? "") === chip.name;
-              return (
-                <li key={chip.name || "all"}>
-                  <Link from={Route.fullPath} to="." resetScroll={false} aria-current={on ? "page" : undefined} search={(prev) => ({ ...prev, console: chip.name || undefined, page: undefined })}
-                    className={`inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full border px-3 text-xs font-bold sm:min-h-9 ${on ? "border-secondary bg-secondary text-secondary-foreground visited:text-secondary-foreground" : "border-border text-muted-foreground visited:text-muted-foreground hover:border-secondary"}`}>
-                    {chip.label}<span className="font-normal opacity-80">{chip.games.toLocaleString("en-US")}</span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
-      )}
       <GameGenreMenu
         disabled={!hydrated}
         options={options}
@@ -127,7 +110,7 @@ function Games() {
       </div>
       <div className="mb-6 flex min-h-6 items-center justify-between gap-4">
         <p role="status" aria-live="polite" className="text-xs text-muted-foreground">
-          {total.toLocaleString("en-US")} {total === 1 ? "game" : "games"}{picked.section ? ` on ${picked.platform ?? picked.section.name}` : ""}{labels.length ? ` in ${genreSummary(labels, matchAll)}` : ""} · Game images come from official stores and publishers; open a game to visit its store page.
+          {total.toLocaleString("en-US")} {total === 1 ? "game" : "games"}{picked.section ? ` on ${picked.platform ?? picked.section.name}` : ""}{labels.length ? ` in ${genreSummary(labels, matchAll)}` : ""} · Game images come from official stores and publishers, and classic box art from libretro.
         </p>
         {(q || chosen.length > 0 || sort !== "lists" || family || consoleName) && (
           <button type="button" disabled={!hydrated} onClick={() => { setText(""); void navigate({ to: ".", search: {}, replace: true }); }} className="min-h-11 shrink-0 text-xs font-bold text-link underline underline-offset-4 disabled:opacity-50">
@@ -148,7 +131,7 @@ function Games() {
         </nav>
       )}
       <p className="mt-10 border-t border-border pt-5 text-xs leading-relaxed text-muted-foreground">
-        Classic console game titles, years and genres come from <a href={classicSource.url} target="_blank" rel="noopener" className="underline">{classicSource.name}</a>, used under <a href={classicSource.licenseUrl} target="_blank" rel="noopener" className="underline">{classicSource.license}</a>. gameode kept the USA and Japan releases, left out demos and hacks, and merged duplicate entries.
+        Classic console game titles, years and genres come from <a href={classicSource.url} target="_blank" rel="noopener" className="underline">{classicSource.name}</a>, used under <a href={classicSource.licenseUrl} target="_blank" rel="noopener" className="underline">{classicSource.license}</a>. gameode kept the USA and Japan releases, left out demos and hacks, and merged duplicate entries. Classic box art is shown from <a href={classicArtSource.url} target="_blank" rel="noopener" className="underline">{classicArtSource.name}</a> and belongs to each game's publisher.
       </p>
     </div>
   );

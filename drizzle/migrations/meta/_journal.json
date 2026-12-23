@@ -484,6 +484,27 @@
       "when": 1798055014211,
       "tag": "0068_platforms_in_list_order",
       "breakpoints": true
+    },
+    {
+      "idx": 69,
+      "version": "7",
+      "when": 1798055984410,
+      "tag": "0069_game_art_import_staging",
+      "breakpoints": true
+    },
+    {
+      "idx": 70,
+      "version": "7",
+      "when": 1798056002654,
+      "tag": "0070_game_art_import_staging_public",
+      "breakpoints": true
+    },
+    {
+      "idx": 71,
+      "version": "7",
+      "when": 1798056040775,
+      "tag": "0071_image_check_skips_classic_box_art",
+      "breakpoints": true
     }
   ]
 }

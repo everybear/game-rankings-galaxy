@@ -45,3 +45,5 @@ export const platformsQuery = () => queryOptions({
 
 /** Where the classic console titles come from; shown wherever they are listed (CC BY-SA 4.0 asks for credit and a note of changes). */
 export const classicSource = { name: "libretro-database", url: "https://github.com/libretro/libretro-database", license: "CC BY-SA 4.0", licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/" };
+/** Where classic box art is shown from; it is linked, never copied, and belongs to each game's publisher. */
+export const classicArtSource = { name: "libretro-thumbnails", url: "https://github.com/libretro-thumbnails/libretro-thumbnails" };

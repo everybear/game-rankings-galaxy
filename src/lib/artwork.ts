@@ -6,21 +6,31 @@ import coop from "@/assets/coop.jpg.asset.json";
 import adventure from "@/assets/adventure.jpg.asset.json";
 import loop from "@/assets/desk-loop.mp4.asset.json";
 
-// Original illustrations made for gameode. One per theme; anything else falls back to the hero art.
+// Original illustrations made for gameode. One per theme; anything else gets one of the game-world scenes, never the desk photo (the owner wants no tech pictures as stand-ins).
 const byTheme: Record<string, string> = { rpg: rpg.url, indie: indie.url, horror: horror.url, "co-op": coop.url, adventure: adventure.url };
+
+/** Stand-ins for themes without an illustration of their own. */
+const scenes = [adventure.url, indie.url, rpg.url];
 
 export const heroArt = hero.url;
 export const heroLoop = loop.url;
 
 export function artFor(theme: string): string {
-  return byTheme[theme.trim().toLowerCase()] ?? hero.url;
+  const key = theme.trim().toLowerCase();
+  let n = 0;
+  for (const ch of key) n += ch.charCodeAt(0);
+  return byTheme[key] ?? scenes[n % scenes.length] ?? adventure.url;
 }
 
-const crops = ["object-left", "object-center", "object-right"] as const;
+const standIns = [
+  "bg-linear-to-br from-primary/25 via-card to-secondary/20",
+  "bg-linear-to-tr from-secondary/25 via-card to-primary/15",
+  "bg-linear-to-b from-card via-secondary/15 to-primary/20",
+] as const;
 
-/** Picks a stable crop per name so cards sharing a theme do not look identical. */
-export function cropFor(name: string): string {
+/** The plain colored background of a game card that has no picture: stable per title, and never a photo. */
+export function standInFor(name: string): string {
   let n = 0;
   for (const ch of name) n += ch.charCodeAt(0);
-  return crops[n % crops.length] ?? "object-center";
+  return standIns[n % standIns.length] ?? standIns[0];
 }

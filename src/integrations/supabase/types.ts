@@ -393,6 +393,22 @@ export type Database = {
           },
         ]
       }
+      game_art_import: {
+        Row: {
+          id: string
+          url: string
+        }
+        ComputedFields: never
+        Insert: {
+          id: string
+          url: string
+        }
+        Update: {
+          id?: string
+          url?: string
+        }
+        Relationships: []
+      }
       game_genres_import_stage: {
         Row: {
           genres: string[]
