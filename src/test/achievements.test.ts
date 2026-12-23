@@ -9,6 +9,10 @@ describe("achievements", () => {
     expect(santaAchievementKey(["santa_hit", "santa_again"])).toBe("santa_third");
     expect(santaAchievementKey(["santa_hit", "santa_again", "santa_third"])).toBeNull();
   });
+  it("has an achievement for an approved suggestion", () => {
+    const thread = achievementThread([{ id: "s", key: "suggestion_approved", created_at: "2026-12-23T12:00:00Z" }]);
+    expect(thread.map((post) => post.title)).toEqual(["Front Seat Curator"]);
+  });
   it("shows each achievement once in the thread, newest first", () => {
     const thread = achievementThread([
       { id: "c", key: "santa_again", created_at: "2026-12-23T10:00:00Z" },

@@ -27,6 +27,7 @@ export const achievements = {
   list_five: { kicker: "Five games deep", title: "Full Party", message: "One list, at least five games. Whether you chose every game or imported your Steam library, your collection is taking shape." },
   list_public: { kicker: "Out in the open", title: "Going Public", message: "You shared a list on your public profile. Other gamers can now browse it, whether you picked every game or brought your library over from Steam." },
   suggestion_first: { kicker: "Editorial interference", title: "Backseat Curator", message: "You sent the editorial team a game they missed. Your suggestion is in the queue waiting for an editor to either nod or sigh." },
+  suggestion_approved: { kicker: "Editors agreed", title: "Front Seat Curator", message: "An editor read your suggestion and actually agreed. The game is on the list now, credited to you. Try not to be unbearable about it." },
   rating_three: { kicker: "A matter of taste", title: "Taste Critic", message: "Three different games rated. Whether the rankings move is another matter, but your opinions are officially taking up space." },
 } as const;
 
@@ -67,6 +68,24 @@ export const achievementsQuery = (userId: string, own = false) => queryOptions({
     return data ?? [];
   },
 });
+
+export type SuggestionNotice = { id: string; game_title: string; list_title: string; list_slug: string; approved_at: string };
+
+/** The signed-in reader's approved suggestions they have not closed the notice for yet. */
+export const suggestionNoticesQuery = (userId: string) => queryOptions({
+  queryKey: ["community", "suggestion-notices", userId],
+  staleTime: 5 * 60 * 1000,
+  queryFn: async (): Promise<SuggestionNotice[]> => {
+    const { data, error } = await supabase.rpc("my_suggestion_notices");
+    if (error) throw new Error(error.message);
+    return data ?? [];
+  },
+});
+
+export async function dismissSuggestionNotice(id: string): Promise<void> {
+  const { error } = await supabase.rpc("dismiss_suggestion_notice", { _id: id });
+  if (error) throw new Error(error.message);
+}
 
 /** Tells the database that Santa started running for the signed-in person. A hit is saved only against a started run. */
 export async function startSantaRun(): Promise<void> {

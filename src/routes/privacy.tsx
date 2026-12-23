@@ -78,6 +78,7 @@ function Privacy() {
           <li>We save what you type: the game, your reason, and the platforms and gamer username if you add them.</li>
           <li>We save the same random number and scrambled sender marker as for ratings, to limit how many suggestions one sender can make.</li>
           <li>Our editors read your suggestion. If they approve it, the game appears on the list with the username you gave, or "a reader" if you gave none. Your reason may be edited and shown as the game's description.</li>
+          <li>If you were signed in when you suggested it, an approval shows you a notice on the site and adds an achievement to your account. We save the time you close that notice so it is not shown again. Suggestions sent without an account get no notice.</li>
           <li>New suggestions also send a notification through Lovable to the site owner's inbox. It includes the list, game, platforms, reason and gamer username, but no account ID, browser number or sender marker.</li>
           <li>Please use a gamer username rather than your real name, and don't put personal details in the text.</li>
         </ul>

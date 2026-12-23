@@ -17,6 +17,7 @@ import { accountHome, useViewer } from "@/lib/community";
 import { myAccessQuery } from "@/lib/writer";
 import { SeasonalSnow } from "@/components/SeasonalSnow";
 import { MobileDock } from "@/components/MobileDock";
+import { SuggestionNotices } from "@/components/SuggestionNotices";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { CookieConsent, CookieSettingsButton } from "@/components/CookieConsent";
@@ -207,6 +208,7 @@ function RootComponent() {
         <SeasonalSnow />
         <a href="#main-content" className="fixed left-4 top-4 z-50 -translate-y-24 rounded-sm bg-link px-4 py-2 text-sm font-bold text-background transition-transform focus:translate-y-0">Skip to content</a>
         <CommunityHeader />
+        <SuggestionNotices />
         <main id="main-content" tabIndex={-1}><Outlet /></main>
         <footer className="border-t border-border">
           <div className="mx-auto max-w-6xl px-6 py-8 text-sm text-muted-foreground">

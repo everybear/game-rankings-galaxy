@@ -22,10 +22,12 @@ BEGIN
   INSERT INTO public.article_ratings(article_id,entry_title,voter,rating,user_id) VALUES(list,'One',gen_random_uuid(),4,actor),(list,'Two',gen_random_uuid(),4,actor);
   IF EXISTS(SELECT 1 FROM public.achievements WHERE user_id=actor AND key='rating_three') THEN RAISE EXCEPTION 'Two ratings earned Taste Critic'; END IF;
   INSERT INTO public.article_ratings(article_id,entry_title,voter,rating,user_id) VALUES(list,'Three',gen_random_uuid(),4,actor);
+  IF EXISTS(SELECT 1 FROM public.achievements WHERE user_id=actor AND key='suggestion_approved') THEN RAISE EXCEPTION 'A waiting suggestion earned Front Seat Curator'; END IF;
+  UPDATE public.game_suggestions SET status='approved', reviewed_at=now() WHERE user_id=actor AND title='Achievement check game';
   PERFORM public.award_profile_achievements(actor);
   SELECT array_agg(key ORDER BY key) INTO got FROM public.achievements WHERE user_id=actor AND key NOT LIKE 'santa_%';
-  IF NOT (got @> ARRAY['favorite_five','favorite_first','favorite_list','list_first','list_five','list_public','profile_bio','profile_handle','rating_three','suggestion_first'] AND cardinality(got)=10) THEN RAISE EXCEPTION 'Unexpected achievements: %', got; END IF;
+  IF NOT (got @> ARRAY['favorite_five','favorite_first','favorite_list','list_first','list_five','list_public','profile_bio','profile_handle','rating_three','suggestion_approved','suggestion_first'] AND cardinality(got)=11) THEN RAISE EXCEPTION 'Unexpected achievements: %', got; END IF;
   IF has_function_privilege('anon','public.sync_profile_achievements()','execute') THEN RAISE EXCEPTION 'Signed-out visitors can sync achievements'; END IF;
-  RAISE NOTICE 'PASS: ten profile achievements, thresholds and no duplicates';
+  RAISE NOTICE 'PASS: eleven profile achievements, thresholds and no duplicates';
 END $$;
 ROLLBACK;

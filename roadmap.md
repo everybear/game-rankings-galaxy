@@ -221,3 +221,5 @@
 - [x] Steam achievements: reader chooses Recently played or Picked games (up to 25), shown in the achievement feed labeled Steam, optional per personal list; privacy page updated. Checked with a simulated connection; a real import from a public Steam profile not yet run.
 - [x] Reader-made lists renamed to generic game lists; profiles now load every list a reader made (was the newest 40).
 - [x] Security: email invitations end when their sender loses team access.
+- [x] Declined reader suggestions can be restored from Recently reviewed; closed community reports can be reopened.
+- [ ] Approved suggestion: site notice and "Front Seat Curator" achievement for signed-in suggesters (built); email to the reader too (owner chose 23 December 2026), waits on email sending being set up for gameode.net.

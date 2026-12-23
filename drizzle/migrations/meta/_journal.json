@@ -421,6 +421,13 @@
       "when": 1798029135014,
       "tag": "0059_restore_game_suggestion",
       "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "7",
+      "when": 1798029390195,
+      "tag": "0060_suggestion_approval_notice_and_achievement",
+      "breakpoints": true
     }
   ]
 }

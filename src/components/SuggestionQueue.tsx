@@ -124,7 +124,7 @@ export function SuggestionQueue({ canReview }: { canReview: boolean }) {
         </button>
       </div>
       <p className="mt-1 text-sm text-muted-foreground">
-        Games readers want added to published lists. {canReview ? "Approving adds the game to the bottom of the list; reader votes move it from there. A declined suggestion can be restored from Recently reviewed." : "Teammates with publishing permission approve or decline them."}
+        Games readers want added to published lists. {canReview ? "Approving adds the game to the bottom of the list; reader votes move it from there. A reader who suggested it while signed in gets a notice on the site and an achievement. A declined suggestion can be restored from Recently reviewed." : "Teammates with publishing permission approve or decline them."}
       </p>
       {suggestions.error && <p role="alert" className="mt-4 rounded-sm border border-destructive p-4 text-sm text-destructive">{suggestions.error.message}</p>}
       {suggestions.isPending ? (

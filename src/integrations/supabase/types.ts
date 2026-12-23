@@ -439,6 +439,7 @@ export type Database = {
           created_at: string
           device: string
           id: string
+          notice_seen_at: string | null
           platforms: string
           reason: string
           requester_hash: string | null
@@ -457,6 +458,7 @@ export type Database = {
           created_at?: string
           device: string
           id?: string
+          notice_seen_at?: string | null
           platforms?: string
           reason: string
           requester_hash?: string | null
@@ -474,6 +476,7 @@ export type Database = {
           created_at?: string
           device?: string
           id?: string
+          notice_seen_at?: string | null
           platforms?: string
           reason?: string
           requester_hash?: string | null
@@ -1090,6 +1093,7 @@ export type Database = {
           updated_at: string
         }[]
       }
+      dismiss_suggestion_notice: { Args: { _id: string }; Returns: undefined }
       game_community_rating: {
         Args: { _game: string }
         Returns: {
@@ -1239,6 +1243,16 @@ export type Database = {
         Returns: {
           display_name: string
           login: string
+        }[]
+      }
+      my_suggestion_notices: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          approved_at: string
+          game_title: string
+          id: string
+          list_slug: string
+          list_title: string
         }[]
       }
       pending_directory_games: {
