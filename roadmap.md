@@ -239,3 +239,4 @@
 - [x] Ten new Christmas-themed game lists: five built around search keywords, five weird ones (owner asked 23 December 2026); publish right away (owner's answer)
 - [x] Banner (owner, 23 December 2026): Christmas lights lying on top of the letters as if someone dropped them there, not wrapped around; some bulbs flicker
 - [x] Wishlist trending games shown as tappable game cover cards instead of plain tick boxes (owner, 23 December 2026): website 12, phone app 9
+- [x] Home page (owner, 23 December 2026): the five weird Christmas lists show under "The latest lists"; the five search-keyword Christmas lists stay published but are kept off the home page.

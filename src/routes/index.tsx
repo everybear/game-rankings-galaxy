@@ -3,6 +3,7 @@ import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { BookOpen, Star, Users } from "lucide-react";
 import { gamesQuery, logsQuery, meta } from "@/lib/community";
 import { publishedArticlesQuery } from "@/lib/articles";
+import { homeLists } from "@/lib/home-lists";
 import { heroArt, heroLoop } from "@/lib/artwork";
 import { communityOpen } from "@/lib/launch";
 import { trendingGamesQuery } from "@/lib/game-ratings";
@@ -79,7 +80,7 @@ function Home() {
         </div>
         {articles.length ? (
           <div className="grid gap-x-8 gap-y-10 md:grid-cols-2">
-            {articles.slice(0, 6).map((article) => <ArticleCard key={article.id} article={article} large />)}
+            {homeLists(articles).map((article) => <ArticleCard key={article.id} article={article} large />)}
           </div>
         ) : (
           <Empty title="The first list is on its way">Our team is ranking right now.</Empty>
