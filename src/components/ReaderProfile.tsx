@@ -154,6 +154,7 @@ export function ReaderProfile({ userId, displayName, steamBack = "/me" }: { user
       <SteamConnection userId={userId} back={steamBack} hasProfile={hasProfile} />
 
       {hasProfile && profileForm}
+      {member.data && <ProfilePictureEditor userId={userId} username={member.data.username} hasPicture={!!member.data.avatar_path} />}
     </>
   );
 }

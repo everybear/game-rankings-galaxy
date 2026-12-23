@@ -1,5 +1,9 @@
 # Roadmap
 
+- [x] Discussed member game ratings, optional comments, Community favorites and Trending now; no implementation requested yet.
+
+- [x] Make profile photo uploads easier on phones with visible upload buttons, automatic resizing, and a separate upload section at the bottom of private account settings. Phone/desktop controls, large-photo conversion, visitor-only display and 256 tests pass; no real picture was overwritten.
+
 - [x] Keep new Steam-imported games on readers' own lists but out of Discover games, search, homepage picks, genre filters and the sitemap until a writer approves them; add a writer approval queue and verify reader and editor rules.
 
 - [x] Give the profile slide pink accents and a matching signup button, with smooth fades between both slides. Browser checked the fade in progress, finished colors, and reduced-motion behavior.
