@@ -9,9 +9,9 @@ import { LoadError, Row, ScreenTitle, SectionTitle, Skeleton } from "@/component
 import { UsernameForm } from "@/components/UsernameForm";
 import { Button } from "@/components/ui/Button";
 import { Shelf } from "@/components/ui/Shelf";
+import { supabase } from "@/integrations/supabase/client";
 import { useAccount } from "@/lib/account";
 import { keyboardScrollProps } from "@/lib/motion";
-import { signOut } from "@/lib/supabase-auth";
 import { symbolProps } from "@/lib/symbols";
 import { useTabPadding } from "@/lib/tab-padding";
 import { radius, useThemeColors } from "@/lib/theme";
@@ -19,13 +19,14 @@ import type { MyList } from "@/lib/types";
 
 const COVER = 104;
 
+// Signing out here ends this phone's session only; the website and other devices stay signed in.
 function SettingsRows({ signedIn }: { signedIn: boolean }) {
   const c = useThemeColors();
   const chevron = <SymbolView {...symbolProps("chevron.right")} size={16} tintColor={c.mutedForeground} />;
   return (
     <View className="mt-group">
       <Row title="Privacy" trailing={chevron} onPress={() => router.push("/privacy")} />
-      {signedIn ? <Row title="Sign out" onPress={() => void signOut()} /> : null}
+      {signedIn ? <Row title="Sign out" onPress={() => void supabase.auth.signOut({ scope: "local" })} /> : null}
       {signedIn ? <Row title="Delete account" trailing={chevron} onPress={() => router.push("/delete-account")} /> : null}
     </View>
   );

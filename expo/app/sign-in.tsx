@@ -12,6 +12,7 @@ import { leave } from "@/lib/leave";
 import { getSiteLinks } from "@/lib/api.gen";
 import { readable } from "@/lib/layout";
 import { keyboardScrollProps } from "@/lib/motion";
+import { signInFailure, signInProblem } from "@/lib/sign-in-rules";
 import { signIn } from "@/lib/supabase-auth";
 import { space } from "@/lib/theme";
 
@@ -36,8 +37,9 @@ export default function SignInScreen() {
 
   const submit = async () => {
     const address = email.trim();
-    if (!address || !password) {
-      setMessage("Enter your email and password.");
+    const problem = signInProblem(mode, { username, email, password });
+    if (problem) {
+      setMessage(problem);
       return;
     }
     setBusy(true);
@@ -57,7 +59,7 @@ export default function SignInScreen() {
         if (!data.session) setMessage("Check your email to confirm your account, then sign in here.");
       }
     } catch (error) {
-      setMessage(error instanceof Error && error.message ? error.message : "Could not connect. Check your connection and try again.");
+      setMessage(signInFailure(mode, error));
     } finally {
       setBusy(false);
     }
@@ -73,7 +75,8 @@ export default function SignInScreen() {
     setMessage(null);
     try {
       const links = await getSiteLinks();
-      await supabase.auth.resetPasswordForEmail(address, { redirectTo: links.resetPasswordUrl });
+      const { error } = await supabase.auth.resetPasswordForEmail(address, { redirectTo: links.resetPasswordUrl });
+      if (error) throw error;
       setMessage("If an account exists for this email, a password-reset link is on its way. Check your spam folder too.");
     } catch {
       setMessage("Could not request a reset link. Check your connection and try again.");
@@ -96,6 +99,9 @@ export default function SignInScreen() {
         {mode === "signup" ? (
           <Input value={username} onChangeText={setUsername} placeholder="Gamer username" accessibilityLabel="Gamer username" autoCapitalize="none" autoCorrect={false} textContentType="username" maxLength={24} />
         ) : null}
+        {mode === "signup" ? (
+          <Text className="text-[13px] leading-[18px] text-muted-foreground">Choose a custom username, not your real name. We use your email only to sign you in.</Text>
+        ) : null}
         <Input value={email} onChangeText={setEmail} placeholder="Email" accessibilityLabel="Email" autoCapitalize="none" autoCorrect={false} keyboardType="email-address" textContentType="emailAddress" autoComplete="email" />
         <Input
           value={password}
@@ -108,6 +114,9 @@ export default function SignInScreen() {
           returnKeyType="go"
           onSubmitEditing={submit}
         />
+        {mode === "signup" ? (
+          <Text className="text-[13px] leading-[18px] text-muted-foreground">Use at least 6 characters. We'll email you a link to confirm your account.</Text>
+        ) : null}
         {message ? <Text accessibilityRole="alert" className="text-[15px] leading-[22px] text-foreground">{message}</Text> : null}
         <Button onPress={submit} disabled={busy}>{busy ? "One moment…" : mode === "signin" ? "Sign in" : "Create account"}</Button>
         {mode === "signin" ? (
