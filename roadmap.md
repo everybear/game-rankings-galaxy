@@ -236,3 +236,6 @@
 - [x] Wishlist card (owner, 23 December 2026): thicker border with Christmas lights wrapped around it
 - [x] Simplified wishlist (owner, 23 December 2026): same festive look as the wishlist card, with trending games to tick (website 12, phone app 8, topped up with the games on the most lists). Ticking, unticking and reopening checked with a temporary test reader on the website and in Quick view.
 - [ ] Launch the website and the apps (owner, 23 December 2026): waits on the owner's answer whether to publish the website now, then the owner's store uploads.
+- [x] Ten new Christmas-themed game lists: five built around search keywords, five weird ones (owner asked 23 December 2026); publish right away (owner's answer)
+- [x] Banner (owner, 23 December 2026): Christmas lights lying on top of the letters as if someone dropped them there, not wrapped around; some bulbs flicker
+- [x] Wishlist trending games shown as tappable game cover cards instead of plain tick boxes (owner, 23 December 2026): website 12, phone app 9

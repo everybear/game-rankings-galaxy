@@ -557,3 +557,32 @@
     animation: none;
   }
 }
+
+/* Banner Christmas lights: a few bulbs flicker and throw a small sparkle. Still for visitors who ask for reduced motion. */
+@keyframes bulb-flicker {
+  0%, 18%, 22%, 46%, 52%, 100% { opacity: 1; }
+  20% { opacity: 0.35; }
+  49% { opacity: 0.55; }
+  78% { opacity: 0.2; }
+  82% { opacity: 1; }
+}
+@keyframes bulb-sparkle {
+  0%, 70%, 100% { opacity: 0; transform: scale(0.2) rotate(0deg); }
+  82% { opacity: 1; transform: scale(1.15) rotate(20deg); }
+  90% { opacity: 0.4; transform: scale(0.6) rotate(35deg); }
+}
+@utility bulb-flicker {
+  animation: bulb-flicker 2.4s linear infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+@utility bulb-sparkle {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bulb-sparkle 2.4s ease-in-out infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}

@@ -80,17 +80,21 @@ export const trendingGamesQuery = (limit = 24) => queryOptions({
   },
 });
 
+/** What a wishlist idea card needs: the game and where its store pictures come from. */
+export type WishlistIdea = { id: string; title: string; genre: string; steam_app_id: number | null; image_url: string | null; cover_url: string | null };
+const wishlistIdea = (g: WishlistIdea): WishlistIdea => ({ id: g.id, title: g.title, genre: g.genre, steam_app_id: g.steam_app_id, image_url: g.image_url, cover_url: g.cover_url });
+
 /** Games offered as tick boxes on a Christmas wishlist: trending first, topped up with the games on the most lists. */
 export const wishlistIdeasQuery = () => queryOptions({
   queryKey: ["community", "chart", "wishlist-ideas"],
-  queryFn: async (): Promise<{ id: string; title: string }[]> => {
+  queryFn: async (): Promise<WishlistIdea[]> => {
     const trending = await supabase.rpc("trending_games", { _limit: WISHLIST_IDEAS });
     if (trending.error) throw new Error(trending.error.message);
-    const hot = (trending.data ?? []).map((g) => ({ id: g.id, title: g.title }));
+    const hot = (trending.data ?? []).map(wishlistIdea);
     if (hot.length >= WISHLIST_IDEAS) return hot;
     const popular = await supabase.rpc("games_directory", { _genres: [], _match_all: false }).order("list_count", { ascending: false }).order("title").order("id").range(0, WISHLIST_IDEAS * 2 - 1);
     if (popular.error) throw new Error(popular.error.message);
-    return fillIdeas(hot, (popular.data ?? []).map((g) => ({ id: g.id, title: g.title })));
+    return fillIdeas(hot, (popular.data ?? []).map(wishlistIdea));
   },
 });
 

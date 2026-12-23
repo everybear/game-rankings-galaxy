@@ -1,7 +1,7 @@
 import { Link, router, useLocalSearchParams } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, Pressable, Share, Text, View } from "react-native";
+import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, Pressable, Share, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Art, TALL } from "@/components/Art";
@@ -63,7 +63,7 @@ export default function MyListScreen() {
   useEffect(() => {
     if (!isWish || sampleDataOn()) return;
     let current = true;
-    listWishlistIdeas({ limit: 8 }).then((page) => { if (current) setIdeas(page.games); }).catch(() => undefined);
+    listWishlistIdeas({ limit: 9 }).then((page) => { if (current) setIdeas(page.games); }).catch(() => undefined);
     return () => { current = false; };
   }, [isWish]);
   // Ticked games the loaded page may not show yet.
@@ -197,21 +197,28 @@ export default function MyListScreen() {
             <SymbolView {...symbolProps("gift")} size={24} tintColor={c.festiveLeaf} />
             <Text accessibilityRole="header" className="flex-1 font-display text-[24px] uppercase leading-[30px] text-foreground">My Christmas game <Text className="text-festive-red">wishlist</Text></Text>
           </View>
-          <Text className="text-[15px] leading-[20px] text-foreground/75">Tick the games you are hoping to unwrap.</Text>
+          <Text className="text-[15px] leading-[20px] text-foreground/75">Tap the games you are hoping to unwrap.</Text>
           {ideas.length > 0 ? (
             <View>
               <Text className="mb-stack text-[13px] font-semibold uppercase leading-[18px] text-foreground/75">Trending right now</Text>
-              {ideas.map((game) => {
-                const on = onList(game.id);
-                return (
-                  <Pressable key={game.id} accessibilityRole="checkbox" aria-checked={on} accessibilityState={{ checked: on }} accessibilityLabel={game.title} onPress={() => tick(game)} className="min-h-[44px] flex-row items-center gap-item active:opacity-70">
-                    <View className={on ? "h-[24px] w-[24px] items-center justify-center rounded-[6px] border-2 border-festive-green bg-festive-green" : "h-[24px] w-[24px] rounded-[6px] border-2 border-festive-green"}>
-                      {on ? <SymbolView {...symbolProps("checkmark")} size={14} tintColor={c.foreground} /> : null}
-                    </View>
-                    <Text numberOfLines={1} className="flex-1 text-[17px] leading-[22px] text-foreground">{game.title}</Text>
-                  </Pressable>
-                );
-              })}
+              {/* Three cover cards a row; the whole card is the tick box. */}
+              <View className="flex-row flex-wrap" style={{ marginHorizontal: -space.stack / 2 }}>
+                {ideas.map((game) => {
+                  const on = onList(game.id);
+                  return (
+                    <Pressable key={game.id} accessibilityRole="checkbox" aria-checked={on} accessibilityState={{ checked: on }} accessibilityLabel={game.title} onPress={() => tick(game)} className="mb-item active:opacity-70" style={{ width: "33.333%", paddingHorizontal: space.stack / 2 }}>
+                      <View>
+                        <Art uri={game.cover} fallback={game.wide} ratio={TALL} radius={radius.control} />
+                        {on ? <View pointerEvents="none" className="rounded-control border-[3px] border-festive-leaf" style={StyleSheet.absoluteFill} /> : null}
+                        <View pointerEvents="none" className={on ? "absolute right-[6px] top-[6px] h-[26px] w-[26px] items-center justify-center rounded-full border-2 border-festive-leaf bg-festive-green" : "absolute right-[6px] top-[6px] h-[26px] w-[26px] rounded-full border-2 border-festive-leaf bg-background/80"}>
+                          {on ? <SymbolView {...symbolProps("checkmark")} size={13} tintColor={c.foreground} /> : null}
+                        </View>
+                      </View>
+                      <Text numberOfLines={2} className={on ? "mt-[6px] text-[13px] font-semibold leading-[17px] text-foreground" : "mt-[6px] text-[13px] leading-[17px] text-foreground"}>{game.title}</Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
             </View>
           ) : null}
           {search}
@@ -262,7 +269,7 @@ export default function MyListScreen() {
       ListFooterComponent={footer}
       ListEmptyComponent={
         <View className="items-start gap-item px-margin py-inset">
-          <Text className="text-[15px] leading-[22px] text-muted-foreground">{wishlist ? "Nothing on your wishlist yet. Tick a game above, or type a name to find another." : "No games here yet. Type a game’s title above and tap Add."}</Text>
+          <Text className="text-[15px] leading-[22px] text-muted-foreground">{wishlist ? "Nothing on your wishlist yet. Tap a game above, or type a name to find another." : "No games here yet. Type a game’s title above and tap Add."}</Text>
           <Button variant="tinted" onPress={() => router.push("/games")}>Browse all games</Button>
         </View>
       }

@@ -38,7 +38,7 @@ export function FittedArt({ src, fallback, className = "", priority = false, wid
  * A browse card's picture: the tall cover when the store has one; when that fails to load, the game's
  * wide picture shown whole; only when both are missing, the gameode illustration.
  */
-export function CoverArt({ tall, wide, fallback, priority = false }: { tall: string | null; wide: string | null; fallback: string; priority?: boolean }) {
+export function CoverArt({ tall, wide, fallback, priority = false, frame = "rounded-sm neon-frame transition group-hover:-translate-y-1" }: { tall: string | null; wide: string | null; fallback: string; priority?: boolean; /** The frame around the picture; the site's neon frame unless the surrounding card has a look of its own. */ frame?: string }) {
   const [failed, setFailed] = useState<string | null>(null);
   const ref = useRef<HTMLImageElement>(null);
   useEffect(() => {
@@ -48,14 +48,14 @@ export function CoverArt({ tall, wide, fallback, priority = false }: { tall: str
   }, [tall]);
   if (tall && failed !== tall) {
     return (
-      <div className="relative aspect-[2/3] overflow-hidden rounded-sm neon-frame transition group-hover:-translate-y-1">
+      <div className={"relative aspect-[2/3] overflow-hidden " + frame}>
         <img ref={ref} src={tall} alt="" width={600} height={900} loading={priority ? "eager" : "lazy"} {...(priority ? { fetchPriority: "high" as const } : {})}
           onError={() => setFailed(tall)} className="absolute inset-0 size-full object-cover" />
       </div>
     );
   }
   return (
-    <div className="overflow-hidden rounded-sm neon-frame transition group-hover:-translate-y-1">
+    <div className={"overflow-hidden " + frame}>
       <FittedArt src={wide ?? fallback} fallback={fallback} priority={priority} width={600} height={900} className="aspect-[2/3] w-full" />
     </div>
   );

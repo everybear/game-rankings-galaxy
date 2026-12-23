@@ -10,7 +10,10 @@ import { GenreStickers } from "@/components/GenreStickers";
 import { listGenreStickers } from "@/lib/list-genre-stickers";
 import { HeartButton } from "@/components/HeartButton";
 import { RateGameButton } from "@/components/GameRating";
-import { Gift } from "lucide-react";
+import { Check, Gift } from "lucide-react";
+import { CoverArt } from "@/components/GameArt";
+import { gameCover, gameImage } from "@/lib/stores";
+import { artFor } from "@/lib/artwork";
 import { memberRatingsQuery, myRatingsQuery, wishlistIdeasQuery } from "@/lib/game-ratings";
 import { isWishlist } from "@/lib/seasonal";
 
@@ -145,13 +148,22 @@ export function ReaderListEditor({ userId, existing, startTitle = "", onClose }:
       {simple
         ? <h3 className="flex items-center gap-3 font-display text-2xl uppercase"><Gift aria-hidden="true" className="size-6 shrink-0 text-wishlist-leaf" /><span>My Christmas game <span className="text-wishlist-red">wishlist</span></span></h3>
         : <h3 className="font-display text-2xl uppercase">{existing ? "Edit your game list" : "New game list"}</h3>}
-      {simple && <p className="-mt-3 text-sm text-foreground/75">Tick the games you are hoping to unwrap, then press Save.</p>}
+      {simple && <p className="-mt-3 text-sm text-foreground/75">Tap the games you are hoping to unwrap, then press Save.</p>}
       {simple && picks !== null && (ideas.data?.length ?? 0) > 0 && (
         <fieldset>
           <legend className="text-sm font-bold">Trending right now</legend>
-          <ul className="mt-2 grid gap-x-5 sm:grid-cols-2">
+          <ul className="mt-3 grid grid-cols-3 gap-x-3 gap-y-4 sm:grid-cols-4 lg:grid-cols-6">
             {(ideas.data ?? []).map((g) => (
-              <li key={g.id}><label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm"><input type="checkbox" checked={chosen.some((p) => p.id === g.id)} onChange={(e) => tick(g, e.target.checked)} className="size-5 shrink-0 accent-wishlist-leaf" /><span className="min-w-0">{g.title}</span></label></li>
+              <li key={g.id} className="min-w-0">
+                {/* The whole card is the tick box: picture, tick mark and title. */}
+                <label className="relative block cursor-pointer">
+                  <input type="checkbox" checked={chosen.some((p) => p.id === g.id)} onChange={(e) => tick({ id: g.id, title: g.title }, e.target.checked)} className="peer sr-only" />
+                  <CoverArt tall={gameCover(g)} wide={gameImage(g)} fallback={artFor(g.genre)} frame="rounded-md" />
+                  <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 aspect-[2/3] rounded-md border-2 border-foreground/15 peer-checked:border-[3px] peer-checked:border-wishlist-leaf peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-wishlist-light" />
+                  <span aria-hidden="true" className="pointer-events-none absolute right-1.5 top-1.5 grid size-7 place-items-center rounded-full border-2 border-wishlist-leaf bg-background/80 text-transparent peer-checked:bg-wishlist-green peer-checked:text-foreground"><Check className="size-4" strokeWidth={3} /></span>
+                  <span className="mt-2 line-clamp-2 text-sm leading-snug peer-checked:font-bold">{g.title}</span>
+                </label>
+              </li>
             ))}
           </ul>
         </fieldset>
