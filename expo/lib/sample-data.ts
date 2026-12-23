@@ -377,6 +377,8 @@ export const sampleAccount = {
     bio: "",
     favoriteGames: favorites,
     favoriteLists: [],
+    suggestionNotices: [],
+    achievements: [],
     lists: lists.map((list) => ({
       id: list.id,
       title: list.title,

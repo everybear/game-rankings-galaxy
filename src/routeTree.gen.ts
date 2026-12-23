@@ -52,6 +52,7 @@ import { Route as ApiPublicMeProfileRouteImport } from './routes/api/public/me.p
 import { Route as ApiPublicSteamCallbackRouteImport } from './routes/api/public/steam/callback'
 import { Route as ApiPublicTwitchCallbackRouteImport } from './routes/api/public/twitch/callback'
 import { Route as ApiPublicMeListsIdRouteImport } from './routes/api/public/me.lists.$id'
+import { Route as ApiPublicMeSuggestionNoticesIdRouteImport } from './routes/api/public/me.suggestion-notices.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -267,6 +268,12 @@ const ApiPublicMeListsIdRoute = ApiPublicMeListsIdRouteImport.update({
   path: '/$id',
   getParentRoute: () => ApiPublicMeListsRoute,
 } as any)
+const ApiPublicMeSuggestionNoticesIdRoute =
+  ApiPublicMeSuggestionNoticesIdRouteImport.update({
+    id: '/suggestion-notices/$id',
+    path: '/suggestion-notices/$id',
+    getParentRoute: () => ApiPublicMeRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -311,6 +318,7 @@ export interface FileRoutesByFullPath {
   '/api/public/steam/callback': typeof ApiPublicSteamCallbackRoute
   '/api/public/twitch/callback': typeof ApiPublicTwitchCallbackRoute
   '/api/public/me/lists/$id': typeof ApiPublicMeListsIdRoute
+  '/api/public/me/suggestion-notices/$id': typeof ApiPublicMeSuggestionNoticesIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -355,6 +363,7 @@ export interface FileRoutesByTo {
   '/api/public/steam/callback': typeof ApiPublicSteamCallbackRoute
   '/api/public/twitch/callback': typeof ApiPublicTwitchCallbackRoute
   '/api/public/me/lists/$id': typeof ApiPublicMeListsIdRoute
+  '/api/public/me/suggestion-notices/$id': typeof ApiPublicMeSuggestionNoticesIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -401,6 +410,7 @@ export interface FileRoutesById {
   '/api/public/steam/callback': typeof ApiPublicSteamCallbackRoute
   '/api/public/twitch/callback': typeof ApiPublicTwitchCallbackRoute
   '/api/public/me/lists/$id': typeof ApiPublicMeListsIdRoute
+  '/api/public/me/suggestion-notices/$id': typeof ApiPublicMeSuggestionNoticesIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -447,6 +457,7 @@ export interface FileRouteTypes {
     | '/api/public/steam/callback'
     | '/api/public/twitch/callback'
     | '/api/public/me/lists/$id'
+    | '/api/public/me/suggestion-notices/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -491,6 +502,7 @@ export interface FileRouteTypes {
     | '/api/public/steam/callback'
     | '/api/public/twitch/callback'
     | '/api/public/me/lists/$id'
+    | '/api/public/me/suggestion-notices/$id'
   id:
     | '__root__'
     | '/'
@@ -536,6 +548,7 @@ export interface FileRouteTypes {
     | '/api/public/steam/callback'
     | '/api/public/twitch/callback'
     | '/api/public/me/lists/$id'
+    | '/api/public/me/suggestion-notices/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -875,6 +888,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicMeListsIdRouteImport
       parentRoute: typeof ApiPublicMeListsRoute
     }
+    '/api/public/me/suggestion-notices/$id': {
+      id: '/api/public/me/suggestion-notices/$id'
+      path: '/suggestion-notices/$id'
+      fullPath: '/api/public/me/suggestion-notices/$id'
+      preLoaderRoute: typeof ApiPublicMeSuggestionNoticesIdRouteImport
+      parentRoute: typeof ApiPublicMeRoute
+    }
   }
 }
 
@@ -938,12 +958,14 @@ interface ApiPublicMeRouteChildren {
   ApiPublicMeFavoritesRoute: typeof ApiPublicMeFavoritesRoute
   ApiPublicMeListsRoute: typeof ApiPublicMeListsRouteWithChildren
   ApiPublicMeProfileRoute: typeof ApiPublicMeProfileRoute
+  ApiPublicMeSuggestionNoticesIdRoute: typeof ApiPublicMeSuggestionNoticesIdRoute
 }
 
 const ApiPublicMeRouteChildren: ApiPublicMeRouteChildren = {
   ApiPublicMeFavoritesRoute: ApiPublicMeFavoritesRoute,
   ApiPublicMeListsRoute: ApiPublicMeListsRouteWithChildren,
   ApiPublicMeProfileRoute: ApiPublicMeProfileRoute,
+  ApiPublicMeSuggestionNoticesIdRoute: ApiPublicMeSuggestionNoticesIdRoute,
 }
 
 const ApiPublicMeRouteWithChildren = ApiPublicMeRoute._addFileChildren(

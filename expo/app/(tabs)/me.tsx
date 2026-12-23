@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Art, TALL } from "@/components/Art";
 import { GameTile } from "@/components/GameTile";
 import { LoadError, Row, ScreenTitle, SectionTitle, Skeleton } from "@/components/Screen";
+import { SuggestionNotices } from "@/components/SuggestionNotices";
 import { UsernameForm } from "@/components/UsernameForm";
 import { WishlistPrompt } from "@/components/WishlistPrompt";
 import { Button } from "@/components/ui/Button";
@@ -19,6 +20,7 @@ import { radius, useThemeColors } from "@/lib/theme";
 import type { MyList } from "@/lib/types";
 
 const COVER = 104;
+const earnedDay = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" });
 
 // Signing out here ends this phone's session only; the website and other devices stay signed in.
 function SettingsRows({ signedIn }: { signedIn: boolean }) {
@@ -98,6 +100,7 @@ export default function MeScreen() {
         )
       ) : (
         <>
+          <SuggestionNotices className="mx-margin mt-group" />
           <SectionTitle className="mb-item mt-group px-margin">Favorite games</SectionTitle>
           {me.favoriteGames.length ? (
             <Shelf data={me.favoriteGames} keyExtractor={(g) => g.id} itemWidth={COVER} accessibilityLabel="Favorite games" renderItem={(game) => <GameTile game={game} width={COVER} showGenres={false} />} />
@@ -131,6 +134,23 @@ export default function MeScreen() {
           {me.favoriteLists.map((list) => (
             <Row key={list.id} title={list.title} detail={list.category} onPress={() => router.push({ pathname: "/list/[slug]", params: { slug: list.slug } })} />
           ))}
+        </>
+      ) : null}
+      {me?.achievements?.length ? (
+        <>
+          <SectionTitle className="mb-item mt-group px-margin">Achievements</SectionTitle>
+          <View className="gap-item px-margin">
+            {me.achievements.map((a) => (
+              <View key={a.id} className="flex-row gap-item rounded-card border border-border bg-card p-inset">
+                <SymbolView {...symbolProps("trophy")} size={24} tintColor={c.primary} />
+                <View className="flex-1 gap-inline">
+                  <Text className="text-[12px] font-semibold uppercase leading-[16px] text-primary">{a.kicker}, {earnedDay.format(new Date(a.earnedAt))}</Text>
+                  <Text accessibilityRole="header" className="font-display text-[20px] uppercase leading-[26px] text-foreground">{a.title}</Text>
+                  <Text className="text-[15px] leading-[22px] text-muted-foreground">{a.message}</Text>
+                </View>
+              </View>
+            ))}
+          </View>
         </>
       ) : null}
       <SettingsRows signedIn />

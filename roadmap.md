@@ -222,4 +222,6 @@
 - [x] Reader-made lists renamed to generic game lists; profiles now load every list a reader made (was the newest 40).
 - [x] Security: email invitations end when their sender loses team access.
 - [x] Declined reader suggestions can be restored from Recently reviewed; closed community reports can be reopened.
-- [ ] Approved suggestion: site notice and "Front Seat Curator" achievement for signed-in suggesters (built); email to the reader too (owner chose 23 December 2026), waits on email sending being set up for gameode.net.
+- [ ] Approved suggestion: site notice and "Front Seat Curator" achievement for signed-in suggesters (built); email to the reader: owner put it on hold on 23 December 2026 (it would also need email sending set up for gameode.net).
+- [ ] Phone app: approval notice and achievements (including Front Seat Curator) on the Me and Lists screens.
+- [ ] Suggesting a game for a list requires a signed-in reader account (owner asked 23 December 2026).

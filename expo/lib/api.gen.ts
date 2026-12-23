@@ -35,6 +35,18 @@ function _knownEnums(value: unknown, shape: EnumShape): unknown {
   return value;
 }
 
+export interface CloseSuggestionNoticeInput {
+  id: string;
+}
+export interface CloseSuggestionNoticeOutput {
+  ok: true | "__unknown__";
+}
+/** Marks the member's own approved-suggestion notice as seen, so it is not shown again. */
+export function closeSuggestionNotice(input: CloseSuggestionNoticeInput): Promise<CloseSuggestionNoticeOutput> {
+  const { id, ...rest } = input;
+  return api.delete<CloseSuggestionNoticeOutput>(`/api/public/me/suggestion-notices/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest))).then((data) => _knownEnums(data, {"props":{"ok":{"enum":[true]}}}) as CloseSuggestionNoticeOutput);
+}
+
 export interface CreateMyListInput {
   title: string;
   gameId?: string;
@@ -189,6 +201,19 @@ export interface GetMeOutput {
     isPublic: boolean;
     gameCount: number;
     covers: string[];
+  }[];
+  suggestionNotices: {
+    id: string;
+    gameTitle: string;
+    listTitle: string;
+    listSlug: string;
+  }[];
+  achievements: {
+    id: string;
+    kicker: string;
+    title: string;
+    message: string;
+    earnedAt: string;
   }[];
 }
 /** The signed-in member's profile, newest favorites and own game lists. */

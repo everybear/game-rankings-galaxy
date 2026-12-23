@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 
 import { apiDelete, apiGet, apiHandlers } from "@/lib/api-route";
+import { achievementThread } from "@/lib/achievements";
 import { canonicalArticleSlug } from "@/lib/article-urls";
 import { PhoneGame, PhoneMyList } from "@/lib/api-schemas/phone";
 import { gameColumns, toPhoneGame } from "@/lib/phone-api";
@@ -21,15 +22,21 @@ export const Route = createFileRoute("/api/public/me")({
           favoriteGames: z.array(PhoneGame),
           favoriteLists: z.array(z.object({ id: z.uuid(), slug: z.string(), title: z.string(), category: z.string() })),
           lists: z.array(PhoneMyList),
+          /** Approved game suggestions the member has not closed the notice for yet. */
+          suggestionNotices: z.array(z.object({ id: z.uuid(), gameTitle: z.string(), listTitle: z.string(), listSlug: z.string() })),
+          /** Earned achievements, newest first, each once, with the words to show. */
+          achievements: z.array(z.object({ id: z.uuid(), kicker: z.string(), title: z.string(), message: z.string(), earnedAt: z.iso.datetime({ offset: true }) })),
         }),
         handler: async ({ supabase, userId }) => {
-          const [member, games, favLists, lists] = await Promise.all([
+          const [member, games, favLists, lists, notices, earned] = await Promise.all([
             supabase.from("community_members").select("username, bio").eq("user_id", userId).maybeSingle(),
             supabase.from("favorite_games").select(`created_at, games(${gameColumns}, active)`).eq("user_id", userId).order("created_at", { ascending: false }).order("game_id").limit(30),
             supabase.from("favorite_lists").select("created_at, articles(id, slug, title, category, published)").eq("user_id", userId).order("created_at", { ascending: false }).order("article_id").limit(30),
             supabase.from("community_lists").select("id, title, is_public, game_ids").eq("user_id", userId).order("updated_at", { ascending: false }).order("id").limit(200),
+            supabase.rpc("my_suggestion_notices"),
+            supabase.from("achievements").select("id, key, created_at").eq("user_id", userId).order("created_at", { ascending: false }).order("id").limit(200),
           ]);
-          for (const result of [member, games, favLists, lists]) if (result.error) throw result.error;
+          for (const result of [member, games, favLists, lists, notices, earned]) if (result.error) throw result.error;
 
           // One lookup for the first three covers of every list.
           const coverIds = [...new Set((lists.data ?? []).flatMap((l) => l.game_ids.slice(0, 3)))];
@@ -48,6 +55,8 @@ export const Route = createFileRoute("/api/public/me")({
               id: l.id, title: l.title, isPublic: l.is_public, gameCount: l.game_ids.length,
               covers: l.game_ids.slice(0, 3).flatMap((id) => art.get(id) ?? []),
             })),
+            suggestionNotices: (notices.data ?? []).map((n) => ({ id: n.id, gameTitle: n.game_title, listTitle: n.list_title, listSlug: canonicalArticleSlug(n.list_slug) })),
+            achievements: achievementThread(earned.data ?? []).map((a) => ({ id: a.id, kicker: a.kicker, title: a.title, message: a.message, earnedAt: new Date(a.at).toISOString() })),
           };
         },
       }),
