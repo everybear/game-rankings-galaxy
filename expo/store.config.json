@@ -1,0 +1,32 @@
+{
+  "configVersion": 0,
+  "apple": {
+    "info": {
+      "en-US": {
+        "title": "Gameode",
+        "subtitle": "Your app, ready to grow",
+        "description": "Gameode is a new app in its earliest stage, built with a modern mobile foundation so it feels smooth and responsive on your device.\n\nThe experience is designed around fast navigation, clean visuals, and a polished look with soft gradients and glass-style effects.\n\nThis first release is a starting point. The core screens are in place, including a home screen and a simple way back if you land somewhere that does not exist.\n\nInstall it to follow along as the app takes shape.",
+        "keywords": [
+          "mobile",
+          "starter",
+          "template",
+          "builder",
+          "launch",
+          "project",
+          "design",
+          "interface"
+        ],
+        "promoText": ""
+      }
+    }
+  },
+  "play": {
+    "info": {
+      "en-US": {
+        "title": "Gameode",
+        "shortDescription": "A clean, responsive mobile app with a modern look and smooth navigation.",
+        "fullDescription": "Gameode is an early release built on a modern mobile foundation. It focuses on smooth navigation, a clean layout, and a polished visual style.\n\nThe current version includes a home screen as the starting point for the experience. If you land on a page that does not exist, a clear message and a shortcut take you straight back home.\n\nThe interface uses soft gradients, blur, and glass-style effects, along with gentle haptic feedback and fluid animations that make taps and transitions feel natural.\n\nThe app is built to support notifications, secure sign-in storage, and saved preferences on the device, which lays the groundwork for a personal and reliable experience as it develops.\n\nThis first version is intentionally simple. Install it to see the foundation and follow its progress over future updates."
+      }
+    }
+  }
+}
