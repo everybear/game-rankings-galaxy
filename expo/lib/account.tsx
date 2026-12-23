@@ -4,6 +4,7 @@ import { createContext, type ReactNode, useCallback, useContext, useEffect, useM
 import { useToast } from "@/components/ui/Toast";
 import { type GetMeOutput, getMe, listMyFavoriteIds, setFavorite } from "@/lib/api.gen";
 import { tick } from "@/lib/haptics";
+import { sampleAccount, useSampleData } from "@/lib/sample-data";
 import { useSession } from "@/lib/supabase-auth";
 
 type Kind = "game" | "list";
@@ -90,9 +91,13 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     [games, lists, refreshMe, toast],
   );
 
+  const sample = useSampleData();
   const value = useMemo<Account>(
-    () => ({ ready: !loading, userId, email: session?.user.email ?? null, me, meFailed, refreshMe, isFavorite, toggleFavorite }),
-    [loading, userId, session?.user.email, me, meFailed, refreshMe, isFavorite, toggleFavorite],
+    () => sample
+      // Store screenshots: a made-up member stands in for the signed-in account.
+      ? { ready: true, userId: sampleAccount.userId, email: sampleAccount.email, me: sampleAccount.me, meFailed: false, refreshMe: async () => {}, isFavorite: (kind, id) => kind === "game" && sampleAccount.favoriteGameIds.has(id), toggleFavorite }
+      : ({ ready: !loading, userId, email: session?.user.email ?? null, me, meFailed, refreshMe, isFavorite, toggleFavorite }),
+    [sample, loading, userId, session?.user.email, me, meFailed, refreshMe, isFavorite, toggleFavorite],
   );
   return <AccountContext.Provider value={value}>{children}</AccountContext.Provider>;
 }

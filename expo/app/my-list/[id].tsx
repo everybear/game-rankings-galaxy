@@ -13,6 +13,7 @@ import { useAccount } from "@/lib/account";
 import { leave } from "@/lib/leave";
 import { deleteMyList, getMyList, updateMyList } from "@/lib/api.gen";
 import { readable } from "@/lib/layout";
+import { sampleDataOn, sampleMyList } from "@/lib/sample-data";
 import { symbolProps } from "@/lib/symbols";
 import { radius, space, useThemeColors } from "@/lib/theme";
 import type { Game } from "@/lib/types";
@@ -31,7 +32,7 @@ export default function MyListScreen() {
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const games = usePaged(async (offset) => {
-    const page = await getMyList({ id, offset, limit: 40 });
+    const page = (sampleDataOn() ? sampleMyList(id) : null) ?? (await getMyList({ id, offset, limit: 40 }));
     setInfo({ title: page.title, isPublic: page.isPublic, gameCount: page.gameCount });
     if (offset === 0) setRemoved(new Set());
     return { items: page.games, nextOffset: page.nextOffset };

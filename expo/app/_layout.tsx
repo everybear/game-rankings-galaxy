@@ -2,10 +2,10 @@
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import "../global.css";
 import { Anton_400Regular, useFonts } from "@expo-google-fonts/anton";
-import { Stack, ThemeProvider } from "expo-router";
+import { Stack, ThemeProvider, useGlobalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { colorScheme } from "nativewind";
-import { useLayoutEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
 import { Platform } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
@@ -18,6 +18,7 @@ import { platformStackOptions } from "../components/native/stackOptions";
 import { OSBridge } from "../components/os/OSBridge";
 import { ExpandHost } from "../components/ui/ExpandCard";
 import { AccountProvider } from "../lib/account";
+import { setSampleData } from "../lib/sample-data";
 import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
 import { navigationThemes, palette, useAppColorScheme } from "../lib/theme";
 import { ToastHost } from "../components/ui/Toast";
@@ -64,6 +65,16 @@ const pushed = {
   headerTintColor: palette.dark.foreground,
 } as const;
 
+/** Store screenshots: a link carrying `lovable-sample-data=1` shows a made-up member, `=0` ends it. */
+function SampleDataLink() {
+  const flag = useGlobalSearchParams<{ "lovable-sample-data"?: string }>()["lovable-sample-data"];
+  useEffect(() => {
+    if (flag === "1") setSampleData(true);
+    else if (flag === "0") setSampleData(false);
+  }, [flag]);
+  return null;
+}
+
 export default function RootLayout() {
   const scheme = useAppColorScheme();
   const entranceReady = useEntranceReady();
@@ -96,6 +107,7 @@ export default function RootLayout() {
                 <LovablePreviewTextSelection />
                 <ReduceMotionSync />
                 <OSBridge />
+                <SampleDataLink />
                 <StatusBar style="light" />
                 <AccountProvider>
                   <LovableApiGate>
