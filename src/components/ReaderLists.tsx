@@ -10,7 +10,7 @@ import { GenreStickers } from "@/components/GenreStickers";
 import { listGenreStickers } from "@/lib/list-genre-stickers";
 import { HeartButton } from "@/components/HeartButton";
 import { RateGameButton } from "@/components/GameRating";
-import { Check, Gift } from "lucide-react";
+import { Check, ChevronDown, ChevronUp, Gift, X } from "lucide-react";
 import { CoverArt } from "@/components/GameArt";
 import { gameCover, gameImage } from "@/lib/stores";
 import { artFor } from "@/lib/artwork";
@@ -32,15 +32,21 @@ export function ListPost({ list, games, own = false, children }: { list: ReaderL
   const ratingOf = (id: string) => (own ? mine.data?.[id]?.rating : shared.data?.[id]) ?? 0;
   const long = picks.length > LIST_PREVIEW;
   const visible = long && !open ? picks.slice(0, LIST_PREVIEW) : picks;
+  // A Christmas wishlist keeps its festive card on profiles, with each game tagged by how much it is wished for.
+  const wish = isWishlist(list.title);
   return (
-    <article className="rounded-sm border border-border bg-card p-5 sm:p-6">
-      <p className="text-xs text-muted-foreground">{formatDate(list.updated_at)} · {picks.length} {picks.length === 1 ? "game" : "games"}{own ? ` · ${list.is_public ? "On your profile" : "Private"}` : ""}</p>
-      <h3 className="mt-2 break-words font-display text-2xl uppercase leading-tight">{list.title}</h3>
-      <div className="mt-3"><GenreStickers genres={listGenreStickers("", [], picks)} /></div>
+    <article {...(wish ? { "data-testid": "wishlist-post" } : {})} className={wish ? "wishlist-card p-5 sm:p-6" : "rounded-sm border border-border bg-card p-5 sm:p-6"}>
+      <p className={wish ? "text-xs text-foreground/70" : "text-xs text-muted-foreground"}>{formatDate(list.updated_at)} · {picks.length} {picks.length === 1 ? "game" : "games"}{own ? ` · ${list.is_public ? "On your profile" : "Private"}` : ""}</p>
+      {wish
+        ? <h3 className="mt-2 flex items-center gap-3 font-display text-2xl uppercase leading-tight"><Gift aria-hidden="true" className="size-6 shrink-0 text-wishlist-leaf" /><span>My Christmas game <span className="text-wishlist-red">wishlist</span></span></h3>
+        : <h3 className="mt-2 break-words font-display text-2xl uppercase leading-tight">{list.title}</h3>}
+      {wish
+        ? <p className="mt-2 text-sm text-foreground/75">{picks.length === 0 ? "Nothing on it yet." : own ? "The games you are hoping to unwrap, biggest wish first." : "Hoping to unwrap these, biggest wish first."}</p>
+        : <div className="mt-3"><GenreStickers genres={listGenreStickers("", [], picks)} /></div>}
       {list.description && <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">{list.description}</p>}
       {picks.length > 0 && (
         <ol className="mt-5 grid grid-cols-3 gap-3 sm:grid-cols-5">
-          {visible.map((g, index) => <li key={g.id} className={`min-w-0 ${long && !open && index === LIST_PREVIEW - 1 ? "max-sm:hidden" : ""}`}><GameCard game={g} note={ratingOf(g.id) ? `${own ? "You rated it" : "Rated"} ${ratingOf(g.id)}/5` : undefined} action={own ? <RateGameButton gameId={g.id} gameTitle={g.title} compact /> : undefined} /></li>)}
+          {visible.map((g, index) => <li key={g.id} className={`relative min-w-0 ${long && !open && index === LIST_PREVIEW - 1 ? "max-sm:hidden" : ""}`}><GameCard game={g} note={ratingOf(g.id) ? `${own ? "You rated it" : "Rated"} ${ratingOf(g.id)}/5` : undefined} action={own ? <RateGameButton gameId={g.id} gameTitle={g.title} compact /> : undefined} />{wish && <span className="pointer-events-none absolute left-1.5 top-1.5 z-10 grid min-w-7 place-items-center rounded-full border-2 border-wishlist-light bg-wishlist-berry px-1.5 py-0.5 font-display text-sm leading-none"><span className="sr-only">Wish </span>{index + 1}</span>}</li>)}
         </ol>
       )}
       {long && (
@@ -75,7 +81,11 @@ function ListSteamAchievements({ listId, games }: { listId: string; games: Game[
   );
 }
 
-type Pick = { id: string; title: string };
+type PickArt = { steam_app_id: number | null; image_url: string | null; cover_url: string | null; genre: string };
+/** A chosen game, with what its picture needs when the source it came from knows it. */
+type Pick = { id: string; title: string; art: PickArt | null };
+const pick = (g: { id: string; title: string } & PickArt): Pick => ({ id: g.id, title: g.title, art: { steam_app_id: g.steam_app_id, image_url: g.image_url, cover_url: g.cover_url, genre: g.genre } });
+const iconButton = "grid size-11 place-items-center rounded-md text-foreground/70 transition-colors hover:bg-foreground/10 hover:text-foreground disabled:opacity-25";
 
 const festiveButton = "inline-flex min-h-11 items-center justify-center rounded-md bg-wishlist-green px-5 py-2 text-sm font-bold text-foreground transition-colors hover:bg-wishlist-green/85 disabled:opacity-50";
 
@@ -94,7 +104,7 @@ export function ReaderListEditor({ userId, existing, startTitle = "", onClose }:
   const saved = useQuery({ ...gamesByIdsQuery(existing?.game_ids ?? []), enabled: !!existing });
   useEffect(() => {
     if (!existing || picks !== null || !saved.data) return;
-    setPicks(existing.game_ids.flatMap((id) => { const g = saved.data.find((x) => x.id === id); return g ? [{ id, title: g.title }] : []; }));
+    setPicks(existing.game_ids.flatMap((id) => { const g = saved.data.find((x) => x.id === id); return g ? [pick(g)] : []; }));
   }, [existing, picks, saved.data]);
   const found = useQuery({ ...gamesPageQuery({ q: term, genres: [], all: false, page: 1 }), enabled: term.length >= 2 });
   const chosen = picks ?? [];
@@ -113,12 +123,12 @@ export function ReaderListEditor({ userId, existing, startTitle = "", onClose }:
   const newSteam = simple ? [] : (steamPicks.data ?? []).filter((g) => !chosen.some((p) => p.id === g.id));
   const [imported, setImported] = useState("");
   function addSteam() {
-    const result = addPicks(chosen, newSteam);
+    const result = addPicks(chosen, newSteam.map((g): Pick => ({ id: g.id, title: g.title, art: null })));
     setPicks(result.picks);
     setImported(`Added ${result.added} Steam ${result.added === 1 ? "game" : "games"}.`);
   }
   function addFavorites() {
-    const result = addPicks(chosen, newFavorites.map((g) => ({ id: g.id, title: g.title })));
+    const result = addPicks(chosen, newFavorites.map(pick));
     setPicks(result.picks);
     setImported(`Added ${result.added} favorite ${result.added === 1 ? "game" : "games"}.`);
   }
@@ -157,7 +167,7 @@ export function ReaderListEditor({ userId, existing, startTitle = "", onClose }:
               <li key={g.id} className="min-w-0">
                 {/* The whole card is the tick box: picture, tick mark and title. */}
                 <label className="relative block cursor-pointer">
-                  <input type="checkbox" checked={chosen.some((p) => p.id === g.id)} onChange={(e) => tick({ id: g.id, title: g.title }, e.target.checked)} className="peer sr-only" />
+                  <input type="checkbox" checked={chosen.some((p) => p.id === g.id)} onChange={(e) => tick(pick(g), e.target.checked)} className="peer sr-only" />
                   <CoverArt tall={gameCover(g)} wide={gameImage(g)} fallback={artFor(g.genre)} frame="rounded-md" />
                   <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 aspect-[2/3] rounded-md border-2 border-foreground/15 peer-checked:border-[3px] peer-checked:border-wishlist-leaf peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-wishlist-light" />
                   <span aria-hidden="true" className="pointer-events-none absolute right-1.5 top-1.5 grid size-7 place-items-center rounded-full border-2 border-wishlist-leaf bg-background/80 text-transparent peer-checked:bg-wishlist-green peer-checked:text-foreground"><Check className="size-4" strokeWidth={3} /></span>
@@ -183,7 +193,7 @@ export function ReaderListEditor({ userId, existing, startTitle = "", onClose }:
                 return (
                   <li key={g.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 p-2 pl-3 text-sm">
                     <span className="min-w-0 truncate">{g.title}{g.release_year ? <span className="text-muted-foreground"> · {g.release_year}</span> : null}</span>
-                    <span className="flex items-center gap-1"><HeartButton kind="game" id={g.id} title={g.title} compact /><button type="button" disabled={added} onClick={() => setPicks((list) => [...(list ?? []), { id: g.id, title: g.title }])} className={small}>{added ? "Added" : "Add"}</button></span>
+                    <span className="flex items-center gap-1"><HeartButton kind="game" id={g.id} title={g.title} compact /><button type="button" disabled={added} onClick={() => setPicks((list) => [...(list ?? []), pick(g)])} className={small}>{added ? "Added" : "Add"}</button></span>
                   </li>
                 );
               })}
@@ -195,10 +205,25 @@ export function ReaderListEditor({ userId, existing, startTitle = "", onClose }:
         {imported && <p role="status" className="mt-2 text-sm text-primary">{imported}</p>}
       </div>
       <div>
-        <p className="text-sm">{simple ? "Games on my wishlist" : "Games on this list"} ({chosen.length.toLocaleString("en-US")})</p>
-        {picks === null ? <p className="mt-2 text-sm text-muted-foreground">Loading your games…</p> : chosen.length === 0 ? <p className="mt-2 text-sm text-muted-foreground">{simple ? "Nothing ticked yet." : "Nothing added yet. Search above to add your first game."}</p> : (
-          <ol className="mt-2 space-y-2">
-            {chosen.map((p, index) => (
+        <p className={simple ? "text-sm font-bold" : "text-sm"}>{simple ? "On my wishlist" : "Games on this list"} ({chosen.length.toLocaleString("en-US")})</p>
+        {simple && chosen.length > 1 && <p className="mt-1 text-xs text-foreground/70">Biggest wish goes first. Use the arrows to change the order.</p>}
+        {picks === null ? <p className="mt-2 text-sm text-muted-foreground">Loading your games…</p> : chosen.length === 0 ? <p className="mt-2 text-sm text-muted-foreground">{simple ? "Nothing picked yet. Tap a game above to start." : "Nothing added yet. Search above to add your first game."}</p> : (
+          <ol className="mt-3 space-y-2">
+            {chosen.map((p, index) => simple ? (
+              // A wishlist shows each chosen game as a small gift tag: its cover, its place among the wishes and quiet controls.
+              <li key={p.id} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-md border border-wishlist-green/60 bg-background/45 p-2">
+                <div className="w-11 shrink-0 sm:w-12"><CoverArt tall={p.art ? gameCover(p.art) : null} wide={p.art ? gameImage(p.art) : null} fallback={artFor(p.art?.genre ?? "")} frame="rounded-sm" /></div>
+                <span className="min-w-0">
+                  <span className="block font-display text-xs uppercase tracking-widest text-wishlist-red">Wish {index + 1}</span>
+                  <span className="line-clamp-2 text-sm font-bold leading-snug">{p.title}</span>
+                </span>
+                <span className="flex">
+                  <button type="button" aria-label={`Move ${p.title} up`} disabled={index === 0} onClick={() => move(index, -1)} className={iconButton}><ChevronUp aria-hidden="true" className="size-5" /></button>
+                  <button type="button" aria-label={`Move ${p.title} down`} disabled={index === chosen.length - 1} onClick={() => move(index, 1)} className={iconButton}><ChevronDown aria-hidden="true" className="size-5" /></button>
+                  <button type="button" aria-label={`Remove ${p.title}`} onClick={() => setPicks((list) => (list ?? []).filter((x) => x.id !== p.id))} className={iconButton}><X aria-hidden="true" className="size-5" /></button>
+                </span>
+              </li>
+            ) : (
               <li key={p.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 text-sm">
                 <span className="min-w-0 truncate"><span className="mr-2 font-bold text-primary">{index + 1}.</span>{p.title}</span>
                 <span className="flex gap-1">

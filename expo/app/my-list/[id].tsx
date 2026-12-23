@@ -273,14 +273,15 @@ export default function MyListScreen() {
           <Button variant="tinted" onPress={() => router.push("/games")}>Browse all games</Button>
         </View>
       }
-      renderItem={({ item }) => (
+      renderItem={({ item, index }) => (
         <View className="min-h-[72px] flex-row items-center pl-margin pr-stack">
           <Link href={{ pathname: "/game/[slug]", params: { slug: item.slug } }} asChild>
             <Pressable className="flex-1 flex-row items-center gap-item py-stack active:opacity-70">
               <Art uri={item.cover} fallback={item.wide} ratio={TALL} radius={radius.control / 2} style={{ width: 40 }} />
               <View className="flex-1">
+                {wishlist ? <Text className="font-display text-[13px] uppercase leading-[18px] tracking-widest text-festive-red">Wish {index + 1}</Text> : null}
                 <Text numberOfLines={1} className="text-[17px] font-semibold leading-[22px] text-foreground">{item.title}</Text>
-                <Text numberOfLines={1} className="text-[13px] leading-[18px] text-muted-foreground">{item.genres.slice(0, 3).join(", ")}</Text>
+                {wishlist ? null : <Text numberOfLines={1} className="text-[13px] leading-[18px] text-muted-foreground">{item.genres.slice(0, 3).join(", ")}</Text>}
               </View>
             </Pressable>
           </Link>

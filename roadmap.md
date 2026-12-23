@@ -240,3 +240,4 @@
 - [x] Banner (owner, 23 December 2026): Christmas lights lying on top of the letters as if someone dropped them there, not wrapped around; some bulbs flicker
 - [x] Wishlist trending games shown as tappable game cover cards instead of plain tick boxes (owner, 23 December 2026): website 12, phone app 9
 - [x] Home page (owner, 23 December 2026): the five weird Christmas lists show under "The latest lists"; the five search-keyword Christmas lists stay published but are kept off the home page.
+- [x] Christmas wishlist look (owner, 23 December 2026): chosen games show as small gift tags with their cover and "Wish 1, 2, 3"; on profiles the wishlist keeps its festive card with numbered covers; the phone app shows the same wish numbers and a festive row among the lists. Checked with a temporary test reader, since removed.

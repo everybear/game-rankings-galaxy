@@ -18,6 +18,7 @@ import { symbolProps } from "@/lib/symbols";
 import { useTabPadding } from "@/lib/tab-padding";
 import { radius, useThemeColors } from "@/lib/theme";
 import type { MyList } from "@/lib/types";
+import { isWishlist } from "@/lib/seasonal";
 
 const COVER = 104;
 const earnedDay = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" });
@@ -36,20 +37,24 @@ function SettingsRows({ signedIn }: { signedIn: boolean }) {
 }
 
 function ListRow({ list }: { list: MyList }) {
+  const c = useThemeColors();
+  // The Christmas wishlist keeps its festive card among the other lists: cranberry ground, holly-green border, a gift by its name.
+  const wish = isWishlist(list.title);
   return (
     <Link href={{ pathname: "/my-list/[id]", params: { id: list.id } }} asChild>
-      <Pressable className="min-h-[72px] flex-row items-center gap-item px-margin py-stack active:bg-secondary">
+      <Pressable className={wish ? "mx-margin my-inline min-h-[72px] flex-row items-center gap-item rounded-card border-[3px] border-festive-green bg-festive-ground px-item py-stack active:opacity-80" : "min-h-[72px] flex-row items-center gap-item px-margin py-stack active:bg-secondary"}>
         <View className="flex-row gap-inline">
           {[0, 1, 2].map((i) => (
             <Art key={i} uri={list.covers[i] ?? null} ratio={TALL} radius={radius.control / 2} style={{ width: 36 }} />
           ))}
         </View>
         <View className="flex-1">
-          <Text numberOfLines={1} className="text-[17px] font-semibold leading-[22px] text-foreground">{list.title}</Text>
-          <Text className="text-[13px] leading-[18px] text-muted-foreground">
-            {list.gameCount} {list.gameCount === 1 ? "game" : "games"}, {list.isPublic ? "on your profile" : "only you"}
+          <Text numberOfLines={wish ? 2 : 1} className="text-[17px] font-semibold leading-[22px] text-foreground">{wish ? <>My Christmas game <Text className="text-festive-red">wishlist</Text></> : list.title}</Text>
+          <Text className={wish ? "text-[13px] leading-[18px] text-foreground/75" : "text-[13px] leading-[18px] text-muted-foreground"}>
+            {list.gameCount} {list.gameCount === 1 ? (wish ? "wish" : "game") : (wish ? "wishes" : "games")}, {list.isPublic ? "on your profile" : "only you"}
           </Text>
         </View>
+        {wish ? <SymbolView {...symbolProps("gift")} size={22} tintColor={c.festiveLeaf} /> : null}
       </Pressable>
     </Link>
   );
