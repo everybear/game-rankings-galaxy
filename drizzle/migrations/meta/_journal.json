@@ -449,6 +449,27 @@
       "when": 1798039368589,
       "tag": "0063_profile_settings_no_visitor_access",
       "breakpoints": true
+    },
+    {
+      "idx": 64,
+      "version": "7",
+      "when": 1798053978388,
+      "tag": "0064_game_platforms_and_classic_import_prep",
+      "breakpoints": true
+    },
+    {
+      "idx": 65,
+      "version": "7",
+      "when": 1798054428109,
+      "tag": "0065_games_catalog_paged",
+      "breakpoints": true
+    },
+    {
+      "idx": 66,
+      "version": "7",
+      "when": 1798054467945,
+      "tag": "0066_games_catalog_faster_list_counts",
+      "breakpoints": true
     }
   ]
 }

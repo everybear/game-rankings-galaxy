@@ -145,6 +145,37 @@ export type Database = {
         }
         Relationships: []
       }
+      classic_games_import_stage: {
+        Row: {
+          genre: string
+          genres: string[]
+          key: string
+          platforms: string[]
+          summary: string
+          title: string
+          year: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          genre: string
+          genres: string[]
+          key: string
+          platforms: string[]
+          summary: string
+          title: string
+          year?: number | null
+        }
+        Update: {
+          genre?: string
+          genres?: string[]
+          key?: string
+          platforms?: string[]
+          summary?: string
+          title?: string
+          year?: number | null
+        }
+        Relationships: []
+      }
       community_lists: {
         Row: {
           description: string
@@ -518,8 +549,10 @@ export type Database = {
           genres_source: string | null
           id: string
           image_url: string | null
+          platforms: string[]
           release_year: number | null
           slug: string
+          source: string | null
           steam_app_id: number | null
           store_url: string | null
           summary: string
@@ -537,8 +570,10 @@ export type Database = {
           genres_source?: string | null
           id?: string
           image_url?: string | null
+          platforms?: string[]
           release_year?: number | null
           slug: string
+          source?: string | null
           steam_app_id?: number | null
           store_url?: string | null
           summary?: string
@@ -555,8 +590,10 @@ export type Database = {
           genres_source?: string | null
           id?: string
           image_url?: string | null
+          platforms?: string[]
           release_year?: number | null
           slug?: string
+          source?: string | null
           steam_app_id?: number | null
           store_url?: string | null
           summary?: string
@@ -662,6 +699,31 @@ export type Database = {
             referencedColumns: ["user_id"]
           },
         ]
+      }
+      platforms: {
+        Row: {
+          aliases: string[]
+          family: string
+          family_position: number
+          name: string
+          position: number
+        }
+        ComputedFields: never
+        Insert: {
+          aliases?: string[]
+          family: string
+          family_position: number
+          name: string
+          position: number
+        }
+        Update: {
+          aliases?: string[]
+          family?: string
+          family_position?: number
+          name?: string
+          position?: number
+        }
+        Relationships: []
       }
       privacy_requests: {
         Row: {
@@ -1143,6 +1205,16 @@ export type Database = {
           title: string
         }[]
       }
+      game_platforms: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          family: string
+          family_position: number
+          games: number
+          platform: string
+          platform_position: number
+        }[]
+      }
       games_browse: {
         Args: { _genres?: string[]; _match_all?: boolean }
         Returns: {
@@ -1175,8 +1247,10 @@ export type Database = {
           genres_source: string | null
           id: string
           image_url: string | null
+          platforms: string[]
           release_year: number | null
           slug: string
+          source: string | null
           steam_app_id: number | null
           store_url: string | null
           summary: string
@@ -1188,6 +1262,37 @@ export type Database = {
           isOneToOne: false
           isSetofReturn: true
         }
+      }
+      games_catalog: {
+        Args: {
+          _family?: string
+          _genres?: string[]
+          _limit?: number
+          _match_all?: boolean
+          _offset?: number
+          _platform?: string
+          _q?: string
+          _sort?: string
+        }
+        Returns: {
+          active: boolean
+          cover_url: string
+          genre: string
+          genres: string[]
+          id: string
+          image_url: string
+          list_count: number
+          platforms: string[]
+          reader_score: number
+          reader_votes: number
+          release_year: number
+          slug: string
+          steam_app_id: number
+          store_url: string
+          summary: string
+          title: string
+          total: number
+        }[]
       }
       games_directory: {
         Args: { _genres?: string[]; _match_all?: boolean }
@@ -1272,6 +1377,10 @@ export type Database = {
           login: string
         }[]
       }
+      merge_platforms: {
+        Args: { _a: string[]; _b: string[] }
+        Returns: string[]
+      }
       my_suggestion_notices: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -1294,6 +1403,7 @@ export type Database = {
           title: string
         }[]
       }
+      platform_names: { Args: { _text: string }; Returns: string[] }
       privacy_requests_for_team: {
         Args: Record<PropertyKey, never>
         Returns: {
