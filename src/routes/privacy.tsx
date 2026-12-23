@@ -60,7 +60,7 @@ function Privacy() {
           <li>A rating is private unless you tick the box to share it. A shared rating and comment appear with your username on the game's page and next to that game in your public game lists, and count toward the game's community score, Community Favorites and Trending Now.</li>
           <li>Trending Now also counts favorites saved by members with a public profile. Private ratings are never shown or counted.</li>
           <li>Game recommendations on the search page are worked out from the genres of your own favorite games each time you open it. Nothing extra is saved, and nobody else sees them.</li>
-          <li>You can change, unshare or remove a rating at any time from the same window. Signed-in members can report a shared rating or comment, and editors can hide ones that break the rules.</li>
+          <li>You can change, unshare or remove a rating at any time from the same window. Members with a username can report a shared rating or comment, and editors can hide ones that break the rules.</li>
         </ul>
       </Section>
 
