@@ -83,6 +83,8 @@ export default function MyListScreen() {
     saves.current = saves.current.then(() => updateMyList({ id, removeGameId: game.id }))
       .then((summary) => {
         keep(summary);
+        // A reload that ran while this removal waited its turn may have brought the row back.
+        setRemoved((before) => new Set(before).add(game.id));
         toast.show({
           message: `${game.title} removed`,
           action: {
