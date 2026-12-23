@@ -1237,6 +1237,110 @@
       }
     },
     {
+      "name": "listWishlistIdeas",
+      "method": "GET",
+      "path": "/api/public/wishlist-ideas",
+      "file": "src/routes/api/public/wishlist-ideas.ts",
+      "summary": "Games to tick onto a Christmas wishlist: what is trending, topped up with the games on the most lists.",
+      "public": true,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 24
+          }
+        }
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "games": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "slug": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "genres": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "releaseYear": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "summary": {
+                  "type": "string"
+                },
+                "cover": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "wide": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "storeUrl": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "storeLabel": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "affiliate": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "slug",
+                "title",
+                "genres",
+                "releaseYear",
+                "summary",
+                "cover",
+                "wide",
+                "storeUrl",
+                "storeLabel",
+                "affiliate"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "games"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "saveMyProfile",
       "method": "PUT",
       "path": "/api/public/me/profile",
@@ -1420,6 +1524,7 @@
     "src/lib/taste-label.ts": "sha256:16f31f3d29917df82dd380ded1d822b1bda70a8429a76a74caaee2e4811ab6c5",
     "src/lib/twitch-link-rules.ts": "sha256:b82dc19a383a5fa21126496e96fea8faeb579a605018a4e448cfe71388111fc6",
     "src/lib/twitch-link.server.ts": "sha256:d6f0d9234a344556f80e5c392a37b099353014e0281aec30be7ed91f9826acdf",
+    "src/lib/wishlist-ideas.ts": "sha256:710c42a42bb714b0704017f27e674e611a599938ad10874b515b52e61187e297",
     "src/routes/api/public/games.$slug.ts": "sha256:4ab9451531d9be9faf6668f9ebf585e3b943b9cb8b3e6cfe6194a62d6e291ec4",
     "src/routes/api/public/games.ts": "sha256:6a5382666cbb7ed5ccf7e1f9d2f0a2d25b9e2aaf5b9573661856207d9e97615b",
     "src/routes/api/public/image-check.ts": "sha256:92c79c1e097249b73f7d04827ffd5e790e817f74e65d7909741e762f61e569b6",
@@ -1435,6 +1540,7 @@
     "src/routes/api/public/picks.ts": "sha256:fc939ff7b0f88460904f8a08ef12e7d7e89dbc43cc11ff2998d82c7798145105",
     "src/routes/api/public/steam/callback.ts": "sha256:164e0d7f850ee84f423c805808154101969256c9d2437b67d307c20468e201bd",
     "src/routes/api/public/twitch/callback.ts": "sha256:6486fd07f3c2d0adc2c658fd9abefaf15c64343fd7a90fb9d3a87d492d17550f",
-    "src/routes/api/public/version.ts": "sha256:703194780c2457ac82ae61033d342d3a458b38c182f8fa077e520840df8c6b1e"
+    "src/routes/api/public/version.ts": "sha256:703194780c2457ac82ae61033d342d3a458b38c182f8fa077e520840df8c6b1e",
+    "src/routes/api/public/wishlist-ideas.ts": "sha256:2103c6b68d6bf871ac80aeeb8d7174773b69b232f0fdfa3bfeea5eea19746447"
   }
 }

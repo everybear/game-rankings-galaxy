@@ -43,6 +43,7 @@ import { Route as ApiPublicListsRouteImport } from './routes/api/public/lists'
 import { Route as ApiPublicMeRouteImport } from './routes/api/public/me'
 import { Route as ApiPublicPicksRouteImport } from './routes/api/public/picks'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
+import { Route as ApiPublicWishlistIdeasRouteImport } from './routes/api/public/wishlist-ideas'
 import { Route as ArticlesSlugSuggestRouteImport } from './routes/articles/$slug_.suggest'
 import { Route as ApiPublicGamesSlugRouteImport } from './routes/api/public/games.$slug'
 import { Route as ApiPublicListsSlugRouteImport } from './routes/api/public/lists.$slug'
@@ -223,6 +224,11 @@ const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
   path: '/api/public/version',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicWishlistIdeasRoute = ApiPublicWishlistIdeasRouteImport.update({
+  id: '/api/public/wishlist-ideas',
+  path: '/api/public/wishlist-ideas',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ArticlesSlugSuggestRoute = ArticlesSlugSuggestRouteImport.update({
   id: '/articles/$slug_/suggest',
   path: '/articles/$slug/suggest',
@@ -309,6 +315,7 @@ export interface FileRoutesByFullPath {
   '/api/public/me': typeof ApiPublicMeRouteWithChildren
   '/api/public/picks': typeof ApiPublicPicksRoute
   '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/wishlist-ideas': typeof ApiPublicWishlistIdeasRoute
   '/articles/$slug/suggest': typeof ArticlesSlugSuggestRoute
   '/api/public/games/$slug': typeof ApiPublicGamesSlugRoute
   '/api/public/lists/$slug': typeof ApiPublicListsSlugRoute
@@ -354,6 +361,7 @@ export interface FileRoutesByTo {
   '/api/public/me': typeof ApiPublicMeRouteWithChildren
   '/api/public/picks': typeof ApiPublicPicksRoute
   '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/wishlist-ideas': typeof ApiPublicWishlistIdeasRoute
   '/articles/$slug/suggest': typeof ArticlesSlugSuggestRoute
   '/api/public/games/$slug': typeof ApiPublicGamesSlugRoute
   '/api/public/lists/$slug': typeof ApiPublicListsSlugRoute
@@ -401,6 +409,7 @@ export interface FileRoutesById {
   '/api/public/me': typeof ApiPublicMeRouteWithChildren
   '/api/public/picks': typeof ApiPublicPicksRoute
   '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/wishlist-ideas': typeof ApiPublicWishlistIdeasRoute
   '/articles/$slug_/suggest': typeof ArticlesSlugSuggestRoute
   '/api/public/games/$slug': typeof ApiPublicGamesSlugRoute
   '/api/public/lists/$slug': typeof ApiPublicListsSlugRoute
@@ -448,6 +457,7 @@ export interface FileRouteTypes {
     | '/api/public/me'
     | '/api/public/picks'
     | '/api/public/version'
+    | '/api/public/wishlist-ideas'
     | '/articles/$slug/suggest'
     | '/api/public/games/$slug'
     | '/api/public/lists/$slug'
@@ -493,6 +503,7 @@ export interface FileRouteTypes {
     | '/api/public/me'
     | '/api/public/picks'
     | '/api/public/version'
+    | '/api/public/wishlist-ideas'
     | '/articles/$slug/suggest'
     | '/api/public/games/$slug'
     | '/api/public/lists/$slug'
@@ -539,6 +550,7 @@ export interface FileRouteTypes {
     | '/api/public/me'
     | '/api/public/picks'
     | '/api/public/version'
+    | '/api/public/wishlist-ideas'
     | '/articles/$slug_/suggest'
     | '/api/public/games/$slug'
     | '/api/public/lists/$slug'
@@ -580,6 +592,7 @@ export interface RootRouteChildren {
   ApiPublicMeRoute: typeof ApiPublicMeRouteWithChildren
   ApiPublicPicksRoute: typeof ApiPublicPicksRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
+  ApiPublicWishlistIdeasRoute: typeof ApiPublicWishlistIdeasRoute
   ArticlesSlugSuggestRoute: typeof ArticlesSlugSuggestRoute
   ApiPublicSteamCallbackRoute: typeof ApiPublicSteamCallbackRoute
   ApiPublicTwitchCallbackRoute: typeof ApiPublicTwitchCallbackRoute
@@ -825,6 +838,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicVersionRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/wishlist-ideas': {
+      id: '/api/public/wishlist-ideas'
+      path: '/api/public/wishlist-ideas'
+      fullPath: '/api/public/wishlist-ideas'
+      preLoaderRoute: typeof ApiPublicWishlistIdeasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/articles/$slug_/suggest': {
       id: '/articles/$slug_/suggest'
       path: '/articles/$slug/suggest'
@@ -1001,6 +1021,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicMeRoute: ApiPublicMeRouteWithChildren,
   ApiPublicPicksRoute: ApiPublicPicksRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
+  ApiPublicWishlistIdeasRoute: ApiPublicWishlistIdeasRoute,
   ArticlesSlugSuggestRoute: ArticlesSlugSuggestRoute,
   ApiPublicSteamCallbackRoute: ApiPublicSteamCallbackRoute,
   ApiPublicTwitchCallbackRoute: ApiPublicTwitchCallbackRoute,

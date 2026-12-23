@@ -234,3 +234,5 @@
 - [x] Achievement for preparing a Christmas wishlist (owner, 23 December 2026)
 - [x] Wishlist card button is ugly (owner, 23 December 2026): replace the bright acid green with a deep holly green
 - [x] Wishlist card (owner, 23 December 2026): thicker border with Christmas lights wrapped around it
+- [x] Simplified wishlist (owner, 23 December 2026): same festive look as the wishlist card, with trending games to tick (website 12, phone app 8, topped up with the games on the most lists). Ticking, unticking and reopening checked with a temporary test reader on the website and in Quick view.
+- [ ] Launch the website and the apps (owner, 23 December 2026): waits on the owner's answer whether to publish the website now, then the owner's store uploads.

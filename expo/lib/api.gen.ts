@@ -323,6 +323,29 @@ export function listMyFavoriteIds(): Promise<ListMyFavoriteIdsOutput> {
   return api.get<ListMyFavoriteIdsOutput>(`/api/public/me/favorites`);
 }
 
+export interface ListWishlistIdeasInput {
+  limit?: number;
+}
+export interface ListWishlistIdeasOutput {
+  games: {
+    id: string;
+    slug: string;
+    title: string;
+    genres: string[];
+    releaseYear: number | null;
+    summary: string;
+    cover: string | null;
+    wide: string | null;
+    storeUrl: string | null;
+    storeLabel: string | null;
+    affiliate: boolean;
+  }[];
+}
+/** Games to tick onto a Christmas wishlist: what is trending, topped up with the games on the most lists. */
+export function listWishlistIdeas(input: ListWishlistIdeasInput = {}): Promise<ListWishlistIdeasOutput> {
+  return api.get<ListWishlistIdeasOutput>(`/api/public/wishlist-ideas` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
 export interface SaveMyProfileInput {
   username: string;
 }

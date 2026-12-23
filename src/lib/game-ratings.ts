@@ -1,4 +1,5 @@
 import { queryOptions } from "@tanstack/react-query";
+import { fillIdeas, WISHLIST_IDEAS } from "@/lib/wishlist-ideas";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import type { Game } from "@/lib/community";
@@ -76,6 +77,20 @@ export const trendingGamesQuery = (limit = 24) => queryOptions({
     const { data, error } = await supabase.rpc("trending_games", { _limit: limit });
     if (error) throw new Error(error.message);
     return data ?? [];
+  },
+});
+
+/** Games offered as tick boxes on a Christmas wishlist: trending first, topped up with the games on the most lists. */
+export const wishlistIdeasQuery = () => queryOptions({
+  queryKey: ["community", "chart", "wishlist-ideas"],
+  queryFn: async (): Promise<{ id: string; title: string }[]> => {
+    const trending = await supabase.rpc("trending_games", { _limit: WISHLIST_IDEAS });
+    if (trending.error) throw new Error(trending.error.message);
+    const hot = (trending.data ?? []).map((g) => ({ id: g.id, title: g.title }));
+    if (hot.length >= WISHLIST_IDEAS) return hot;
+    const popular = await supabase.rpc("games_directory", { _genres: [], _match_all: false }).order("list_count", { ascending: false }).order("title").order("id").range(0, WISHLIST_IDEAS * 2 - 1);
+    if (popular.error) throw new Error(popular.error.message);
+    return fillIdeas(hot, (popular.data ?? []).map((g) => ({ id: g.id, title: g.title })));
   },
 });
 

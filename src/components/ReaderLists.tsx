@@ -10,7 +10,8 @@ import { GenreStickers } from "@/components/GenreStickers";
 import { listGenreStickers } from "@/lib/list-genre-stickers";
 import { HeartButton } from "@/components/HeartButton";
 import { RateGameButton } from "@/components/GameRating";
-import { memberRatingsQuery, myRatingsQuery } from "@/lib/game-ratings";
+import { Gift } from "lucide-react";
+import { memberRatingsQuery, myRatingsQuery, wishlistIdeasQuery } from "@/lib/game-ratings";
 import { isWishlist } from "@/lib/seasonal";
 
 export type ReaderList = Database["public"]["Tables"]["community_lists"]["Row"];
@@ -73,6 +74,8 @@ function ListSteamAchievements({ listId, games }: { listId: string; games: Game[
 
 type Pick = { id: string; title: string };
 
+const festiveButton = "inline-flex min-h-11 items-center justify-center rounded-md bg-wishlist-green px-5 py-2 text-sm font-bold text-foreground transition-colors hover:bg-wishlist-green/85 disabled:opacity-50";
+
 export function ReaderListEditor({ userId, existing, startTitle = "", onClose }: { userId: string; existing: ReaderList | null; startTitle?: string; onClose: () => void }) {
   const qc = useQueryClient();
   const [title, setTitle] = useState(existing?.title ?? startTitle);
@@ -92,6 +95,11 @@ export function ReaderListEditor({ userId, existing, startTitle = "", onClose }:
   }, [existing, picks, saved.data]);
   const found = useQuery({ ...gamesPageQuery({ q: term, genres: [], all: false, page: 1 }), enabled: term.length >= 2 });
   const chosen = picks ?? [];
+  // A wishlist offers trending games as tick boxes, so nobody has to think of a title first.
+  const ideas = useQuery({ ...wishlistIdeasQuery(), enabled: simple });
+  function tick(game: Pick, on: boolean) {
+    setPicks((list) => (on ? addPicks(list ?? [], [game]).picks : (list ?? []).filter((x) => x.id !== game.id)));
+  }
   // Hearted games can be dropped onto the list in one tap, skipping any that are already on it.
   const favoriteIds = useQuery(myFavoritesQuery(userId));
   const favoriteGames = useQuery({ ...gamesByIdsQuery(favoriteIds.data?.games ?? []), enabled: (favoriteIds.data?.games.length ?? 0) > 0 });
@@ -133,14 +141,26 @@ export function ReaderListEditor({ userId, existing, startTitle = "", onClose }:
   const small = "min-h-11 min-w-11 rounded-sm border border-border px-2 text-sm disabled:opacity-30";
 
   return (
-    <form onSubmit={(e) => { e.preventDefault(); save.mutate(); }} className="space-y-5 rounded-sm border border-primary/40 bg-card p-5 sm:p-6">
-      <h3 className="font-display text-2xl uppercase">{simple ? "My Christmas game wishlist" : existing ? "Edit your game list" : "New game list"}</h3>
-      {simple && <p className="-mt-3 text-sm text-muted-foreground">Type a game’s name, press Add, then Save. The game you want most goes first.</p>}
+    <form onSubmit={(e) => { e.preventDefault(); save.mutate(); }} className={`space-y-5 p-5 sm:p-6 ${simple ? "wishlist-card" : "rounded-sm border border-primary/40 bg-card"}`}>
+      {simple
+        ? <h3 className="flex items-center gap-3 font-display text-2xl uppercase"><Gift aria-hidden="true" className="size-6 shrink-0 text-wishlist-leaf" /><span>My Christmas game <span className="text-wishlist-red">wishlist</span></span></h3>
+        : <h3 className="font-display text-2xl uppercase">{existing ? "Edit your game list" : "New game list"}</h3>}
+      {simple && <p className="-mt-3 text-sm text-foreground/75">Tick the games you are hoping to unwrap, then press Save.</p>}
+      {simple && picks !== null && (ideas.data?.length ?? 0) > 0 && (
+        <fieldset>
+          <legend className="text-sm font-bold">Trending right now</legend>
+          <ul className="mt-2 grid gap-x-5 sm:grid-cols-2">
+            {(ideas.data ?? []).map((g) => (
+              <li key={g.id}><label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm"><input type="checkbox" checked={chosen.some((p) => p.id === g.id)} onChange={(e) => tick(g, e.target.checked)} className="size-5 shrink-0 accent-wishlist-leaf" /><span className="min-w-0">{g.title}</span></label></li>
+            ))}
+          </ul>
+        </fieldset>
+      )}
       {!simple && <><label className="block text-sm">List title<input required maxLength={120} className={inputClass} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. My comfort games, Backlog, Best RPGs of all time" /></label>
       <p className="-mt-3 text-xs text-muted-foreground">Any kind of list works: favorites, a backlog, a ranking. Put the games in any order, and make as many lists as you like.</p>
       <label className="block text-sm">What is this list about? (optional)<textarea rows={3} maxLength={1000} className={inputClass} value={description} onChange={(e) => setDescription(e.target.value)} /></label></>}
       <div>
-        <label className="block text-sm">{simple ? "Which game do you want?" : "Find a game to add"}<input type="search" className={inputClass} value={text} onChange={(e) => setText(e.target.value)} placeholder="Type a game title" /></label>
+        <label className="block text-sm">{simple ? "Want something else? Type its name" : "Find a game to add"}<input type="search" className={inputClass} value={text} onChange={(e) => setText(e.target.value)} placeholder="Type a game title" /></label>
         {term.length >= 2 && (
           <ul aria-label="Matching games" className="mt-2 divide-y divide-border rounded-sm border border-border">
             {found.isPending ? <li className="p-3 text-sm text-muted-foreground">Searching…</li>
@@ -164,7 +184,7 @@ export function ReaderListEditor({ userId, existing, startTitle = "", onClose }:
       </div>
       <div>
         <p className="text-sm">{simple ? "Games on my wishlist" : "Games on this list"} ({chosen.length.toLocaleString("en-US")})</p>
-        {picks === null ? <p className="mt-2 text-sm text-muted-foreground">Loading your games…</p> : chosen.length === 0 ? <p className="mt-2 text-sm text-muted-foreground">Nothing added yet. Search above to add your first game.</p> : (
+        {picks === null ? <p className="mt-2 text-sm text-muted-foreground">Loading your games…</p> : chosen.length === 0 ? <p className="mt-2 text-sm text-muted-foreground">{simple ? "Nothing ticked yet." : "Nothing added yet. Search above to add your first game."}</p> : (
           <ol className="mt-2 space-y-2">
             {chosen.map((p, index) => (
               <li key={p.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 text-sm">
@@ -188,7 +208,7 @@ export function ReaderListEditor({ userId, existing, startTitle = "", onClose }:
         </>
       )}
       <div className="flex flex-wrap items-center gap-4">
-        <button disabled={save.isPending || picks === null} className={buttonClass}>{save.isPending ? "Saving…" : simple ? "Save wishlist" : "Save list"}</button>
+        <button disabled={save.isPending || picks === null} className={simple ? festiveButton : buttonClass}>{save.isPending ? "Saving…" : simple ? "Save wishlist" : "Save list"}</button>
         <button type="button" onClick={onClose} className="min-h-11 text-sm text-muted-foreground underline">Cancel</button>
       </div>
       {save.error && <p role="alert" className="text-sm text-destructive">{save.error.message}</p>}

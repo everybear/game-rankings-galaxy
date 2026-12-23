@@ -1,18 +1,19 @@
 import { Link, router, useLocalSearchParams } from "expo-router";
 import { SymbolView } from "expo-symbols";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, Pressable, Share, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Art, TALL } from "@/components/Art";
 import { LoadError, ScreenTitle, Skeleton } from "@/components/Screen";
 import { Toggle } from "@/components/native";
+import { Lights } from "@/components/WishlistPrompt";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { useToast } from "@/components/ui/Toast";
 import { useAccount } from "@/lib/account";
 import { leave } from "@/lib/leave";
-import { deleteMyList, getMyList, listGames, updateMyList } from "@/lib/api.gen";
+import { deleteMyList, getMyList, listGames, listWishlistIdeas, updateMyList } from "@/lib/api.gen";
 import { keyboardScrollProps } from "@/lib/motion";
 import { isWishlist } from "@/lib/seasonal";
 import { profileLink } from "@/lib/site";
@@ -56,6 +57,21 @@ export default function MyListScreen() {
     return () => { current = false; clearTimeout(wait); };
   }, [term]);
 
+  // A wishlist offers trending games as tick boxes, so nobody has to think of a title first.
+  const isWish = info ? isWishlist(info.title) : false;
+  const [ideas, setIdeas] = useState<Game[]>([]);
+  useEffect(() => {
+    if (!isWish || sampleDataOn()) return;
+    let current = true;
+    listWishlistIdeas({ limit: 8 }).then((page) => { if (current) setIdeas(page.games); }).catch(() => undefined);
+    return () => { current = false; };
+  }, [isWish]);
+  // Ticked games the loaded page may not show yet.
+  const [ticked, setTicked] = useState<ReadonlySet<string>>(new Set());
+  // Saves run one after another: each one rewrites the list's games, so two at once could lose a tick.
+  const saves = useRef<Promise<unknown>>(Promise.resolve());
+  const without = (set: ReadonlySet<string>, gameId: string) => { const after = new Set(set); after.delete(gameId); return after; };
+
   const keep = (summary: Info) => {
     setInfo({ title: summary.title, isPublic: summary.isPublic, gameCount: summary.gameCount });
     void refreshMe();
@@ -63,7 +79,8 @@ export default function MyListScreen() {
 
   const remove = (game: Game) => {
     setRemoved((before) => new Set(before).add(game.id));
-    updateMyList({ id, removeGameId: game.id })
+    setTicked((before) => without(before, game.id));
+    saves.current = saves.current.then(() => updateMyList({ id, removeGameId: game.id }))
       .then((summary) => {
         keep(summary);
         toast.show({
@@ -80,6 +97,16 @@ export default function MyListScreen() {
         setRemoved((before) => { const after = new Set(before); after.delete(game.id); return after; });
         toast.show({ message: `${game.title} could not be removed` });
       });
+  };
+
+  const onList = (gameId: string) => !removed.has(gameId) && (ticked.has(gameId) || games.items.some((game) => game.id === gameId));
+  const tick = (game: Game) => {
+    if (onList(game.id)) { remove(game); return; }
+    setTicked((before) => new Set(before).add(game.id));
+    setRemoved((before) => without(before, game.id));
+    saves.current = saves.current.then(() => updateMyList({ id, addGameId: game.id }))
+      .then((saved) => { keep(saved); return games.refresh(); })
+      .catch(() => { setTicked((before) => without(before, game.id)); toast.show({ message: `${game.title} could not be added` }); });
   };
 
   const add = (game: Game) => {
@@ -138,10 +165,9 @@ export default function MyListScreen() {
 
   const wishlist = isWishlist(info.title);
   const shown = games.items.filter((game) => !removed.has(game.id));
-  const header = (
-    <View className="mb-item gap-item px-margin">
-      <ScreenTitle>{info.title}</ScreenTitle>
-      <Input value={text} onChangeText={setText} placeholder={wishlist ? "Which game do you want?" : "Add a game: type its title"} accessibilityLabel="Find a game to add" returnKeyType="search" autoCorrect={false} />
+  const search = (
+    <>
+      <Input value={text} onChangeText={setText} placeholder={wishlist ? "Want something else? Type its name" : "Add a game: type its title"} accessibilityLabel="Find a game to add" returnKeyType="search" autoCorrect={false} />
       {term.length >= 2 ? (
         <View className="rounded-control border border-border">
           {found === null ? <Text className="p-item text-[15px] leading-[22px] text-muted-foreground">Searching…</Text>
@@ -157,7 +183,48 @@ export default function MyListScreen() {
             ))}
         </View>
       ) : null}
-      {me?.username ? <Button variant="tinted" onPress={() => void send()}>{wishlist ? "Send my wishlist to someone" : "Share this list"}</Button> : null}
+    </>
+  );
+  const header = (
+    <View className="mb-item gap-item px-margin">
+      {wishlist ? (
+        // The same festive card as the invitation: cranberry ground, thick holly-green border, lights wrapped around it.
+        <View className="mt-stack gap-item rounded-card border-[3px] border-festive-green bg-festive-ground p-item">
+          <Lights sides={ideas.length > 0 ? 12 : 4} />
+          <View className="flex-row items-center gap-stack">
+            <SymbolView {...symbolProps("gift")} size={24} tintColor={c.festiveLeaf} />
+            <Text accessibilityRole="header" className="flex-1 font-display text-[24px] uppercase leading-[30px] text-foreground">My Christmas game <Text className="text-festive-red">wishlist</Text></Text>
+          </View>
+          <Text className="text-[15px] leading-[20px] text-foreground/75">Tick the games you are hoping to unwrap.</Text>
+          {ideas.length > 0 ? (
+            <View>
+              <Text className="mb-stack text-[13px] font-semibold uppercase leading-[18px] text-foreground/75">Trending right now</Text>
+              {ideas.map((game) => {
+                const on = onList(game.id);
+                return (
+                  <Pressable key={game.id} accessibilityRole="checkbox" aria-checked={on} accessibilityState={{ checked: on }} accessibilityLabel={game.title} onPress={() => tick(game)} className="min-h-[44px] flex-row items-center gap-item active:opacity-70">
+                    <View className={on ? "h-[24px] w-[24px] items-center justify-center rounded-[6px] border-2 border-festive-green bg-festive-green" : "h-[24px] w-[24px] rounded-[6px] border-2 border-festive-green"}>
+                      {on ? <SymbolView {...symbolProps("checkmark")} size={14} tintColor={c.foreground} /> : null}
+                    </View>
+                    <Text numberOfLines={1} className="flex-1 text-[17px] leading-[22px] text-foreground">{game.title}</Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          ) : null}
+          {search}
+        </View>
+      ) : (
+        <>
+          <ScreenTitle>{info.title}</ScreenTitle>
+          {search}
+        </>
+      )}
+      {me?.username ? (wishlist ? (
+        <Pressable accessibilityRole="button" onPress={() => void send()} className="min-h-[44px] items-center justify-center rounded-control bg-festive-green px-inset py-stack active:bg-festive-green/85">
+          <Text className="text-[16px] font-semibold leading-[22px] text-foreground">Send my wishlist to someone</Text>
+        </Pressable>
+      ) : <Button variant="tinted" onPress={() => void send()}>Share this list</Button>) : null}
       <Toggle label={wishlist ? "Let other people see my wishlist" : "Show on my public profile"} detail={info.isPublic ? "Anyone with the link to your profile can see it." : "Only you can see this list."} value={info.isPublic} onChange={share} />
     </View>
   );
@@ -193,7 +260,7 @@ export default function MyListScreen() {
       ListFooterComponent={footer}
       ListEmptyComponent={
         <View className="items-start gap-item px-margin py-inset">
-          <Text className="text-[15px] leading-[22px] text-muted-foreground">{wishlist ? "Nothing on your wishlist yet. Type a game’s name above and tap Add." : "No games here yet. Type a game’s title above and tap Add."}</Text>
+          <Text className="text-[15px] leading-[22px] text-muted-foreground">{wishlist ? "Nothing on your wishlist yet. Tick a game above, or type a name to find another." : "No games here yet. Type a game’s title above and tap Add."}</Text>
           <Button variant="tinted" onPress={() => router.push("/games")}>Browse all games</Button>
         </View>
       }

@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 const BULB = 9;
 
 /** A string of Christmas lights wrapped around the card: the thick green border is the wire, the bulbs sit on it. */
-function Lights() {
+export function Lights({ sides = 3 }: { sides?: number }) {
   const c = useThemeColors();
   const colors = [c.festiveRed, c.festiveLight, c.festiveLeaf];
   const bulbs = (count: number, shift: number) =>
@@ -25,8 +25,8 @@ function Lights() {
     <View pointerEvents="none" accessible={false} importantForAccessibility="no-hide-descendants" style={StyleSheet.absoluteFill}>
       <View style={{ position: "absolute", top: out, left: 14, right: 14, flexDirection: "row", justifyContent: "space-between" }}>{bulbs(9, 0)}</View>
       <View style={{ position: "absolute", bottom: out, left: 14, right: 14, flexDirection: "row", justifyContent: "space-between" }}>{bulbs(9, 1)}</View>
-      <View style={{ position: "absolute", left: out, top: 22, bottom: 22, justifyContent: "space-between" }}>{bulbs(3, 2)}</View>
-      <View style={{ position: "absolute", right: out, top: 22, bottom: 22, justifyContent: "space-between" }}>{bulbs(3, 1)}</View>
+      <View style={{ position: "absolute", left: out, top: 22, bottom: 22, justifyContent: "space-between" }}>{bulbs(sides, 2)}</View>
+      <View style={{ position: "absolute", right: out, top: 22, bottom: 22, justifyContent: "space-between" }}>{bulbs(sides, 1)}</View>
     </View>
   );
 }
