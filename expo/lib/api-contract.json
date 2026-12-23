@@ -1395,7 +1395,7 @@
     "src/integrations/supabase/client.ts": "sha256:480229c8f31f3e56766dfbe3e3bea9ee8e594161d0cd8e2d3856a1f1cf81b029",
     "src/integrations/supabase/cron-auth.ts": "sha256:18430aa4c7faff5b44c572a8a4dfa6482daa52acbea09f384b872f087e58e738",
     "src/integrations/supabase/previewAuthStorage.ts": "sha256:0855688980acece5ecb074d6a9eb3d22f6b0ce0789ee403089569a6cfdd8f564",
-    "src/lib/achievements.ts": "sha256:8920434d7d9cd55f9be63afd0c155113125839e1384b2cb9522cc394c0dc6aa2",
+    "src/lib/achievements.ts": "sha256:8c804150ccf11809e8e8cd495149825a714697c9e874f8adb9b8099ca3ee2307",
     "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
     "src/lib/api-schemas/phone.ts": "sha256:c07bbf5cda23fb5c2c7bfaa41fbd4b00e2f519b87eb8f16e1fca3ca4a134207d",
