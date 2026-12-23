@@ -709,6 +709,33 @@ export type Database = {
         }
         Relationships: []
       }
+      profile_settings: {
+        Row: {
+          dashboard_accent: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          dashboard_accent?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          dashboard_accent?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profile_settings_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           bio: string

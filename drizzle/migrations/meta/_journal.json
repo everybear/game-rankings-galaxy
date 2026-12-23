@@ -435,6 +435,20 @@
       "when": 1798030610718,
       "tag": "0061_christmas_wishlist_achievement",
       "breakpoints": true
+    },
+    {
+      "idx": 62,
+      "version": "7",
+      "when": 1798039321798,
+      "tag": "0062_security_fixes_authorship_reports_favorites_games_lists_accent",
+      "breakpoints": true
+    },
+    {
+      "idx": 63,
+      "version": "7",
+      "when": 1798039368589,
+      "tag": "0063_profile_settings_no_visitor_access",
+      "breakpoints": true
     }
   ]
 }

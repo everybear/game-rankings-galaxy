@@ -23,11 +23,13 @@ export const myAccessQuery = (userId: string) =>
   queryOptions({
     queryKey: ["me", userId],
     queryFn: async () => {
-      const [{ data: roles }, { data: profile }] = await Promise.all([
+      // The dashboard color is a private preference, kept apart from the profile other people can read.
+      const [{ data: roles }, { data: profile }, { data: settings }] = await Promise.all([
         supabase.from("user_roles").select("role").eq("user_id", userId),
-        supabase.from("profiles").select("display_name, dashboard_accent").eq("id", userId).maybeSingle(),
+        supabase.from("profiles").select("display_name").eq("id", userId).maybeSingle(),
+        supabase.from("profile_settings").select("dashboard_accent").eq("user_id", userId).maybeSingle(),
       ]);
-      return { ...permissionsFromRoles((roles ?? []).map((r) => r.role)), displayName: profile?.display_name ?? "", dashboardAccent: profile?.dashboard_accent ?? "green" };
+      return { ...permissionsFromRoles((roles ?? []).map((r) => r.role)), displayName: profile?.display_name ?? "", dashboardAccent: settings?.dashboard_accent ?? "green" };
     },
   });
 

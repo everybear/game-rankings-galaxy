@@ -32,7 +32,7 @@ function ProfileSettings() {
   const accent = inkColor(me.data?.dashboardAccent);
   const color = useMutation({
     mutationFn: async (value: InkColor) => {
-      const { data, error } = await supabase.from("profiles").update({ dashboard_accent: value }).eq("id", userId).select("dashboard_accent").single();
+      const { data, error } = await supabase.from("profile_settings").upsert({ user_id: userId, dashboard_accent: value, updated_at: new Date().toISOString() }).select("dashboard_accent").single();
       if (error || !data) throw new Error("Your color could not be saved. Please try again.");
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["me", userId] }),
