@@ -1294,6 +1294,7 @@ export type Database = {
         Args: { _action: string; _details?: string; _subject: string }
         Returns: undefined
       }
+      restore_game_suggestion: { Args: { _id: string }; Returns: string }
       review_game_suggestion: {
         Args: {
           _approve: boolean

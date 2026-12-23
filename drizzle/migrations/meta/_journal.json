@@ -414,6 +414,13 @@
       "when": 1798024020373,
       "tag": "0058_recommended_games",
       "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "7",
+      "when": 1798029135014,
+      "tag": "0059_restore_game_suggestion",
+      "breakpoints": true
     }
   ]
 }

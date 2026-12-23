@@ -76,6 +76,37 @@ function PendingCard({ suggestion, canReview }: { suggestion: ReaderSuggestion; 
   );
 }
 
+function ReviewedRow({ suggestion, canReview }: { suggestion: ReaderSuggestion; canReview: boolean }) {
+  const qc = useQueryClient();
+  const restore = useMutation({
+    mutationFn: async () => {
+      const { error } = await supabase.rpc("restore_game_suggestion", { _id: suggestion.id });
+      if (error) throw new Error(error.message);
+    },
+    onSuccess: () =>
+      Promise.all([
+        qc.invalidateQueries({ queryKey: ["team", "suggestions"] }),
+        qc.invalidateQueries({ queryKey: ["team", "activity"] }),
+      ]),
+  });
+  const approved = suggestion.status === "approved";
+
+  return (
+    <li data-testid="suggestion-reviewed" className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+      <p className="min-w-0 break-words">
+        <span className={approved ? "text-primary" : "text-secondary"}>{approved ? "Approved" : "Declined"}</span>
+        {" · "}<span className="text-foreground">{suggestion.title}</span>{suggestion.list ? ` for ${suggestion.list.title}` : ""}{suggestion.reviewer_name ? ` · by ${suggestion.reviewer_name}` : ""}
+        {restore.error && <span role="alert" className="block text-destructive">{restore.error.message}</span>}
+      </p>
+      {!approved && canReview && (
+        <button type="button" disabled={restore.isPending} onClick={() => restore.mutate()} aria-label={`Restore ${suggestion.title}`} className="shrink-0 rounded-sm border border-border px-3 py-2 text-sm text-foreground disabled:opacity-50">
+          {restore.isPending ? "Restoring…" : "Restore"}
+        </button>
+      )}
+    </li>
+  );
+}
+
 export function SuggestionQueue({ canReview }: { canReview: boolean }) {
   const suggestions = useQuery(suggestionsQuery());
   const pending = (suggestions.data ?? []).filter((s) => s.status === "pending");
@@ -93,7 +124,7 @@ export function SuggestionQueue({ canReview }: { canReview: boolean }) {
         </button>
       </div>
       <p className="mt-1 text-sm text-muted-foreground">
-        Games readers want added to published lists. {canReview ? "Approving adds the game to the bottom of the list; reader votes move it from there." : "Teammates with publishing permission approve or decline them."}
+        Games readers want added to published lists. {canReview ? "Approving adds the game to the bottom of the list; reader votes move it from there. A declined suggestion can be restored from Recently reviewed." : "Teammates with publishing permission approve or decline them."}
       </p>
       {suggestions.error && <p role="alert" className="mt-4 rounded-sm border border-destructive p-4 text-sm text-destructive">{suggestions.error.message}</p>}
       {suggestions.isPending ? (
@@ -109,12 +140,7 @@ export function SuggestionQueue({ canReview }: { canReview: boolean }) {
         <details className="mt-4 rounded-sm border border-border p-4 text-sm">
           <summary className="font-semibold">Recently reviewed ({reviewed.length})</summary>
           <ul className="mt-3 space-y-2 text-muted-foreground">
-            {reviewed.map((s) => (
-              <li key={s.id}>
-                <span className={s.status === "approved" ? "text-primary" : "text-secondary"}>{s.status === "approved" ? "Approved" : "Declined"}</span>
-                {" · "}<span className="text-foreground">{s.title}</span>{s.list ? ` for ${s.list.title}` : ""}{s.reviewer_name ? ` · by ${s.reviewer_name}` : ""}
-              </li>
-            ))}
+            {reviewed.map((s) => <ReviewedRow key={s.id} suggestion={s} canReview={canReview} />)}
           </ul>
         </details>
       )}

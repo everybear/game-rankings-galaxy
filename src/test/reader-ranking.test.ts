@@ -83,5 +83,6 @@ describe("game suggestions from readers", () => {
     const entry = (action: string) => ({ actor_name: "ziazm", action, subject: "Hollow Knight", details: "Games Like Dark Souls" });
     expect(formatTeamActivity(entry("suggestion_approved"))).toBe("ziazm approved the reader suggestion “Hollow Knight” for “Games Like Dark Souls”");
     expect(formatTeamActivity(entry("suggestion_rejected"))).toBe("ziazm declined the reader suggestion “Hollow Knight” for “Games Like Dark Souls”");
+    expect(formatTeamActivity(entry("suggestion_restored"))).toBe("ziazm put the declined reader suggestion “Hollow Knight” back in the queue for “Games Like Dark Souls”");
   });
 });

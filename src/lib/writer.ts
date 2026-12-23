@@ -95,13 +95,16 @@ export const suggestionsQuery = () =>
     queryKey: ["team", "suggestions"],
     queryFn: async (): Promise<ReaderSuggestion[]> => {
       const columns = "id, title, platforms, reason, store_url, suggested_by, status, reviewer_name, reviewed_at, created_at, list:articles(title, slug)";
-      const [waiting, reviewed] = await Promise.all([
+      // Declined suggestions are read on their own so one stays restorable after newer approvals push it out of the latest ten.
+      const [waiting, approved, declined] = await Promise.all([
         supabase.from("game_suggestions").select(columns).eq("status", "pending").order("created_at").order("id").limit(200),
-        supabase.from("game_suggestions").select(columns).neq("status", "pending").order("reviewed_at", { ascending: false }).order("id").limit(10),
+        supabase.from("game_suggestions").select(columns).eq("status", "approved").order("reviewed_at", { ascending: false }).order("id").limit(10),
+        supabase.from("game_suggestions").select(columns).eq("status", "rejected").order("reviewed_at", { ascending: false }).order("id").limit(50),
       ]);
-      const error = waiting.error ?? reviewed.error;
+      const error = waiting.error ?? approved.error ?? declined.error;
       if (error) throw new Error(error.message);
-      return [...(waiting.data ?? []), ...(reviewed.data ?? [])];
+      const reviewed = [...(approved.data ?? []), ...(declined.data ?? [])].sort((x, y) => (y.reviewed_at ?? "").localeCompare(x.reviewed_at ?? ""));
+      return [...(waiting.data ?? []), ...reviewed];
     },
   });
 
@@ -159,6 +162,7 @@ export function formatTeamActivity(entry: Pick<TeamActivityEntry, "actor_name" |
     case "directory_game_approved": return `${actor} approved “${subject}” for Discover games`;
     case "suggestion_approved": return `${actor} approved the reader suggestion “${subject}”${entry.details ? ` for “${entry.details}”` : ""}`;
     case "suggestion_rejected": return `${actor} declined the reader suggestion “${subject}”${entry.details ? ` for “${entry.details}”` : ""}`;
+    case "suggestion_restored": return `${actor} put the declined reader suggestion “${subject}” back in the queue${entry.details ? ` for “${entry.details}”` : ""}`;
     case "privacy_request_resolved": return `${actor} marked a privacy request (${subject}) as handled`;
     case "privacy_request_reopened": return `${actor} reopened a privacy request (${subject})`;
     case "privacy_request_deleted": return `${actor} removed a privacy request (${subject})`;
