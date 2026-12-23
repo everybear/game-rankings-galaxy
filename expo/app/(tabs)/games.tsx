@@ -39,6 +39,7 @@ export default function GamesScreen() {
 
   return (
     <FlatList
+      contentInsetAdjustmentBehavior="never"
       key={columns}
       className="flex-1 bg-background"
       data={games.items}

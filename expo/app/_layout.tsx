@@ -6,7 +6,7 @@ import { Stack, ThemeProvider, useGlobalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { colorScheme } from "nativewind";
 import { useEffect, useLayoutEffect } from "react";
-import { Platform } from "react-native";
+import { Appearance, Platform } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { LovableApiGate } from "../components/lovable-api-gate";
@@ -22,6 +22,9 @@ import { setSampleData } from "../lib/sample-data";
 import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
 import { navigationThemes, palette, useAppColorScheme } from "../lib/theme";
 import { ToastHost } from "../components/ui/Toast";
+
+// gameode is dark-only: pin the phone's bars and system controls to dark too, whatever the phone is set to.
+if (Platform.OS !== "web") Appearance.setColorScheme("dark");
 
 // Only Quick view has a document; the phone's type check has no DOM types.
 declare const document: {
@@ -116,6 +119,8 @@ export default function RootLayout() {
                         screenOptions={{
                           headerShown: false,
                           ...platformStackOptions,
+                          // Pushed screens set the status bar themselves; keep its text light on the dark ground.
+                          statusBarStyle: "light",
                           contentStyle: { backgroundColor: palette.dark.background },
                         }}
                       >

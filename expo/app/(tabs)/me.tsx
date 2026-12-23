@@ -137,6 +137,7 @@ export default function MeScreen() {
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"} className="bg-background">
       <FlatList
+        contentInsetAdjustmentBehavior="never"
         {...keyboardScrollProps}
         data={me?.lists ?? []}
         keyExtractor={(list) => list.id}

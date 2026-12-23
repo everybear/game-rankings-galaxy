@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Store screenshots recaptured on a real iPhone and Android phone (same seven moments, made-up member), replacing the earlier Quick view captures. The check found and fixed three phone-only problems: page titles under the clock on Games and Me, dark status bar text on opened pages, and light system bars when the phone is in light mode.
+
 - [x] Store screenshots for the phone app: seven for the App Store (1290x2796) and the same seven moments for Google Play (1080x1920), showing a made-up member. Captured from Quick view because the test phones could not open the app's sample link. Santa left out by the owner's choice: he exists only on the website.
 
 - [x] gameode phone app (owner chose an app sharing the website's accounts and data, 23 December 2026): Lists, Games, Search with picks and Me tabs; list and game pages; hearts; own game lists (create, add and remove games, share, delete); sign-in, sign-up and password reset with the website's accounts; in-app privacy summary and account deletion; app icon and store listing text. Checked at phone size as a visitor and signed in as the owner (a test list was created and deleted); 8 new tests pass. Not checked: a real sign-up or sign-in typed into the form, account deletion on a real account, and the app on an actual iPhone or Android phone.

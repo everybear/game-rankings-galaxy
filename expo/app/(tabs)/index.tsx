@@ -50,6 +50,7 @@ export default function ListsScreen() {
   return (
     <FlatList
       className="flex-1 bg-background"
+      contentInsetAdjustmentBehavior="never"
       data={lists.items}
       keyExtractor={(list) => list.id}
       renderItem={({ item }) => <ListCardRow list={item} />}
