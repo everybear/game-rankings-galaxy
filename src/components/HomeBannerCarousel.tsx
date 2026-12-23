@@ -6,8 +6,14 @@ import { buttonClass } from "@/components/Community";
 
 const controlClass = "inline-flex min-h-11 items-center gap-2 text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary";
 
-export function HomeBannerCarousel({ showChristmasHat }: { showChristmasHat: boolean }) {
+type Slide = "wishlist" | "mood" | "profile";
+
+export function HomeBannerCarousel({ showChristmasHat, showWishlist = false }: { showChristmasHat: boolean; showWishlist?: boolean }) {
   const [slide, setSlide] = useState(0);
+  // In the wishlist season the Christmas banner leads; the other two follow in their usual order.
+  const order: Slide[] = showWishlist ? ["wishlist", "mood", "profile"] : ["mood", "profile"];
+  const count = order.length;
+  const active = order[slide % count];
   const [playing, setPlaying] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -29,9 +35,9 @@ export function HomeBannerCarousel({ showChristmasHat }: { showChristmasHat: boo
 
   useEffect(() => {
     if (!playing || hovered || focused || !visible) return;
-    const timer = window.setInterval(() => setSlide((current) => 1 - current), 7000);
+    const timer = window.setInterval(() => setSlide((current) => (current + 1) % count), 7000);
     return () => window.clearInterval(timer);
-  }, [playing, hovered, focused, visible]);
+  }, [playing, hovered, focused, visible, count]);
 
   return (
     <div aria-label="Discover gameode" aria-roledescription="carousel" role="region"
@@ -39,7 +45,16 @@ export function HomeBannerCarousel({ showChristmasHat }: { showChristmasHat: boo
       onFocusCapture={() => setFocused(true)}
       onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false); }}>
       <div className="grid" aria-live={playing ? "off" : "polite"}>
-        <div aria-hidden={slide !== 0} inert={slide !== 0} className={`col-start-1 row-start-1 transition-opacity duration-700 ease-in-out motion-reduce:transition-none ${slide !== 0 ? "pointer-events-none opacity-0" : "opacity-100"}`}>
+        {showWishlist && <div aria-hidden={active !== "wishlist"} inert={active !== "wishlist"} className={`col-start-1 row-start-1 transition-opacity duration-700 ease-in-out motion-reduce:transition-none ${active !== "wishlist" ? "pointer-events-none opacity-0" : "opacity-100"}`}>
+          <p className="text-xs font-bold uppercase tracking-[.25em] text-wishlist-red">Christmas is close. Make your list.</p>
+          <h1 className="mt-5 max-w-2xl font-display text-4xl uppercase leading-[1.08] sm:text-5xl md:text-7xl">Make your Christmas <span className="text-wishlist-red [text-shadow:0_1px_2px_var(--background),0_3px_12px_var(--background)]">game wishlist.</span></h1>
+          <p className="mt-6 max-w-lg text-base leading-relaxed text-foreground/85">Pick the games you are hoping to unwrap, put them in order, and share the list with whoever is doing the shopping. It is free and takes a minute.</p>
+          <div className="mt-6 flex flex-wrap items-center gap-6 text-sm">
+            <Link to="/me" hash="christmas-wishlist" className="inline-flex items-center justify-center rounded-sm bg-wishlist-red px-5 py-3 text-sm font-bold text-background shadow-md ring-1 ring-background/70 transition-shadow hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-wishlist-red">Start my wishlist</Link>
+            <Link to="/games" className="inline-flex min-h-11 items-center text-foreground underline decoration-wishlist-red/60 underline-offset-4 hover:text-wishlist-red">Browse games</Link>
+          </div>
+        </div>}
+        <div aria-hidden={active !== "mood"} inert={active !== "mood"} className={`col-start-1 row-start-1 transition-opacity duration-700 ease-in-out motion-reduce:transition-none ${active !== "mood" ? "pointer-events-none opacity-0" : "opacity-100"}`}>
           <p className="text-xs font-bold uppercase tracking-[.25em] text-primary">Lists of games. Ranked by gamers.</p>
           <h1 className="mt-5 max-w-2xl font-display text-4xl uppercase leading-[1.08] sm:text-5xl md:text-7xl">
             Whatever the{" "}<span className="whitespace-nowrap">moo<span className="relative inline-block">d
@@ -52,7 +67,7 @@ export function HomeBannerCarousel({ showChristmasHat }: { showChristmasHat: boo
             <Link to="/games" className="inline-flex min-h-11 items-center text-foreground underline decoration-primary/60 underline-offset-4 hover:text-primary">Browse games</Link>
           </div>
         </div>
-        <div aria-hidden={slide !== 1} inert={slide !== 1} className={`col-start-1 row-start-1 transition-opacity duration-700 ease-in-out motion-reduce:transition-none ${slide !== 1 ? "pointer-events-none opacity-0" : "opacity-100"}`}>
+        <div aria-hidden={active !== "profile"} inert={active !== "profile"} className={`col-start-1 row-start-1 transition-opacity duration-700 ease-in-out motion-reduce:transition-none ${active !== "profile" ? "pointer-events-none opacity-0" : "opacity-100"}`}>
           <p className="text-xs font-bold uppercase tracking-[.25em] text-profile-pink">Free profile. Your own lists.</p>
           <h1 className="mt-5 max-w-2xl font-display text-4xl uppercase leading-[1.08] sm:text-5xl md:text-7xl">Make and share <span className="text-profile-pink [text-shadow:0_1px_2px_var(--background),0_3px_12px_var(--background)]">your ultimate game lists.</span></h1>
           <p className="mt-6 max-w-lg text-base leading-relaxed text-foreground/85">Build your profile, sync your Steam library, create unlimited lists for other gamers to explore, heart your favorites, and unlock achievements.</p>

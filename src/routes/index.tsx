@@ -6,7 +6,8 @@ import { publishedArticlesQuery } from "@/lib/articles";
 import { heroArt, heroLoop } from "@/lib/artwork";
 import { communityOpen } from "@/lib/launch";
 import { trendingGamesQuery } from "@/lib/game-ratings";
-import { isChristmasHatSeason } from "@/lib/seasonal";
+import { isChristmasHatSeason, isWishlistSeason } from "@/lib/seasonal";
+import { ChristmasWishlistPrompt } from "@/components/ChristmasWishlistPrompt";
 import { HomeBannerCarousel } from "@/components/HomeBannerCarousel";
 import { RunningSanta } from "@/components/RunningSanta";
 import { GameCard, LogCard, Empty, buttonClass } from "@/components/Community";
@@ -16,12 +17,15 @@ import { TopicLinks } from "@/components/TopicLinks";
 export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
   head: () => meta("Best-of game lists, ranked by gamers", "Best-of game lists for every mood, ranked by gamers. Rate the picks as you read and find your next favorite."),
-  loader: ({ context }) =>
-    Promise.all([
+  loader: async ({ context }) => {
+    await Promise.all([
       context.queryClient.ensureQueryData(publishedArticlesQuery()),
       context.queryClient.ensureQueryData(gamesQuery()),
       communityOpen ? context.queryClient.ensureQueryData(logsQuery({ publicOnly: true })) : null,
-    ]),
+    ]);
+    // The server's best guess, so the Christmas banner is there on first paint; the visitor's own calendar decides once the page is live.
+    return { wishlistSeason: isWishlistSeason() };
+  },
   component: Home,
   errorComponent: () => <Empty title="Could not load gameode">Try refreshing the page.</Empty>,
   notFoundComponent: () => <Empty title="Page not found" />,
@@ -36,6 +40,8 @@ const benefits = [
 function Home() {
   const hydrated = useHydrated();
   const showChristmasHat = hydrated && isChristmasHatSeason();
+  const guess = Route.useLoaderData().wishlistSeason;
+  const wishlistSeason = hydrated ? isWishlistSeason() : guess;
   const { data: articles } = useSuspenseQuery(publishedArticlesQuery());
   const { data: games } = useSuspenseQuery(gamesQuery());
   const { data: activity = [] } = useQuery({ ...logsQuery({ publicOnly: true }), enabled: communityOpen });
@@ -49,7 +55,7 @@ function Home() {
         </video>
         <div aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-r from-background via-background/85 to-background/20" />
         <div className="mx-auto max-w-6xl px-6 py-12 sm:py-20 md:py-28">
-          <HomeBannerCarousel showChristmasHat={showChristmasHat} />
+          <HomeBannerCarousel showChristmasHat={showChristmasHat} showWishlist={wishlistSeason} />
         </div>
       </section>
       <div aria-hidden="true" className="overflow-hidden border-b border-border bg-card/60 py-3 font-display text-lg uppercase tracking-widest text-primary">
@@ -97,6 +103,12 @@ function Home() {
       </section>
 
       <TrendingRow />
+
+      {wishlistSeason && (
+        <section aria-label="Christmas game wishlist" className="mx-auto max-w-6xl px-6 pt-12">
+          <ChristmasWishlistPrompt />
+        </section>
+      )}
 
       <section aria-label="Your gameode profile" className="mx-auto max-w-6xl px-6 py-12">
         <div className="grid gap-6 rounded-sm border border-primary/30 bg-card p-6 sm:p-8 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">

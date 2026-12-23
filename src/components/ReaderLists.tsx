@@ -72,9 +72,9 @@ function ListSteamAchievements({ listId, games }: { listId: string; games: Game[
 
 type Pick = { id: string; title: string };
 
-export function ReaderListEditor({ userId, existing, onClose }: { userId: string; existing: ReaderList | null; onClose: () => void }) {
+export function ReaderListEditor({ userId, existing, startTitle = "", onClose }: { userId: string; existing: ReaderList | null; startTitle?: string; onClose: () => void }) {
   const qc = useQueryClient();
-  const [title, setTitle] = useState(existing?.title ?? "");
+  const [title, setTitle] = useState(existing?.title ?? startTitle);
   const [description, setDescription] = useState(existing?.description ?? "");
   const [isPublic, setPublic] = useState(existing?.is_public ?? false);
   const [showSteam, setShowSteam] = useState(existing?.show_steam_achievements ?? false);

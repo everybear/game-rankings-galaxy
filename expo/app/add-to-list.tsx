@@ -19,11 +19,11 @@ import type { MyList } from "@/lib/types";
 
 /** Starts a game list, or puts one game on a list: opened from Me and from a game's page. */
 export default function AddToListScreen() {
-  const { gameId, title } = useLocalSearchParams<{ gameId?: string; title?: string }>();
+  const { gameId, title, name: startName } = useLocalSearchParams<{ gameId?: string; title?: string; name?: string }>();
   const insets = useSafeAreaInsets();
   const toast = useToast();
   const { me, meFailed, refreshMe } = useAccount();
-  const [name, setName] = useState("");
+  const [name, setName] = useState(typeof startName === "string" ? startName.slice(0, 120) : "");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const game = title ?? "The game";

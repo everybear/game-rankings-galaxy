@@ -1,5 +1,9 @@
 # Roadmap
 
+- [x] Christmas game wishlist: a separate prompt on the website (main page and My gameode) and in the phone app (Lists and Me), shown December 1 to 25; it starts a game list named "My Christmas game wishlist" or reopens the member's existing one.
+- [x] Main page: a third big banner, shown first during the wishlist season, prompting visitors to make a Christmas wishlist.
+- [ ] Full phone sign-up recheck (new account, confirmation email, password sign-in, delete) with a throwaway inbox the owner approved. Waits on the inbox service (mail.tm), which offered no addresses on 23 December 2026. The earlier password error came from the temporary test session, not the account service.
+
 - [x] Store screenshots recaptured on a real iPhone and Android phone (same seven moments, made-up member), replacing the earlier Quick view captures. The check found and fixed three phone-only problems: page titles under the clock on Games and Me, dark status bar text on opened pages, and light system bars when the phone is in light mode.
 
 - [x] Store screenshots for the phone app: seven for the App Store (1290x2796) and the same seven moments for Google Play (1080x1920), showing a made-up member. Captured from Quick view because the test phones could not open the app's sample link. Santa left out by the owner's choice: he exists only on the website.

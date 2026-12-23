@@ -48,6 +48,7 @@
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-profile-pink: var(--profile-pink);
+  --color-wishlist-red: var(--wishlist-red);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
@@ -91,6 +92,7 @@
   --secondary: oklch(0.65 0.25 340);
   --secondary-foreground: oklch(0.98 0 0);
   --profile-pink: #ff80d0;
+  --wishlist-red: #ff6b6b;
   --muted: oklch(0.24 0.025 285);
   --muted-foreground: oklch(0.7 0.02 285);
   --accent: oklch(0.65 0.25 340);

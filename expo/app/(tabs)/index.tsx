@@ -2,6 +2,7 @@ import { ActivityIndicator, FlatList, RefreshControl, View } from "react-native"
 
 import { GameTile } from "@/components/GameTile";
 import { ListCardRow } from "@/components/ListCardRow";
+import { WishlistPrompt } from "@/components/WishlistPrompt";
 import { LoadError, ScreenTitle, SectionTitle, Skeleton } from "@/components/Screen";
 import { Shelf } from "@/components/ui/Shelf";
 import { useAccount } from "@/lib/account";
@@ -25,6 +26,7 @@ export default function ListsScreen() {
       <View className="px-margin pt-inset">
         <ScreenTitle>Best-of lists</ScreenTitle>
       </View>
+      <WishlistPrompt className="mx-margin mt-group" />
       {picks.loading && !picks.data ? (
         <View className="mt-group flex-row gap-item px-margin">
           {[0, 1, 2].map((i) => (

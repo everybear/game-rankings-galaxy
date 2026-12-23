@@ -7,6 +7,7 @@ import { Art, TALL } from "@/components/Art";
 import { GameTile } from "@/components/GameTile";
 import { LoadError, Row, ScreenTitle, SectionTitle, Skeleton } from "@/components/Screen";
 import { UsernameForm } from "@/components/UsernameForm";
+import { WishlistPrompt } from "@/components/WishlistPrompt";
 import { Button } from "@/components/ui/Button";
 import { Shelf } from "@/components/ui/Shelf";
 import { supabase } from "@/integrations/supabase/client";
@@ -107,6 +108,7 @@ export default function MeScreen() {
             </View>
           )}
           <SectionTitle className="mb-item mt-group px-margin">My game lists</SectionTitle>
+          {me.username ? <WishlistPrompt className="mx-margin mb-item" /> : null}
           {me.username ? (
             <View className="items-start px-margin pb-stack">
               <Button variant="tinted" onPress={() => router.push("/add-to-list")}>New game list</Button>
