@@ -93,4 +93,16 @@ BEGIN
   -- Santa badges cannot be verified, so only their owner may read them.
   IF EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public' AND tablename='achievements' AND cmd='SELECT' AND qual NOT LIKE '%santa%') THEN RAISE EXCEPTION 'a read policy shows Santa badges to other people'; END IF;
 END $$;
+DO $$
+BEGIN
+  -- Readers can favorite or list only games they are allowed to see.
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public' AND tablename='favorite_games' AND cmd='INSERT' AND with_check LIKE '%may_hold_game%') THEN RAISE EXCEPTION 'favorites accept games awaiting approval'; END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgrelid='public.community_lists'::regclass AND tgname='community_lists_check_games' AND tgenabled='O') THEN RAISE EXCEPTION 'reader lists accept games awaiting approval'; END IF;
+  -- Only writers save a dashboard color.
+  IF EXISTS (SELECT 1 FROM pg_policies WHERE schemaname='public' AND tablename='profile_settings' AND cmd IN ('INSERT','UPDATE') AND with_check NOT LIKE '%has_role%') THEN RAISE EXCEPTION 'readers can save a dashboard color'; END IF;
+  -- Privacy requests are read only through privacy_requests_for_team().
+  IF has_table_privilege('authenticated', 'public.privacy_requests', 'SELECT') THEN RAISE EXCEPTION 'signed-in users can read raw privacy requests'; END IF;
+  -- Reports carry the time the database received them.
+  IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgrelid='public.community_reports'::regclass AND tgname='community_reports_stamp_created_at' AND tgenabled='O') THEN RAISE EXCEPTION 'reports can be backdated'; END IF;
+END $$;
 ROLLBACK;

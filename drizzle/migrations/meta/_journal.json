@@ -554,6 +554,20 @@
       "when": 1798105232249,
       "tag": "0078_game_cover_focus",
       "breakpoints": true
+    },
+    {
+      "idx": 79,
+      "version": "7",
+      "when": 1798106186951,
+      "tag": "0079_security_fixes_unapproved_games_accent_privacy_ids_report_time",
+      "breakpoints": true
+    },
+    {
+      "idx": 80,
+      "version": "7",
+      "when": 1798106348247,
+      "tag": "0080_list_game_check_runs_for_every_writer",
+      "breakpoints": true
     }
   ]
 }
