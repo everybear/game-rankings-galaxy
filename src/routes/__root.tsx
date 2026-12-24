@@ -227,7 +227,7 @@ function CommunityHeader() {
   const access = useQuery({ ...myAccessQuery(viewerId), enabled: !!viewerId });
   const navLink = "shrink-0 py-2";
   const active = { className: "shrink-0 py-2 text-link underline underline-offset-8" };
-  const action = "shrink-0 rounded-sm bg-primary px-3 py-2 text-xs font-bold text-primary-foreground visited:text-primary-foreground sm:px-4";
+  const action = "ml-auto shrink-0 rounded-sm bg-primary px-3 py-2 text-xs font-bold text-primary-foreground visited:text-primary-foreground sm:px-4";
   return (
     <header className="sticky top-0 z-20 border-b border-border bg-background/95 backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-2 sm:gap-8 sm:px-6 sm:py-4">
@@ -235,7 +235,7 @@ function CommunityHeader() {
           game<span className="text-primary">ode</span>
           {communityOpen && <span className="ml-2 align-top font-sans text-[9px] uppercase tracking-widest text-muted-foreground">Beta</span>}
         </Link>
-        <nav aria-label="Main navigation" className="flex min-w-0 flex-1 justify-end gap-4 overflow-x-auto text-[11px] font-bold uppercase tracking-wider text-muted-foreground sm:justify-center sm:gap-6 sm:text-xs sm:tracking-widest">
+        <nav aria-label="Main navigation" className="hidden min-w-0 flex-1 justify-center gap-6 overflow-x-auto text-xs font-bold uppercase tracking-widest text-muted-foreground sm:flex">
           <Link to="/editorial" className={navLink} activeProps={active}>Best-of lists</Link>
           <Link to="/games" className={navLink} activeProps={active}>Games</Link>
           {communityOpen && (
@@ -248,7 +248,7 @@ function CommunityHeader() {
         {viewer.isPending ? null : !viewerId ? (
           <Link to="/auth" className={action}>Join</Link>
         ) : access.data ? (
-          <Link to={accountHome(access.data.isWriter)} className={action}>{access.data.isWriter ? "Dashboard" : "My profile"}</Link>
+          <Link to={accountHome(access.data.isWriter)} className={action}>{access.data.isWriter ? "Dashboard" : "Profile"}</Link>
         ) : null}
       </div>
     </header>
