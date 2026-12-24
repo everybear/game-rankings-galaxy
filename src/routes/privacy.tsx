@@ -75,12 +75,12 @@ function Privacy() {
 
       <Section id="suggestions" heading="When you suggest a game">
         <ul className={list}>
-          <li>We save what you type: the game, your reason, and the platforms and gamer username if you add them.</li>
+          <li>We save the game you name. Suggestions sent before December 24, 2026 also asked for a reason, and optionally platforms and a gamer username; we keep those as they were sent.</li>
           <li>Suggesting a game needs a free account. The suggestion is linked to your account, which limits how many one person can send in a day, and we save your browser's random rating number with it. Suggestions sent before December 23, 2026 did not need an account; for those we keep a scrambled sender marker, which we no longer create for suggestions.</li>
-          <li>Our editors read your suggestion. If they approve it, the game appears on the list with the username you gave, or "a reader" if you gave none. Your reason may be edited and shown as the game's description.</li>
+          <li>Our editors read your suggestion. If they approve it, the game appears on the list with your gameode username, or "a reader" if you have not chosen one. A game that is not in our game directory yet also gets its own directory page.</li>
+          <li>You can also ask for a game that is missing from our game directory. That needs a free account too. We save the game's name with your account and your gameode username, only our team can read it, and the site owner gets the same kind of notification. A day's requests per account are limited.</li>
           <li>An approval shows you a notice on the site and in the app, and adds an achievement to your account. We save the time you close that notice so it is not shown again.</li>
-          <li>New suggestions also send a notification through Lovable to the site owner's inbox. It includes the list, game, platforms, reason and gamer username, but no account ID, browser number or sender marker.</li>
-          <li>Please use a gamer username rather than your real name, and don't put personal details in the text.</li>
+          <li>New suggestions also send a notification through Lovable to the site owner's inbox. It includes the list, the game and your gameode username, but no account ID, browser number or sender marker.</li>
         </ul>
       </Section>
 

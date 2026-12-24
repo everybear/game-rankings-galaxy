@@ -48,7 +48,7 @@ export const Route = createFileRoute("/articles/$slug_/suggest")({
 });
 
 const steps = [
-  { title: "You suggest", text: "Name the game and tell us in a sentence or two why it fits." },
+  { title: "You suggest", text: "Find the game by name. There is nothing else to fill in." },
   { title: "An editor checks", text: "A real person on our team reads every suggestion." },
   { title: "Readers rank it", text: "Approved games join the list, and reader ratings decide how high they climb." },
 ];
@@ -85,7 +85,7 @@ function SuggestPage() {
 
       <section aria-labelledby="form-heading" className="mt-10">
         <h2 id="form-heading" className="mb-4 font-display text-2xl uppercase">Your suggestion</h2>
-        <SuggestGame articleId={article.id} slug={slug} />
+        <SuggestGame articleId={article.id} slug={slug} listed={article.entries.map((game) => game.title)} />
       </section>
     </div>
   );

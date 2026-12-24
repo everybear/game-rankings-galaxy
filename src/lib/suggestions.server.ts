@@ -1,7 +1,32 @@
 import { notifyOwner } from "@lovable.dev/email-js";
 import { optionalAccountId } from "./achievement-account.server";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { DAILY_SUGGESTION_LIMIT, sameGame, type GameSuggestion, type SuggestionResult } from "./suggestion-rules";
+import { DAILY_SUGGESTION_LIMIT, exactTitlePattern, sameGame, type GameSuggestion, type SuggestionResult } from "./suggestion-rules";
+
+type DirectoryGame = { id: string; title: string };
+
+/**
+ * The public directory game a suggestion names: the one the reader picked, else one with exactly this title.
+ * A failed lookup never blocks the suggestion; the editor then sees it as a game to add.
+ */
+async function directoryGame(input: GameSuggestion): Promise<DirectoryGame | null> {
+  const games = () => supabaseAdmin.from("games").select("id, title").eq("active", true).not("directory_approved_at", "is", null);
+  if (input.gameId) {
+    const picked = await games().eq("id", input.gameId).maybeSingle();
+    if (picked.error) console.error("suggestion game lookup failed", picked.error.message);
+    if (picked.data) return picked.data;
+  }
+  const named = await games().ilike("title", exactTitlePattern(input.title)).order("id").limit(1);
+  if (named.error) console.error("suggestion title lookup failed", named.error.message);
+  return named.data?.[0] ?? null;
+}
+
+/** The reader's own gameode username, shown next to an approved game; empty when they have not chosen one. */
+export async function usernameOf(account: string): Promise<string> {
+  const member = await supabaseAdmin.from("community_members").select("username").eq("user_id", account).maybeSingle();
+  if (member.error) console.error("suggestion username lookup failed", member.error.message);
+  return member.data?.username ?? "";
+}
 
 export async function saveGameSuggestion(input: GameSuggestion): Promise<SuggestionResult> {
   // Automated form fillers complete the hidden field; pretend it worked and store nothing.
@@ -21,11 +46,16 @@ export async function saveGameSuggestion(input: GameSuggestion): Promise<Suggest
     return { ok: false, reason: "unavailable" };
   }
   if (!article?.published) return { ok: false, reason: "unavailable" };
+
+  // The directory's spelling of the name is the one saved, so the approved game matches its directory page.
+  const game = await directoryGame(input);
+  const title = game?.title ?? input.title;
+
   const entries = Array.isArray(article.entries) ? article.entries : [];
   const listed = entries.some((e) => {
     if (typeof e !== "object" || e === null || Array.isArray(e)) return false;
-    const title = e["title"];
-    return typeof title === "string" && sameGame(title, input.title);
+    const entryTitle = e["title"];
+    return typeof entryTitle === "string" && sameGame(entryTitle, title);
   });
   if (listed) return { ok: false, reason: "listed" };
 
@@ -38,15 +68,17 @@ export async function saveGameSuggestion(input: GameSuggestion): Promise<Suggest
   }
   if ((today.count ?? 0) >= DAILY_SUGGESTION_LIMIT) return { ok: false, reason: "limit" };
 
+  const suggestedBy = await usernameOf(account);
   const suggestionId = crypto.randomUUID();
   const { error: saveError } = await supabaseAdmin.from("game_suggestions").insert({
     id: suggestionId,
     article_id: input.articleId,
-    title: input.title,
-    platforms: input.platforms,
-    reason: input.reason,
+    title,
+    game_id: game?.id ?? null,
+    platforms: "",
+    reason: "",
     store_url: "",
-    suggested_by: input.suggestedBy,
+    suggested_by: suggestedBy,
     device: input.device,
     user_id: account,
   });
@@ -62,7 +94,7 @@ export async function saveGameSuggestion(input: GameSuggestion): Promise<Suggest
   await notifyOwner(
     {
       subject: "New gameode game suggestion",
-      text: `A reader suggested a game for ${article.title}.\n\nGame: ${input.title}\nPlatforms: ${input.platforms || "Not specified"}\nSuggested by: ${input.suggestedBy || "a reader"}\n\n${input.reason}\n\nReview in your dashboard: https://gameode.net/dashboard`,
+      text: `A reader suggested a game for ${article.title}.\n\nGame: ${title}\n${game ? "Already in the game directory." : "Not in the game directory yet: approving it needs its store page."}\nSuggested by: ${suggestedBy || "a reader"}\n\nReview in your dashboard: https://gameode.net/dashboard`,
     },
     { apiKey: process.env["LOVABLE_API_KEY"], idempotencyKey: `game-suggestion-${suggestionId}` },
   );

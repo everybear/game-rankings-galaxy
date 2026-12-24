@@ -1,3 +1,4 @@
+import { SuggestDirectoryGame } from "@/components/SuggestDirectoryGame";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { z } from "zod";
@@ -65,6 +66,7 @@ function SearchPage() {
           {resultTotal === 0 ? (
             <div className="mt-8">
               <Empty title={`No matches for “${term}”`}>Try another title, genre, or mood, or browse all lists and games.</Empty>
+              <div className="mt-8"><SuggestDirectoryGame name={term} /></div>
             </div>
           ) : (
             <div className="mt-10 space-y-14">

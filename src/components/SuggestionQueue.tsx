@@ -8,22 +8,39 @@ import { isStoreLink } from "@/lib/rating-rules";
 const field = "mt-1 w-full rounded-sm border border-input bg-background px-3 py-2 text-sm outline-hidden focus:border-link";
 const day = new Intl.DateTimeFormat("en-US", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
+const steamPage = /^https:\/\/store\.steampowered\.com\/app\/\d+/;
+/** As many platform names as fit the list's platforms line. */
+function platformsLine(names: readonly string[]): string {
+  let line = "";
+  for (const name of names) {
+    const next = line ? `${line}, ${name}` : name;
+    if (next.length > 120) break;
+    line = next;
+  }
+  return line;
+}
+
 function PendingCard({ suggestion, canReview }: { suggestion: ReaderSuggestion; canReview: boolean }) {
   const qc = useQueryClient();
+  // A game already in the directory brings its own name, store link and picture; a new one needs them from the editor.
+  const game = suggestion.game;
   const [title, setTitle] = useState(suggestion.title);
-  const [platforms, setPlatforms] = useState(suggestion.platforms);
-  const [blurb, setBlurb] = useState(suggestion.reason);
-  const [storeUrl, setStoreUrl] = useState(suggestion.store_url);
+  const [platforms, setPlatforms] = useState(suggestion.platforms || platformsLine(game?.platforms ?? []));
+  const [blurb, setBlurb] = useState(suggestion.reason || (game?.summary ?? "").slice(0, 600));
+  const [storeUrl, setStoreUrl] = useState(suggestion.store_url || (game?.steam_app_id ? `https://store.steampowered.com/app/${game.steam_app_id}/` : (game?.store_url ?? "")));
+  const [imageUrl, setImageUrl] = useState("");
+  const needsImage = !game && !steamPage.test(storeUrl.trim());
 
   const review = useMutation({
     mutationFn: async (approve: boolean) => {
       const { error } = await supabase.rpc("review_game_suggestion", {
         _id: suggestion.id,
         _approve: approve,
-        _title: title,
+        _title: game?.title ?? title,
         _platforms: platforms,
         _blurb: blurb,
-        _store_url: storeUrl,
+        _store_url: storeUrl.trim(),
+        _image_url: needsImage ? imageUrl.trim() : "",
       });
       if (error) throw new Error(error.message);
     },
@@ -51,20 +68,30 @@ function PendingCard({ suggestion, canReview }: { suggestion: ReaderSuggestion; 
         <time dateTime={suggestion.created_at} className="shrink-0 text-xs text-muted-foreground">{day.format(new Date(suggestion.created_at))}</time>
       </div>
       <p className="mt-1 text-xs text-muted-foreground">Suggested by {suggestion.suggested_by || "a reader"}</p>
+      {game ? (
+        <p data-testid="suggestion-in-directory" className="mt-3 rounded-sm border border-primary/50 p-3 text-xs">
+          In the game directory: <Link to="/games/$slug" params={{ slug: game.slug }} className="text-link underline visited:text-link-visited">{game.title}</Link>. Its picture and store link come from there.
+        </p>
+      ) : (
+        <p data-testid="suggestion-new-game" className="mt-3 rounded-sm border border-secondary/60 p-3 text-xs">
+          Not in the game directory yet. Approving creates its directory page, so it needs the official store page and a short description.
+        </p>
+      )}
       {!canReview ? (
         <>
-          <p className="mt-3 whitespace-pre-line break-words text-sm">{suggestion.reason}</p>
+          {suggestion.reason && <p className="mt-3 whitespace-pre-line break-words text-sm">{suggestion.reason}</p>}
           {isStoreLink(suggestion.store_url) && <a href={suggestion.store_url} target="_blank" rel="noopener nofollow" className="mt-2 inline-block break-all text-xs text-link underline visited:text-link-visited">{suggestion.store_url}</a>}
         </>
       ) : (
         <form className="mt-3 space-y-3" onSubmit={(e) => { e.preventDefault(); review.mutate(true); }}>
           <div className="grid gap-3 sm:grid-cols-2">
-            <label className="block text-xs font-semibold">Game title<input className={field} required maxLength={120} value={title} onChange={(e) => setTitle(e.target.value)} /></label>
+            {!game && <label className="block text-xs font-semibold">Game title<input className={field} required maxLength={120} value={title} onChange={(e) => setTitle(e.target.value)} /></label>}
             <label className="block text-xs font-semibold">Platforms<input className={field} maxLength={120} value={platforms} onChange={(e) => setPlatforms(e.target.value)} placeholder="PC, Switch, PS5…" /></label>
           </div>
-          <label className="block text-xs font-semibold">Text shown on the list (edit the reader's words as needed)<textarea className={field} rows={3} required maxLength={600} value={blurb} onChange={(e) => setBlurb(e.target.value)} /></label>
-          <label className="block text-xs font-semibold">Store page link<input className={field} type="url" maxLength={500} value={storeUrl} onChange={(e) => setStoreUrl(e.target.value)} placeholder="https://store.steampowered.com/app/…" /></label>
+          <label className="block text-xs font-semibold">{game ? "Text shown on the list (optional)" : "Short description (shown on the list and on the game's directory page)"}<textarea className={field} rows={3} required={!game} maxLength={600} value={blurb} onChange={(e) => setBlurb(e.target.value)} /></label>
+          <label className="block text-xs font-semibold">{game ? "Store page link" : "Official store page link"}<input className={field} type="url" required={!game} maxLength={500} value={storeUrl} onChange={(e) => setStoreUrl(e.target.value)} placeholder="https://store.steampowered.com/app/…" /></label>
           {isStoreLink(storeUrl) && <a href={storeUrl} target="_blank" rel="noopener nofollow" className="inline-block text-xs text-link underline visited:text-link-visited">Open the link to check it</a>}
+          {needsImage && <label className="block text-xs font-semibold">Image link from the official store (Steam pages don't need one)<input className={field} type="url" required maxLength={1000} value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} placeholder="https://…" /></label>}
           {review.error && <p role="alert" className="text-sm text-destructive">{review.error.message}</p>}
           <div className="flex flex-wrap gap-3">
             <button type="submit" disabled={review.isPending} className="rounded-sm bg-primary px-4 py-2 text-sm font-bold text-primary-foreground disabled:opacity-50">Approve and add to list</button>

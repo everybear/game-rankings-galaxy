@@ -26,6 +26,7 @@ vi.mock("@tanstack/react-query", async (original) => ({
   }),
 }));
 vi.mock("@/components/ArticleCard", () => ({ ArticleCard: () => null }));
+vi.mock("@/components/SuggestDirectoryGame", () => ({ SuggestDirectoryGame: () => null }));
 vi.mock("@/lib/steam-link", () => ({ useSteamLibrary: () => new Map() }));
 vi.mock("@/components/Community", () => ({
   PageHeading: () => null, GameCard: () => null, Empty: () => null, inputClass: "",

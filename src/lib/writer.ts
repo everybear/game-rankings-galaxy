@@ -89,6 +89,8 @@ export type ReaderSuggestion = {
   reviewed_at: string | null;
   created_at: string;
   list: { title: string; slug: string } | null;
+  /** The directory game the suggestion names; null when approving it has to create one. */
+  game: { id: string; title: string; slug: string; steam_app_id: number | null; store_url: string | null; image_url: string | null; platforms: string[]; summary: string } | null;
 };
 
 /** Reader suggestions for the team: everything still waiting, plus the latest decisions. */
@@ -96,7 +98,7 @@ export const suggestionsQuery = () =>
   queryOptions({
     queryKey: ["team", "suggestions"],
     queryFn: async (): Promise<ReaderSuggestion[]> => {
-      const columns = "id, title, platforms, reason, store_url, suggested_by, status, reviewer_name, reviewed_at, created_at, list:articles(title, slug)";
+      const columns = "id, title, platforms, reason, store_url, suggested_by, status, reviewer_name, reviewed_at, created_at, list:articles(title, slug), game:games(id, title, slug, steam_app_id, store_url, image_url, platforms, summary)";
       // Declined suggestions are read on their own so one stays restorable after newer approvals push it out of the latest ten.
       const [waiting, approved, declined] = await Promise.all([
         supabase.from("game_suggestions").select(columns).eq("status", "pending").order("created_at").order("id").limit(200),

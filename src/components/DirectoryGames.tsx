@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { directoryGameSchema, directoryCandidatesQuery, canSelectDirectoryList, confirmedDirectoryLists, findDirectoryDuplicate, type DirectoryGame, type DirectoryChoice, type DirectoryDuplicate } from "@/lib/directory";
 import { DirectoryApprovals } from "@/components/DirectoryApprovals";
+import { DirectoryRequests } from "@/components/DirectoryRequests";
 
 const field = "mt-2 min-h-11 w-full rounded-sm border border-input bg-background px-3 py-2 text-sm outline-hidden focus:border-dash";
 const button = "inline-flex min-h-11 items-center justify-center rounded-sm border border-border px-4 py-2 text-sm font-bold disabled:opacity-50";
@@ -30,7 +31,7 @@ export function DirectoryGames({ userId, canPublish, page }: { userId: string; c
       return data as unknown as Result;
     },
     onSuccess: async () => {
-      await Promise.all([qc.invalidateQueries({ queryKey: ["articles"] }), qc.invalidateQueries({ queryKey: ["community"] }), qc.invalidateQueries({ queryKey: ["team", "activity"] })]);
+      await Promise.all([qc.invalidateQueries({ queryKey: ["articles"] }), qc.invalidateQueries({ queryKey: ["community"] }), qc.invalidateQueries({ queryKey: ["team", "activity"] }), qc.invalidateQueries({ queryKey: ["team", "directory-requests"] })]);
     },
   });
   function reset() { setForm(empty); setGame(null); setChoices([]); setSearch(""); setSearchText(""); setError(""); setDuplicate(null); save.reset(); }
@@ -42,7 +43,7 @@ export function DirectoryGames({ userId, canPublish, page }: { userId: string; c
   function input(key: keyof DirectoryGame, label: string, max: number, placeholder: string, required = true) {
     return <label className="block text-sm font-semibold">{label}<input required={required} maxLength={max} type={key.endsWith("url") ? "url" : "text"} value={form[key]} onChange={(e) => changeForm(key, e.target.value)} className={field} placeholder={placeholder} disabled={!hydrated || checkingDuplicate} /></label>;
   }
-  return <><DirectoryApprovals userId={userId} page={page} /><section aria-labelledby="directory-heading" className="mt-8 rounded-sm border border-border bg-card/30 p-5 sm:p-8">
+  return <><DirectoryApprovals userId={userId} page={page} /><DirectoryRequests onUse={(title) => { reset(); setForm({ ...empty, title }); document.getElementById("directory-heading")?.scrollIntoView({ behavior: "smooth", block: "start" }); }} /><section aria-labelledby="directory-heading" className="mt-8 rounded-sm border border-border bg-card/30 p-5 sm:p-8">
     <p className="text-xs font-bold uppercase tracking-widest text-dash">Directory / new recommendation</p>
     <h2 id="directory-heading" className="mt-2 font-display text-3xl uppercase">Add a game</h2>
     <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">Give a game its own directory page, then review the lists it might belong on. Nothing is added to a list until you check it and confirm.</p>

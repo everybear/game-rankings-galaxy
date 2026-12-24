@@ -1,0 +1,2 @@
+ALTER TABLE public.game_suggestions DROP CONSTRAINT game_suggestions_reason_check;
+ALTER TABLE public.game_suggestions ADD CONSTRAINT game_suggestions_reason_check CHECK (char_length(btrim(reason)) <= 600);

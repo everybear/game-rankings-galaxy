@@ -251,3 +251,5 @@
 - [ ] Publish soon: the classic games are already in the live directory data, but the live site still has the old Discover games page without platform sections, which now lists them A to Z first and loads slower.
 - [x] Classic box art (owner, 23 December 2026): 27,728 classic games now show their box art, linked from the libretro-thumbnails collection (not copied). About 7,000 classics have no matching picture there and show a plain title card. The desk photo is no longer used as a stand-in anywhere. Privacy page and credits updated. Checked in the preview on Discover games and a classic game page.
 - [x] Platform tags (owner, 23 December 2026): one tag per family (PlayStation, Nintendo and so on), no per-console tags and no game totals in the tags.
+- [ ] Reader suggestions (owner, 24 December 2026): the form has one field, the game's name, completed from the game directory; approved games arrive with picture and store link; games not in the directory get a directory entry on approval. Example fixed: Chicken Police on the solemn animal list.
+- [ ] Readers can easily suggest a game for the game directory when it is not there (owner, 24 December 2026).

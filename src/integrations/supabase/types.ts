@@ -325,6 +325,58 @@ export type Database = {
         }
         Relationships: []
       }
+      directory_requests: {
+        Row: {
+          created_at: string
+          game_id: string | null
+          id: string
+          requested_by: string
+          resolved_at: string | null
+          resolver_name: string
+          status: string
+          title: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          game_id?: string | null
+          id?: string
+          requested_by?: string
+          resolved_at?: string | null
+          resolver_name?: string
+          status?: string
+          title: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          game_id?: string | null
+          id?: string
+          requested_by?: string
+          resolved_at?: string | null
+          resolver_name?: string
+          status?: string
+          title?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "directory_requests_game_id_fkey"
+            columns: ["game_id"]
+            isOneToOne: false
+            referencedRelation: "games"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "directory_requests_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       favorite_games: {
         Row: {
           created_at: string
@@ -485,6 +537,7 @@ export type Database = {
           article_id: string
           created_at: string
           device: string
+          game_id: string | null
           id: string
           notice_seen_at: string | null
           platforms: string
@@ -504,10 +557,11 @@ export type Database = {
           article_id: string
           created_at?: string
           device: string
+          game_id?: string | null
           id?: string
           notice_seen_at?: string | null
           platforms?: string
-          reason: string
+          reason?: string
           requester_hash?: string | null
           reviewed_at?: string | null
           reviewed_by?: string | null
@@ -522,6 +576,7 @@ export type Database = {
           article_id?: string
           created_at?: string
           device?: string
+          game_id?: string | null
           id?: string
           notice_seen_at?: string | null
           platforms?: string
@@ -542,6 +597,13 @@ export type Database = {
             columns: ["article_id"]
             isOneToOne: false
             referencedRelation: "articles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "game_suggestions_game_id_fkey"
+            columns: ["game_id"]
+            isOneToOne: false
+            referencedRelation: "games"
             referencedColumns: ["id"]
           },
           {
@@ -1198,6 +1260,7 @@ export type Database = {
           updated_at: string
         }[]
       }
+      dismiss_directory_request: { Args: { _id: string }; Returns: undefined }
       dismiss_suggestion_notice: { Args: { _id: string }; Returns: undefined }
       game_community_rating: {
         Args: { _game: string }
@@ -1467,6 +1530,7 @@ export type Database = {
           _approve: boolean
           _blurb?: string
           _id: string
+          _image_url?: string
           _platforms?: string
           _store_url?: string
           _title?: string

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { inEditorsOrder, rankByReaders } from "@/lib/ranking";
-import { DAILY_SUGGESTION_LIMIT, gameSuggestionSchema, sameGame, suggestionMessage } from "@/lib/suggestion-rules";
+import { DAILY_SUGGESTION_LIMIT, exactTitlePattern, gameSuggestionSchema, sameGame, suggestionMessage } from "@/lib/suggestion-rules";
 import { formatTeamActivity } from "@/lib/writer";
 
 const games = ["Alpha", "Bravo", "Charlie", "Delta"].map((title) => ({ title }));
@@ -48,25 +48,27 @@ describe("game suggestions from readers", () => {
     articleId: "11111111-1111-4111-8111-111111111111",
     device: "22222222-2222-4222-8222-222222222222",
     title: "Hollow Knight",
-    reason: "Tight combat and a huge map that rewards wandering.",
   };
 
-  it("needs only a title and a reason, with no email", () => {
+  it("needs only the game's name, with no description, platforms, username or email", () => {
     const parsed = gameSuggestionSchema.parse(base);
-    expect(parsed).toMatchObject({ platforms: "", storeUrl: "", suggestedBy: "", website: "" });
-    expect(Object.keys(parsed)).not.toContain("email");
-  });
-
-  it("rejects a missing title and a too-short reason", () => {
+    expect(Object.keys(parsed).sort()).toEqual(["articleId", "device", "title", "website"]);
     expect(gameSuggestionSchema.safeParse({ ...base, title: " " }).success).toBe(false);
-    expect(gameSuggestionSchema.safeParse({ ...base, reason: "Good." }).success).toBe(false);
   });
 
-  it("rejects every reader-supplied store link, including official secure links", () => {
-    for (const storeUrl of ["http://store.example.com/game", "javascript:alert(1)", "https://store.steampowered.com/app/367520/"]) {
-      expect(gameSuggestionSchema.safeParse({ ...base, storeUrl }).success).toBe(false);
-    }
-    expect(gameSuggestionSchema.safeParse({ ...base, storeUrl: "" }).success).toBe(true);
+  it("carries the directory game the reader picked, and only as an id", () => {
+    const gameId = "33333333-3333-4333-8333-333333333333";
+    expect(gameSuggestionSchema.parse({ ...base, gameId }).gameId).toBe(gameId);
+    expect(gameSuggestionSchema.safeParse({ ...base, gameId: "hollow-knight" }).success).toBe(false);
+  });
+
+  it("drops anything else a handcrafted request adds, such as a store link or a description", () => {
+    const parsed = gameSuggestionSchema.parse({ ...base, storeUrl: "https://store.steampowered.com/app/367520/", reason: "Buy it here", imageUrl: "https://example.com/a.png" });
+    expect(Object.keys(parsed).sort()).toEqual(["articleId", "device", "title", "website"]);
+  });
+
+  it("matches a typed name to the directory exactly, without wildcards", () => {
+    expect(exactTitlePattern(" 100% Orange_Juice ")).toBe("100\\% Orange\\_Juice");
   });
 
   it("treats a game already on the list as the same whatever its capitals or spacing", () => {

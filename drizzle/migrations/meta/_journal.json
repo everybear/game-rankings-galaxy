@@ -505,6 +505,27 @@
       "when": 1798056040775,
       "tag": "0071_image_check_skips_classic_box_art",
       "breakpoints": true
+    },
+    {
+      "idx": 72,
+      "version": "7",
+      "when": 1798097171493,
+      "tag": "0072_suggestions_use_game_directory",
+      "breakpoints": true
+    },
+    {
+      "idx": 73,
+      "version": "7",
+      "when": 1798097352177,
+      "tag": "0073_directory_requests",
+      "breakpoints": true
+    },
+    {
+      "idx": 74,
+      "version": "7",
+      "when": 1798097475466,
+      "tag": "0074_suggestion_reason_optional",
+      "breakpoints": true
     }
   ]
 }

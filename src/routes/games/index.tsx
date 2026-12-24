@@ -1,3 +1,4 @@
+import { SuggestDirectoryGame } from "@/components/SuggestDirectoryGame";
 import { createFileRoute, Link, useHydrated } from "@tanstack/react-router";
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -123,6 +124,8 @@ function Games() {
       ) : (
         <Empty title="No games found">{matchAll && chosen.length > 1 ? "No game fits all of these genres. Switch to “Any of these” above to widen the results." : "Try another title, platform or genre."}</Empty>
       )}
+      {/* Shown after every search, so a missing game is one tap from being asked for. */}
+      {q && <div className="mt-8"><SuggestDirectoryGame name={games.length ? "" : q} /></div>}
       {pages > 1 && (
         <nav aria-label="Game pages" className="mt-10 flex items-center justify-between gap-4">
           {current > 1 ? <Link from={Route.fullPath} to="." search={(prev) => ({ ...prev, page: current - 1 === 1 ? undefined : current - 1 })} className={pageLink}>Previous</Link> : <span />}
