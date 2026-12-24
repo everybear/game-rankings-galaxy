@@ -279,3 +279,4 @@
 - [x] App: lower Santa so he runs on the bottom bar's snow, not above it
 - [x] App: Santa's snow white like the bar's snow; snow underside fluffy with no straight edge
 - [x] Website on phones (owner, 24 December 2026): the signed-in shortcut bar is the app's floating bar with the dripping snow layer and Santa running on it; same four buttons, members only (owner chose). Needs a website publish.
+- [x] Website: Santa's snow mound has a fluffy underside like in the app (owner, 24 December 2026). Needs a website publish.

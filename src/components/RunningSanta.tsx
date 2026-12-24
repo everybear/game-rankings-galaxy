@@ -28,7 +28,7 @@ function KickedSnow() {
     {puffs.map((p) => <g key={p.delay} transform={`translate(${p.x} ${p.y})`}>
       <circle r={p.r} className="santa-part santa-puff" style={{ animationDelay: `${p.delay}s` }} fill="var(--snow-drift)" stroke="var(--santa-snow-edge)" strokeWidth="2.5" />
     </g>)}
-    <path className="santa-part santa-mound" d="M112 412 Q136 344 178 350 Q204 328 238 344 Q268 326 298 344 Q332 342 348 412 Z" fill="var(--snow-drift)" stroke="var(--santa-snow-edge)" strokeWidth="2" strokeLinejoin="round" />
+    <path className="santa-part santa-mound" d="M112 412 Q136 344 178 350 Q204 328 238 344 Q268 326 298 344 Q332 342 348 410 Q322 424 292 411 Q262 425 230 411 Q198 425 168 411 Q138 423 112 410 Z" fill="var(--snow-drift)" stroke="var(--santa-snow-edge)" strokeWidth="2" strokeLinejoin="round" />
   </g>;
 }
 
