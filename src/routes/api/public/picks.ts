@@ -36,7 +36,7 @@ export const Route = createFileRoute("/api/public/picks")({
           const trending = await supabase.rpc("trending_games", { _limit: limit });
           if (trending.error) throw trending.error;
           if (trending.data?.length) {
-            return { personal: false, heading: "Popular with gamers", reason: "What gameode members are rating and saving right now.", games: trending.data.map(toPhoneGame) };
+            return { personal: false, heading: "Popular with gamers", reason: "New releases and what gameode members are rating and saving right now.", games: trending.data.map(toPhoneGame) };
           }
           const favorites = await supabase.rpc("community_favorites", { _limit: limit });
           if (favorites.error) throw favorites.error;

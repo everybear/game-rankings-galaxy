@@ -22,7 +22,7 @@ export function Recommendations() {
   const community = trending.data?.length ? trending.data : favorites.data ?? [];
   const games = hasPersonal ? personal.data ?? [] : community;
   if (!games.length) return null;
-  const reason = hasPersonal ? tasteLabel(personal.data ?? []) ?? "Based on your favorite games" : trending.data?.length ? "What gameode members are rating and saving right now" : "The games gameode members rate highest";
+  const reason = hasPersonal ? tasteLabel(personal.data ?? []) ?? "Based on your favorite games" : trending.data?.length ? "New releases and what gameode members are rating and saving right now" : "The games gameode members rate highest";
   return (
     <section aria-labelledby="recommended-heading" data-testid="recommendations">
       <p className="text-[10px] font-bold uppercase tracking-[.2em] text-secondary">{hasPersonal ? "Picked for you" : "Picked by the community"}</p>

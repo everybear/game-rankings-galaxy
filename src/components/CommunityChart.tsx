@@ -11,11 +11,11 @@ export function CommunityChart({ kind, games }: { kind: "favorites" | "trending"
   return (
     <div className="mx-auto max-w-6xl px-6 py-12">
       <PageHeading
-        eyebrow="Made by the community"
+        eyebrow={favorites ? "Made by the community" : "New and popular"}
         title={favorites ? "Community Favorites" : "Trending Now"}
         description={favorites
           ? "The games gameode members rate highest. Only ratings members chose to share are counted."
-          : "The games members are rating and saving as favorites right now."}
+          : "This year's new releases, mixed with the games members are rating and saving as favorites right now."}
       />
       <p className="-mt-4 mb-8">{favorites ? <Link to="/trending" className={other}>See Trending Now</Link> : <Link to="/community-favorites" className={other}>See Community Favorites</Link>}</p>
       {games.length ? (

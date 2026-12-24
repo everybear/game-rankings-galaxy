@@ -178,7 +178,7 @@ function Home() {
   );
 }
 
-/** Up to six games from Trending Now; hidden until members have shared activity. */
+/** Up to six games from Trending Now: member activity alternating with this year's releases. */
 function TrendingRow() {
   const trending = useQuery(trendingGamesQuery(6));
   if (!trending.data?.length) return null;
@@ -186,7 +186,7 @@ function TrendingRow() {
     <section aria-labelledby="home-trending" className="mx-auto max-w-6xl px-6 pt-12">
       <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[.2em] text-secondary">Made by the community</p>
+          <p className="text-[10px] font-bold uppercase tracking-[.2em] text-secondary">New and popular</p>
           <h2 id="home-trending" className="mt-2 font-display text-3xl uppercase">Trending now</h2>
         </div>
         <div className="flex gap-5 text-xs font-bold">

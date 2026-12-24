@@ -258,3 +258,6 @@
 - [x] Home page heading renamed to "Latest Lists" (owner, 24 December 2026).
 - [x] Four more weird Christmas lists (owner, 24 December 2026), published and added to the pinned Christmas row on the home page (nine lists in the row); the row change needs a website publish.
 - [x] Research (owner, 24 December 2026): PlayStation, Xbox and Nintendo store connections answered in chat. None has an open official catalog connection; the official route for each is its affiliate program. Awaiting the owner's choice of route.
+- [x] Trending Now includes 2026 games (owner, 24 December 2026): it alternates games members are rating and saving with this year's approved releases, most-listed first; demos and playtests left out. Live on the website and phone app data at once; the new wording needs a website publish.
+- [x] Lists ordered by most recently published (owner, 24 December 2026): the pinned Christmas row and the lists on each game's page now follow it; Best-of lists, Latest Lists, genre pages, search and the phone app already did. Related lists stay by relevance and the writers' dashboard by last edit.
+- [x] Question (owner, 24 December 2026): how to add GTA VI to the game directory and lists; answered in chat.

@@ -45,6 +45,12 @@ BEGIN
   UPDATE public.games SET directory_approved_at = NULL WHERE id = pending;
   IF EXISTS (SELECT 1 FROM public.community_favorites(100) WHERE id = pending) OR EXISTS (SELECT 1 FROM public.trending_games(100) WHERE id = pending) THEN RAISE EXCEPTION 'An unapproved game reached a community chart'; END IF;
 
+  -- This year's releases share Trending Now with member activity; demos and playtests never do.
+  IF EXISTS (SELECT 1 FROM public.games g WHERE g.active AND g.directory_approved_at IS NOT NULL AND g.release_year >= extract(year FROM now() - interval '6 months')::integer AND g.title !~* '\m(demo|playtest)\M')
+     AND NOT EXISTS (SELECT 1 FROM public.trending_games(2) t WHERE t.release_year >= extract(year FROM now() - interval '6 months')::integer) THEN RAISE EXCEPTION 'No new release in the first two places of Trending Now'; END IF;
+  IF NOT EXISTS (SELECT 1 FROM public.trending_games(1) WHERE id = game) THEN RAISE EXCEPTION 'Member activity lost first place in Trending Now'; END IF;
+  IF EXISTS (SELECT 1 FROM public.trending_games(100) t WHERE t.title ~* '\m(demo|playtest)\M' AND NOT EXISTS (SELECT 1 FROM public.game_logs l WHERE l.game_id = t.id) AND NOT EXISTS (SELECT 1 FROM public.favorite_games f WHERE f.game_id = t.id)) THEN RAISE EXCEPTION 'A demo or playtest reached Trending Now as a new release'; END IF;
+
   -- Recommendations never repeat a favorite or include an unapproved game.
   IF EXISTS (SELECT 1 FROM public.recommended_games(48) r JOIN public.favorite_games f ON f.game_id = r.id AND f.user_id = member) THEN RAISE EXCEPTION 'A favorite was recommended again'; END IF;
   IF EXISTS (SELECT 1 FROM public.recommended_games(48) r JOIN public.games g ON g.id = r.id WHERE g.directory_approved_at IS NULL OR NOT g.active) THEN RAISE EXCEPTION 'An unapproved game was recommended'; END IF;

@@ -7,7 +7,7 @@ import { Empty } from "@/components/Community";
 
 export const Route = createFileRoute("/trending")({
   staticData: { sitemap: true },
-  head: () => meta("Trending Now", "The games gameode members are rating and saving as favorites right now."),
+  head: () => meta("Trending Now", "This year's new releases and the games gameode members are rating and saving as favorites right now."),
   loader: ({ context }) => context.queryClient.ensureQueryData(trendingGamesQuery()),
   component: Trending,
   errorComponent: () => <Empty title="Could not load Trending Now">Try refreshing the page.</Empty>,

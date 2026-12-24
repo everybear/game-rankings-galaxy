@@ -526,6 +526,13 @@
       "when": 1798097475466,
       "tag": "0074_suggestion_reason_optional",
       "breakpoints": true
+    },
+    {
+      "idx": 75,
+      "version": "7",
+      "when": 1798103677918,
+      "tag": "0075_trending_new_releases_and_newest_lists",
+      "breakpoints": true
     }
   ]
 }

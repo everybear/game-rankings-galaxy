@@ -17,7 +17,7 @@ export const quietOnHome: ReadonlySet<string> = new Set([
   "best-low-end-pc-games",
 ]);
 
-/** The weird Christmas lists the owner pinned to their own home page row, in the order shown. */
+/** The weird Christmas lists the owner pinned to their own home page row. */
 export const christmasPicks: readonly string[] = [
   "best-games-for-people-who-secretly-root-for-the-grinch",
   "best-games-where-santa-is-having-a-terrible-year",
@@ -30,9 +30,12 @@ export const christmasPicks: readonly string[] = [
   "best-games-for-people-who-peek-at-their-presents-early",
 ];
 
-/** The pinned Christmas row: every pinned list that is published, however many newer lists exist. */
+/**
+ * The pinned Christmas row: every pinned list that is published, however many newer lists exist.
+ * It keeps the order it is given, which is most recently published first.
+ */
 export const christmasRow = <T extends Pick<Article, "slug">>(articles: readonly T[]): T[] =>
-  christmasPicks.flatMap((slug) => articles.find((article) => article.slug === slug) ?? []);
+  articles.filter((article) => christmasPicks.includes(article.slug));
 
 /**
  * "Latest Lists". While the Christmas row is showing, its lists are left

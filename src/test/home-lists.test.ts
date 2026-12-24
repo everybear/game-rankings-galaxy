@@ -31,6 +31,12 @@ describe("home page lists", () => {
     expect(christmasPicks).toHaveLength(9);
   });
 
+  it("orders the Christmas row by most recently published, like every other list of lists", () => {
+    // Lists arrive newest first; the row must not fall back to the order they were pinned in.
+    const newestFirst = [christmasPicks[8], "list-a", christmasPicks[0], christmasPicks[5]].map((slug) => list(String(slug)));
+    expect(christmasRow(newestFirst).map((a) => a.slug)).toEqual([christmasPicks[8], christmasPicks[0], christmasPicks[5]]);
+  });
+
   it("does not repeat a pinned Christmas list under the latest lists", () => {
     const all = [...christmasPicks, "list-a", "list-b"].map(list);
     expect(homeLists(all, 6, true).map((a) => a.slug)).toEqual(["list-a", "list-b"]);

@@ -81,7 +81,8 @@ export const publishedArticlesQuery = () =>
         .from("articles")
         .select(listColumns)
         .eq("published", true)
-        .order("published_at", { ascending: false });
+        .order("published_at", { ascending: false })
+        .order("id");
       if (error) throw new Error(error.message);
       return (data ?? []).map((r) => toArticle(r as Record<string, unknown>));
     },
