@@ -1,4 +1,5 @@
 import { router } from "expo-router";
+import { useState } from "react";
 import type { BottomTabBarProps } from "expo-router/js-tabs";
 import { SymbolView } from "expo-symbols";
 import { Platform, Pressable, Text, View } from "react-native";
@@ -7,6 +8,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAppColorScheme, useThemeColors } from "@/lib/theme";
 import { useToastClearance } from "@/lib/toast-clearance";
 
+import { SnowCap } from "./SnowCap";
 import type { TabAction } from "./tab-action-shared";
 
 const BAR_HEIGHT = 62;
@@ -34,6 +36,7 @@ export function FloatingTabBar({
   const dark = useAppColorScheme() === "dark";
   const insets = useSafeAreaInsets();
   useToastClearance(BAR_HEIGHT + BAR_GAP);
+  const [barWidth, setBarWidth] = useState(0);
   const glass = {
     backgroundColor: dark ? "rgba(36,36,38,0.82)" : "rgba(255,255,255,0.86)",
     borderWidth: 0.5,
@@ -42,9 +45,7 @@ export function FloatingTabBar({
       ? ({
           backdropFilter: "blur(24px) saturate(180%)",
           WebkitBackdropFilter: "blur(24px) saturate(180%)",
-          boxShadow: dark
-            ? "0 8px 28px rgba(0,0,0,0.45)"
-            : "0 8px 28px rgba(0,0,0,0.12)",
+          boxShadow: dark ? "0 8px 28px rgba(0,0,0,0.45)" : "0 8px 28px rgba(0,0,0,0.12)",
         } as object)
       : null),
   };
@@ -90,99 +91,103 @@ export function FloatingTabBar({
             maxWidth: "100%",
           }}
         >
-          <View
-            accessibilityRole="tablist"
-            style={[
-              glass,
-              {
-                flexDirection: "row",
-                height: BAR_HEIGHT,
-                padding: 4,
-                gap: 2,
-                flexShrink: 1,
-                borderRadius: BAR_HEIGHT / 2,
-              },
-            ]}
-          >
-            {routes.map((route) => {
-              const { options } = descriptors[route.key];
-              const focused = state.routes[state.index]?.key === route.key;
-              const tint = focused
-                ? (options.tabBarActiveTintColor ?? colors.primary)
-                : colors.foreground;
-              const label =
-                typeof options.tabBarLabel === "string"
-                  ? options.tabBarLabel
-                  : (options.title ?? route.name);
-              const badge = options.tabBarBadge;
-              const onPress = () => {
-                const event = emitter.emit({
-                  type: "tabPress",
-                  target: route.key,
-                  canPreventDefault: true,
-                });
-                if (!focused && !event.defaultPrevented) navigateToTab(route.key);
-              };
-              return (
-                <Pressable
-                  key={route.key}
-                  accessibilityRole="tab"
-                  accessibilityState={{ selected: focused }}
-                  accessibilityLabel={options.tabBarAccessibilityLabel ?? label}
-                  onPress={onPress}
-                  style={{
-                    minWidth: 76,
-                    minHeight: 44,
-                    paddingHorizontal: 14,
-                    borderRadius: (BAR_HEIGHT - 8) / 2,
-                    alignItems: "center",
-                    justifyContent: "center",
-                    gap: 2,
-                    backgroundColor: focused
-                      ? dark
-                        ? "rgba(255,255,255,0.12)"
-                        : "rgba(0,0,0,0.06)"
-                      : "transparent",
-                  }}
-                >
-                  <View>
-                    {options.tabBarIcon?.({ focused, color: tint, size: 24 })}
-                    {badge != null ? (
-                      <View
-                        style={{
-                          position: "absolute",
-                          top: -4,
-                          right: -10,
-                          minWidth: 18,
-                          height: 18,
-                          borderRadius: 9,
-                          paddingHorizontal: 5,
-                          backgroundColor: colors.destructive,
-                          alignItems: "center",
-                          justifyContent: "center",
-                        }}
-                      >
-                        <Text
+          <View style={{ flexShrink: 1 }} onLayout={(e) => setBarWidth(e.nativeEvent.layout.width)}>
+            <View
+              accessibilityRole="tablist"
+              style={[
+                glass,
+                {
+                  flexDirection: "row",
+                  height: BAR_HEIGHT,
+                  padding: 4,
+                  gap: 2,
+                  flexShrink: 1,
+                  borderRadius: BAR_HEIGHT / 2,
+                },
+              ]}
+            >
+              {routes.map((route) => {
+                const { options } = descriptors[route.key];
+                const focused = state.routes[state.index]?.key === route.key;
+                const tint = focused
+                  ? (options.tabBarActiveTintColor ?? colors.primary)
+                  : colors.foreground;
+                const label =
+                  typeof options.tabBarLabel === "string"
+                    ? options.tabBarLabel
+                    : (options.title ?? route.name);
+                const badge = options.tabBarBadge;
+                const onPress = () => {
+                  const event = emitter.emit({
+                    type: "tabPress",
+                    target: route.key,
+                    canPreventDefault: true,
+                  });
+                  if (!focused && !event.defaultPrevented) navigateToTab(route.key);
+                };
+                return (
+                  <Pressable
+                    key={route.key}
+                    accessibilityRole="tab"
+                    accessibilityState={{ selected: focused }}
+                    accessibilityLabel={options.tabBarAccessibilityLabel ?? label}
+                    onPress={onPress}
+                    style={{
+                      minWidth: 76,
+                      minHeight: 44,
+                      paddingHorizontal: 14,
+                      borderRadius: (BAR_HEIGHT - 8) / 2,
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: 2,
+                      backgroundColor: focused
+                        ? dark
+                          ? "rgba(255,255,255,0.12)"
+                          : "rgba(0,0,0,0.06)"
+                        : "transparent",
+                    }}
+                  >
+                    <View>
+                      {options.tabBarIcon?.({ focused, color: tint, size: 24 })}
+                      {badge != null ? (
+                        <View
                           style={{
-                            color: "#fff",
-                            fontSize: 11,
-                            fontWeight: "600",
+                            position: "absolute",
+                            top: -4,
+                            right: -10,
+                            minWidth: 18,
+                            height: 18,
+                            borderRadius: 9,
+                            paddingHorizontal: 5,
+                            backgroundColor: colors.destructive,
+                            alignItems: "center",
+                            justifyContent: "center",
                           }}
                         >
-                          {String(badge)}
-                        </Text>
-                      </View>
-                    ) : null}
-                  </View>
-                  <Text
-                    numberOfLines={1}
-                    style={{ fontSize: 11, fontWeight: "600", color: tint }}
-                  >
-                    {label}
-                  </Text>
-                </Pressable>
-              );
-            })}
+                          <Text
+                            style={{
+                              color: "#fff",
+                              fontSize: 11,
+                              fontWeight: "600",
+                            }}
+                          >
+                            {String(badge)}
+                          </Text>
+                        </View>
+                      ) : null}
+                    </View>
+                    <Text
+                      numberOfLines={1}
+                      style={{ fontSize: 11, fontWeight: "600", color: tint }}
+                    >
+                      {label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+            {/* Winter snow resting on the capsule and dripping over its top edge. */}
+            <SnowCap width={barWidth} radius={BAR_HEIGHT / 2} />
           </View>
           {action ? (
             <Pressable

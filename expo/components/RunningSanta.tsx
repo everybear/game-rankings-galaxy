@@ -155,8 +155,8 @@ export function RunningSanta() {
     }, FALL_MS);
   };
 
-  // Quick view fades the screen out above its floating bar; Santa stands just clear of that so his snow stays white.
-  const bottom = clearance > 0 ? clearance + 20 : Platform.OS === "ios" ? Math.max(insets.bottom, 83) + 8 : insets.bottom + 8;
+  // His boots sink a little into the snow lying on the bottom bar (SnowCap), so he runs on it rather than above it.
+  const bottom = clearance > 0 ? clearance - 12 : Platform.OS === "ios" ? Math.max(insets.bottom, 83) + 8 : insets.bottom + 2;
   return (
     <View pointerEvents="box-none" style={{ position: "absolute", left: 0, right: 0, bottom, height: SIZE }}>
       <Animated.View pointerEvents="box-none" style={[{ position: "absolute", left: 0, bottom: 0, width: SIZE, height: SIZE }, run]}>
