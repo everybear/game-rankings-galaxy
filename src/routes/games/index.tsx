@@ -4,7 +4,7 @@ import { createFileRoute, Link, useHydrated } from "@tanstack/react-router";
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { z } from "zod";
-import { gamesPageQuery, genresQuery, gamesPageSize, gameSort, gameSorts, meta } from "@/lib/community";
+import { gamesPageQuery, genresQuery, gamePages, shownGamePage, gameSort, gameSorts, meta } from "@/lib/community";
 import { AddToListButton } from "@/components/AddToList";
 import { useSteamLibrary } from "@/lib/steam-link";
 import { steamNote } from "@/lib/steam-link-rules";
@@ -42,7 +42,6 @@ function Games() {
   const hydrated = useHydrated();
   const chosen = genreList(genre);
   const matchAll = match === "all";
-  const current = Math.max(1, Math.floor(page));
   const { data: sections } = useSuspenseQuery(platformsQuery());
   const picked = chosenPlatform(sections, familyParam, consoleParam);
   const family = picked.section?.name ?? "";
@@ -51,7 +50,9 @@ function Games() {
   const { data: genres } = useSuspenseQuery(genresQuery());
   const [text, setText] = useState(q);
   const { games, total } = data;
-  const pages = Math.max(1, Math.ceil(total / gamesPageSize));
+  const pages = gamePages(total);
+  // A page number past the end shows the last page, so the count and the page line stay true.
+  const current = shownGamePage(page, total);
   const options = genres.map((name) => ({ value: name.trim().toLowerCase(), label: name }));
   const typed = typeof genre === "string" ? [genre] : genre ?? [];
   const labels = chosen.map((value) => options.find((option) => option.value === value)?.label ?? typed.find((item) => item.trim().toLowerCase() === value)?.trim() ?? value);

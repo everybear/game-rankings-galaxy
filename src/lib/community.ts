@@ -56,7 +56,20 @@ export function gameSort(value:unknown):GameSort{return gameSorts.find(s=>s.valu
 // Filtering, sorting and paging all happen in the database (games_catalog), so every page is in order and only its own games are read.
 // `family` is a platform section such as Nintendo; `console` one platform inside it. Search callers pass sort 'newest' so newer releases lead.
 export type GamesFilter={q:string;genres:string[];all:boolean;page:number;sort?:GameSort;family?:string;console?:string};
-export const gamesPageQuery=(filter:GamesFilter)=>queryOptions({queryKey:['community','games-page',{q:filter.q,genres:filter.genres,all:filter.all,page:filter.page,sort:filter.sort??'lists',family:filter.family??'',console:filter.console??''}],queryFn:async()=>{const from=(Math.max(1,Math.floor(filter.page))-1)*gamesPageSize;const {data,error}=await supabase.rpc('games_catalog',{_genres:filter.genres,_match_all:filter.all,_q:filter.q.trim(),_sort:filter.sort??'lists',_limit:gamesPageSize,_offset:from,...(filter.family?{_family:filter.family}:{}),...(filter.console?{_platform:filter.console}:{})});if(error)throw Error(error.message);const games=data??[];return {games,total:games[0]?.total??0};}});
+/** How many pages a total fills; never less than one. */
+export function gamePages(total:number):number{return Math.max(1,Math.ceil(total/gamesPageSize));}
+/** The page actually shown for a requested page number: a whole number from 1 to the last page. */
+export function shownGamePage(page:number,total:number):number{const wanted=Number.isFinite(page)?Math.max(1,Math.floor(page)):1;return Math.min(wanted,gamePages(total));}
+export const gamesPageQuery=(filter:GamesFilter)=>queryOptions({queryKey:['community','games-page',{q:filter.q,genres:filter.genres,all:filter.all,page:filter.page,sort:filter.sort??'lists',family:filter.family??'',console:filter.console??''}],queryFn:async()=>{
+  const read=async(limit:number,offset:number)=>{const {data,error}=await supabase.rpc('games_catalog',{_genres:filter.genres,_match_all:filter.all,_q:filter.q.trim(),_sort:filter.sort??'lists',_limit:limit,_offset:offset,...(filter.family?{_family:filter.family}:{}),...(filter.console?{_platform:filter.console}:{})});if(error)throw Error(error.message);return data??[];};
+  const from=(shownGamePage(filter.page,Number.MAX_SAFE_INTEGER)-1)*gamesPageSize;
+  const games=await read(gamesPageSize,from);
+  if(games.length||from===0)return {games,total:games[0]?.total??0};
+  // The total travels on each returned game, so a page past the end carries none: read it from the first game and show the last page instead.
+  const total=(await read(1,0))[0]?.total??0;
+  if(total===0)return {games,total};
+  return {games:await read(gamesPageSize,(gamePages(total)-1)*gamesPageSize),total};
+}});
 export { toggleListGame } from '@/lib/list-games';
 /** Appends every game that is not on the list yet, in order. */
 export function addPicks<T extends {id:string}>(current:readonly T[],extra:readonly T[]):{picks:T[];added:number}{const picks=[...current];let added=0;for(const item of extra){if(picks.some(p=>p.id===item.id))continue;picks.push(item);added++;}return {picks,added};}
