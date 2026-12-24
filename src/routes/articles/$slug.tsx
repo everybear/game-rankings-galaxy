@@ -23,7 +23,7 @@ import { ReviewAccordion } from "@/components/ReviewAccordion";
 import { RichText } from "@/components/RichText";
 import { countWords } from "@/lib/rich-text";
 import { relatedLists, relatedListSlugs } from "@/lib/related-lists";
-import { searchTitle } from "@/lib/search-titles";
+import { searchDescription, searchTitle } from "@/lib/search-titles";
 
 export const Route = createFileRoute("/articles/$slug")({
   staticData: { sitemap: true },
@@ -44,13 +44,14 @@ export const Route = createFileRoute("/articles/$slug")({
   head: ({ loaderData }) => {
     const a = loaderData?.article;
     if (!a) return { meta: [{ title: "Article not found — gameode" }, { name: "robots", content: "noindex" }] };
+    const description = searchDescription(a.dek, a.entries.map((e) => e.title));
     return {
       links: [{ rel: "canonical", href: `https://gameode.net/articles/${a.slug}` }],
       meta: [
         { title: searchTitle(a.title, a.entries.length) },
-        { name: "description", content: a.dek },
+        { name: "description", content: description },
         { property: "og:title", content: a.title },
-        { property: "og:description", content: a.dek },
+        { property: "og:description", content: description },
         { property: "og:type", content: "article" },
         { name: "twitter:card", content: "summary_large_image" },
         ...a.entries
