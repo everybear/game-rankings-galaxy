@@ -261,3 +261,5 @@
 - [x] Trending Now includes 2026 games (owner, 24 December 2026): it alternates games members are rating and saving with this year's approved releases, most-listed first; demos and playtests left out. Live on the website and phone app data at once; the new wording needs a website publish.
 - [x] Lists ordered by most recently published (owner, 24 December 2026): the pinned Christmas row and the lists on each game's page now follow it; Best-of lists, Latest Lists, genre pages, search and the phone app already did. Related lists stay by relevance and the writers' dashboard by last edit.
 - [x] Question (owner, 24 December 2026): how to add GTA VI to the game directory and lists; answered in chat.
+- [x] Grand Theft Auto VI added to the game directory (owner, 24 December 2026) from the Rockstar page the owner sent: 2026, PlayStation 5 and Xbox Series X|S, official picture linked. Waiting on the owner: which lists it should join.
+- [x] GTA VI store link (owner, 24 December 2026): now PlayStation's official page with PlayStation's picture. A game holds one store link, so Xbox has no button of its own.
