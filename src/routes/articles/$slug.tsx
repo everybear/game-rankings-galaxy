@@ -23,6 +23,7 @@ import { ReviewAccordion } from "@/components/ReviewAccordion";
 import { RichText } from "@/components/RichText";
 import { countWords } from "@/lib/rich-text";
 import { relatedLists, relatedListSlugs } from "@/lib/related-lists";
+import { searchTitle } from "@/lib/search-titles";
 
 export const Route = createFileRoute("/articles/$slug")({
   staticData: { sitemap: true },
@@ -46,7 +47,7 @@ export const Route = createFileRoute("/articles/$slug")({
     return {
       links: [{ rel: "canonical", href: `https://gameode.net/articles/${a.slug}` }],
       meta: [
-        { title: `${a.title} — gameode` },
+        { title: searchTitle(a.title, a.entries.length) },
         { name: "description", content: a.dek },
         { property: "og:title", content: a.title },
         { property: "og:description", content: a.dek },
