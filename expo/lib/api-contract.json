@@ -1607,7 +1607,7 @@
     "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
     "src/lib/api-schemas/phone.ts": "sha256:779bfaa731da581c369752b7058c1d41f2797d9c66b593b3060de183eb848789",
-    "src/lib/article-urls.ts": "sha256:0e51e059fbc9c18a004228ed41237d399b124d1759420ded42d3cc7e8a943895",
+    "src/lib/article-urls.ts": "sha256:957cbad9c68fad1ca340feb0ec238acae9217e7d048a47bc4de12b08ec0117cf",
     "src/lib/game-genres.server.ts": "sha256:1e745db1f0a159ba1aa6d2919ef7bd02f5d931ec57aba39b15d274993a12011a",
     "src/lib/game-genres.ts": "sha256:e1af0b816172b2e7682d0bc75b46b80e5099f54e4953892b928d96aa65ad9b5c",
     "src/lib/genre-label.ts": "sha256:52e701327e9788e36d9600d8390d0f70aefb58fb4c2d02fde4a04b42f649a463",
