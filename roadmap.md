@@ -265,3 +265,6 @@
 - [x] GTA VI store link (owner, 24 December 2026): now PlayStation's official page with PlayStation's picture. A game holds one store link, so Xbox has no button of its own.
 - [x] GTA VI pinned as number 1 in Trending Now (owner, 24 December 2026). Pins are set through Lovable; the dashboard has no pin control.
 - [x] BioShock Infinite pinned second in Trending Now (owner, 24 December 2026); its directory entry gained its Steam page and picture, year 2013, PC and a short description.
+- [x] "New releases to consider" in the dashboard's Game directory tab (owner, 24 December 2026): games from the last 12 months on Steam's weekly best-seller and most-played charts that the directory lacks; "Add this game" fills the form with name, Steam link and PC. Checked with a temporary test writer. Needs a website publish.
+- [x] Card pictures (owner, 24 December 2026): 18 of the 35 games with only a wide picture are zoomed toward the centered title, each checked so no text is cut; the other 17 have the title at the side or badges at the edges and stay whole. Needs a website publish.
+- [x] Cards with no picture (owner, 24 December 2026) now show a section of the same banner the game page shows, with platform and title on top. Needs a website publish.

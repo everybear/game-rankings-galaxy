@@ -620,6 +620,7 @@ export type Database = {
           active: boolean
           art_checked_at: string | null
           cover_url: string | null
+          cover_zoom: number | null
           directory_approved_at: string | null
           genre: string
           genres: string[]
@@ -642,6 +643,7 @@ export type Database = {
           active?: boolean
           art_checked_at?: string | null
           cover_url?: string | null
+          cover_zoom?: number | null
           directory_approved_at?: string | null
           genre?: string
           genres?: string[]
@@ -663,6 +665,7 @@ export type Database = {
           active?: boolean
           art_checked_at?: string | null
           cover_url?: string | null
+          cover_zoom?: number | null
           directory_approved_at?: string | null
           genre?: string
           genres?: string[]
@@ -1322,6 +1325,7 @@ export type Database = {
           active: boolean
           art_checked_at: string | null
           cover_url: string | null
+          cover_zoom: number | null
           directory_approved_at: string | null
           genre: string
           genres: string[]

@@ -5,7 +5,22 @@ import type { Database } from '@/integrations/supabase/types';
 import { steamAppId } from '@/lib/steam';
 import type { RankedGame } from '@/lib/articles';
 /** A game as pages use it; approval and store-lookup timestamps are server bookkeeping. */
-export type Game = Omit<Database['public']['Tables']['games']['Row'], 'art_checked_at' | 'directory_approved_at' | 'genres_checked_at' | 'genres_source' | 'genres' | 'platforms' | 'source' | 'trending_pin'> & { genres?: string[]; platforms?: string[]; source?: string | null };
+export type Game = Omit<Database['public']['Tables']['games']['Row'], 'art_checked_at' | 'directory_approved_at' | 'genres_checked_at' | 'genres_source' | 'genres' | 'platforms' | 'source' | 'trending_pin' | 'cover_zoom'> & { genres?: string[]; platforms?: string[]; source?: string | null };
+/** Per-game zoom for wide pictures in tall cards, keyed by game id. Only the few games the team set one for. */
+export const coverZoomsQuery = () => queryOptions({
+  queryKey: ['community', 'cover-zoom'],
+  staleTime: 60 * 60 * 1000,
+  queryFn: async (): Promise<Record<string, number>> => {
+    const { data, error } = await supabase.from('games').select('id, cover_zoom').not('cover_zoom', 'is', null).order('id').limit(1000);
+    if (error) throw new Error(error.message);
+    return Object.fromEntries((data ?? []).flatMap((row) => (row.cover_zoom === null ? [] : [[row.id, Number(row.cover_zoom)] as const])));
+  },
+});
+/** How far this game's wide picture is zoomed in a tall card; undefined shows it whole. */
+export function useCoverZoom(gameId: string | null | undefined): number | undefined {
+  const zooms = useQuery(coverZoomsQuery());
+  return gameId ? zooms.data?.[gameId] : undefined;
+}
 export type GameLog = Database['public']['Tables']['game_logs']['Row'];
 export const statusLabels: Record<string,string> = {played:'Played',want:'Want to play',playing:'Playing',completed:'Completed',dropped:'Dropped'};
 export const usernameSchema = z.string().trim().toLowerCase().regex(/^[a-z0-9_]{3,24}$/, 'Use 3–24 letters, numbers or underscores.');

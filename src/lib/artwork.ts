@@ -28,7 +28,17 @@ const standIns = [
   "bg-linear-to-b from-card via-secondary/15 to-primary/20",
 ] as const;
 
-/** The plain colored background of a game card that has no picture: stable per title, and never a photo. */
+/**
+ * Which part of the banner illustration a pictureless game card shows, as a horizontal position
+ * from 0 to 100: stable per title, so neighboring cards show different sections of the same scene.
+ */
+export function sectionFor(name: string): number {
+  let n = 0;
+  for (const ch of name) n = (n * 31 + ch.charCodeAt(0)) % 1009;
+  return Math.round((n % 11) * 10);
+}
+
+/** The colored tint of a game card that has no picture of its own: stable per title, and never a photo. */
 export function standInFor(name: string): string {
   let n = 0;
   for (const ch of name) n += ch.charCodeAt(0);
