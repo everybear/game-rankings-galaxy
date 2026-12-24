@@ -374,7 +374,7 @@
   animation: santa-fall 0.95s linear forwards;
 }
 @utility santa-scene {
-  margin-bottom: var(--dock-h);
+  margin-bottom: calc(var(--dock-h) - var(--dock-santa-drop));
   /* In Dead Eye and while he falls, the snow he kicks up disappears: only Santa stands out. */
   .santa-kicked-snow { transition: opacity 0.2s ease-out; }
   /* The target lights up: Santa turns a single burning red with a hot glow around him. */
@@ -532,14 +532,27 @@
   }
 }
 
-/* Signed-in members get a shortcut bar along the bottom on phones; the page, snow, Santa and the jump button make room for it. */
+/* Signed-in members get the app's floating shortcut bar along the bottom on phones; the page, snow, Santa and the jump button make room for it.
+   --dock-h is the room the page keeps clear; --dock-top is where the bar's top edge sits. */
 :root {
   --dock-h: 0px;
+  --dock-top: 0px;
+  --dock-santa-drop: 0px;
 }
 @media (max-width: 639.98px) {
   :root:has(.mobile-dock) {
-    --dock-h: calc(3.5rem + env(safe-area-inset-bottom, 0px));
+    --dock-top: calc(78px + env(safe-area-inset-bottom, 0px));
+    --dock-h: calc(var(--dock-top) + 16px);
+    /* Santa comes down so his boots sink into the snow lying on the bar. */
+    --dock-santa-drop: 24px;
   }
+  /* On phones the snow lies on the bar itself (DockSnow), so the wide drift along the screen edge stays away. */
+  :root:has(.mobile-dock) .snow-pile {
+    display: none;
+  }
+}
+@utility mobile-dock {
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
 }
 @utility jump-pill {
   bottom: calc(var(--dock-h) + 4.25rem);

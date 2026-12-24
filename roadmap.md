@@ -278,3 +278,4 @@
 - [x] Seasonal content in the phone app (owner, 24 December 2026): snow, Santa, the Christmas hat and the weird Christmas lists row, on the website's yearly dates. Checked in the app preview without an account; not tried on a real phone. Store screenshots and the video leave these out and keep the wishlist. Needs a website publish, then a new app upload.
 - [x] App: lower Santa so he runs on the bottom bar's snow, not above it
 - [x] App: Santa's snow white like the bar's snow; snow underside fluffy with no straight edge
+- [x] Website on phones (owner, 24 December 2026): the signed-in shortcut bar is the app's floating bar with the dripping snow layer and Santa running on it; same four buttons, members only (owner chose). Needs a website publish.
