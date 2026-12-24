@@ -36,6 +36,7 @@ import { Route as MembersUsernameRouteImport } from './routes/members/$username'
 import { Route as TopicsIndexRouteImport } from './routes/topics.index'
 import { Route as TopicsSlugRouteImport } from './routes/topics.$slug'
 import { Route as AuthenticatedWriteIdRouteImport } from './routes/_authenticated/write.$id'
+import { Route as ApiPublicChristmasListsRouteImport } from './routes/api/public/christmas-lists'
 import { Route as ApiPublicCoverZoomsRouteImport } from './routes/api/public/cover-zooms'
 import { Route as ApiPublicGamesRouteImport } from './routes/api/public/games'
 import { Route as ApiPublicImageCheckRouteImport } from './routes/api/public/image-check'
@@ -53,6 +54,7 @@ import { Route as ApiPublicMeFavoritesRouteImport } from './routes/api/public/me
 import { Route as ApiPublicMeListRatingsRouteImport } from './routes/api/public/me.list-ratings'
 import { Route as ApiPublicMeListsRouteImport } from './routes/api/public/me.lists'
 import { Route as ApiPublicMeProfileRouteImport } from './routes/api/public/me.profile'
+import { Route as ApiPublicMeSantaRouteImport } from './routes/api/public/me.santa'
 import { Route as ApiPublicSteamCallbackRouteImport } from './routes/api/public/steam/callback'
 import { Route as ApiPublicTwitchCallbackRouteImport } from './routes/api/public/twitch/callback'
 import { Route as ApiPublicMeGameRatingsGameIdRouteImport } from './routes/api/public/me.game-ratings.$gameId'
@@ -193,6 +195,11 @@ const AuthenticatedWriteIdRoute = AuthenticatedWriteIdRouteImport.update({
   path: '/write/$id',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const ApiPublicChristmasListsRoute = ApiPublicChristmasListsRouteImport.update({
+  id: '/api/public/christmas-lists',
+  path: '/api/public/christmas-lists',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicCoverZoomsRoute = ApiPublicCoverZoomsRouteImport.update({
   id: '/api/public/cover-zooms',
   path: '/api/public/cover-zooms',
@@ -278,6 +285,11 @@ const ApiPublicMeProfileRoute = ApiPublicMeProfileRouteImport.update({
   path: '/profile',
   getParentRoute: () => ApiPublicMeRoute,
 } as any)
+const ApiPublicMeSantaRoute = ApiPublicMeSantaRouteImport.update({
+  id: '/santa',
+  path: '/santa',
+  getParentRoute: () => ApiPublicMeRoute,
+} as any)
 const ApiPublicSteamCallbackRoute = ApiPublicSteamCallbackRouteImport.update({
   id: '/api/public/steam/callback',
   path: '/api/public/steam/callback',
@@ -333,6 +345,7 @@ export interface FileRoutesByFullPath {
   '/games/': typeof GamesIndexRoute
   '/topics/': typeof TopicsIndexRoute
   '/write/$id': typeof AuthenticatedWriteIdRoute
+  '/api/public/christmas-lists': typeof ApiPublicChristmasListsRoute
   '/api/public/cover-zooms': typeof ApiPublicCoverZoomsRoute
   '/api/public/games': typeof ApiPublicGamesRouteWithChildren
   '/api/public/image-check': typeof ApiPublicImageCheckRoute
@@ -350,6 +363,7 @@ export interface FileRoutesByFullPath {
   '/api/public/me/list-ratings': typeof ApiPublicMeListRatingsRoute
   '/api/public/me/lists': typeof ApiPublicMeListsRouteWithChildren
   '/api/public/me/profile': typeof ApiPublicMeProfileRoute
+  '/api/public/me/santa': typeof ApiPublicMeSantaRoute
   '/api/public/steam/callback': typeof ApiPublicSteamCallbackRoute
   '/api/public/twitch/callback': typeof ApiPublicTwitchCallbackRoute
   '/api/public/me/game-ratings/$gameId': typeof ApiPublicMeGameRatingsGameIdRoute
@@ -383,6 +397,7 @@ export interface FileRoutesByTo {
   '/games': typeof GamesIndexRoute
   '/topics': typeof TopicsIndexRoute
   '/write/$id': typeof AuthenticatedWriteIdRoute
+  '/api/public/christmas-lists': typeof ApiPublicChristmasListsRoute
   '/api/public/cover-zooms': typeof ApiPublicCoverZoomsRoute
   '/api/public/games': typeof ApiPublicGamesRouteWithChildren
   '/api/public/image-check': typeof ApiPublicImageCheckRoute
@@ -400,6 +415,7 @@ export interface FileRoutesByTo {
   '/api/public/me/list-ratings': typeof ApiPublicMeListRatingsRoute
   '/api/public/me/lists': typeof ApiPublicMeListsRouteWithChildren
   '/api/public/me/profile': typeof ApiPublicMeProfileRoute
+  '/api/public/me/santa': typeof ApiPublicMeSantaRoute
   '/api/public/steam/callback': typeof ApiPublicSteamCallbackRoute
   '/api/public/twitch/callback': typeof ApiPublicTwitchCallbackRoute
   '/api/public/me/game-ratings/$gameId': typeof ApiPublicMeGameRatingsGameIdRoute
@@ -435,6 +451,7 @@ export interface FileRoutesById {
   '/games/': typeof GamesIndexRoute
   '/topics/': typeof TopicsIndexRoute
   '/_authenticated/write/$id': typeof AuthenticatedWriteIdRoute
+  '/api/public/christmas-lists': typeof ApiPublicChristmasListsRoute
   '/api/public/cover-zooms': typeof ApiPublicCoverZoomsRoute
   '/api/public/games': typeof ApiPublicGamesRouteWithChildren
   '/api/public/image-check': typeof ApiPublicImageCheckRoute
@@ -452,6 +469,7 @@ export interface FileRoutesById {
   '/api/public/me/list-ratings': typeof ApiPublicMeListRatingsRoute
   '/api/public/me/lists': typeof ApiPublicMeListsRouteWithChildren
   '/api/public/me/profile': typeof ApiPublicMeProfileRoute
+  '/api/public/me/santa': typeof ApiPublicMeSantaRoute
   '/api/public/steam/callback': typeof ApiPublicSteamCallbackRoute
   '/api/public/twitch/callback': typeof ApiPublicTwitchCallbackRoute
   '/api/public/me/game-ratings/$gameId': typeof ApiPublicMeGameRatingsGameIdRoute
@@ -487,6 +505,7 @@ export interface FileRouteTypes {
     | '/games/'
     | '/topics/'
     | '/write/$id'
+    | '/api/public/christmas-lists'
     | '/api/public/cover-zooms'
     | '/api/public/games'
     | '/api/public/image-check'
@@ -504,6 +523,7 @@ export interface FileRouteTypes {
     | '/api/public/me/list-ratings'
     | '/api/public/me/lists'
     | '/api/public/me/profile'
+    | '/api/public/me/santa'
     | '/api/public/steam/callback'
     | '/api/public/twitch/callback'
     | '/api/public/me/game-ratings/$gameId'
@@ -537,6 +557,7 @@ export interface FileRouteTypes {
     | '/games'
     | '/topics'
     | '/write/$id'
+    | '/api/public/christmas-lists'
     | '/api/public/cover-zooms'
     | '/api/public/games'
     | '/api/public/image-check'
@@ -554,6 +575,7 @@ export interface FileRouteTypes {
     | '/api/public/me/list-ratings'
     | '/api/public/me/lists'
     | '/api/public/me/profile'
+    | '/api/public/me/santa'
     | '/api/public/steam/callback'
     | '/api/public/twitch/callback'
     | '/api/public/me/game-ratings/$gameId'
@@ -588,6 +610,7 @@ export interface FileRouteTypes {
     | '/games/'
     | '/topics/'
     | '/_authenticated/write/$id'
+    | '/api/public/christmas-lists'
     | '/api/public/cover-zooms'
     | '/api/public/games'
     | '/api/public/image-check'
@@ -605,6 +628,7 @@ export interface FileRouteTypes {
     | '/api/public/me/list-ratings'
     | '/api/public/me/lists'
     | '/api/public/me/profile'
+    | '/api/public/me/santa'
     | '/api/public/steam/callback'
     | '/api/public/twitch/callback'
     | '/api/public/me/game-ratings/$gameId'
@@ -634,6 +658,7 @@ export interface RootRouteChildren {
   TopicsSlugRoute: typeof TopicsSlugRoute
   GamesIndexRoute: typeof GamesIndexRoute
   TopicsIndexRoute: typeof TopicsIndexRoute
+  ApiPublicChristmasListsRoute: typeof ApiPublicChristmasListsRoute
   ApiPublicCoverZoomsRoute: typeof ApiPublicCoverZoomsRoute
   ApiPublicGamesRoute: typeof ApiPublicGamesRouteWithChildren
   ApiPublicImageCheckRoute: typeof ApiPublicImageCheckRoute
@@ -840,6 +865,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedWriteIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/public/christmas-lists': {
+      id: '/api/public/christmas-lists'
+      path: '/api/public/christmas-lists'
+      fullPath: '/api/public/christmas-lists'
+      preLoaderRoute: typeof ApiPublicChristmasListsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/cover-zooms': {
       id: '/api/public/cover-zooms'
       path: '/api/public/cover-zooms'
@@ -959,6 +991,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicMeProfileRouteImport
       parentRoute: typeof ApiPublicMeRoute
     }
+    '/api/public/me/santa': {
+      id: '/api/public/me/santa'
+      path: '/santa'
+      fullPath: '/api/public/me/santa'
+      preLoaderRoute: typeof ApiPublicMeSantaRouteImport
+      parentRoute: typeof ApiPublicMeRoute
+    }
     '/api/public/steam/callback': {
       id: '/api/public/steam/callback'
       path: '/api/public/steam/callback'
@@ -1058,6 +1097,7 @@ interface ApiPublicMeRouteChildren {
   ApiPublicMeListRatingsRoute: typeof ApiPublicMeListRatingsRoute
   ApiPublicMeListsRoute: typeof ApiPublicMeListsRouteWithChildren
   ApiPublicMeProfileRoute: typeof ApiPublicMeProfileRoute
+  ApiPublicMeSantaRoute: typeof ApiPublicMeSantaRoute
   ApiPublicMeGameRatingsGameIdRoute: typeof ApiPublicMeGameRatingsGameIdRoute
   ApiPublicMeSuggestionNoticesIdRoute: typeof ApiPublicMeSuggestionNoticesIdRoute
 }
@@ -1067,6 +1107,7 @@ const ApiPublicMeRouteChildren: ApiPublicMeRouteChildren = {
   ApiPublicMeListRatingsRoute: ApiPublicMeListRatingsRoute,
   ApiPublicMeListsRoute: ApiPublicMeListsRouteWithChildren,
   ApiPublicMeProfileRoute: ApiPublicMeProfileRoute,
+  ApiPublicMeSantaRoute: ApiPublicMeSantaRoute,
   ApiPublicMeGameRatingsGameIdRoute: ApiPublicMeGameRatingsGameIdRoute,
   ApiPublicMeSuggestionNoticesIdRoute: ApiPublicMeSuggestionNoticesIdRoute,
 }
@@ -1097,6 +1138,7 @@ const rootRouteChildren: RootRouteChildren = {
   TopicsSlugRoute: TopicsSlugRoute,
   GamesIndexRoute: GamesIndexRoute,
   TopicsIndexRoute: TopicsIndexRoute,
+  ApiPublicChristmasListsRoute: ApiPublicChristmasListsRoute,
   ApiPublicCoverZoomsRoute: ApiPublicCoverZoomsRoute,
   ApiPublicGamesRoute: ApiPublicGamesRouteWithChildren,
   ApiPublicImageCheckRoute: ApiPublicImageCheckRoute,

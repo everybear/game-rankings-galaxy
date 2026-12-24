@@ -1,7 +1,10 @@
 import { ActivityIndicator, FlatList, RefreshControl, View } from "react-native";
 
+import { ChristmasRow } from "@/components/ChristmasRow";
 import { GameTile } from "@/components/GameTile";
 import { ListCardRow } from "@/components/ListCardRow";
+import { RunningSanta } from "@/components/RunningSanta";
+import { SantaHat } from "@/components/SantaHat";
 import { SuggestionNotices } from "@/components/SuggestionNotices";
 import { WishlistPrompt } from "@/components/WishlistPrompt";
 import { LoadError, ScreenTitle, SectionTitle, Skeleton } from "@/components/Screen";
@@ -25,7 +28,10 @@ export default function ListsScreen() {
   const header = (
     <View>
       <View className="px-margin pt-inset">
-        <ScreenTitle>Best-of lists</ScreenTitle>
+        <View>
+          <ScreenTitle>Best-of lists</ScreenTitle>
+          <SantaHat />
+        </View>
       </View>
       <SuggestionNotices className="mx-margin mt-group" />
       <WishlistPrompt className="mx-margin mt-group" />
@@ -47,11 +53,13 @@ export default function ListsScreen() {
           />
         </View>
       ) : null}
+      <ChristmasRow />
       <SectionTitle className="mb-item mt-group px-margin">Fresh lists</SectionTitle>
     </View>
   );
 
   return (
+    <View className="flex-1 bg-background">
     <FlatList
       className="flex-1 bg-background"
       contentInsetAdjustmentBehavior="never"
@@ -79,5 +87,7 @@ export default function ListsScreen() {
       refreshControl={<RefreshControl refreshing={lists.refreshing} onRefresh={() => { void lists.refresh(); void picks.reload(); }} tintColor={c.mutedForeground} />}
       contentContainerStyle={{ ...readable, ...pad, gap: 0, minHeight: space.hero }}
     />
+    <RunningSanta />
+    </View>
   );
 }

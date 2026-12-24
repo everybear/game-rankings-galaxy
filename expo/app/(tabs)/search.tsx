@@ -1,4 +1,4 @@
-import { Link } from "expo-router";
+import { Link, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { FlatList, KeyboardAvoidingView, Platform, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -30,6 +30,13 @@ export default function SearchScreen() {
   const { columns, width } = useColumns(150);
   const [text, setText] = useState("");
   const [term, setTerm] = useState("");
+  // A link into search (Santa's winter lists) arrives with its words already typed.
+  const { q, at } = useLocalSearchParams<{ q?: string; at?: string }>();
+  useEffect(() => {
+    if (!q) return;
+    setText(q);
+    setTerm(q.trim());
+  }, [q, at]);
   useEffect(() => {
     const timer = setTimeout(() => setTerm(text.trim()), 300);
     return () => clearTimeout(timer);

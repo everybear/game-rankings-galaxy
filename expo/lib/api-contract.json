@@ -1189,6 +1189,77 @@
       }
     },
     {
+      "name": "listChristmasLists",
+      "method": "GET",
+      "path": "/api/public/christmas-lists",
+      "file": "src/routes/api/public/christmas-lists.ts",
+      "summary": "The weird Christmas lists pinned to their own row in December, newest first. The phone decides by its own calendar whether to show them.",
+      "public": true,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "heading": {
+            "type": "string"
+          },
+          "lists": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "slug": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "dek": {
+                  "type": "string"
+                },
+                "category": {
+                  "type": "string"
+                },
+                "byline": {
+                  "type": "string"
+                },
+                "image": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "gameCount": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "id",
+                "slug",
+                "title",
+                "dek",
+                "category",
+                "byline",
+                "image",
+                "gameCount"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "heading",
+          "lists"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "listCoverZooms",
       "method": "GET",
       "path": "/api/public/cover-zooms",
@@ -1693,6 +1764,52 @@
       }
     },
     {
+      "name": "recordSantaHit",
+      "method": "PUT",
+      "path": "/api/public/me/santa",
+      "file": "src/routes/api/public/me.santa.ts",
+      "summary": "Saves one Santa hit for the member. The database picks the next Santa achievement, each once; the answer carries its words, or nothing when no new one was earned.",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "earned": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kicker": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kicker",
+                  "title",
+                  "message"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "earned"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "removeMyGameRating",
       "method": "DELETE",
       "path": "/api/public/me/game-ratings/$gameId",
@@ -1865,6 +1982,28 @@
       }
     },
     {
+      "name": "startSantaRun",
+      "method": "POST",
+      "path": "/api/public/me/santa",
+      "file": "src/routes/api/public/me.santa.ts",
+      "summary": "Tells the database Santa started running for the member, and answers how many Santa achievements are still to earn. A hit is saved only against a started run.",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "remaining": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "remaining"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "updateMyList",
       "method": "PATCH",
       "path": "/api/public/me/lists/$id",
@@ -1951,6 +2090,7 @@
     "src/lib/game-genres.ts": "sha256:e1af0b816172b2e7682d0bc75b46b80e5099f54e4953892b928d96aa65ad9b5c",
     "src/lib/game-ratings.ts": "sha256:0a18959a132ea02cb4d016d79fea4af039c1264d40b40a85156a8182c8c9d8d1",
     "src/lib/genre-label.ts": "sha256:52e701327e9788e36d9600d8390d0f70aefb58fb4c2d02fde4a04b42f649a463",
+    "src/lib/home-lists.ts": "sha256:b9a54c73a4a972c580f7a18cee309639b8b655b2b77ad22dd6f6b4def6d7c58d",
     "src/lib/image-check-rules.ts": "sha256:2b0ad7c15e131bad47386cab4f10efa6e9d5ecb9f0dbf6c5f11ce8f38874217e",
     "src/lib/image-check.server.ts": "sha256:96eb465fc3a0e778c0466c152f19b19f3b235b874e26fe64aa564e2c0ec58c70",
     "src/lib/list-games.ts": "sha256:07bbeadd0763df9cfe5532bcfe6f168e3eddd99c8728327fac34d20851bb6133",
@@ -1972,6 +2112,7 @@
     "src/lib/twitch-link-rules.ts": "sha256:b82dc19a383a5fa21126496e96fea8faeb579a605018a4e448cfe71388111fc6",
     "src/lib/twitch-link.server.ts": "sha256:d6f0d9234a344556f80e5c392a37b099353014e0281aec30be7ed91f9826acdf",
     "src/lib/wishlist-ideas.ts": "sha256:710c42a42bb714b0704017f27e674e611a599938ad10874b515b52e61187e297",
+    "src/routes/api/public/christmas-lists.ts": "sha256:589255334571c38cb5f16d2a8498d9ba5a2f00b4f5001c8d4f06ba443aa6ca91",
     "src/routes/api/public/cover-zooms.ts": "sha256:d8a90529e95694b9c16c49fa2746787ba73a1362a9ad2a37de578a7fdac4302d",
     "src/routes/api/public/games.$slug.ts": "sha256:6d552a0ecbcdec4caafa0c8c923cfbf62ae32f7185cd468edcfc2a3122a38f1c",
     "src/routes/api/public/games.ts": "sha256:f77c1d88b02dc6c8611895695ca57e6d173f9e0d5a7325b92586fdfa8552f41a",
@@ -1985,6 +2126,7 @@
     "src/routes/api/public/me.lists.$id.ts": "sha256:004a559d6195a9da5774d7b1b15e589a8b9504c17ccdea7ffc7f3ef311b533ce",
     "src/routes/api/public/me.lists.ts": "sha256:aa3a2d35cda6b45c1cce11764950f8dbfec141afe8d73b50a6dae0b69db6931d",
     "src/routes/api/public/me.profile.ts": "sha256:b1a3174198b7c6682d3360e05da6271667fc44f1ac119f1a7f575d77e01b42fe",
+    "src/routes/api/public/me.santa.ts": "sha256:3991fc5e0f2342da7f1290468299708e093b41bb470510ab3a7d08878412208f",
     "src/routes/api/public/me.suggestion-notices.$id.ts": "sha256:95d615874f332ca0c49c101fa7e8b6bc3c2f1230967fd206d0914e98fa5ed0fb",
     "src/routes/api/public/me.ts": "sha256:374bb7a138174be9b9845f13eedc7a9fde801b02772104dbd7233946ad1afe9f",
     "src/routes/api/public/picks.ts": "sha256:6597bc9f58d3cba16b69690434d6951e5aa65006434e50d06ad44e237f89a181",

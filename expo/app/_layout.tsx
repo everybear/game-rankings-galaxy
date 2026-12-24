@@ -22,6 +22,7 @@ import { setSampleData } from "../lib/sample-data";
 import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
 import { navigationThemes, palette, useAppColorScheme } from "../lib/theme";
 import { ToastHost } from "../components/ui/Toast";
+import { Snow } from "../components/Snow";
 
 // gameode is dark-only: pin the phone's bars and system controls to dark too, whatever the phone is set to.
 if (Platform.OS !== "web") Appearance.setColorScheme("dark");
@@ -136,6 +137,7 @@ export default function RootLayout() {
                     </ExpandHost>
                   </LovableApiGate>
                 </AccountProvider>
+                <Snow />
                 <ToastHost />
               </ThemeProvider>
             </LovableSimulatorGuard>

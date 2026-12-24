@@ -307,6 +307,24 @@ export function listBestOfLists(input: ListBestOfListsInput = {}): Promise<ListB
   return api.get<ListBestOfListsOutput>(`/api/public/lists` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
+export interface ListChristmasListsOutput {
+  heading: string;
+  lists: {
+    id: string;
+    slug: string;
+    title: string;
+    dek: string;
+    category: string;
+    byline: string;
+    image: string | null;
+    gameCount: number;
+  }[];
+}
+/** The weird Christmas lists pinned to their own row in December, newest first. The phone decides by its own calendar whether to show them. */
+export function listChristmasLists(): Promise<ListChristmasListsOutput> {
+  return api.get<ListChristmasListsOutput>(`/api/public/christmas-lists`);
+}
+
 export interface ListCoverZoomsOutput {
   games: {
     id: string;
@@ -425,6 +443,18 @@ export function rateListGame(input: RateListGameInput): Promise<RateListGameOutp
   return api.post<RateListGameOutput>(`/api/public/me/list-ratings`, input);
 }
 
+export interface RecordSantaHitOutput {
+  earned: {
+    kicker: string;
+    title: string;
+    message: string;
+  } | null;
+}
+/** Saves one Santa hit for the member. The database picks the next Santa achievement, each once; the answer carries its words, or nothing when no new one was earned. */
+export function recordSantaHit(): Promise<RecordSantaHitOutput> {
+  return api.put<RecordSantaHitOutput>(`/api/public/me/santa`);
+}
+
 export interface RemoveMyGameRatingInput {
   gameId: string;
 }
@@ -476,6 +506,14 @@ export interface SetFavoriteOutput {
 /** Hearts or un-hearts a game or a best-of list for the member. */
 export function setFavorite(input: SetFavoriteInput): Promise<SetFavoriteOutput> {
   return api.put<SetFavoriteOutput>(`/api/public/me/favorites`, input);
+}
+
+export interface StartSantaRunOutput {
+  remaining: number;
+}
+/** Tells the database Santa started running for the member, and answers how many Santa achievements are still to earn. A hit is saved only against a started run. */
+export function startSantaRun(): Promise<StartSantaRunOutput> {
+  return api.post<StartSantaRunOutput>(`/api/public/me/santa`);
 }
 
 export interface UpdateMyListInput {
