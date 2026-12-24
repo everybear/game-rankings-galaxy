@@ -1,10 +1,10 @@
-import { createFileRoute, Link, notFound, useHydrated } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, redirect, useHydrated } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { z } from "zod";
 import { publishedArticlesQuery } from "@/lib/articles";
 import { meta, useViewer } from "@/lib/community";
 import { achievements } from "@/lib/achievements";
-import { findTopic, topics, topicLists, matchesTopicFilters, topicFilterOptions, relatedGenres } from "@/lib/topics";
+import { findTopic, canonicalTopicSlug, topics, topicLists, matchesTopicFilters, topicFilterOptions, relatedGenres } from "@/lib/topics";
 import { ArticleCard } from "@/components/ArticleCard";
 import { PageHeading, Empty } from "@/components/Community";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -13,6 +13,12 @@ import { Crosshair, Snowflake } from "lucide-react";
 export const Route = createFileRoute("/topics/$slug")({
   staticData: { sitemap: true },
   validateSearch: z.object({ platform: z.string().optional(), genre: z.string().optional(), players: z.string().optional(), santa: z.string().optional() }),
+  // Older genre addresses (spaces kept as %20) move permanently to the hyphenated one.
+  beforeLoad: ({ params, location }) => {
+    const slug = canonicalTopicSlug(params.slug);
+    // An href, not a typed link to this same route, which would make the route's types refer to themselves.
+    if (slug !== params.slug) throw redirect({ href: `/topics/${slug}${location.searchStr}`, statusCode: 301 });
+  },
   head: ({ params, loaderData }) => {
     const topic = findTopic(params.slug, loaderData);
     if (!topic) return { meta: [{ title: "Genre not found — gameode" }, { name: "robots", content: "noindex" }] };

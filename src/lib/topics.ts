@@ -24,6 +24,22 @@ export function genreList(value: string | readonly string[] | undefined): string
   return [...new Set((typeof value === "string" ? [value] : value ?? []).map(normalizeCategory).filter(Boolean))];
 }
 
+/** A genre hub's address: words joined by hyphens, so it never needs percent-encoding for spaces. */
+export const genreSlug = (category: string) => `genre-${encodeURIComponent(normalizeCategory(category).replace(/\s+/g, "-"))}`;
+
+/**
+ * The one address a hub is served at. Genre hubs used to keep spaces percent-encoded ("genre-action%20rpg"),
+ * which search engines saw double-encoded; those older addresses map to the hyphenated one.
+ */
+export function canonicalTopicSlug(slug: string): string {
+  if (!slug.startsWith("genre-")) return slug;
+  let name = slug.slice("genre-".length);
+  for (let i = 0; i < 2 && /%[0-9a-f]{2}/i.test(name); i++) {
+    try { name = decodeURIComponent(name); } catch { break; }
+  }
+  return genreSlug(name);
+}
+
 /** Derived from published lists, so every genre gets a hub without a maintained whitelist. */
 export function genreTopics(articles: readonly Pick<Article, "category" | "genres" | "published">[]): Topic[] {
   const categories = new Map<string, string>();
@@ -35,11 +51,15 @@ export function genreTopics(articles: readonly Pick<Article, "category" | "genre
     }
   }
   return [...categories].sort(([a], [b]) => a.localeCompare(b)).map(([key, title]) => ({
-    slug: `genre-${encodeURIComponent(key)}`, title, kicker: "Browse by genre & category", category: key,
+    slug: genreSlug(key), title, kicker: "Browse by genre & category", category: key,
     description: `Discover ${title} game lists and recommendations from gameode. Narrow your choices by platform or player count and find your next game.`,
   }));
 }
-export const findTopic = (slug: string, articles: readonly Pick<Article, "category" | "genres" | "published">[] = []): Topic | undefined => topics.find((topic) => topic.slug === slug) ?? genreTopics(articles).find((topic) => topic.slug === slug);
+/** Finds a hub by its address, including the older spellings that `canonicalTopicSlug` cleans up. */
+export function findTopic(slug: string, articles: readonly Pick<Article, "category" | "genres" | "published">[] = []): Topic | undefined {
+  const wanted = canonicalTopicSlug(slug);
+  return topics.find((topic) => topic.slug === wanted) ?? genreTopics(articles).find((topic) => topic.slug === wanted);
+}
 
 // Editorial neighbors complement shared games; never fill gaps with unrelated categories.
 const genreFamilies = [

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Article } from "@/lib/articles";
-import { findTopic, topicLists, matchesTopicFilters, listPlayers, topicFilterOptions, genreTopics, matchesList, relatedGenres, suggestGenres, listGenres } from "@/lib/topics";
+import { findTopic, topicLists, matchesTopicFilters, listPlayers, topicFilterOptions, genreTopics, matchesList, relatedGenres, suggestGenres, listGenres, genreSlug, canonicalTopicSlug } from "@/lib/topics";
 
 const list = (title: string, category = "Other", published = true): Article => ({
   id: title, slug: title, title, category, published, dek: "", image_url: "", byline: "", published_at: null, updated_at: "",
@@ -138,5 +138,17 @@ describe("genre discovery", () => {
     expect(suggestGenres("Games Like God of War", known)).toEqual([]);
     expect(suggestGenres("Best Warhammer Games in General", known)).toEqual([]);
     expect(suggestGenres("", known)).toEqual([]);
+  });
+
+  it("gives genre hubs hyphenated addresses and maps the older encoded ones to them", () => {
+    const articles = [list("Best Action RPGs", "Action RPG"), list("Best Co-op Games", "Co-op")];
+    expect(genreTopics(articles).map((topic) => topic.slug)).toEqual(["genre-action-rpg", "genre-co-op"]);
+    expect(genreSlug("Open World")).toBe("genre-open-world");
+    for (const old of ["genre-action%20rpg", "genre-action%2520rpg", "genre-action rpg"]) {
+      expect(canonicalTopicSlug(old)).toBe("genre-action-rpg");
+      expect(findTopic(old, articles)?.slug).toBe("genre-action-rpg");
+    }
+    expect(canonicalTopicSlug("genre-co-op")).toBe("genre-co-op");
+    expect(canonicalTopicSlug("cozy-games")).toBe("cozy-games");
   });
 });
