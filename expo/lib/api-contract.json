@@ -1642,7 +1642,7 @@
     "src/routes/api/public/me.profile.ts": "sha256:b1a3174198b7c6682d3360e05da6271667fc44f1ac119f1a7f575d77e01b42fe",
     "src/routes/api/public/me.suggestion-notices.$id.ts": "sha256:95d615874f332ca0c49c101fa7e8b6bc3c2f1230967fd206d0914e98fa5ed0fb",
     "src/routes/api/public/me.ts": "sha256:374bb7a138174be9b9845f13eedc7a9fde801b02772104dbd7233946ad1afe9f",
-    "src/routes/api/public/picks.ts": "sha256:fc939ff7b0f88460904f8a08ef12e7d7e89dbc43cc11ff2998d82c7798145105",
+    "src/routes/api/public/picks.ts": "sha256:6597bc9f58d3cba16b69690434d6951e5aa65006434e50d06ad44e237f89a181",
     "src/routes/api/public/platforms.ts": "sha256:1736ea3fa38f256528081e33f4d59e1a8611e65ae5ecde47d478da1251cc321b",
     "src/routes/api/public/steam/callback.ts": "sha256:164e0d7f850ee84f423c805808154101969256c9d2437b67d307c20468e201bd",
     "src/routes/api/public/twitch/callback.ts": "sha256:6486fd07f3c2d0adc2c658fd9abefaf15c64343fd7a90fb9d3a87d492d17550f",
