@@ -271,8 +271,8 @@
 - [x] Steam cards where the tall picture is a small banner on a blurred background (owner, 24 December 2026, Splinter Cell Chaos Theory example): 71 found among 1,704 Steam games; 47 now zoom in on the title and move it toward the middle, each checked so no text is cut; 24 stay as they are because their title spans the whole banner. Website only (needs a publish); the phone app still shows them as before.
 - [x] Crown logo without letters (owner, 24 December 2026) in the browser tab icon, phone app icon and Play Store icon; new flat Google Play feature graphic. Website icon needs a publish; the app icon needs a new app upload.
 - [x] Store text and feature graphic line revised (owner, 24 December 2026) to lead with making your own lists; the owner pastes it into the Play Console.
-- [ ] Rating in the phone app (owner, 24 December 2026): readers rate each game on a best-of list and rate a game on its own page, the same ratings as on the website.
-- [ ] Improve game list rating on website and phone app (owner, 24 December 2026; owner chose both): stars for the whole list with its average, and bigger, clearer stars on each game.
-- [ ] Short video of how the phone app works (owner, 24 December 2026), then new store screenshots with the crown logo and ratings, replacing the old ones everywhere.
-- [ ] Phone app cards zoom wide and banner-on-blur pictures toward the title like the website (owner, 24 December 2026; GTA VI example).
+- [x] Rating in the phone app (owner, 24 December 2026): readers rate each game on a best-of list and rate a game on its own page, the same ratings as on the website.
+- [x] Improve game list rating on website and phone app (owner, 24 December 2026; owner chose both): stars for the whole list with its average, and bigger, clearer stars on each game.
+- [x] Short video of how the phone app works (owner, 24 December 2026), then new store screenshots with the crown logo and ratings, replacing the old ones everywhere. Screenshots show the Christmas wishlist but no other seasonal content (owner, 24 December 2026).
+- [x] Phone app cards zoom wide and banner-on-blur pictures toward the title like the website (owner, 24 December 2026; GTA VI example).
 - [ ] Seasonal content in the phone app (owner, 24 December 2026): snow, Santa, the Christmas hat and the weird Christmas lists row, on the website's yearly dates.
