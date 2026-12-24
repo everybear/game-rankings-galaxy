@@ -13,6 +13,7 @@ import { useToast } from "@/components/ui/Toast";
 import { useAccount } from "@/lib/account";
 import { ApiError, type GetBestOfListOutput, getBestOfList, rateList, rateListGame } from "@/lib/api.gen";
 import { readable } from "@/lib/layout";
+import { sampleDataOn } from "@/lib/sample-data";
 import { symbolProps } from "@/lib/symbols";
 import { radius, space, useThemeColors } from "@/lib/theme";
 import { useLoad } from "@/lib/use-load";
@@ -78,8 +79,10 @@ export default function ListScreen() {
   const [listStars, setListStars] = useState<number | null>(null);
   const [listScore, setListScore] = useState<GetBestOfListOutput["listScore"]>(undefined);
   const listId = data?.id ?? "";
+  // Store screenshots: the made-up member shows a few stars already given, and nothing is saved.
+  const sample = sampleDataOn();
   const settle = useSettled((key, stars) => {
-    if (!listId) return;
+    if (!listId || sample) return;
     if (key === WHOLE_LIST) {
       rateList({ listId, rating: stars })
         .then((saved) => { setListScore(saved.score); toast.show({ message: `Saved: ${stars} of 5 for this list` }); })
@@ -117,7 +120,7 @@ export default function ListScreen() {
   }
 
   const favorite = isFavorite("list", data.id);
-  const myListStars = listStars ?? data.myListRating ?? 0;
+  const myListStars = listStars ?? data.myListRating ?? (sample ? 5 : 0);
   const header = (
     <View className="mb-group gap-item px-margin">
       <Text className="text-[13px] font-semibold uppercase leading-[18px] tracking-widest text-primary">{data.category}</Text>
@@ -156,7 +159,7 @@ export default function ListScreen() {
       className="flex-1 bg-background"
       data={data.entries}
       keyExtractor={(entry) => `${entry.rank}-${entry.title}`}
-      renderItem={({ item }) => <EntryBlock entry={item} stars={given[item.title] ?? item.myRating ?? 0} onRate={rateGame} />}
+      renderItem={({ item }) => <EntryBlock entry={item} stars={given[item.title] ?? item.myRating ?? (sample ? Math.max(3, 6 - item.rank) : 0)} onRate={rateGame} />}
       extraData={given}
       ListHeaderComponent={header}
       ListEmptyComponent={<Text className="px-margin text-[15px] leading-[22px] text-muted-foreground">This list has no games yet.</Text>}

@@ -274,3 +274,5 @@
 - [ ] Rating in the phone app (owner, 24 December 2026): readers rate each game on a best-of list and rate a game on its own page, the same ratings as on the website.
 - [ ] Improve game list rating on website and phone app (owner, 24 December 2026; owner chose both): stars for the whole list with its average, and bigger, clearer stars on each game.
 - [ ] Short video of how the phone app works (owner, 24 December 2026), then new store screenshots with the crown logo and ratings, replacing the old ones everywhere.
+- [ ] Phone app cards zoom wide and banner-on-blur pictures toward the title like the website (owner, 24 December 2026; GTA VI example).
+- [ ] Seasonal content in the phone app (owner, 24 December 2026): snow, Santa, the Christmas hat and the weird Christmas lists row, on the website's yearly dates.

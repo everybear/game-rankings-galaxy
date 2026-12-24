@@ -1189,6 +1189,53 @@
       }
     },
     {
+      "name": "listCoverZooms",
+      "method": "GET",
+      "path": "/api/public/cover-zooms",
+      "file": "src/routes/api/public/cover-zooms.ts",
+      "summary": "The games whose tall card zooms in on the title, as on the website: how far, and the horizontal point it zooms toward.",
+      "public": true,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "games": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "zoom": {
+                  "type": "number"
+                },
+                "focus": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "zoom",
+                "focus"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "games"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "listGamePlatforms",
       "method": "GET",
       "path": "/api/public/platforms",
@@ -1925,6 +1972,7 @@
     "src/lib/twitch-link-rules.ts": "sha256:b82dc19a383a5fa21126496e96fea8faeb579a605018a4e448cfe71388111fc6",
     "src/lib/twitch-link.server.ts": "sha256:d6f0d9234a344556f80e5c392a37b099353014e0281aec30be7ed91f9826acdf",
     "src/lib/wishlist-ideas.ts": "sha256:710c42a42bb714b0704017f27e674e611a599938ad10874b515b52e61187e297",
+    "src/routes/api/public/cover-zooms.ts": "sha256:d8a90529e95694b9c16c49fa2746787ba73a1362a9ad2a37de578a7fdac4302d",
     "src/routes/api/public/games.$slug.ts": "sha256:6d552a0ecbcdec4caafa0c8c923cfbf62ae32f7185cd468edcfc2a3122a38f1c",
     "src/routes/api/public/games.ts": "sha256:f77c1d88b02dc6c8611895695ca57e6d173f9e0d5a7325b92586fdfa8552f41a",
     "src/routes/api/public/image-check.ts": "sha256:92c79c1e097249b73f7d04827ffd5e790e817f74e65d7909741e762f61e569b6",

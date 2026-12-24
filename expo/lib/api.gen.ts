@@ -307,6 +307,18 @@ export function listBestOfLists(input: ListBestOfListsInput = {}): Promise<ListB
   return api.get<ListBestOfListsOutput>(`/api/public/lists` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
+export interface ListCoverZoomsOutput {
+  games: {
+    id: string;
+    zoom: number;
+    focus: number | null;
+  }[];
+}
+/** The games whose tall card zooms in on the title, as on the website: how far, and the horizontal point it zooms toward. */
+export function listCoverZooms(): Promise<ListCoverZoomsOutput> {
+  return api.get<ListCoverZoomsOutput>(`/api/public/cover-zooms`);
+}
+
 export interface ListGamePlatformsOutput {
   sections: {
     name: string;

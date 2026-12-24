@@ -36,6 +36,7 @@ import { Route as MembersUsernameRouteImport } from './routes/members/$username'
 import { Route as TopicsIndexRouteImport } from './routes/topics.index'
 import { Route as TopicsSlugRouteImport } from './routes/topics.$slug'
 import { Route as AuthenticatedWriteIdRouteImport } from './routes/_authenticated/write.$id'
+import { Route as ApiPublicCoverZoomsRouteImport } from './routes/api/public/cover-zooms'
 import { Route as ApiPublicGamesRouteImport } from './routes/api/public/games'
 import { Route as ApiPublicImageCheckRouteImport } from './routes/api/public/image-check'
 import { Route as ApiPublicLinksRouteImport } from './routes/api/public/links'
@@ -192,6 +193,11 @@ const AuthenticatedWriteIdRoute = AuthenticatedWriteIdRouteImport.update({
   path: '/write/$id',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const ApiPublicCoverZoomsRoute = ApiPublicCoverZoomsRouteImport.update({
+  id: '/api/public/cover-zooms',
+  path: '/api/public/cover-zooms',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicGamesRoute = ApiPublicGamesRouteImport.update({
   id: '/api/public/games',
   path: '/api/public/games',
@@ -327,6 +333,7 @@ export interface FileRoutesByFullPath {
   '/games/': typeof GamesIndexRoute
   '/topics/': typeof TopicsIndexRoute
   '/write/$id': typeof AuthenticatedWriteIdRoute
+  '/api/public/cover-zooms': typeof ApiPublicCoverZoomsRoute
   '/api/public/games': typeof ApiPublicGamesRouteWithChildren
   '/api/public/image-check': typeof ApiPublicImageCheckRoute
   '/api/public/links': typeof ApiPublicLinksRoute
@@ -376,6 +383,7 @@ export interface FileRoutesByTo {
   '/games': typeof GamesIndexRoute
   '/topics': typeof TopicsIndexRoute
   '/write/$id': typeof AuthenticatedWriteIdRoute
+  '/api/public/cover-zooms': typeof ApiPublicCoverZoomsRoute
   '/api/public/games': typeof ApiPublicGamesRouteWithChildren
   '/api/public/image-check': typeof ApiPublicImageCheckRoute
   '/api/public/links': typeof ApiPublicLinksRoute
@@ -427,6 +435,7 @@ export interface FileRoutesById {
   '/games/': typeof GamesIndexRoute
   '/topics/': typeof TopicsIndexRoute
   '/_authenticated/write/$id': typeof AuthenticatedWriteIdRoute
+  '/api/public/cover-zooms': typeof ApiPublicCoverZoomsRoute
   '/api/public/games': typeof ApiPublicGamesRouteWithChildren
   '/api/public/image-check': typeof ApiPublicImageCheckRoute
   '/api/public/links': typeof ApiPublicLinksRoute
@@ -478,6 +487,7 @@ export interface FileRouteTypes {
     | '/games/'
     | '/topics/'
     | '/write/$id'
+    | '/api/public/cover-zooms'
     | '/api/public/games'
     | '/api/public/image-check'
     | '/api/public/links'
@@ -527,6 +537,7 @@ export interface FileRouteTypes {
     | '/games'
     | '/topics'
     | '/write/$id'
+    | '/api/public/cover-zooms'
     | '/api/public/games'
     | '/api/public/image-check'
     | '/api/public/links'
@@ -577,6 +588,7 @@ export interface FileRouteTypes {
     | '/games/'
     | '/topics/'
     | '/_authenticated/write/$id'
+    | '/api/public/cover-zooms'
     | '/api/public/games'
     | '/api/public/image-check'
     | '/api/public/links'
@@ -622,6 +634,7 @@ export interface RootRouteChildren {
   TopicsSlugRoute: typeof TopicsSlugRoute
   GamesIndexRoute: typeof GamesIndexRoute
   TopicsIndexRoute: typeof TopicsIndexRoute
+  ApiPublicCoverZoomsRoute: typeof ApiPublicCoverZoomsRoute
   ApiPublicGamesRoute: typeof ApiPublicGamesRouteWithChildren
   ApiPublicImageCheckRoute: typeof ApiPublicImageCheckRoute
   ApiPublicLinksRoute: typeof ApiPublicLinksRoute
@@ -826,6 +839,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/write/$id'
       preLoaderRoute: typeof AuthenticatedWriteIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/api/public/cover-zooms': {
+      id: '/api/public/cover-zooms'
+      path: '/api/public/cover-zooms'
+      fullPath: '/api/public/cover-zooms'
+      preLoaderRoute: typeof ApiPublicCoverZoomsRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/public/games': {
       id: '/api/public/games'
@@ -1077,6 +1097,7 @@ const rootRouteChildren: RootRouteChildren = {
   TopicsSlugRoute: TopicsSlugRoute,
   GamesIndexRoute: GamesIndexRoute,
   TopicsIndexRoute: TopicsIndexRoute,
+  ApiPublicCoverZoomsRoute: ApiPublicCoverZoomsRoute,
   ApiPublicGamesRoute: ApiPublicGamesRouteWithChildren,
   ApiPublicImageCheckRoute: ApiPublicImageCheckRoute,
   ApiPublicLinksRoute: ApiPublicLinksRoute,
