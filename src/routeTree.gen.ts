@@ -49,10 +49,12 @@ import { Route as ArticlesSlugSuggestRouteImport } from './routes/articles/$slug
 import { Route as ApiPublicGamesSlugRouteImport } from './routes/api/public/games.$slug'
 import { Route as ApiPublicListsSlugRouteImport } from './routes/api/public/lists.$slug'
 import { Route as ApiPublicMeFavoritesRouteImport } from './routes/api/public/me.favorites'
+import { Route as ApiPublicMeListRatingsRouteImport } from './routes/api/public/me.list-ratings'
 import { Route as ApiPublicMeListsRouteImport } from './routes/api/public/me.lists'
 import { Route as ApiPublicMeProfileRouteImport } from './routes/api/public/me.profile'
 import { Route as ApiPublicSteamCallbackRouteImport } from './routes/api/public/steam/callback'
 import { Route as ApiPublicTwitchCallbackRouteImport } from './routes/api/public/twitch/callback'
+import { Route as ApiPublicMeGameRatingsGameIdRouteImport } from './routes/api/public/me.game-ratings.$gameId'
 import { Route as ApiPublicMeListsIdRouteImport } from './routes/api/public/me.lists.$id'
 import { Route as ApiPublicMeSuggestionNoticesIdRouteImport } from './routes/api/public/me.suggestion-notices.$id'
 
@@ -255,6 +257,11 @@ const ApiPublicMeFavoritesRoute = ApiPublicMeFavoritesRouteImport.update({
   path: '/favorites',
   getParentRoute: () => ApiPublicMeRoute,
 } as any)
+const ApiPublicMeListRatingsRoute = ApiPublicMeListRatingsRouteImport.update({
+  id: '/list-ratings',
+  path: '/list-ratings',
+  getParentRoute: () => ApiPublicMeRoute,
+} as any)
 const ApiPublicMeListsRoute = ApiPublicMeListsRouteImport.update({
   id: '/lists',
   path: '/lists',
@@ -275,6 +282,12 @@ const ApiPublicTwitchCallbackRoute = ApiPublicTwitchCallbackRouteImport.update({
   path: '/api/public/twitch/callback',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicMeGameRatingsGameIdRoute =
+  ApiPublicMeGameRatingsGameIdRouteImport.update({
+    id: '/game-ratings/$gameId',
+    path: '/game-ratings/$gameId',
+    getParentRoute: () => ApiPublicMeRoute,
+  } as any)
 const ApiPublicMeListsIdRoute = ApiPublicMeListsIdRouteImport.update({
   id: '/$id',
   path: '/$id',
@@ -327,10 +340,12 @@ export interface FileRoutesByFullPath {
   '/api/public/games/$slug': typeof ApiPublicGamesSlugRoute
   '/api/public/lists/$slug': typeof ApiPublicListsSlugRoute
   '/api/public/me/favorites': typeof ApiPublicMeFavoritesRoute
+  '/api/public/me/list-ratings': typeof ApiPublicMeListRatingsRoute
   '/api/public/me/lists': typeof ApiPublicMeListsRouteWithChildren
   '/api/public/me/profile': typeof ApiPublicMeProfileRoute
   '/api/public/steam/callback': typeof ApiPublicSteamCallbackRoute
   '/api/public/twitch/callback': typeof ApiPublicTwitchCallbackRoute
+  '/api/public/me/game-ratings/$gameId': typeof ApiPublicMeGameRatingsGameIdRoute
   '/api/public/me/lists/$id': typeof ApiPublicMeListsIdRoute
   '/api/public/me/suggestion-notices/$id': typeof ApiPublicMeSuggestionNoticesIdRoute
 }
@@ -374,10 +389,12 @@ export interface FileRoutesByTo {
   '/api/public/games/$slug': typeof ApiPublicGamesSlugRoute
   '/api/public/lists/$slug': typeof ApiPublicListsSlugRoute
   '/api/public/me/favorites': typeof ApiPublicMeFavoritesRoute
+  '/api/public/me/list-ratings': typeof ApiPublicMeListRatingsRoute
   '/api/public/me/lists': typeof ApiPublicMeListsRouteWithChildren
   '/api/public/me/profile': typeof ApiPublicMeProfileRoute
   '/api/public/steam/callback': typeof ApiPublicSteamCallbackRoute
   '/api/public/twitch/callback': typeof ApiPublicTwitchCallbackRoute
+  '/api/public/me/game-ratings/$gameId': typeof ApiPublicMeGameRatingsGameIdRoute
   '/api/public/me/lists/$id': typeof ApiPublicMeListsIdRoute
   '/api/public/me/suggestion-notices/$id': typeof ApiPublicMeSuggestionNoticesIdRoute
 }
@@ -423,10 +440,12 @@ export interface FileRoutesById {
   '/api/public/games/$slug': typeof ApiPublicGamesSlugRoute
   '/api/public/lists/$slug': typeof ApiPublicListsSlugRoute
   '/api/public/me/favorites': typeof ApiPublicMeFavoritesRoute
+  '/api/public/me/list-ratings': typeof ApiPublicMeListRatingsRoute
   '/api/public/me/lists': typeof ApiPublicMeListsRouteWithChildren
   '/api/public/me/profile': typeof ApiPublicMeProfileRoute
   '/api/public/steam/callback': typeof ApiPublicSteamCallbackRoute
   '/api/public/twitch/callback': typeof ApiPublicTwitchCallbackRoute
+  '/api/public/me/game-ratings/$gameId': typeof ApiPublicMeGameRatingsGameIdRoute
   '/api/public/me/lists/$id': typeof ApiPublicMeListsIdRoute
   '/api/public/me/suggestion-notices/$id': typeof ApiPublicMeSuggestionNoticesIdRoute
 }
@@ -472,10 +491,12 @@ export interface FileRouteTypes {
     | '/api/public/games/$slug'
     | '/api/public/lists/$slug'
     | '/api/public/me/favorites'
+    | '/api/public/me/list-ratings'
     | '/api/public/me/lists'
     | '/api/public/me/profile'
     | '/api/public/steam/callback'
     | '/api/public/twitch/callback'
+    | '/api/public/me/game-ratings/$gameId'
     | '/api/public/me/lists/$id'
     | '/api/public/me/suggestion-notices/$id'
   fileRoutesByTo: FileRoutesByTo
@@ -519,10 +540,12 @@ export interface FileRouteTypes {
     | '/api/public/games/$slug'
     | '/api/public/lists/$slug'
     | '/api/public/me/favorites'
+    | '/api/public/me/list-ratings'
     | '/api/public/me/lists'
     | '/api/public/me/profile'
     | '/api/public/steam/callback'
     | '/api/public/twitch/callback'
+    | '/api/public/me/game-ratings/$gameId'
     | '/api/public/me/lists/$id'
     | '/api/public/me/suggestion-notices/$id'
   id:
@@ -567,10 +590,12 @@ export interface FileRouteTypes {
     | '/api/public/games/$slug'
     | '/api/public/lists/$slug'
     | '/api/public/me/favorites'
+    | '/api/public/me/list-ratings'
     | '/api/public/me/lists'
     | '/api/public/me/profile'
     | '/api/public/steam/callback'
     | '/api/public/twitch/callback'
+    | '/api/public/me/game-ratings/$gameId'
     | '/api/public/me/lists/$id'
     | '/api/public/me/suggestion-notices/$id'
   fileRoutesById: FileRoutesById
@@ -893,6 +918,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicMeFavoritesRouteImport
       parentRoute: typeof ApiPublicMeRoute
     }
+    '/api/public/me/list-ratings': {
+      id: '/api/public/me/list-ratings'
+      path: '/list-ratings'
+      fullPath: '/api/public/me/list-ratings'
+      preLoaderRoute: typeof ApiPublicMeListRatingsRouteImport
+      parentRoute: typeof ApiPublicMeRoute
+    }
     '/api/public/me/lists': {
       id: '/api/public/me/lists'
       path: '/lists'
@@ -920,6 +952,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/public/twitch/callback'
       preLoaderRoute: typeof ApiPublicTwitchCallbackRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/api/public/me/game-ratings/$gameId': {
+      id: '/api/public/me/game-ratings/$gameId'
+      path: '/game-ratings/$gameId'
+      fullPath: '/api/public/me/game-ratings/$gameId'
+      preLoaderRoute: typeof ApiPublicMeGameRatingsGameIdRouteImport
+      parentRoute: typeof ApiPublicMeRoute
     }
     '/api/public/me/lists/$id': {
       id: '/api/public/me/lists/$id'
@@ -996,15 +1035,19 @@ const ApiPublicMeListsRouteWithChildren =
 
 interface ApiPublicMeRouteChildren {
   ApiPublicMeFavoritesRoute: typeof ApiPublicMeFavoritesRoute
+  ApiPublicMeListRatingsRoute: typeof ApiPublicMeListRatingsRoute
   ApiPublicMeListsRoute: typeof ApiPublicMeListsRouteWithChildren
   ApiPublicMeProfileRoute: typeof ApiPublicMeProfileRoute
+  ApiPublicMeGameRatingsGameIdRoute: typeof ApiPublicMeGameRatingsGameIdRoute
   ApiPublicMeSuggestionNoticesIdRoute: typeof ApiPublicMeSuggestionNoticesIdRoute
 }
 
 const ApiPublicMeRouteChildren: ApiPublicMeRouteChildren = {
   ApiPublicMeFavoritesRoute: ApiPublicMeFavoritesRoute,
+  ApiPublicMeListRatingsRoute: ApiPublicMeListRatingsRoute,
   ApiPublicMeListsRoute: ApiPublicMeListsRouteWithChildren,
   ApiPublicMeProfileRoute: ApiPublicMeProfileRoute,
+  ApiPublicMeGameRatingsGameIdRoute: ApiPublicMeGameRatingsGameIdRoute,
   ApiPublicMeSuggestionNoticesIdRoute: ApiPublicMeSuggestionNoticesIdRoute,
 }
 

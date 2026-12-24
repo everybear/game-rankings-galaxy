@@ -112,22 +112,22 @@ export const recommendedGamesQuery = (userId: string, limit = 12) => queryOption
 
 export { tasteLabel } from "@/lib/taste-label";
 
-/** Saves the member's one rating for a game. An existing diary entry keeps its play status; a new one is marked as played. */
-export async function saveGameRating(userId: string, gameId: string, input: GameRatingInput) {
+/** Saves the member's one rating for a game. The phone app's operation passes its own client, acting as the same member. An existing diary entry keeps its play status; a new one is marked as played. */
+export async function saveGameRating(userId: string, gameId: string, input: GameRatingInput, client: Pick<typeof supabase, "from"> = supabase) {
   const values = { rating: input.rating, review: input.comment, is_public: input.is_public };
-  const update = () => supabase.from("game_logs").update(values, { count: "exact" }).eq("user_id", userId).eq("game_id", gameId);
+  const update = () => client.from("game_logs").update(values, { count: "exact" }).eq("user_id", userId).eq("game_id", gameId);
   const changed = await update();
   if (changed.error) throw new Error("Your rating could not be saved. Please try again.");
   if (changed.count) return;
-  const added = await supabase.from("game_logs").insert({ ...values, user_id: userId, game_id: gameId, status: "played" });
+  const added = await client.from("game_logs").insert({ ...values, user_id: userId, game_id: gameId, status: "played" });
   // Saved from another tab a moment ago: change that one instead of adding a second.
   if (added.error?.code === "23505") { const again = await update(); if (!again.error) return; }
   if (added.error) throw new Error("Your rating could not be saved. Please try again.");
 }
 
 /** Removes the member's rating and comment. A diary entry with its own play status stays, without the rating. */
-export async function removeGameRating(userId: string, gameId: string, status: string) {
-  const mine = supabase.from("game_logs");
+export async function removeGameRating(userId: string, gameId: string, status: string, client: Pick<typeof supabase, "from"> = supabase) {
+  const mine = client.from("game_logs");
   const { error } = status === "played"
     ? await mine.delete().eq("user_id", userId).eq("game_id", gameId)
     : await mine.update({ rating: null, review: "", is_public: false }).eq("user_id", userId).eq("game_id", gameId);

@@ -9,6 +9,11 @@ import { DAILY_RATINGS_PER_LIST, type QuickRating } from "./rating-rules";
 export async function saveQuickRating(input: QuickRating): Promise<{ ok: boolean; reason?: "signin" }> {
   const account = await optionalAccountId();
   if (!account) return { ok: false, reason: "signin" };
+  return saveRatingFor(account, input);
+}
+
+/** The same save for a caller whose account is already verified (the phone app's operation). `account` must come from the auth service, never from the request body. */
+export async function saveRatingFor(account: string, input: QuickRating): Promise<{ ok: boolean }> {
 
   const { data: article, error } = await supabaseAdmin
     .from("articles")

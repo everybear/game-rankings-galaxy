@@ -725,6 +725,46 @@ export type Database = {
         }
         Relationships: []
       }
+      list_ratings: {
+        Row: {
+          article_id: string
+          created_at: string
+          rating: number
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          article_id: string
+          created_at?: string
+          rating: number
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          article_id?: string
+          created_at?: string
+          rating?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "list_ratings_article_id_fkey"
+            columns: ["article_id"]
+            isOneToOne: false
+            referencedRelation: "articles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "list_ratings_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       member_blocks: {
         Row: {
           blocked_id: string
@@ -1430,6 +1470,13 @@ export type Database = {
         }[]
       }
       is_writer: { Args: { _user_id: string }; Returns: boolean }
+      list_score: {
+        Args: { _article: string }
+        Returns: {
+          average: number
+          votes: number
+        }[]
+      }
       list_steam_achievements: {
         Args: { _list: string }
         Returns: {
@@ -1471,6 +1518,13 @@ export type Database = {
       merge_platforms: {
         Args: { _a: string[]; _b: string[] }
         Returns: string[]
+      }
+      my_list_ratings: {
+        Args: { _article: string }
+        Returns: {
+          entry_title: string
+          rating: number
+        }[]
       }
       my_suggestion_notices: {
         Args: Record<PropertyKey, never>

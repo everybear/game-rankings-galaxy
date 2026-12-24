@@ -70,6 +70,8 @@ function Privacy() {
           <li>Your browser creates a random number that is saved in your browser and sent with each rating. It says nothing about who you are.</li>
           <li>Ratings given before December 22, 2026 did not need an account. For those we keep a scrambled marker made from the network address, which cannot be turned back into the address. We no longer create that marker for ratings.</li>
           <li>Nobody sees these individual list ratings. Lists show only the average and the number of readers who rated.</li>
+          <li>You can also rate a whole list from 1 to 5 stars, on the website and in the phone app. This needs a free account too. We save your stars, the list, the time and the account that gave them, one rating per account for each list. Nobody sees your individual rating; the list shows only the average and the number of readers who rated. Rating again changes it.</li>
+          <li>When you are signed in, the stars you already gave are read back from your account, so they show on every device you use.</li>
         </ul>
       </Section>
 

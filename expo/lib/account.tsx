@@ -20,6 +20,8 @@ type Account = {
   isFavorite: (kind: Kind, id: string) => boolean;
   /** Hearts at once and saves behind; signed-out people get a pop-up inviting them to join. */
   toggleFavorite: (kind: Kind, id: string, name: string) => void;
+  /** Opens the pop-up inviting a signed-out person to join, worded for what they tried to do. */
+  askToJoin: (reason: "favorite" | "rate") => void;
 };
 
 const AccountContext = createContext<Account | null>(null);
@@ -35,6 +37,8 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   current.current = userId;
   const toast = useToast();
   const [joinOpen, setJoinOpen] = useState(false);
+  const [joinReason, setJoinReason] = useState<"favorite" | "rate">("favorite");
+  const askToJoin = useCallback((reason: "favorite" | "rate") => { setJoinReason(reason); setJoinOpen(true); }, []);
 
   const refreshMe = useCallback(async () => {
     const who = current.current;
@@ -70,7 +74,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   const toggleFavorite = useCallback(
     (kind: Kind, id: string, name: string) => {
       if (!current.current) {
-        setJoinOpen(true);
+        askToJoin("favorite");
         return;
       }
       const on = !(kind === "game" ? games : lists).has(id);
@@ -90,16 +94,16 @@ export function AccountProvider({ children }: { children: ReactNode }) {
           toast.show({ message: `${name} could not be saved to your favorites` });
         });
     },
-    [games, lists, refreshMe, toast],
+    [games, lists, refreshMe, toast, askToJoin],
   );
 
   const sample = useSampleData();
   const value = useMemo<Account>(
     () => sample
       // Store screenshots: a made-up member stands in for the signed-in account.
-      ? { ready: true, userId: sampleAccount.userId, email: sampleAccount.email, me: sampleAccount.me, meFailed: false, refreshMe: async () => {}, isFavorite: (kind, id) => kind === "game" && sampleAccount.favoriteGameIds.has(id), toggleFavorite }
-      : ({ ready: !loading, userId, email: session?.user.email ?? null, me, meFailed, refreshMe, isFavorite, toggleFavorite }),
-    [sample, loading, userId, session?.user.email, me, meFailed, refreshMe, isFavorite, toggleFavorite],
+      ? { ready: true, userId: sampleAccount.userId, email: sampleAccount.email, me: sampleAccount.me, meFailed: false, refreshMe: async () => {}, isFavorite: (kind, id) => kind === "game" && sampleAccount.favoriteGameIds.has(id), toggleFavorite, askToJoin }
+      : ({ ready: !loading, userId, email: session?.user.email ?? null, me, meFailed, refreshMe, isFavorite, toggleFavorite, askToJoin }),
+    [sample, loading, userId, session?.user.email, me, meFailed, refreshMe, isFavorite, toggleFavorite, askToJoin],
   );
   const leave = (mode?: "signup") => {
     setJoinOpen(false);
@@ -108,7 +112,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   return (
     <AccountContext.Provider value={value}>
       {children}
-      <JoinPrompt open={joinOpen} onClose={() => setJoinOpen(false)} onJoin={() => leave("signup")} onSignIn={() => leave()} />
+      <JoinPrompt open={joinOpen} reason={joinReason} onClose={() => setJoinOpen(false)} onJoin={() => leave("signup")} onSignIn={() => leave()} />
     </AccountContext.Provider>
   );
 }

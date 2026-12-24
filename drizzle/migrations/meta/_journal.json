@@ -568,6 +568,20 @@
       "when": 1798106348247,
       "tag": "0080_list_game_check_runs_for_every_writer",
       "breakpoints": true
+    },
+    {
+      "idx": 81,
+      "version": "7",
+      "when": 1798112367911,
+      "tag": "0081_my_list_ratings",
+      "breakpoints": true
+    },
+    {
+      "idx": 82,
+      "version": "7",
+      "when": 1798112472934,
+      "tag": "0082_list_ratings",
+      "breakpoints": true
     }
   ]
 }

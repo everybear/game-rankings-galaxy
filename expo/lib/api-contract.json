@@ -261,6 +261,35 @@
                     "string",
                     "null"
                   ]
+                },
+                "score": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "average": {
+                          "type": "number"
+                        },
+                        "votes": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "average",
+                        "votes"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "myRating": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
                 }
               },
               "required": [
@@ -277,6 +306,35 @@
               ],
               "additionalProperties": false
             }
+          },
+          "listScore": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "average": {
+                    "type": "number"
+                  },
+                  "votes": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "average",
+                  "votes"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "myListRating": {
+            "type": [
+              "number",
+              "null"
+            ]
           }
         },
         "required": [
@@ -440,6 +498,37 @@
               "ratings"
             ],
             "additionalProperties": false
+          },
+          "myRating": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "rating": {
+                    "type": "number"
+                  },
+                  "comment": {
+                    "type": "string"
+                  },
+                  "isPublic": {
+                    "type": "boolean"
+                  },
+                  "hidden": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "rating",
+                  "comment",
+                  "isPublic",
+                  "hidden"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -1445,6 +1534,209 @@
       }
     },
     {
+      "name": "rateList",
+      "method": "PUT",
+      "path": "/api/public/me/list-ratings",
+      "file": "src/routes/api/public/me.list-ratings.ts",
+      "summary": "Saves the member's 1 to 5 stars for a whole published best-of list; rating again changes it.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "listId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "rating": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          }
+        },
+        "required": [
+          "listId",
+          "rating"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "rating": {
+            "type": "number"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "average": {
+                    "type": "number"
+                  },
+                  "votes": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "average",
+                  "votes"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "rating",
+          "score"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "rateListGame",
+      "method": "POST",
+      "path": "/api/public/me/list-ratings",
+      "file": "src/routes/api/public/me.list-ratings.ts",
+      "summary": "Saves the member's 1 to 5 stars for one game on a published best-of list; rating again changes it.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "listId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "entryTitle": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "rating": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          }
+        },
+        "required": [
+          "listId",
+          "entryTitle",
+          "rating"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "rating": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "rating"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "removeMyGameRating",
+      "method": "DELETE",
+      "path": "/api/public/me/game-ratings/$gameId",
+      "file": "src/routes/api/public/me.game-ratings.$gameId.ts",
+      "summary": "Removes the member's rating and comment for a game.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "gameId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "gameId"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "removed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "removed"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "saveMyGameRating",
+      "method": "PUT",
+      "path": "/api/public/me/game-ratings/$gameId",
+      "file": "src/routes/api/public/me.game-ratings.$gameId.ts",
+      "summary": "Saves the member's one rating of a game: 1 to 5 stars, an optional comment, private unless shared.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "gameId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "rating": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "comment": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "isPublic": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "gameId",
+          "rating"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "rating": {
+            "type": "number"
+          },
+          "comment": {
+            "type": "string"
+          },
+          "isPublic": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "rating",
+          "comment",
+          "isPublic"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "saveMyProfile",
       "method": "PUT",
       "path": "/api/public/me/profile",
@@ -1610,15 +1902,18 @@
     "src/lib/article-urls.ts": "sha256:957cbad9c68fad1ca340feb0ec238acae9217e7d048a47bc4de12b08ec0117cf",
     "src/lib/game-genres.server.ts": "sha256:1e745db1f0a159ba1aa6d2919ef7bd02f5d931ec57aba39b15d274993a12011a",
     "src/lib/game-genres.ts": "sha256:e1af0b816172b2e7682d0bc75b46b80e5099f54e4953892b928d96aa65ad9b5c",
+    "src/lib/game-ratings.ts": "sha256:0a18959a132ea02cb4d016d79fea4af039c1264d40b40a85156a8182c8c9d8d1",
     "src/lib/genre-label.ts": "sha256:52e701327e9788e36d9600d8390d0f70aefb58fb4c2d02fde4a04b42f649a463",
     "src/lib/image-check-rules.ts": "sha256:2b0ad7c15e131bad47386cab4f10efa6e9d5ecb9f0dbf6c5f11ce8f38874217e",
     "src/lib/image-check.server.ts": "sha256:96eb465fc3a0e778c0466c152f19b19f3b235b874e26fe64aa564e2c0ec58c70",
     "src/lib/list-games.ts": "sha256:07bbeadd0763df9cfe5532bcfe6f168e3eddd99c8728327fac34d20851bb6133",
+    "src/lib/list-ratings.ts": "sha256:1c78bbccb25d64033a966e76960ade430b9b67c755619d99f79a970e281f01b8",
     "src/lib/phone-account.server.ts": "sha256:e9e6dddca3048476245bdf312930cea0d01d36c594c1ff4c90db57d7e2598e2f",
     "src/lib/phone-api.ts": "sha256:a07e2ac44e71e3659f7806af50d1c41f5efbc2a3870df84930a13544b6237658",
     "src/lib/platforms.ts": "sha256:224bf6f75ac5d288bac760b1a8c0039991606da71118bb3fef4608420e0b0b0b",
     "src/lib/ranking.ts": "sha256:53d3cf7f38a4f49b13975d62361efc4dfd9f6671b256a38f248585c08cb92af2",
     "src/lib/rating-rules.ts": "sha256:46cb7b0e24791e4a85b82457eaa0533bf1368782bacea8f12ec676c7d57a0e52",
+    "src/lib/ratings.server.ts": "sha256:7ee07a7b9f5ac8d5aeca64354f80b4ca4f10dbe4cd0670aa86b1eb8795927e75",
     "src/lib/steam-art-rules.ts": "sha256:d3aca16c7fef1158e8bf8ab7b0b57648dc7697b0a98577faecf726f0e70087ec",
     "src/lib/steam-art.server.ts": "sha256:74edfc4ef9e7e7573fb8e5be2dab1d6946e3313baed0de44e034ba68bbabf0d9",
     "src/lib/steam-link-rules.ts": "sha256:0382e8217368ebba54f56567eef72ca2d17285fb4ad7f68728e2c18aa0828219",
@@ -1630,13 +1925,15 @@
     "src/lib/twitch-link-rules.ts": "sha256:b82dc19a383a5fa21126496e96fea8faeb579a605018a4e448cfe71388111fc6",
     "src/lib/twitch-link.server.ts": "sha256:d6f0d9234a344556f80e5c392a37b099353014e0281aec30be7ed91f9826acdf",
     "src/lib/wishlist-ideas.ts": "sha256:710c42a42bb714b0704017f27e674e611a599938ad10874b515b52e61187e297",
-    "src/routes/api/public/games.$slug.ts": "sha256:4ab9451531d9be9faf6668f9ebf585e3b943b9cb8b3e6cfe6194a62d6e291ec4",
+    "src/routes/api/public/games.$slug.ts": "sha256:6d552a0ecbcdec4caafa0c8c923cfbf62ae32f7185cd468edcfc2a3122a38f1c",
     "src/routes/api/public/games.ts": "sha256:f77c1d88b02dc6c8611895695ca57e6d173f9e0d5a7325b92586fdfa8552f41a",
     "src/routes/api/public/image-check.ts": "sha256:92c79c1e097249b73f7d04827ffd5e790e817f74e65d7909741e762f61e569b6",
     "src/routes/api/public/links.ts": "sha256:fb4022bf817f04654c1665b7db1a0400d1f7a205e1e54310b4ffcebf1ce2803e",
-    "src/routes/api/public/lists.$slug.ts": "sha256:760eadd43fe50105a89212a14eeae7ccb387a48762cc1097da586fac84cb470b",
+    "src/routes/api/public/lists.$slug.ts": "sha256:ab7556892de142574b8db7e8df98853c373843373f86715d540b19594863037e",
     "src/routes/api/public/lists.ts": "sha256:bc65a684d66dd3b5ee7920d0b8e6f3efd3ebb957f4c72de3e2e8abde1d50884b",
     "src/routes/api/public/me.favorites.ts": "sha256:cd61d556854dfdac8c7c22a980206c1537d618b9db0d9d0239c4b20018ef94a9",
+    "src/routes/api/public/me.game-ratings.$gameId.ts": "sha256:c5885c0210bd4d0df2bd8fba0c1c56c157c19a838428a42b0f0ce182e61f07d8",
+    "src/routes/api/public/me.list-ratings.ts": "sha256:432ac221bf3969b2d6a3cae3b7cc08f7183f9794caba2fd201e451789f28f5e4",
     "src/routes/api/public/me.lists.$id.ts": "sha256:004a559d6195a9da5774d7b1b15e589a8b9504c17ccdea7ffc7f3ef311b533ce",
     "src/routes/api/public/me.lists.ts": "sha256:aa3a2d35cda6b45c1cce11764950f8dbfec141afe8d73b50a6dae0b69db6931d",
     "src/routes/api/public/me.profile.ts": "sha256:b1a3174198b7c6682d3360e05da6271667fc44f1ac119f1a7f575d77e01b42fe",

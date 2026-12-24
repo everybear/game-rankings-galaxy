@@ -8,6 +8,7 @@ import { inEditorsOrder, rankByReaders } from "@/lib/ranking";
 import { artFor } from "@/lib/artwork";
 import { isStoreLink } from "@/lib/rating-rules";
 import { EntryRating } from "@/components/EntryRating";
+import { ListRating } from "@/components/ListRating";
 import { HeartButton } from "@/components/HeartButton";
 import { AddToListButton } from "@/components/AddToList";
 import { SteamOwned } from "@/components/SteamConnection";
@@ -113,6 +114,7 @@ function RankedList({ article }: { article: Article }) {
           By <span className="text-foreground">{article.byline}</span> · {formatDate(article.published_at)}
         </p>
         <HeartButton kind="list" id={article.id} className="mt-4 block" />
+        <ListRating articleId={article.id} className="mt-5" />
       </header>
       <div className="mx-auto mt-6 max-w-5xl px-6 sm:mt-10">
         <p className="mx-auto max-w-3xl border-y border-border py-3 text-xs uppercase tracking-widest text-muted-foreground">

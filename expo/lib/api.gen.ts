@@ -105,7 +105,17 @@ export interface GetBestOfListOutput {
     affiliate: boolean;
     gameId: string | null;
     gameSlug: string | null;
+    score?: {
+      average: number;
+      votes: number;
+    } | null;
+    myRating?: number | null;
   }[];
+  listScore?: {
+    average: number;
+    votes: number;
+  } | null;
+  myListRating?: number | null;
 }
 /** One published best-of list with its games in readers' order. */
 export function getBestOfList(input: GetBestOfListInput): Promise<GetBestOfListOutput> {
@@ -141,6 +151,12 @@ export interface GetGameOutput {
     average: number | null;
     ratings: number;
   };
+  myRating?: {
+    rating: number;
+    comment: string;
+    isPublic: boolean;
+    hidden: boolean;
+  } | null;
 }
 /** One game with the best-of lists it is on and its shared community score. */
 export function getGame(input: GetGameInput): Promise<GetGameOutput> {
@@ -366,6 +382,64 @@ export interface ListWishlistIdeasOutput {
 /** Games to tick onto a Christmas wishlist: what is trending, topped up with the games on the most lists. */
 export function listWishlistIdeas(input: ListWishlistIdeasInput = {}): Promise<ListWishlistIdeasOutput> {
   return api.get<ListWishlistIdeasOutput>(`/api/public/wishlist-ideas` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface RateListInput {
+  listId: string;
+  rating: number;
+}
+export interface RateListOutput {
+  rating: number;
+  score: {
+    average: number;
+    votes: number;
+  } | null;
+}
+/** Saves the member's 1 to 5 stars for a whole published best-of list; rating again changes it. */
+export function rateList(input: RateListInput): Promise<RateListOutput> {
+  return api.put<RateListOutput>(`/api/public/me/list-ratings`, input);
+}
+
+export interface RateListGameInput {
+  listId: string;
+  entryTitle: string;
+  rating: number;
+}
+export interface RateListGameOutput {
+  rating: number;
+}
+/** Saves the member's 1 to 5 stars for one game on a published best-of list; rating again changes it. */
+export function rateListGame(input: RateListGameInput): Promise<RateListGameOutput> {
+  return api.post<RateListGameOutput>(`/api/public/me/list-ratings`, input);
+}
+
+export interface RemoveMyGameRatingInput {
+  gameId: string;
+}
+export interface RemoveMyGameRatingOutput {
+  removed: boolean;
+}
+/** Removes the member's rating and comment for a game. */
+export function removeMyGameRating(input: RemoveMyGameRatingInput): Promise<RemoveMyGameRatingOutput> {
+  const { gameId, ...rest } = input;
+  return api.delete<RemoveMyGameRatingOutput>(`/api/public/me/game-ratings/${encodeURIComponent(String(gameId))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
+export interface SaveMyGameRatingInput {
+  gameId: string;
+  rating: number;
+  comment?: string;
+  isPublic?: boolean;
+}
+export interface SaveMyGameRatingOutput {
+  rating: number;
+  comment: string;
+  isPublic: boolean;
+}
+/** Saves the member's one rating of a game: 1 to 5 stars, an optional comment, private unless shared. */
+export function saveMyGameRating(input: SaveMyGameRatingInput): Promise<SaveMyGameRatingOutput> {
+  const { gameId, ...rest } = input;
+  return api.put<SaveMyGameRatingOutput>(`/api/public/me/game-ratings/${encodeURIComponent(String(gameId))}`, rest);
 }
 
 export interface SaveMyProfileInput {

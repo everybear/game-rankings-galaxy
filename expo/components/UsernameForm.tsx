@@ -7,7 +7,7 @@ import { useAccount } from "@/lib/account";
 import { ApiError, saveMyProfile } from "@/lib/api.gen";
 
 /** Picking a gamer username: game lists belong to a profile, so this comes before the first list. */
-export function UsernameForm() {
+export function UsernameForm({ why = "Choose a gamer username to start making your own game lists." }: { why?: string }) {
   const { refreshMe } = useAccount();
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
@@ -31,7 +31,7 @@ export function UsernameForm() {
   };
   return (
     <View className="gap-item">
-      <Text className="text-[17px] leading-[24px] text-foreground">Choose a gamer username to start making your own game lists.</Text>
+      <Text className="text-[17px] leading-[24px] text-foreground">{why}</Text>
       <Input
         value={name}
         onChangeText={setName}

@@ -1,9 +1,11 @@
 import { router, useLocalSearchParams } from "expo-router";
+import { useState } from "react";
 import { SymbolView } from "expo-symbols";
 import { Linking, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Art, WIDE } from "@/components/Art";
+import { GameRatingSheet, type MyGameRating } from "@/components/GameRatingSheet";
 import { LoadError, Row, SectionTitle, Skeleton } from "@/components/Screen";
 import { Button } from "@/components/ui/Button";
 import { useAccount } from "@/lib/account";
@@ -17,8 +19,12 @@ export default function GameScreen() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const insets = useSafeAreaInsets();
   const c = useThemeColors();
-  const { userId, isFavorite, toggleFavorite } = useAccount();
-  const loaded = useLoad(() => getGame({ slug }), `game:${slug}`);
+  const { userId, isFavorite, toggleFavorite, askToJoin } = useAccount();
+  // Loaded again when someone signs in, so their own rating shows up.
+  const loaded = useLoad(() => getGame({ slug }), `game:${slug}:${userId ?? ""}`);
+  const [rating, setRating] = useState(false);
+  // The rating saved or removed on this visit; undefined until then, when the loaded one counts.
+  const [changed, setChanged] = useState<MyGameRating | null | undefined>(undefined);
   const data = loaded.data;
 
   if (!data) {
@@ -41,6 +47,7 @@ export default function GameScreen() {
 
   const { game, lists, score } = data;
   const favorite = isFavorite("game", game.id);
+  const mine = changed === undefined ? data.myRating ?? null : changed;
   const chevron = <SymbolView {...symbolProps("chevron.right")} size={16} tintColor={c.mutedForeground} />;
   const facts = [game.releaseYear ? String(game.releaseYear) : null, ...game.genres, ...(game.platforms ?? [])].filter((fact): fact is string => !!fact);
 
@@ -81,6 +88,15 @@ export default function GameScreen() {
             <Text className="text-[15px] font-semibold text-foreground">Add to a list</Text>
           </Pressable>
         </View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={mine ? `Your rating: ${mine.rating} of 5. Change it` : "Rate this game"}
+          onPress={() => (userId ? setRating(true) : askToJoin("rate"))}
+          className="min-h-[44px] flex-row items-center justify-center gap-stack rounded-control bg-secondary px-inset active:opacity-80"
+        >
+          <SymbolView {...symbolProps(mine ? "star.fill" : "star")} size={18} tintColor={mine ? c.primary : c.foreground} />
+          <Text className="text-[15px] font-semibold text-foreground">{mine ? `Your rating: ${mine.rating} of 5` : "Rate this game"}</Text>
+        </Pressable>
       </View>
       {lists.length ? (
         <View className="mt-group">
@@ -90,6 +106,7 @@ export default function GameScreen() {
           ))}
         </View>
       ) : null}
+      <GameRatingSheet open={rating} gameId={game.id} title={game.title} current={mine} onClose={() => setRating(false)} onSaved={setChanged} />
     </ScrollView>
   );
 }
