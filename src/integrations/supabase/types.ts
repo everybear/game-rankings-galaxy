@@ -619,6 +619,7 @@ export type Database = {
         Row: {
           active: boolean
           art_checked_at: string | null
+          cover_focus: number | null
           cover_url: string | null
           cover_zoom: number | null
           directory_approved_at: string | null
@@ -642,6 +643,7 @@ export type Database = {
         Insert: {
           active?: boolean
           art_checked_at?: string | null
+          cover_focus?: number | null
           cover_url?: string | null
           cover_zoom?: number | null
           directory_approved_at?: string | null
@@ -664,6 +666,7 @@ export type Database = {
         Update: {
           active?: boolean
           art_checked_at?: string | null
+          cover_focus?: number | null
           cover_url?: string | null
           cover_zoom?: number | null
           directory_approved_at?: string | null
@@ -1324,6 +1327,7 @@ export type Database = {
         Returns: {
           active: boolean
           art_checked_at: string | null
+          cover_focus: number | null
           cover_url: string | null
           cover_zoom: number | null
           directory_approved_at: string | null

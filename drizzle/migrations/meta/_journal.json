@@ -547,6 +547,13 @@
       "when": 1798104775415,
       "tag": "0077_game_cover_zoom",
       "breakpoints": true
+    },
+    {
+      "idx": 78,
+      "version": "7",
+      "when": 1798105232249,
+      "tag": "0078_game_cover_focus",
+      "breakpoints": true
     }
   ]
 }

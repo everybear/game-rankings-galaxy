@@ -1,0 +1,2 @@
+ALTER TABLE public.games ADD COLUMN cover_focus smallint CHECK (cover_focus >= 0 AND cover_focus <= 100);
+COMMENT ON COLUMN public.games.cover_focus IS 'With cover_zoom: the horizontal point (0 = left edge, 100 = right edge) a zoomed browse card keeps in place, so an off-center title stays whole. NULL means the center.';

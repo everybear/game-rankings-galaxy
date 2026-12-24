@@ -5,19 +5,21 @@ import type { Database } from '@/integrations/supabase/types';
 import { steamAppId } from '@/lib/steam';
 import type { RankedGame } from '@/lib/articles';
 /** A game as pages use it; approval and store-lookup timestamps are server bookkeeping. */
-export type Game = Omit<Database['public']['Tables']['games']['Row'], 'art_checked_at' | 'directory_approved_at' | 'genres_checked_at' | 'genres_source' | 'genres' | 'platforms' | 'source' | 'trending_pin' | 'cover_zoom'> & { genres?: string[]; platforms?: string[]; source?: string | null };
-/** Per-game zoom for wide pictures in tall cards, keyed by game id. Only the few games the team set one for. */
+export type Game = Omit<Database['public']['Tables']['games']['Row'], 'art_checked_at' | 'directory_approved_at' | 'genres_checked_at' | 'genres_source' | 'genres' | 'platforms' | 'source' | 'trending_pin' | 'cover_zoom' | 'cover_focus'> & { genres?: string[]; platforms?: string[]; source?: string | null };
+/** How a game's card picture is zoomed: how far, and which horizontal point (0 to 100) stays in place; null focus means the center. */
+export type CoverFit = { zoom: number; focus: number | null };
+/** Per-game card zoom, keyed by game id. Only the games the team set one for, after checking that no text is cut. */
 export const coverZoomsQuery = () => queryOptions({
   queryKey: ['community', 'cover-zoom'],
   staleTime: 60 * 60 * 1000,
-  queryFn: async (): Promise<Record<string, number>> => {
-    const { data, error } = await supabase.from('games').select('id, cover_zoom').not('cover_zoom', 'is', null).order('id').limit(1000);
+  queryFn: async (): Promise<Record<string, CoverFit>> => {
+    const { data, error } = await supabase.from('games').select('id, cover_zoom, cover_focus').not('cover_zoom', 'is', null).order('id').limit(1000);
     if (error) throw new Error(error.message);
-    return Object.fromEntries((data ?? []).flatMap((row) => (row.cover_zoom === null ? [] : [[row.id, Number(row.cover_zoom)] as const])));
+    return Object.fromEntries((data ?? []).flatMap((row) => (row.cover_zoom === null ? [] : [[row.id, { zoom: Number(row.cover_zoom), focus: row.cover_focus }] as const])));
   },
 });
-/** How far this game's wide picture is zoomed in a tall card; undefined shows it whole. */
-export function useCoverZoom(gameId: string | null | undefined): number | undefined {
+/** This game's card zoom; undefined shows its picture as it is. */
+export function useCoverZoom(gameId: string | null | undefined): CoverFit | undefined {
   const zooms = useQuery(coverZoomsQuery());
   return gameId ? zooms.data?.[gameId] : undefined;
 }

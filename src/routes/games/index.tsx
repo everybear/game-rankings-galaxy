@@ -1,4 +1,5 @@
 import { SuggestDirectoryGame } from "@/components/SuggestDirectoryGame";
+import { coverZoomsQuery } from "@/lib/community";
 import { createFileRoute, Link, useHydrated } from "@tanstack/react-router";
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -20,7 +21,7 @@ export const Route = createFileRoute("/games/")({
   head: () => meta("Discover games", "Browse games by platform, from PC, PlayStation, Xbox and Nintendo to classic consoles, and see which gameode best-of lists each one is on."),
   loader: async ({ context, deps }) => {
     const client = context.queryClient;
-    const extras = Promise.all([client.ensureQueryData(genresQuery()), client.ensureQueryData(platformsQuery())]);
+    const extras = Promise.all([client.ensureQueryData(genresQuery()), client.ensureQueryData(platformsQuery()), client.prefetchQuery(coverZoomsQuery())]);
     // A platform in the address is matched against the real sections first, so the page and its data agree on what was picked.
     const picked = deps.family ? chosenPlatform((await extras)[1], deps.family, deps.console) : null;
     await Promise.all([extras, client.ensureQueryData(gamesPageQuery({ ...deps, family: picked?.section?.name ?? "", console: picked?.platform ?? "" }))]);

@@ -3,6 +3,7 @@ import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { BookOpen, Star, Users } from "lucide-react";
 import { gamesQuery, logsQuery, meta } from "@/lib/community";
 import { publishedArticlesQuery } from "@/lib/articles";
+import { coverZoomsQuery } from "@/lib/community";
 import { christmasRow, homeLists } from "@/lib/home-lists";
 import { heroArt, heroLoop } from "@/lib/artwork";
 import { communityOpen } from "@/lib/launch";
@@ -22,6 +23,7 @@ export const Route = createFileRoute("/")({
     await Promise.all([
       context.queryClient.ensureQueryData(publishedArticlesQuery()),
       context.queryClient.ensureQueryData(gamesQuery()),
+      context.queryClient.prefetchQuery(coverZoomsQuery()),
       communityOpen ? context.queryClient.ensureQueryData(logsQuery({ publicOnly: true })) : null,
     ]);
     // The server's best guess, so the Christmas banner is there on first paint; the visitor's own calendar decides once the page is live.
