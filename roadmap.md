@@ -254,5 +254,5 @@
 - [x] Reader suggestions (owner, 24 December 2026): the form has one field, the game's name, completed from the game directory; approved games arrive with picture and store link; games not in the directory get a directory entry on approval (store link and description required from the editor). Example fixed: Chicken Police on the solemn animal list. Checked with a temporary test reader and trial approvals that undid themselves.
 - [x] Readers can suggest a game for the game directory when it is not there (owner, 24 December 2026): "Can't find a game?" box after a game search on Discover games and on a search with no results; requests show in the dashboard's Directory tab. Website only; the phone app has no such box yet.
 - [x] Favorite buttons (owner, 24 December 2026): the label is just "Favorite"; signed-out visitors get a pop-up to join, on the website and in the phone app.
-- [x] "Explore by genre" redesigned much smaller (owner, 24 December 2026): one-line tiles with icon, name and list count, no descriptions.
+- [x] "Explore by genre" redesigned much smaller (owner, 24 December 2026): one-line tiles with icon and name only, no descriptions and no list counts.
 - [x] Home page heading renamed to "Latest Lists" (owner, 24 December 2026).
