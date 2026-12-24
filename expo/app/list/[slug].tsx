@@ -87,7 +87,7 @@ export default function ListScreen() {
           className="min-h-[44px] flex-row items-center gap-stack rounded-control bg-secondary px-inset active:opacity-80"
         >
           <SymbolView {...symbolProps(favorite ? "heart.fill" : "heart")} size={18} tintColor={favorite ? c.accent : c.foreground} />
-          <Text className="text-[15px] font-semibold text-foreground">{favorite ? "In your favorites" : "Favorite"}</Text>
+          <Text className="text-[15px] font-semibold text-foreground">Favorite</Text>
         </Pressable>
         <Pressable
           accessibilityRole="button"

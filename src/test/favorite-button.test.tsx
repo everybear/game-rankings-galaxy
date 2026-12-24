@@ -84,13 +84,23 @@ describe("compact game favorites", () => {
     expect(state.remove).toHaveBeenCalledWith("game_id", "game-1");
   });
 
-  it("sends signed-out visitors to sign in without attempting a save", async () => {
+  it("shows signed-out visitors a pop-up to join without attempting a save", async () => {
     state.user = "";
     renderPair();
-    const links = await screen.findAllByRole("link", { name: "Sign in to favorite Hades" });
-    expect(links).toHaveLength(2);
-    expect(links[0]).toHaveAttribute("href", "/auth");
+    const buttons = await screen.findAllByRole("button", { name: "Add Hades to favorites" });
+    expect(buttons).toHaveLength(2);
+    expect(screen.queryByRole("dialog")).toBeNull();
+
+    fireEvent.click(buttons[0]!);
+    expect(await screen.findByRole("dialog", { name: "Join gameode to save favorites" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Join for free" })).toHaveAttribute("href", "/auth");
     expect(state.insert).not.toHaveBeenCalled();
     expect(state.remove).not.toHaveBeenCalled();
+  });
+
+  it("labels the full button just Favorite", async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(<QueryClientProvider client={client}><HeartButton kind="game" id="game-1" title="Hades" /></QueryClientProvider>);
+    expect(await screen.findByRole("button", { name: "Favorite" })).toBeInTheDocument();
   });
 });

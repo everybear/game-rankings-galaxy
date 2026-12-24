@@ -1,6 +1,7 @@
 import { router } from "expo-router";
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 
+import { JoinPrompt } from "@/components/JoinPrompt";
 import { useToast } from "@/components/ui/Toast";
 import { type GetMeOutput, getMe, listMyFavoriteIds, setFavorite } from "@/lib/api.gen";
 import { tick } from "@/lib/haptics";
@@ -17,7 +18,7 @@ type Account = {
   meFailed: boolean;
   refreshMe: () => Promise<void>;
   isFavorite: (kind: Kind, id: string) => boolean;
-  /** Hearts at once and saves behind; signed-out people are taken to sign in. */
+  /** Hearts at once and saves behind; signed-out people get a pop-up inviting them to join. */
   toggleFavorite: (kind: Kind, id: string, name: string) => void;
 };
 
@@ -33,6 +34,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   const current = useRef(userId);
   current.current = userId;
   const toast = useToast();
+  const [joinOpen, setJoinOpen] = useState(false);
 
   const refreshMe = useCallback(async () => {
     const who = current.current;
@@ -68,7 +70,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   const toggleFavorite = useCallback(
     (kind: Kind, id: string, name: string) => {
       if (!current.current) {
-        router.push("/sign-in");
+        setJoinOpen(true);
         return;
       }
       const on = !(kind === "game" ? games : lists).has(id);
@@ -99,7 +101,16 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       : ({ ready: !loading, userId, email: session?.user.email ?? null, me, meFailed, refreshMe, isFavorite, toggleFavorite }),
     [sample, loading, userId, session?.user.email, me, meFailed, refreshMe, isFavorite, toggleFavorite],
   );
-  return <AccountContext.Provider value={value}>{children}</AccountContext.Provider>;
+  const leave = (mode?: "signup") => {
+    setJoinOpen(false);
+    router.push(mode ? { pathname: "/sign-in", params: { mode } } : "/sign-in");
+  };
+  return (
+    <AccountContext.Provider value={value}>
+      {children}
+      <JoinPrompt open={joinOpen} onClose={() => setJoinOpen(false)} onJoin={() => leave("signup")} onSignIn={() => leave()} />
+    </AccountContext.Provider>
+  );
 }
 
 export function useAccount(): Account {
