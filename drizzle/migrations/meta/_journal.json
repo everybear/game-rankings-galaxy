@@ -533,6 +533,13 @@
       "when": 1798103677918,
       "tag": "0075_trending_new_releases_and_newest_lists",
       "breakpoints": true
+    },
+    {
+      "idx": 76,
+      "version": "7",
+      "when": 1798104124630,
+      "tag": "0076_trending_editor_pins",
+      "breakpoints": true
     }
   ]
 }

@@ -263,3 +263,5 @@
 - [x] Question (owner, 24 December 2026): how to add GTA VI to the game directory and lists; answered in chat.
 - [x] Grand Theft Auto VI added to the game directory (owner, 24 December 2026) from the Rockstar page the owner sent: 2026, PlayStation 5 and Xbox Series X|S, official picture linked. Added to the four lists the owner picked: Best Open World Games, Games Like Red Dead Redemption 2, Games Like Sleeping Dogs and Best Story Games.
 - [x] GTA VI store link (owner, 24 December 2026): now PlayStation's official page with PlayStation's picture. A game holds one store link, so Xbox has no button of its own.
+- [x] GTA VI pinned as number 1 in Trending Now (owner, 24 December 2026). Pins are set through Lovable; the dashboard has no pin control.
+- [x] BioShock Infinite pinned second in Trending Now (owner, 24 December 2026); its directory entry gained its Steam page and picture, year 2013, PC and a short description.

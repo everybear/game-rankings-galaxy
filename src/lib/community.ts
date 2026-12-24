@@ -5,7 +5,7 @@ import type { Database } from '@/integrations/supabase/types';
 import { steamAppId } from '@/lib/steam';
 import type { RankedGame } from '@/lib/articles';
 /** A game as pages use it; approval and store-lookup timestamps are server bookkeeping. */
-export type Game = Omit<Database['public']['Tables']['games']['Row'], 'art_checked_at' | 'directory_approved_at' | 'genres_checked_at' | 'genres_source' | 'genres' | 'platforms' | 'source'> & { genres?: string[]; platforms?: string[]; source?: string | null };
+export type Game = Omit<Database['public']['Tables']['games']['Row'], 'art_checked_at' | 'directory_approved_at' | 'genres_checked_at' | 'genres_source' | 'genres' | 'platforms' | 'source' | 'trending_pin'> & { genres?: string[]; platforms?: string[]; source?: string | null };
 export type GameLog = Database['public']['Tables']['game_logs']['Row'];
 export const statusLabels: Record<string,string> = {played:'Played',want:'Want to play',playing:'Playing',completed:'Completed',dropped:'Dropped'};
 export const usernameSchema = z.string().trim().toLowerCase().regex(/^[a-z0-9_]{3,24}$/, 'Use 3–24 letters, numbers or underscores.');

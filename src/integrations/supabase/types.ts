@@ -635,6 +635,7 @@ export type Database = {
           store_url: string | null
           summary: string
           title: string
+          trending_pin: number | null
         }
         ComputedFields: never
         Insert: {
@@ -656,6 +657,7 @@ export type Database = {
           store_url?: string | null
           summary?: string
           title: string
+          trending_pin?: number | null
         }
         Update: {
           active?: boolean
@@ -676,6 +678,7 @@ export type Database = {
           store_url?: string | null
           summary?: string
           title?: string
+          trending_pin?: number | null
         }
         Relationships: []
       }
@@ -1334,6 +1337,7 @@ export type Database = {
           store_url: string | null
           summary: string
           title: string
+          trending_pin: number | null
         }[]
         SetofOptions: {
           from: "*"
