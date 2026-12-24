@@ -105,4 +105,28 @@ BEGIN
   -- Reports carry the time the database received them.
   IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgrelid='public.community_reports'::regclass AND tgname='community_reports_stamp_created_at' AND tgenabled='O') THEN RAISE EXCEPTION 'reports can be backdated'; END IF;
 END $$;
+-- Dates readers see or that feed rankings are stamped by the database, not the browser.
+DO $$
+DECLARE
+  actor uuid := (SELECT id FROM public.profiles ORDER BY created_at LIMIT 1);
+  game uuid := (SELECT g.id FROM public.games g WHERE g.active AND g.directory_approved_at IS NOT NULL
+    AND NOT EXISTS (SELECT 1 FROM public.favorite_games f WHERE f.game_id = g.id) ORDER BY g.id LIMIT 1);
+  list uuid;
+  stamped timestamptz;
+BEGIN
+  PERFORM set_config('app.skip_article_activity', 'on', true);
+  INSERT INTO public.articles(slug, title, author_id) VALUES ('__check_dates__', '__check_dates__', actor) RETURNING id INTO list;
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', actor, 'role', 'authenticated')::text, true);
+  UPDATE public.articles SET published_at = '2020-01-01' WHERE id = list RETURNING published_at INTO stamped;
+  IF stamped IS NOT NULL THEN RAISE EXCEPTION 'a draft kept a made-up publication date'; END IF;
+  UPDATE public.articles SET published = true, published_at = '2020-01-01' WHERE id = list RETURNING published_at INTO stamped;
+  IF stamped IS DISTINCT FROM now() THEN RAISE EXCEPTION 'publishing kept a made-up publication date: %', stamped; END IF;
+  UPDATE public.articles SET title = '__check_dates_2__', published_at = '2030-01-01' WHERE id = list RETURNING published_at INTO stamped;
+  IF stamped IS DISTINCT FROM now() THEN RAISE EXCEPTION 'a published list had its date changed: %', stamped; END IF;
+  INSERT INTO public.favorite_games(user_id, game_id, created_at) VALUES (actor, game, now() + interval '5 years') RETURNING created_at INTO stamped;
+  IF stamped IS DISTINCT FROM now() THEN RAISE EXCEPTION 'a favorite kept a made-up date: %', stamped; END IF;
+  INSERT INTO public.favorite_lists(user_id, article_id, created_at) VALUES (actor, list, now() + interval '5 years') RETURNING created_at INTO stamped;
+  IF stamped IS DISTINCT FROM now() THEN RAISE EXCEPTION 'a favorite list kept a made-up date: %', stamped; END IF;
+  PERFORM set_config('request.jwt.claims', '', true);
+END $$;
 ROLLBACK;

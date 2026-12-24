@@ -582,6 +582,13 @@
       "when": 1798112472934,
       "tag": "0082_list_ratings",
       "breakpoints": true
+    },
+    {
+      "idx": 83,
+      "version": "7",
+      "when": 1798121771276,
+      "tag": "0083_server_stamped_publication_and_favorite_dates",
+      "breakpoints": true
     }
   ]
 }
