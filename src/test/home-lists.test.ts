@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { homeLists } from "@/lib/home-lists";
+import { christmasPicks, christmasRow, homeLists } from "@/lib/home-lists";
 
 const list = (slug: string) => ({ slug });
 
@@ -22,5 +22,23 @@ describe("home page lists", () => {
   it("still fills six places from older lists", () => {
     const many = ["best-games-with-christmas-events", ...Array.from({ length: 8 }, (_, i) => `list-${i}`)].map(list);
     expect(homeLists(many)).toHaveLength(6);
+  });
+
+  it("keeps all five weird Christmas lists pinned however many newer lists exist", () => {
+    const newer = Array.from({ length: 12 }, (_, i) => `new-list-${i}`);
+    const all = [...newer, ...christmasPicks, "best-christmas-video-games"].map(list);
+    expect(christmasRow(all).map((a) => a.slug)).toEqual([...christmasPicks]);
+    expect(christmasPicks).toHaveLength(5);
+  });
+
+  it("does not repeat a pinned Christmas list under the latest lists", () => {
+    const all = [...christmasPicks, "list-a", "list-b"].map(list);
+    expect(homeLists(all, 6, true).map((a) => a.slug)).toEqual(["list-a", "list-b"]);
+    expect(homeLists(all, 6, false)).toHaveLength(6);
+  });
+
+  it("keeps the new search-keyword lists out of the latest lists", () => {
+    const all = ["best-indie-games", "best-retro-games", "best-card-games", "best-crossplay-games", "best-low-end-pc-games", "list-a"].map(list);
+    expect(homeLists(all).map((a) => a.slug)).toEqual(["list-a"]);
   });
 });

@@ -3,7 +3,7 @@ import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { BookOpen, Star, Users } from "lucide-react";
 import { gamesQuery, logsQuery, meta } from "@/lib/community";
 import { publishedArticlesQuery } from "@/lib/articles";
-import { homeLists } from "@/lib/home-lists";
+import { christmasRow, homeLists } from "@/lib/home-lists";
 import { heroArt, heroLoop } from "@/lib/artwork";
 import { communityOpen } from "@/lib/launch";
 import { trendingGamesQuery } from "@/lib/game-ratings";
@@ -25,7 +25,7 @@ export const Route = createFileRoute("/")({
       communityOpen ? context.queryClient.ensureQueryData(logsQuery({ publicOnly: true })) : null,
     ]);
     // The server's best guess, so the Christmas banner is there on first paint; the visitor's own calendar decides once the page is live.
-    return { wishlistSeason: isWishlistSeason() };
+    return { wishlistSeason: isWishlistSeason(), christmasSeason: isChristmasHatSeason() };
   },
   component: Home,
   errorComponent: () => <Empty title="Could not load gameode">Try refreshing the page.</Empty>,
@@ -41,10 +41,12 @@ const benefits = [
 function Home() {
   const hydrated = useHydrated();
   const showChristmasHat = hydrated && isChristmasHatSeason();
-  const guess = Route.useLoaderData().wishlistSeason;
+  const { wishlistSeason: guess, christmasSeason: christmasGuess } = Route.useLoaderData();
   const wishlistSeason = hydrated ? isWishlistSeason() : guess;
   const { data: articles } = useSuspenseQuery(publishedArticlesQuery());
   const { data: games } = useSuspenseQuery(gamesQuery());
+  // The pinned Christmas row runs all of December, by the visitor's own calendar once the page is live.
+  const christmas = (hydrated ? isChristmasHatSeason() : christmasGuess) ? christmasRow(articles) : [];
   const { data: activity = [] } = useQuery({ ...logsQuery({ publicOnly: true }), enabled: communityOpen });
   return (
     <div>
@@ -70,6 +72,17 @@ function Home() {
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><h2 className="font-display text-3xl uppercase">Explore by genre</h2><Link to="/topics" className="py-2 text-sm font-bold text-link underline visited:text-link-visited">All genres</Link></div>
         <TopicLinks articles={articles} />
       </section>
+      {christmas.length > 0 && (
+        <section aria-labelledby="home-christmas" data-testid="christmas-row" className="mx-auto max-w-6xl px-6 pt-12">
+          <div className="mb-7">
+            <p className="text-[10px] font-bold uppercase tracking-[.2em] text-wishlist-red">Pinned for the season</p>
+            <h2 id="home-christmas" className="mt-2 font-display text-3xl uppercase">Christmas, the weird way</h2>
+          </div>
+          <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+            {christmas.map((article) => <ArticleCard key={article.id} article={article} />)}
+          </div>
+        </section>
+      )}
       <section className="mx-auto max-w-6xl px-6 py-12">
         <div className="mb-7 flex items-end justify-between gap-4">
           <div>
@@ -80,7 +93,7 @@ function Home() {
         </div>
         {articles.length ? (
           <div className="grid gap-x-8 gap-y-10 md:grid-cols-2">
-            {homeLists(articles).map((article) => <ArticleCard key={article.id} article={article} large />)}
+            {homeLists(articles, 6, christmas.length > 0).map((article) => <ArticleCard key={article.id} article={article} large />)}
           </div>
         ) : (
           <Empty title="The first list is on its way">Our team is ranking right now.</Empty>

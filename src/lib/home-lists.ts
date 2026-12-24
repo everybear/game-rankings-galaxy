@@ -10,7 +10,31 @@ export const quietOnHome: ReadonlySet<string> = new Set([
   "best-christmas-horror-games",
   "best-christmas-games-on-steam",
   "best-games-with-christmas-events",
+  "best-indie-games",
+  "best-retro-games",
+  "best-card-games",
+  "best-crossplay-games",
+  "best-low-end-pc-games",
 ]);
 
-export const homeLists = <T extends Pick<Article, "slug">>(articles: readonly T[], count = 6): T[] =>
-  articles.filter((article) => !quietOnHome.has(article.slug)).slice(0, count);
+/** The weird Christmas lists the owner pinned to their own home page row, in the order shown. */
+export const christmasPicks: readonly string[] = [
+  "best-games-for-people-who-secretly-root-for-the-grinch",
+  "best-games-where-santa-is-having-a-terrible-year",
+  "best-games-to-hide-in-while-your-relatives-argue-at-christmas-dinner",
+  "best-games-for-people-who-wrap-presents-badly",
+  "best-games-to-play-when-you-are-too-full-of-christmas-dinner-to-move",
+];
+
+/** The pinned Christmas row: every pinned list that is published, however many newer lists exist. */
+export const christmasRow = <T extends Pick<Article, "slug">>(articles: readonly T[]): T[] =>
+  christmasPicks.flatMap((slug) => articles.find((article) => article.slug === slug) ?? []);
+
+/**
+ * "The latest lists". While the Christmas row is showing, its lists are left
+ * out here so no list appears twice; the rest of the year they rank by date.
+ */
+export const homeLists = <T extends Pick<Article, "slug">>(articles: readonly T[], count = 6, pinned = false): T[] =>
+  articles
+    .filter((article) => !quietOnHome.has(article.slug) && !(pinned && christmasPicks.includes(article.slug)))
+    .slice(0, count);
