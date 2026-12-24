@@ -31,6 +31,9 @@ const gameode = {
   festiveGreen: "#1f7a4d",
   festiveLeaf: "#5fcf8a",
   festiveLight: "#ffe9c4",
+  // The snow Santa kicks up; drawn in code only, so it has no class in global.css.
+  snowDrift: "#f8fafd",
+  snowEdge: "#c5d3e4",
   destructive: "#f94144",
   destructiveForeground: "#0a0a13",
   border: "#313142",

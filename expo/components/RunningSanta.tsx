@@ -3,8 +3,9 @@ import { router } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useEffect, useRef, useState } from "react";
 import { Platform, Pressable, useWindowDimensions, View } from "react-native";
-import Animated, { cancelAnimation, Easing, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withSpring, withTiming } from "react-native-reanimated";
+import Animated, { cancelAnimation, type SharedValue, Easing, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withSpring, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import Svg, { Path } from "react-native-svg";
 
 import { useTabBarClearance } from "@/components/floating-tab-bar";
 import { useToast } from "@/components/ui/Toast";
@@ -34,6 +35,49 @@ function Leg({ back = false, stride }: { back?: boolean; stride: ReturnType<type
   );
 }
 
+const PUFF_MS = 670;
+// Where each puff starts behind the boots (in the 400-unit drawing), its radius, and how far into the loop it begins.
+const PUFFS = [
+  { x: 172, y: 348, r: 22, lead: 0 }, { x: 190, y: 354, r: 16, lead: 0.28 }, { x: 160, y: 356, r: 13, lead: 0.55 },
+  { x: 180, y: 342, r: 8, lead: 0.13 }, { x: 200, y: 350, r: 7, lead: 0.42 }, { x: 164, y: 346, r: 6, lead: 0.69 },
+];
+
+function Puff({ puff, clock }: { puff: (typeof PUFFS)[number]; clock: SharedValue<number> }) {
+  const c = useThemeColors();
+  const r = puff.r * SCALE;
+  const drift = useAnimatedStyle(() => {
+    const t = (clock.value + puff.lead) % 1;
+    const out = 1 - (1 - t) * (1 - t);
+    return {
+      opacity: t < 0.15 ? t / 0.15 : 1 - (t - 0.15) / 0.85,
+      transform: [{ translateX: -120 * SCALE * out }, { translateY: -80 * SCALE * out }, { scale: 0.3 + 1.2 * out }],
+    };
+  });
+  return (
+    <Animated.View style={[{ position: "absolute", left: puff.x * SCALE - r, top: puff.y * SCALE - r, width: r * 2, height: r * 2, borderRadius: r, backgroundColor: c.snowDrift, borderWidth: 1, borderColor: c.snowEdge }, drift]} />
+  );
+}
+
+/** Snow kicked up behind the boots and the little mound he plows through, as on the website. Stills to the mound alone under Reduce Motion. */
+function KickedSnow({ stride, clock, still }: { stride: SharedValue<number>; clock: SharedValue<number>; still: boolean }) {
+  const c = useThemeColors();
+  // The mound flattens each time a boot lands.
+  const mound = useAnimatedStyle(() => {
+    const landed = Math.abs(stride.value);
+    return { transform: [{ scaleX: 1 + 0.06 * landed }, { scaleY: 1 - 0.16 * landed }] };
+  });
+  return (
+    <View pointerEvents="none" style={{ position: "absolute", left: 0, top: 0, width: SIZE, height: SIZE }}>
+      {still ? null : PUFFS.map((puff) => <Puff key={puff.lead} puff={puff} clock={clock} />)}
+      <Animated.View style={[{ position: "absolute", left: 0, top: 0, width: SIZE, height: SIZE * 1.05, transformOrigin: "57.5% 98%" }, mound]}>
+        <Svg width={SIZE} height={SIZE * 1.05} viewBox="0 0 400 420">
+          <Path d="M112 412 Q136 344 178 350 Q204 328 238 344 Q268 326 298 344 Q332 342 348 412 Z" fill={c.snowDrift} stroke={c.snowEdge} strokeWidth={2} strokeLinejoin="round" />
+        </Svg>
+      </Animated.View>
+    </View>
+  );
+}
+
 /**
  * Santa runs along the bottom of the Lists screen from December 20 to 27. A tap knocks him over and opens the winter
  * game lists; for a signed-in member each hit can earn the next Santa achievement, which the server decides.
@@ -55,6 +99,7 @@ export function RunningSanta() {
   const x = useSharedValue(-SIZE);
   const stride = useSharedValue(0);
   const fall = useSharedValue(0);
+  const puffClock = useSharedValue(0);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
 
@@ -71,13 +116,16 @@ export function RunningSanta() {
     if (reduce) {
       x.value = 16;
       stride.value = 0;
+      puffClock.value = 0;
       return;
     }
     x.value = -SIZE;
     x.value = withRepeat(withTiming(width, { duration: LAP_MS, easing: Easing.linear }), -1);
     stride.value = withRepeat(withSequence(withTiming(1, { duration: 190, easing: Easing.inOut(Easing.quad) }), withTiming(-1, { duration: 190, easing: Easing.inOut(Easing.quad) })), -1);
-    return () => { cancelAnimation(x); cancelAnimation(stride); };
-  }, [showing, hit, reduce, width, x, stride]);
+    puffClock.value = 0;
+    puffClock.value = withRepeat(withTiming(1, { duration: PUFF_MS, easing: Easing.linear }), -1);
+    return () => { cancelAnimation(x); cancelAnimation(stride); cancelAnimation(puffClock); };
+  }, [showing, hit, reduce, width, x, stride, puffClock]);
 
   const run = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
   const body = useAnimatedStyle(() => ({
@@ -107,7 +155,8 @@ export function RunningSanta() {
     }, FALL_MS);
   };
 
-  const bottom = clearance > 0 ? clearance - 8 : Platform.OS === "ios" ? Math.max(insets.bottom, 83) + 8 : insets.bottom + 8;
+  // Quick view fades the screen out above its floating bar; Santa stands just clear of that so his snow stays white.
+  const bottom = clearance > 0 ? clearance + 20 : Platform.OS === "ios" ? Math.max(insets.bottom, 83) + 8 : insets.bottom + 8;
   return (
     <View pointerEvents="box-none" style={{ position: "absolute", left: 0, right: 0, bottom, height: SIZE }}>
       <Animated.View pointerEvents="box-none" style={[{ position: "absolute", left: 0, bottom: 0, width: SIZE, height: SIZE }, run]}>
@@ -117,6 +166,8 @@ export function RunningSanta() {
             <Leg stride={stride} />
             <Image source={require("@/assets/santa.webp")} style={{ position: "absolute", left: 0, top: 0, width: SIZE, height: SIZE * 1.28 }} contentFit="fill" accessible={false} />
           </Animated.View>
+          {/* Once he is hit the kicked-up snow disappears, so only Santa stands out. */}
+          {hit ? null : <KickedSnow stride={stride} clock={puffClock} still={reduce} />}
         </Pressable>
       </Animated.View>
       {hit ? null : (
