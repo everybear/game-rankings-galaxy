@@ -4,18 +4,18 @@
     "info": {
       "en-US": {
         "title": "gameode",
-        "subtitle": "Best-of game lists by gamers",
-        "description": "gameode is where gamers find what to play next. Browse best-of lists made by gamers, each one a ranked set of games with a short take on why it belongs.\n\nOpen any game to see what it is about, which lists it is on and where to get it from its official store. Search across every list and game, or sort the whole game directory by what appears on the most lists.\n\nCreate a free account to heart your favorite games and lists and to make your own game lists. Your lists stay private until you choose to show them on your profile. It is the same account as on gameode.net, so everything you save is in both places.\n\nOnce you heart a few games, gameode suggests more that match your taste.\n\nNo ads in the app.",
+        "subtitle": "Make your own game lists",
+        "description": "Make your own game lists on gameode. Your all-time favorites, your backlog, the games you want next, a wishlist for the holidays: start as many lists as you like, name them your way and add games from a directory of more than 35,000 titles, from this year's releases to console classics.\n\nYour lists stay private until you choose to show them on your profile, so you decide what other people see. Heart the games and lists you love to keep them close, and earn achievements as your collection grows.\n\nNeed ideas for what to add? Browse best-of lists made by gamers, each one a ranked set of games with a short take on why it belongs. Open any game to see what it is about, which lists it is on and where to get it from its official store, then add it to one of your own lists.\n\nOnce you heart a few games, gameode suggests more that match your taste.\n\nA free account is all you need, and it is the same account as on gameode.net, so your lists are in both places.\n\nNo ads in the app.",
         "keywords": [
-          "games",
           "game lists",
-          "best games",
-          "rankings",
-          "recommendations",
-          "what to play",
-          "favorites",
-          "steam",
+          "make a list",
+          "games",
           "backlog",
+          "wishlist",
+          "favorites",
+          "rankings",
+          "best games",
+          "what to play",
           "discover"
         ],
         "promoText": ""
@@ -26,8 +26,8 @@
     "info": {
       "en-US": {
         "title": "gameode",
-        "shortDescription": "Best-of game lists made by gamers. Find what to play next.",
-        "fullDescription": "gameode is where gamers find what to play next. Browse best-of lists made by gamers, each one a ranked set of games with a short take on why it belongs.\n\nOpen any game to see what it is about, which lists it is on and where to get it from its official store. Search across every list and game, or sort the whole game directory by what appears on the most lists.\n\nCreate a free account to heart your favorite games and lists and to make your own game lists. Your lists stay private until you choose to show them on your profile. It is the same account as on gameode.net, so everything you save is in both places.\n\nOnce you heart a few games, gameode suggests more that match your taste.\n\nThe app shows no ads."
+        "shortDescription": "Make your own game lists and browse best-of lists made by gamers.",
+        "fullDescription": "Make your own game lists on gameode. Your all-time favorites, your backlog, the games you want next, a wishlist for the holidays: start as many lists as you like, name them your way and add games from a directory of more than 35,000 titles, from this year's releases to console classics.\n\nYour lists stay private until you choose to show them on your profile, so you decide what other people see. Heart the games and lists you love to keep them close, and earn achievements as your collection grows.\n\nNeed ideas for what to add? Browse best-of lists made by gamers, each one a ranked set of games with a short take on why it belongs. Open any game to see what it is about, which lists it is on and where to get it from its official store, then add it to one of your own lists.\n\nOnce you heart a few games, gameode suggests more that match your taste.\n\nA free account is all you need, and it is the same account as on gameode.net, so your lists are in both places.\n\nThe app shows no ads."
       }
     }
   }
