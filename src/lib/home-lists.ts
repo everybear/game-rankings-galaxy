@@ -2,7 +2,7 @@ import type { Article } from "@/lib/articles";
 
 /**
  * Lists the owner keeps out of the home page spotlight. They stay published,
- * searchable and on /editorial; they are only skipped in "The latest lists".
+ * searchable and on /editorial; they are only skipped in "Latest Lists".
  */
 export const quietOnHome: ReadonlySet<string> = new Set([
   "best-christmas-video-games",
@@ -31,7 +31,7 @@ export const christmasRow = <T extends Pick<Article, "slug">>(articles: readonly
   christmasPicks.flatMap((slug) => articles.find((article) => article.slug === slug) ?? []);
 
 /**
- * "The latest lists". While the Christmas row is showing, its lists are left
+ * "Latest Lists". While the Christmas row is showing, its lists are left
  * out here so no list appears twice; the rest of the year they rank by date.
  */
 export const homeLists = <T extends Pick<Article, "slug">>(articles: readonly T[], count = 6, pinned = false): T[] =>

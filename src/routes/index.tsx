@@ -69,7 +69,7 @@ function Home() {
       </div>
 
       <section aria-label="Browse lists by genre" className="mx-auto max-w-6xl px-6 pt-10">
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><h2 className="font-display text-3xl uppercase">Explore by genre</h2><Link to="/topics" className="py-2 text-sm font-bold text-link underline visited:text-link-visited">All genres</Link></div>
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-3"><h2 className="font-display text-2xl uppercase">Explore by genre</h2><Link to="/topics" className="py-2 text-sm font-bold text-link underline visited:text-link-visited">All genres</Link></div>
         <TopicLinks articles={articles} />
       </section>
       {christmas.length > 0 && (
@@ -87,7 +87,7 @@ function Home() {
         <div className="mb-7 flex items-end justify-between gap-4">
           <div>
             <p className="text-[10px] font-bold uppercase tracking-[.2em] text-secondary">Fresh rankings</p>
-            <h2 className="mt-2 font-display text-3xl uppercase">The latest lists</h2>
+            <h2 className="mt-2 font-display text-3xl uppercase">Latest Lists</h2>
           </div>
           <Link to="/editorial" className="shrink-0 text-xs font-bold text-link underline visited:text-link-visited">All lists</Link>
         </div>
