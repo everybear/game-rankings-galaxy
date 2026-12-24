@@ -15,4 +15,8 @@ describe("existing article URL redirects", () => {
   it("can still load the same article before its stored slug changes", () => {
     expect(legacyArticleSlug("best-spy-games")).toBe("best-spy-games-mxt1u9e8");
   });
+  it("sends a renamed list's old address to its new one", () => {
+    expect(canonicalArticleSlug("best-games-for-when-you-are-emotionally-attached-to-a-fictional-dog")).toBe("best-games-where-you-will-get-too-attached-to-the-dog");
+    expect(legacyArticleSlug("best-games-where-you-will-get-too-attached-to-the-dog")).toBeUndefined();
+  });
 });
