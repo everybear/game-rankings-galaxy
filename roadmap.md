@@ -256,3 +256,5 @@
 - [x] Favorite buttons (owner, 24 December 2026): the label is just "Favorite"; signed-out visitors get a pop-up to join, on the website and in the phone app.
 - [x] "Explore by genre" redesigned much smaller (owner, 24 December 2026): one-line tiles with icon and name only, no descriptions and no list counts.
 - [x] Home page heading renamed to "Latest Lists" (owner, 24 December 2026).
+- [x] Four more weird Christmas lists (owner, 24 December 2026), published and added to the pinned Christmas row on the home page (nine lists in the row); the row change needs a website publish.
+- [x] Research (owner, 24 December 2026): PlayStation, Xbox and Nintendo store connections answered in chat. None has an open official catalog connection; the official route for each is its affiliate program. Awaiting the owner's choice of route.

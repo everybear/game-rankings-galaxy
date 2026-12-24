@@ -24,11 +24,11 @@ describe("home page lists", () => {
     expect(homeLists(many)).toHaveLength(6);
   });
 
-  it("keeps all five weird Christmas lists pinned however many newer lists exist", () => {
+  it("keeps all nine weird Christmas lists pinned however many newer lists exist", () => {
     const newer = Array.from({ length: 12 }, (_, i) => `new-list-${i}`);
     const all = [...newer, ...christmasPicks, "best-christmas-video-games"].map(list);
     expect(christmasRow(all).map((a) => a.slug)).toEqual([...christmasPicks]);
-    expect(christmasPicks).toHaveLength(5);
+    expect(christmasPicks).toHaveLength(9);
   });
 
   it("does not repeat a pinned Christmas list under the latest lists", () => {

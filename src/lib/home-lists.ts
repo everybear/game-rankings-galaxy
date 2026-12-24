@@ -24,6 +24,10 @@ export const christmasPicks: readonly string[] = [
   "best-games-to-hide-in-while-your-relatives-argue-at-christmas-dinner",
   "best-games-for-people-who-wrap-presents-badly",
   "best-games-to-play-when-you-are-too-full-of-christmas-dinner-to-move",
+  "best-games-for-people-who-regift-everything",
+  "best-games-to-play-while-assembling-a-toy-with-no-instructions",
+  "best-games-for-surviving-the-office-christmas-party",
+  "best-games-for-people-who-peek-at-their-presents-early",
 ];
 
 /** The pinned Christmas row: every pinned list that is published, however many newer lists exist. */
