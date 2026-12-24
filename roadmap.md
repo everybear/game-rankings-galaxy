@@ -277,3 +277,4 @@
 - [x] Phone app cards zoom wide and banner-on-blur pictures toward the title like the website (owner, 24 December 2026; GTA VI example).
 - [x] Seasonal content in the phone app (owner, 24 December 2026): snow, Santa, the Christmas hat and the weird Christmas lists row, on the website's yearly dates. Checked in the app preview without an account; not tried on a real phone. Store screenshots and the video leave these out and keep the wishlist. Needs a website publish, then a new app upload.
 - [x] App: lower Santa so he runs on the bottom bar's snow, not above it
+- [x] App: Santa's snow white like the bar's snow; snow underside fluffy with no straight edge

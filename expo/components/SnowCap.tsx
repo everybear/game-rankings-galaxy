@@ -38,19 +38,24 @@ export function snowCapPath(width: number, radius: number): string {
     d += ` Q${x} ${y} ${(x + nx) / 2} ${(y + ny) / 2}`;
   }
   d += ` L${x1} ${top[top.length - 1]![1]} Q${x1 + 3} ${edge(x1) + 2} ${x1 - 5} ${edge(x1) + 4}`;
-  // Back along the underside, right to left, letting a drip hang every so often.
-  const drips = Math.max(2, Math.round((x1 - x0 - 60) / 48));
-  for (let i = drips - 1; i >= 0; i -= 1) {
-    const cx = x0 + 30 + ((x1 - x0 - 60) * (i + 0.25 + rand(i, 11) * 0.5)) / drips;
-    const half = 5 + rand(i, 12) * 3;
-    const y = edge(cx) + 3;
-    const depth = 3 + rand(i, 13) * (HANG - 5);
-    d += ` L${cx + half + 4} ${y} C${cx + half} ${y} ${cx + half} ${y + depth} ${cx} ${y + depth} C${cx - half} ${y + depth} ${cx - half} ${y} ${cx - half - 4} ${y}`;
+  // Back along the underside, right to left, as one row of soft bulges of uneven width and depth, so no stretch runs straight.
+  let x = x1 - 5;
+  let i = 0;
+  while (x > x0 + 5) {
+    const next = Math.max(x0 + 5, x - (13 + rand(i, 11) * 13));
+    const to = next - (x0 + 5) < 9 ? x0 + 5 : next;
+    const mid = (x + to) / 2;
+    // Every third bulge or so hangs lower, like a drip about to fall; the ends stay shallow on the bar's shoulders.
+    const depth = (i % 3 === 1 ? 7 + rand(i, 13) * (HANG - 8) : 3 + rand(i, 12) * 3) * taper(mid);
+    d += ` Q${mid} ${edge(mid) + 4 + depth * 2} ${to} ${edge(to) + 4}`;
+    x = to;
+    i += 1;
   }
   return `${d} Z`;
 }
 
-function useSnowCapShown(): boolean {
+/** Whether the bottom bar wears its snow right now: the winter months, and never in store screenshots. */
+export function useSnowCapShown(): boolean {
   const sample = useSampleData();
   return !sample && isSnowSeason();
 }

@@ -8,7 +8,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAppColorScheme, useThemeColors } from "@/lib/theme";
 import { useToastClearance } from "@/lib/toast-clearance";
 
-import { SnowCap } from "./SnowCap";
+import { SnowCap, useSnowCapShown } from "./SnowCap";
 import type { TabAction } from "./tab-action-shared";
 
 const BAR_HEIGHT = 62;
@@ -37,6 +37,8 @@ export function FloatingTabBar({
   const insets = useSafeAreaInsets();
   useToastClearance(BAR_HEIGHT + BAR_GAP);
   const [barWidth, setBarWidth] = useState(0);
+  // Under snow the fade starts at the bar itself: the snow hides that edge, and whatever stands on it keeps its own colors.
+  const snowy = useSnowCapShown();
   const glass = {
     backgroundColor: dark ? "rgba(36,36,38,0.82)" : "rgba(255,255,255,0.86)",
     borderWidth: 0.5,
@@ -67,7 +69,7 @@ export function FloatingTabBar({
             left: 0,
             right: 0,
             bottom: 0,
-            height: BAR_HEIGHT + BAR_GAP * 2 + insets.bottom + 28,
+            height: BAR_HEIGHT + BAR_GAP + insets.bottom + (snowy ? 0 : BAR_GAP + 28),
             backgroundImage: `linear-gradient(to bottom, transparent, ${colors.background} 62%)`,
           } as object
         }

@@ -71,7 +71,7 @@ function KickedSnow({ stride, clock, still }: { stride: SharedValue<number>; clo
       {still ? null : PUFFS.map((puff) => <Puff key={puff.lead} puff={puff} clock={clock} />)}
       <Animated.View style={[{ position: "absolute", left: 0, top: 0, width: SIZE, height: SIZE * 1.05, transformOrigin: "57.5% 98%" }, mound]}>
         <Svg width={SIZE} height={SIZE * 1.05} viewBox="0 0 400 420">
-          <Path d="M112 412 Q136 344 178 350 Q204 328 238 344 Q268 326 298 344 Q332 342 348 412 Z" fill={c.snowDrift} stroke={c.snowEdge} strokeWidth={2} strokeLinejoin="round" />
+          <Path d="M112 412 Q136 344 178 350 Q204 328 238 344 Q268 326 298 344 Q332 342 348 410 Q322 424 292 411 Q262 425 230 411 Q198 425 168 411 Q138 423 112 410 Z" fill={c.snowDrift} stroke={c.snowEdge} strokeWidth={2} strokeLinejoin="round" />
         </Svg>
       </Animated.View>
     </View>
