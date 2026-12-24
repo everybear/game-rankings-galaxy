@@ -37,7 +37,7 @@
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#15131f"
       },
-      "versionCode": 2
+      "versionCode": 3
     },
     "backgroundColor": "#0a0a13"
   }
