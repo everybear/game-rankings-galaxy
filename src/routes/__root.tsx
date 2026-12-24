@@ -235,7 +235,7 @@ function CommunityHeader() {
           game<span className="text-primary">ode</span>
           {communityOpen && <span className="ml-2 align-top font-sans text-[9px] uppercase tracking-widest text-muted-foreground">Beta</span>}
         </Link>
-        <nav aria-label="Main navigation" className="hidden min-w-0 flex-1 justify-center gap-6 overflow-x-auto text-xs font-bold uppercase tracking-widest text-muted-foreground sm:flex">
+        <nav aria-label="Main navigation" className={`${viewerId ? "hidden sm:flex" : "flex"} min-w-0 flex-1 justify-center gap-6 overflow-x-auto text-xs font-bold uppercase tracking-widest text-muted-foreground`}>
           <Link to="/editorial" className={navLink} activeProps={active}>Best-of lists</Link>
           <Link to="/games" className={navLink} activeProps={active}>Games</Link>
           {communityOpen && (
