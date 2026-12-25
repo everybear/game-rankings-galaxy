@@ -15,6 +15,11 @@ export const quietOnHome: ReadonlySet<string> = new Set([
   "best-card-games",
   "best-crossplay-games",
   "best-low-end-pc-games",
+  "games-like-hogwarts-legacy",
+  "games-like-the-witcher-3",
+  "games-like-repo",
+  "best-fallout-games",
+  "games-like-split-fiction",
 ]);
 
 /** The weird Christmas lists the owner pinned to their own home page row. */

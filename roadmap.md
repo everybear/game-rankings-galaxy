@@ -280,3 +280,5 @@
 - [x] App: Santa's snow white like the bar's snow; snow underside fluffy with no straight edge
 - [x] Website on phones (owner, 24 December 2026): the signed-in shortcut bar is the app's floating bar with the dripping snow layer and Santa running on it; same four buttons, members only (owner chose). Needs a website publish.
 - [x] Website: Santa's snow mound has a fluffy underside like in the app (owner, 24 December 2026). Needs a website publish.
+- [ ] Ten new lists (owner, 25 December 2026): 5 search-keyword lists (kept off the home page) and 5 weird lists, published right away, same procedure as 24 December.
+- [ ] Santa's last days (owner, 25 December 2026): when his running period ends, through December 30, Santa sits in the right corner, visibly worn out. Website and phone app.
