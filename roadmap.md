@@ -284,6 +284,7 @@
 - [x] Santa's last days (owner, 25 December 2026): when his running period ends, through December 30, Santa sits in the snow in the right corner, visibly worn out, breathing heavily. Website and phone app.
 - [x] New Year Santa (owner, 25 December 2026): December 31 and January 1 he sits in the snow, no longer panting, wearing sparkly yellow glasses of the new year (2027 this time) and holding a lit sparkler. Website and phone app.
   - Both sitting Santas need a website publish and a new app upload. In the app they were checked in the preview only; the sparkler's moving sparks were not seen there.
-- [ ] Save the remaining games' play facts once the Steam read finishes (results in /tmp/play/cats.jsonl, build the update with /tmp/play/sql.py), then publish the website
+- [x] Completed the Steam play-details import: 1,708 of 1,723 active Steam games verified; 15 unavailable answers remain unchecked. Related tests and Portal 2 page display pass.
+- [ ] Publish the website with the play details and list-to-game links.
 - [x] Review follow-up: new Steam games get verified play facts during existing image checks and Steam refreshes; failed or malformed store answers remain unchecked. Automatic-save and failure tests pass.
 - [ ] Phone app does not show play facts yet

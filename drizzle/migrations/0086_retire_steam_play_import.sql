@@ -1,0 +1,1 @@
+COMMENT ON TABLE public.steam_play_import IS 'DEPRECATED: completed Steam play-details import on 2026-12-25; no application reads or writes this table.';

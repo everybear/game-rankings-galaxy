@@ -596,6 +596,20 @@
       "when": 1798204406556,
       "tag": "0084_game_play_tags",
       "breakpoints": true
+    },
+    {
+      "idx": 85,
+      "version": "7",
+      "when": 1798207447757,
+      "tag": "0085_steam_play_import_staging",
+      "breakpoints": true
+    },
+    {
+      "idx": 86,
+      "version": "7",
+      "when": 1798207483169,
+      "tag": "0086_retire_steam_play_import",
+      "breakpoints": true
     }
   ]
 }

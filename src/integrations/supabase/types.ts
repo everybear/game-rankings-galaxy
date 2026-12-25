@@ -1115,6 +1115,22 @@ export type Database = {
           },
         ]
       }
+      steam_play_import: {
+        Row: {
+          play_tags: string[]
+          steam_app_id: number
+        }
+        ComputedFields: never
+        Insert: {
+          play_tags: string[]
+          steam_app_id: number
+        }
+        Update: {
+          play_tags?: string[]
+          steam_app_id?: number
+        }
+        Relationships: []
+      }
       team_activity: {
         Row: {
           action: string
