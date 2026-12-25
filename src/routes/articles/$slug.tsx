@@ -25,6 +25,8 @@ import { RichText } from "@/components/RichText";
 import { countWords } from "@/lib/rich-text";
 import { relatedLists, relatedListSlugs } from "@/lib/related-lists";
 import { searchDescription, searchTitle } from "@/lib/search-titles";
+import { PlayTags } from "@/components/PlayTags";
+import { jsonLd, listData } from "@/lib/structured-data";
 
 export const Route = createFileRoute("/articles/$slug")({
   staticData: { sitemap: true },
@@ -36,11 +38,13 @@ export const Route = createFileRoute("/articles/$slug")({
   loader: async ({ params, context }) => {
     const article = await context.queryClient.ensureQueryData(articleBySlugQuery(params.slug));
     if (!article) throw notFound();
-    await Promise.all([
+    // The entries' game pages are loaded with the page, so every game links to its page in the HTML search engines read.
+    const [, , games] = await Promise.all([
       context.queryClient.ensureQueryData(publishedArticlesQuery()),
       context.queryClient.ensureQueryData(articleScoresQuery(article.id)),
+      context.queryClient.ensureQueryData(entryGamesQuery(article.id, article.entries)).catch(() => []),
     ]);
-    return { article };
+    return { article, games };
   },
   head: ({ loaderData }) => {
     const a = loaderData?.article;
@@ -48,6 +52,7 @@ export const Route = createFileRoute("/articles/$slug")({
     const description = searchDescription(a.dek, a.entries.map((e) => e.title));
     return {
       links: [{ rel: "canonical", href: `https://gameode.net/articles/${a.slug}` }],
+      scripts: [jsonLd(listData(a, a.entries.map((e) => ({ title: e.title, slug: entryGame(loaderData?.games ?? [], e)?.slug ?? null }))))],
       meta: [
         { title: searchTitle(a.title, a.entries.length) },
         { name: "description", content: description },
@@ -166,18 +171,22 @@ function RankedList({ article }: { article: Article }) {
                   <FittedArt src={entryImage(g)!} fallback={artFor(article.category)} priority={rank === 1} width={460} height={215} className="aspect-[460/215] w-full" />
                 </a>
               )}
-              <h2 className="break-words font-display text-2xl uppercase sm:text-3xl">{g.title}</h2>
+              <h2 className="break-words font-display text-2xl uppercase sm:text-3xl">
+                {catalogGame ? <Link to="/games/$slug" params={{ slug: catalogGame.slug }} className="text-foreground transition hover:text-primary visited:text-foreground">{g.title}</Link> : g.title}
+              </h2>
               <p className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs uppercase tracking-widest text-muted-foreground">
                 {g.platforms && <span>{g.platforms}</span>}
                 {moved !== 0 && <span className={moved > 0 ? "text-primary" : "text-secondary"}>{moved > 0 ? "▲" : "▼"} Readers moved it {moved > 0 ? "up" : "down"} {Math.abs(moved)} {Math.abs(moved) === 1 ? "place" : "places"}</span>}
                 {g.suggested_by && <span className="text-link">Reader pick · suggested by {g.suggested_by}</span>}
               </p>
+              <PlayTags tags={catalogGame?.play_tags} className="mt-3" />
               <SteamOwned appId={steamAppId(g.store_url) ?? catalogGame?.steam_app_id} className="mt-2" />
               {g.review ? <ReviewAccordion review={g.review} /> : <RichText text={g.blurb} className="mt-4 leading-relaxed text-foreground/90" />}
               <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
               {isStoreLink(g.store_url) && (
                 <a href={g.store_url} target="_blank" rel={affiliateStore(g.store_url) ? "sponsored nofollow noopener" : "noopener"} className="flex items-center justify-center rounded-sm border border-primary px-4 py-3 text-sm sm:inline-flex sm:py-2 font-bold text-link transition hover:bg-primary hover:text-primary-foreground hover:shadow-[0_0_24px_-4px_var(--primary)] visited:text-link-visited">{storeLabel(g.store_url)}</a>
               )}
+              {catalogGame && <Link to="/games/$slug" params={{ slug: catalogGame.slug }} className="flex items-center justify-center rounded-sm border border-border px-4 py-3 text-sm font-bold text-link transition hover:border-link visited:text-link-visited sm:inline-flex sm:py-2">Game page and more lists</Link>}
               {catalogGame && <><HeartButton kind="game" id={catalogGame.id} title={catalogGame.title} /><AddToListButton gameId={catalogGame.id} gameTitle={catalogGame.title} /></>}
               </div>
               <EntryRating articleId={article.id} title={g.title} score={score} />

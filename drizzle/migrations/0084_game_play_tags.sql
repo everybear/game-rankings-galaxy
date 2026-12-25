@@ -1,0 +1,2 @@
+ALTER TABLE public.games ADD COLUMN IF NOT EXISTS play_tags text[], ADD COLUMN IF NOT EXISTS play_checked_at timestamptz;
+COMMENT ON COLUMN public.games.play_tags IS 'How the game is played (solo, coop, online-coop, couch-coop, pvp, cross-play, controller, remote-play, mmo), read from the official Steam store categories. NULL means not checked.';

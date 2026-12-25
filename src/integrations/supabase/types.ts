@@ -630,6 +630,8 @@ export type Database = {
           id: string
           image_url: string | null
           platforms: string[]
+          play_checked_at: string | null
+          play_tags: string[] | null
           release_year: number | null
           slug: string
           source: string | null
@@ -654,6 +656,8 @@ export type Database = {
           id?: string
           image_url?: string | null
           platforms?: string[]
+          play_checked_at?: string | null
+          play_tags?: string[] | null
           release_year?: number | null
           slug: string
           source?: string | null
@@ -677,6 +681,8 @@ export type Database = {
           id?: string
           image_url?: string | null
           platforms?: string[]
+          play_checked_at?: string | null
+          play_tags?: string[] | null
           release_year?: number | null
           slug?: string
           source?: string | null
@@ -1378,6 +1384,8 @@ export type Database = {
           id: string
           image_url: string | null
           platforms: string[]
+          play_checked_at: string | null
+          play_tags: string[] | null
           release_year: number | null
           slug: string
           source: string | null

@@ -589,6 +589,13 @@
       "when": 1798121771276,
       "tag": "0083_server_stamped_publication_and_favorite_dates",
       "breakpoints": true
+    },
+    {
+      "idx": 84,
+      "version": "7",
+      "when": 1798204406556,
+      "tag": "0084_game_play_tags",
+      "breakpoints": true
     }
   ]
 }
