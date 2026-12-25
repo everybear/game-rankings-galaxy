@@ -11,6 +11,7 @@ import { trendingGamesQuery } from "@/lib/game-ratings";
 import { isChristmasHatSeason, isWishlistSeason } from "@/lib/seasonal";
 import { ChristmasWishlistPrompt } from "@/components/ChristmasWishlistPrompt";
 import { HomeBannerCarousel } from "@/components/HomeBannerCarousel";
+import { RestingSanta } from "@/components/RestingSanta";
 import { RunningSanta } from "@/components/RunningSanta";
 import { GameCard, LogCard, Empty, buttonClass } from "@/components/Community";
 import { ArticleCard } from "@/components/ArticleCard";
@@ -53,6 +54,7 @@ function Home() {
   return (
     <div>
       <RunningSanta />
+      <RestingSanta />
       <section className="relative isolate z-10 overflow-x-clip border-b border-border">
         <img src={heroArt} alt="" fetchPriority="high" width={1920} height={1080} className="absolute inset-0 -z-20 size-full object-cover" />
         <video autoPlay muted loop playsInline poster={heroArt} aria-hidden="true" className="absolute inset-0 -z-20 size-full object-cover motion-reduce:hidden">

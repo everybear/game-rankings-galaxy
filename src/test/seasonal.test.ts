@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isChristmasHatSeason, isSnowSeason, isSantaSeason, isWishlist, isWishlistSeason } from "@/lib/seasonal";
+import { isChristmasHatSeason, isNewYearSantaSeason, isSnowSeason, isSantaRestSeason, isSantaSeason, isWishlist, isWishlistSeason, newYearNumber } from "@/lib/seasonal";
 
 describe("Christmas wishlist elements run November 25 to December 27 every year", () => {
   it("starts November 25, includes December 27 and is gone on December 28", () => {
@@ -57,5 +57,35 @@ describe("Christmas hat schedule (all of December every year)", () => {
     for (let month = 0; month <= 10; month++) {
       expect(isChristmasHatSeason(new Date(2026, month, 15))).toBe(false);
     }
+  });
+});
+
+describe("Santa rests in the corner December 28–30, after his last run", () => {
+  it("starts the day after he stops running and ends after December 30", () => {
+    for (const year of [2026, 2027]) {
+      expect(isSantaRestSeason(new Date(year, 11, 27, 23, 59))).toBe(false);
+      for (let day = 28; day <= 30; day++) {
+        expect(isSantaRestSeason(new Date(year, 11, day))).toBe(true);
+        expect(isSantaSeason(new Date(year, 11, day))).toBe(false);
+      }
+      expect(isSantaRestSeason(new Date(year, 11, 30, 23, 59))).toBe(true);
+      expect(isSantaRestSeason(new Date(year, 11, 31))).toBe(false);
+      expect(isSantaRestSeason(new Date(year, 0, 29))).toBe(false);
+    }
+  });
+});
+
+describe("New Year Santa sits with year glasses on December 31 and January 1", () => {
+  it("shows only on those two days", () => {
+    expect(isNewYearSantaSeason(new Date(2026, 11, 30, 23, 59))).toBe(false);
+    expect(isNewYearSantaSeason(new Date(2026, 11, 31))).toBe(true);
+    expect(isNewYearSantaSeason(new Date(2027, 0, 1, 23, 59))).toBe(true);
+    expect(isNewYearSantaSeason(new Date(2027, 0, 2))).toBe(false);
+    expect(isSantaRestSeason(new Date(2026, 11, 31))).toBe(false);
+  });
+  it("puts the upcoming year on the glasses: 2027 on December 31, 2026 and on January 1, 2027", () => {
+    expect(newYearNumber(new Date(2026, 11, 31))).toBe(2027);
+    expect(newYearNumber(new Date(2027, 0, 1))).toBe(2027);
+    expect(newYearNumber(new Date(2027, 11, 31))).toBe(2028);
   });
 });

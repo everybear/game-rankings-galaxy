@@ -23,7 +23,22 @@ export function isChristmasHatSeason(date: Date = new Date()): boolean {
   return date.getMonth() === 11;
 }
 
-/** Santa visits December 20 through 27 inclusive. */
+/** Santa runs December 20 through 27 inclusive; after that he rests (isSantaRestSeason). */
 export function isSantaSeason(date: Date = new Date()): boolean {
   return date.getMonth() === 11 && date.getDate() >= 20 && date.getDate() <= 27;
+}
+
+/** After his last run Santa rests: December 28 through 30 inclusive he sits worn out in the corner, then he is gone until next year. */
+export function isSantaRestSeason(date: Date = new Date()): boolean {
+  return date.getMonth() === 11 && date.getDate() >= 28 && date.getDate() <= 30;
+}
+
+/** New Year: December 31 and January 1 Santa sits in the corner again, rested, with year glasses and a lit sparkler. */
+export function isNewYearSantaSeason(date: Date = new Date()): boolean {
+  return (date.getMonth() === 11 && date.getDate() === 31) || (date.getMonth() === 0 && date.getDate() === 1);
+}
+
+/** The year on Santa's glasses: the one about to begin on December 31, the one that just began on January 1. */
+export function newYearNumber(date: Date = new Date()): number {
+  return date.getMonth() === 11 ? date.getFullYear() + 1 : date.getFullYear();
 }

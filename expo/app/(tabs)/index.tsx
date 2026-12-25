@@ -3,6 +3,7 @@ import { ActivityIndicator, FlatList, RefreshControl, View } from "react-native"
 import { ChristmasRow } from "@/components/ChristmasRow";
 import { GameTile } from "@/components/GameTile";
 import { ListCardRow } from "@/components/ListCardRow";
+import { RestingSanta } from "@/components/RestingSanta";
 import { RunningSanta } from "@/components/RunningSanta";
 import { SantaHat } from "@/components/SantaHat";
 import { SuggestionNotices } from "@/components/SuggestionNotices";
@@ -88,6 +89,7 @@ export default function ListsScreen() {
       contentContainerStyle={{ ...readable, ...pad, gap: 0, minHeight: space.hero }}
     />
     <RunningSanta />
+    <RestingSanta />
     </View>
   );
 }

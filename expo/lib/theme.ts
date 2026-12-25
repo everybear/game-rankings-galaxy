@@ -34,6 +34,10 @@ const gameode = {
   // The snow Santa kicks up; drawn in code only, so it has no class in global.css.
   snowDrift: "#f8fafd",
   snowEdge: "#c5d3e4",
+  // New Year Santa's year glasses and sparkler; drawn in code only.
+  newYearGold: "#ffd83a",
+  newYearGoldDeep: "#9a6a00",
+  newYearSpark: "#fff7c9",
   destructive: "#f94144",
   destructiveForeground: "#0a0a13",
   border: "#313142",
