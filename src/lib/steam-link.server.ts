@@ -5,6 +5,7 @@ import {
 } from "./steam-link-rules";
 import { fillGameGenres } from "./game-genres.server";
 import { fillSteamArtwork } from "./steam-art.server";
+import { fillPlayTags } from "./play-tags.server";
 
 function secret(): string {
   const value = process.env["STEAM_LINK_SECRET"];
@@ -120,6 +121,7 @@ export async function syncSteam(userId: string, force = false): Promise<SteamSyn
   // Newly added games get their real pictures straight away instead of a stand-in illustration.
   await fillSteamArtwork(userId, 1000);
   await fillGameGenres(300);
+  await fillPlayTags();
   const player = playerSummary(summary);
   const updated = await supabaseAdmin.from("steam_links").update({
     persona_name: player.name,
