@@ -145,24 +145,10 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   );
 }
 
-// Google Analytics. The measurement ID comes from the linked Google Analytics connection;
-// it uses the gtag() and consent defaults set above, so it must stay after them.
-const analyticsId: string | undefined = import.meta.env["VITE_LOVABLE_CONNECTOR_GOOGLE_ANALYTICS_API_KEY"];
-const analyticsScripts = analyticsId && /^G-[A-Z0-9]+$/.test(analyticsId)
-  ? [
-      { src: `https://www.googletagmanager.com/gtag/js?id=${analyticsId}`, async: true },
-      {
-        children: `gtag("set", "developer_id.dZjgwMW", true);
-gtag("js", new Date());
-gtag("config", "${analyticsId}");`,
-      },
-    ]
-  : [];
-
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   staticData: { sitemap: false },
   head: () => ({
-    scripts: [{ children: consentDefaults }, { children: tagManager }, ...analyticsScripts],
+    scripts: [{ children: consentDefaults }, { children: tagManager }],
     // Replace these placeholders with the app's name and description when first building the app.
     // Each content route, / included, must still set its own head(). Never add og:image or
     // twitter:image here: every page without its own would inherit the root's preview image.
