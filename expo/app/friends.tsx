@@ -16,7 +16,7 @@ import { acceptFriend, findMembers, getFriendStream, listFriends, removeFriend, 
 import { shortDate, streamAction, type StreamItem } from "@/lib/friends";
 import { readable } from "@/lib/layout";
 import { keyboardScrollProps } from "@/lib/motion";
-import { sampleDataOn } from "@/lib/sample-data";
+import { sampleDataOn, sampleFriends, sampleStream } from "@/lib/sample-data";
 import { symbolProps } from "@/lib/symbols";
 import { space, useThemeColors } from "@/lib/theme";
 import { useLoad } from "@/lib/use-load";
@@ -57,8 +57,8 @@ export default function FriendsScreen() {
   const toast = useToast();
   const { ready, userId, me, refreshMe } = useAccount();
   const live = Boolean(userId) && !sampleDataOn();
-  const people = useLoad(() => (live ? listFriends() : Promise.resolve(nobody)), `friends:${userId}`);
-  const stream = useLoad(() => (live ? getFriendStream() : Promise.resolve({ items: [] })), `stream:${userId}`);
+  const people = useLoad(() => (live ? listFriends() : Promise.resolve(sampleDataOn() ? sampleFriends : nobody)), `friends:${userId}`);
+  const stream = useLoad(() => (live ? getFriendStream() : Promise.resolve(sampleDataOn() ? sampleStream : { items: [] })), `stream:${userId}`);
   const [refreshing, setRefreshing] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const reloadAll = useCallback(() => Promise.all([people.reload(), stream.reload(), refreshMe()]), [people.reload, stream.reload, refreshMe]);

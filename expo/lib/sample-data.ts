@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 
-import type { GetMeOutput, GetMyListOutput } from "@/lib/api.gen";
+import type { GetFriendStreamOutput, GetMeOutput, GetMyListOutput, ListFriendsOutput } from "@/lib/api.gen";
 import type { Game } from "@/lib/types";
 
 /**
@@ -414,3 +414,26 @@ export function sampleMyList(id: string): GetMyListOutput | null {
   if (!list) return null;
   return { id: list.id, title: list.title, isPublic: list.isPublic, gameCount: list.games.length, description: "", games: list.games, nextOffset: null };
 }
+
+const member = (n: number, username: string) => ({ userId: `00000000-0000-4000-8000-00000000000${n}`, username });
+const novabyte = member(1, "novabyte");
+const questmoss = member(2, "questmoss");
+const lanternfox = member(3, "lanternfox");
+
+/** The made-up member's friends: all invented gamers. */
+export const sampleFriends: ListFriendsOutput = { requests: [member(4, "tidepixel")], friends: [novabyte, questmoss, lanternfox], sent: [], blocked: [] };
+
+const update = (n: number, who: typeof novabyte, at: string, rest: Pick<GetFriendStreamOutput["items"][number], "kind" | "title"> & Partial<GetFriendStreamOutput["items"][number]>) => ({
+  key: `sample-${n}`, at, userId: who.userId, username: who.username, refId: `00000000-0000-4000-8000-0000000001${10 + n}`,
+  gameSlug: null, rating: null, body: "", gameCount: null, commentCount: 0, ...rest,
+});
+
+/** What those invented friends "shared": real catalog games, made-up words. */
+export const sampleStream: GetFriendStreamOutput = {
+  items: [
+    update(1, novabyte, "2026-11-14T18:20:00Z", { kind: "rating", title: "Hades II", gameSlug: "hades-ii", rating: 5, body: "One more run turned into six. The new weapons change everything.", commentCount: 3 }),
+    update(2, questmoss, "2026-11-13T09:05:00Z", { kind: "list", title: "Rainy day comfort games", gameCount: 8, commentCount: 2 }),
+    update(3, lanternfox, "2026-11-12T21:40:00Z", { kind: "favorite", title: "Outer Wilds", gameSlug: "outer-wilds" }),
+    update(4, questmoss, "2026-11-11T16:10:00Z", { kind: "rating", title: "Stardew Valley", gameSlug: "stardew-valley", rating: 4, body: "Still the coziest farm around.", commentCount: 1 }),
+  ],
+};
