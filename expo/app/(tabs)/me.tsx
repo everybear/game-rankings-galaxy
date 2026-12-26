@@ -106,6 +106,14 @@ export default function MeScreen() {
       ) : (
         <>
           <SuggestionNotices className="mx-margin mt-group" />
+          <View className="mt-item">
+            <Row
+              title="Friends"
+              detail={me.friendRequests ? `${me.friendRequests} friend ${me.friendRequests === 1 ? "request" : "requests"} waiting` : "See the lists and ratings your friends share"}
+              trailing={<SymbolView {...symbolProps("chevron.right")} size={16} tintColor={c.mutedForeground} />}
+              onPress={() => router.push("/friends")}
+            />
+          </View>
           <SectionTitle className="mb-item mt-group px-margin">Favorite games</SectionTitle>
           {me.favoriteGames.length ? (
             <Shelf data={me.favoriteGames} keyExtractor={(g) => g.id} itemWidth={COVER} accessibilityLabel="Favorite games" renderItem={(game) => <GameTile game={game} width={COVER} showGenres={false} />} />

@@ -1695,6 +1695,13 @@ export type Database = {
         Args: { _a: string[]; _b: string[] }
         Returns: string[]
       }
+      my_blocked_members: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          user_id: string
+          username: string
+        }[]
+      }
       my_list_ratings: {
         Args: { _article: string }
         Returns: {

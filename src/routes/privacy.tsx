@@ -147,7 +147,7 @@ function Privacy() {
       <Section id="phone-app" heading="The gameode phone app">
         <p>The gameode app for iPhone and Android shows the same lists and games as this site and uses the same account. Browsing in the app needs no account.</p>
         <ul className={list}>
-          <li>Signing in saves a sign-in token on your phone, locked with a key in the phone's secure storage, until you sign out. Hearts, your gamer username and your game lists are saved to the same account as on this site, under the rules described above.</li>
+          <li>Signing in saves a sign-in token on your phone, locked with a key in the phone's secure storage, until you sign out. Hearts, your gamer username, your game lists, your friends and your comments are saved to the same account as on this site, under the rules described above. The app also lets you report a comment and block a member.</li>
           <li>With each request the app tells our server its version and whether it runs on iPhone or Android, so we can keep older versions working. What you type in the app's search is sent to find matches and is not saved.</li>
           <li>Game pictures load straight from each game's store, and classic box art from the libretro-thumbnails collection on GitHub, as they do on this site.</li>
           <li>The app shows no ads, uses no advertising or tracking tools, and asks for no access to your camera, photos, contacts or location.</li>

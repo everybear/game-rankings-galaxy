@@ -24,19 +24,22 @@ export const Route = createFileRoute("/api/public/me")({
           lists: z.array(PhoneMyList),
           /** Approved game suggestions the member has not closed the notice for yet. */
           suggestionNotices: z.array(z.object({ id: z.uuid(), gameTitle: z.string(), listTitle: z.string(), listSlug: z.string() })),
+          /** Friend requests waiting for the member's answer. */
+          friendRequests: z.number(),
           /** Earned achievements, newest first, each once, with the words to show. */
           achievements: z.array(z.object({ id: z.uuid(), kicker: z.string(), title: z.string(), message: z.string(), earnedAt: z.iso.datetime({ offset: true }) })),
         }),
         handler: async ({ supabase, userId }) => {
-          const [member, games, favLists, lists, notices, earned] = await Promise.all([
+          const [member, games, favLists, lists, notices, earned, asks] = await Promise.all([
             supabase.from("community_members").select("username, bio").eq("user_id", userId).maybeSingle(),
             supabase.from("favorite_games").select(`created_at, games(${gameColumns}, active)`).eq("user_id", userId).order("created_at", { ascending: false }).order("game_id").limit(30),
             supabase.from("favorite_lists").select("created_at, articles(id, slug, title, category, published)").eq("user_id", userId).order("created_at", { ascending: false }).order("article_id").limit(30),
             supabase.from("community_lists").select("id, title, is_public, game_ids").eq("user_id", userId).order("updated_at", { ascending: false }).order("id").limit(200),
             supabase.rpc("my_suggestion_notices"),
             supabase.from("achievements").select("id, key, created_at").eq("user_id", userId).order("created_at", { ascending: false }).order("id").limit(200),
+            supabase.from("friendships").select("requester_id", { count: "exact", head: true }).eq("addressee_id", userId).eq("status", "pending"),
           ]);
-          for (const result of [member, games, favLists, lists, notices, earned]) if (result.error) throw result.error;
+          for (const result of [member, games, favLists, lists, notices, earned, asks]) if (result.error) throw result.error;
 
           // One lookup for the first three covers of every list.
           const coverIds = [...new Set((lists.data ?? []).flatMap((l) => l.game_ids.slice(0, 3)))];
@@ -55,6 +58,7 @@ export const Route = createFileRoute("/api/public/me")({
               id: l.id, title: l.title, isPublic: l.is_public, gameCount: l.game_ids.length,
               covers: l.game_ids.slice(0, 3).flatMap((id) => art.get(id) ?? []),
             })),
+            friendRequests: asks.count ?? 0,
             suggestionNotices: (notices.data ?? []).map((n) => ({ id: n.id, gameTitle: n.game_title, listTitle: n.list_title, listSlug: canonicalArticleSlug(n.list_slug) })),
             achievements: achievementThread(earned.data ?? []).map((a) => ({ id: a.id, kicker: a.kicker, title: a.title, message: a.message, earnedAt: new Date(a.at).toISOString() })),
           };

@@ -35,6 +35,49 @@ function _knownEnums(value: unknown, shape: EnumShape): unknown {
   return value;
 }
 
+export interface AcceptFriendInput {
+  userId: string;
+}
+export interface AcceptFriendOutput {
+  ok: true | "__unknown__";
+}
+/** Accepts a friend request that gamer sent to the member. */
+export function acceptFriend(input: AcceptFriendInput): Promise<AcceptFriendOutput> {
+  const { userId, ...rest } = input;
+  return api.patch<AcceptFriendOutput>(`/api/public/friends/${encodeURIComponent(String(userId))}`, rest).then((data) => _knownEnums(data, {"props":{"ok":{"enum":[true]}}}) as AcceptFriendOutput);
+}
+
+export interface AddCommentInput {
+  listId?: string;
+  logId?: string;
+  body: string;
+}
+export interface AddCommentOutput {
+  id: string;
+  userId: string;
+  username: string;
+  body: string;
+  createdAt: string;
+  mine: boolean;
+  canDelete: boolean;
+}
+/** Adds a comment under a shared list or rating; only its owner and their accepted friends may (403 otherwise). */
+export function addComment(input: AddCommentInput): Promise<AddCommentOutput> {
+  return api.post<AddCommentOutput>(`/api/public/comments`, input);
+}
+
+export interface BlockMemberInput {
+  userId: string;
+}
+export interface BlockMemberOutput {
+  ok: true | "__unknown__";
+}
+/** Blocks a gamer: their profile, lists, ratings and comments are hidden from the member, and any friendship ends. */
+export function blockMember(input: BlockMemberInput): Promise<BlockMemberOutput> {
+  const { userId, ...rest } = input;
+  return api.put<BlockMemberOutput>(`/api/public/blocks/${encodeURIComponent(String(userId))}`, rest).then((data) => _knownEnums(data, {"props":{"ok":{"enum":[true]}}}) as BlockMemberOutput);
+}
+
 export interface CloseSuggestionNoticeInput {
   id: string;
 }
@@ -63,6 +106,18 @@ export function createMyList(input: CreateMyListInput): Promise<CreateMyListOutp
   return api.post<CreateMyListOutput>(`/api/public/me/lists`, input);
 }
 
+export interface DeleteCommentInput {
+  id: string;
+}
+export interface DeleteCommentOutput {
+  ok: true | "__unknown__";
+}
+/** Deletes the caller's own comment, or one under the caller's own list or rating. */
+export function deleteComment(input: DeleteCommentInput): Promise<DeleteCommentOutput> {
+  const { id, ...rest } = input;
+  return api.delete<DeleteCommentOutput>(`/api/public/comments/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest))).then((data) => _knownEnums(data, {"props":{"ok":{"enum":[true]}}}) as DeleteCommentOutput);
+}
+
 export interface DeleteMyAccountOutput {
   ok: true | "__unknown__";
 }
@@ -81,6 +136,20 @@ export interface DeleteMyListOutput {
 export function deleteMyList(input: DeleteMyListInput): Promise<DeleteMyListOutput> {
   const { id, ...rest } = input;
   return api.delete<DeleteMyListOutput>(`/api/public/me/lists/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest))).then((data) => _knownEnums(data, {"props":{"ok":{"enum":[true]}}}) as DeleteMyListOutput);
+}
+
+export interface FindMembersInput {
+  q: string;
+}
+export interface FindMembersOutput {
+  members: {
+    userId: string;
+    username: string;
+  }[];
+}
+/** Gamers whose username contains the typed text; two characters at least. */
+export function findMembers(input: FindMembersInput): Promise<FindMembersOutput> {
+  return api.get<FindMembersOutput>(`/api/public/members` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
 export interface GetBestOfListInput {
@@ -121,6 +190,27 @@ export interface GetBestOfListOutput {
 export function getBestOfList(input: GetBestOfListInput): Promise<GetBestOfListOutput> {
   const { slug, ...rest } = input;
   return api.get<GetBestOfListOutput>(`/api/public/lists/${encodeURIComponent(String(slug))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
+export interface GetFriendStreamOutput {
+  items: {
+    key: string;
+    kind: "list" | "rating" | "favorite" | "achievement" | "__unknown__";
+    at: string;
+    userId: string;
+    username: string;
+    refId: string;
+    title: string;
+    gameSlug: string | null;
+    rating: number | null;
+    body: string;
+    gameCount: number | null;
+    commentCount: number;
+  }[];
+}
+/** The newest things the member's accepted friends share: lists, ratings, favorite games and achievements. */
+export function getFriendStream(): Promise<GetFriendStreamOutput> {
+  return api.get<GetFriendStreamOutput>(`/api/public/friend-stream`).then((data) => _knownEnums(data, {"props":{"items":{"items":{"props":{"kind":{"enum":["list","rating","favorite","achievement"]}}}}}}) as GetFriendStreamOutput);
 }
 
 export interface GetGameInput {
@@ -227,6 +317,7 @@ export interface GetMeOutput {
     listTitle: string;
     listSlug: string;
   }[];
+  friendRequests: number;
   achievements: {
     id: string;
     kicker: string;
@@ -238,6 +329,71 @@ export interface GetMeOutput {
 /** The signed-in member's profile, newest favorites and own game lists. */
 export function getMe(): Promise<GetMeOutput> {
   return api.get<GetMeOutput>(`/api/public/me`);
+}
+
+export interface GetMemberInput {
+  username: string;
+}
+export interface GetMemberOutput {
+  userId: string;
+  username: string;
+  bio: string;
+  isMe: boolean;
+  friendState: "none" | "sent" | "received" | "friends" | "__unknown__";
+  lists: {
+    id: string;
+    title: string;
+    gameCount: number;
+    covers: string[];
+  }[];
+  ratings: {
+    id: string;
+    gameTitle: string;
+    gameSlug: string;
+    rating: number;
+    review: string;
+    at: string;
+  }[];
+}
+/** A gamer's shared profile: their shared game lists and shared ratings, and where the caller stands with them. */
+export function getMember(input: GetMemberInput): Promise<GetMemberOutput> {
+  const { username, ...rest } = input;
+  return api.get<GetMemberOutput>(`/api/public/members/${encodeURIComponent(String(username))}` + "?input=" + encodeURIComponent(JSON.stringify(rest))).then((data) => _knownEnums(data, {"props":{"friendState":{"enum":["none","sent","received","friends"]}}}) as GetMemberOutput);
+}
+
+export interface GetMemberListInput {
+  id: string;
+  offset?: number;
+  limit?: number;
+}
+export interface GetMemberListOutput {
+  id: string;
+  title: string;
+  description: string;
+  userId: string;
+  username: string;
+  isMine: boolean;
+  gameCount: number;
+  games: {
+    id: string;
+    slug: string;
+    title: string;
+    genres: string[];
+    releaseYear: number | null;
+    summary: string;
+    cover: string | null;
+    wide: string | null;
+    storeUrl: string | null;
+    storeLabel: string | null;
+    affiliate: boolean;
+    platforms: string[];
+  }[];
+  nextOffset: number | null;
+}
+/** A game list a gamer shares on their profile, with a page of its games in list order. */
+export function getMemberList(input: GetMemberListInput): Promise<GetMemberListOutput> {
+  const { id, ...rest } = input;
+  return api.get<GetMemberListOutput>(`/api/public/member-lists/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
 }
 
 export interface GetMyListInput {
@@ -325,6 +481,28 @@ export function listChristmasLists(): Promise<ListChristmasListsOutput> {
   return api.get<ListChristmasListsOutput>(`/api/public/christmas-lists`);
 }
 
+export interface ListCommentsInput {
+  listId?: string;
+  logId?: string;
+}
+export interface ListCommentsOutput {
+  comments: {
+    id: string;
+    userId: string;
+    username: string;
+    body: string;
+    createdAt: string;
+    mine: boolean;
+    canDelete: boolean;
+  }[];
+  canComment: boolean;
+  hasUsername: boolean;
+}
+/** Comments under a shared game list or a shared rating, oldest first, and whether the caller may add one. */
+export function listComments(input: ListCommentsInput = {}): Promise<ListCommentsOutput> {
+  return api.get<ListCommentsOutput>(`/api/public/comments` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
 export interface ListCoverZoomsOutput {
   games: {
     id: string;
@@ -335,6 +513,29 @@ export interface ListCoverZoomsOutput {
 /** The games whose tall card zooms in on the title, as on the website: how far, and the horizontal point it zooms toward. */
 export function listCoverZooms(): Promise<ListCoverZoomsOutput> {
   return api.get<ListCoverZoomsOutput>(`/api/public/cover-zooms`);
+}
+
+export interface ListFriendsOutput {
+  requests: {
+    userId: string;
+    username: string;
+  }[];
+  friends: {
+    userId: string;
+    username: string;
+  }[];
+  sent: {
+    userId: string;
+    username: string;
+  }[];
+  blocked: {
+    userId: string;
+    username: string;
+  }[];
+}
+/** The member's friend requests, friends, sent requests and blocked gamers. */
+export function listFriends(): Promise<ListFriendsOutput> {
+  return api.get<ListFriendsOutput>(`/api/public/friends`);
 }
 
 export interface ListGamePlatformsOutput {
@@ -455,6 +656,18 @@ export function recordSantaHit(): Promise<RecordSantaHitOutput> {
   return api.put<RecordSantaHitOutput>(`/api/public/me/santa`);
 }
 
+export interface RemoveFriendInput {
+  userId: string;
+}
+export interface RemoveFriendOutput {
+  ok: true | "__unknown__";
+}
+/** Declines or cancels a friend request, or ends a friendship, whoever started it. */
+export function removeFriend(input: RemoveFriendInput): Promise<RemoveFriendOutput> {
+  const { userId, ...rest } = input;
+  return api.delete<RemoveFriendOutput>(`/api/public/friends/${encodeURIComponent(String(userId))}` + "?input=" + encodeURIComponent(JSON.stringify(rest))).then((data) => _knownEnums(data, {"props":{"ok":{"enum":[true]}}}) as RemoveFriendOutput);
+}
+
 export interface RemoveMyGameRatingInput {
   gameId: string;
 }
@@ -465,6 +678,30 @@ export interface RemoveMyGameRatingOutput {
 export function removeMyGameRating(input: RemoveMyGameRatingInput): Promise<RemoveMyGameRatingOutput> {
   const { gameId, ...rest } = input;
   return api.delete<RemoveMyGameRatingOutput>(`/api/public/me/game-ratings/${encodeURIComponent(String(gameId))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
+export interface ReportCommentInput {
+  id: string;
+  reason: string;
+}
+export interface ReportCommentOutput {
+  ok: true | "__unknown__";
+}
+/** Reports someone else's comment to the editors; reporting the same comment twice changes nothing. */
+export function reportComment(input: ReportCommentInput): Promise<ReportCommentOutput> {
+  const { id, ...rest } = input;
+  return api.post<ReportCommentOutput>(`/api/public/comments/${encodeURIComponent(String(id))}`, rest).then((data) => _knownEnums(data, {"props":{"ok":{"enum":[true]}}}) as ReportCommentOutput);
+}
+
+export interface RequestFriendInput {
+  userId: string;
+}
+export interface RequestFriendOutput {
+  friends: boolean;
+}
+/** Sends a friend request; when that gamer already asked the member, it accepts theirs instead. */
+export function requestFriend(input: RequestFriendInput): Promise<RequestFriendOutput> {
+  return api.post<RequestFriendOutput>(`/api/public/friends`, input);
 }
 
 export interface SaveMyGameRatingInput {
@@ -514,6 +751,18 @@ export interface StartSantaRunOutput {
 /** Tells the database Santa started running for the member, and answers how many Santa achievements are still to earn. A hit is saved only against a started run. */
 export function startSantaRun(): Promise<StartSantaRunOutput> {
   return api.post<StartSantaRunOutput>(`/api/public/me/santa`);
+}
+
+export interface UnblockMemberInput {
+  userId: string;
+}
+export interface UnblockMemberOutput {
+  ok: true | "__unknown__";
+}
+/** Removes the member's block on a gamer. */
+export function unblockMember(input: UnblockMemberInput): Promise<UnblockMemberOutput> {
+  const { userId, ...rest } = input;
+  return api.delete<UnblockMemberOutput>(`/api/public/blocks/${encodeURIComponent(String(userId))}` + "?input=" + encodeURIComponent(JSON.stringify(rest))).then((data) => _knownEnums(data, {"props":{"ok":{"enum":[true]}}}) as UnblockMemberOutput);
 }
 
 export interface UpdateMyListInput {

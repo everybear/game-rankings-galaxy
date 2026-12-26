@@ -396,6 +396,7 @@ export const sampleAccount = {
     favoriteGames: favorites,
     favoriteLists: [],
     suggestionNotices: [],
+    friendRequests: 0,
     achievements: [],
     lists: lists.map((list) => ({
       id: list.id,

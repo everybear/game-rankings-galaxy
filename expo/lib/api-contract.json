@@ -3,6 +3,153 @@
   "unknownEnumValue": "__unknown__",
   "operations": [
     {
+      "name": "acceptFriend",
+      "method": "PATCH",
+      "path": "/api/public/friends/$userId",
+      "file": "src/routes/api/public/friends.$userId.ts",
+      "summary": "Accepts a friend request that gamer sent to the member.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "userId"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "addComment",
+      "method": "POST",
+      "path": "/api/public/comments",
+      "file": "src/routes/api/public/comments.ts",
+      "summary": "Adds a comment under a shared list or rating; only its owner and their accepted friends may (403 otherwise).",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "listId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "logId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "body"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "username": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          "mine": {
+            "type": "boolean"
+          },
+          "canDelete": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "userId",
+          "username",
+          "body",
+          "createdAt",
+          "mine",
+          "canDelete"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "blockMember",
+      "method": "PUT",
+      "path": "/api/public/blocks/$userId",
+      "file": "src/routes/api/public/blocks.$userId.ts",
+      "summary": "Blocks a gamer: their profile, lists, ratings and comments are hidden from the member, and any friendship ends.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "userId"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "closeSuggestionNotice",
       "method": "DELETE",
       "path": "/api/public/me/suggestion-notices/$id",
@@ -100,6 +247,42 @@
       }
     },
     {
+      "name": "deleteComment",
+      "method": "DELETE",
+      "path": "/api/public/comments/$id",
+      "file": "src/routes/api/public/comments.$id.ts",
+      "summary": "Deletes the caller's own comment, or one under the caller's own list or rating.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "deleteMyAccount",
       "method": "DELETE",
       "path": "/api/public/me",
@@ -154,6 +337,58 @@
         },
         "required": [
           "ok"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "findMembers",
+      "method": "GET",
+      "path": "/api/public/members",
+      "file": "src/routes/api/public/members.ts",
+      "summary": "Gamers whose username contains the typed text; two characters at least.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "maxLength": 60
+          }
+        },
+        "required": [
+          "q"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "members": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "userId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "username": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "userId",
+                "username"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "members"
         ],
         "additionalProperties": false
       }
@@ -346,6 +581,105 @@
           "byline",
           "webUrl",
           "entries"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getFriendStream",
+      "method": "GET",
+      "path": "/api/public/friend-stream",
+      "file": "src/routes/api/public/friend-stream.ts",
+      "summary": "The newest things the member's accepted friends share: lists, ratings, favorite games and achievements.",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "list",
+                    "rating",
+                    "favorite",
+                    "achievement"
+                  ]
+                },
+                "at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                },
+                "userId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "username": {
+                  "type": "string"
+                },
+                "refId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "gameSlug": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "rating": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "body": {
+                  "type": "string"
+                },
+                "gameCount": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "commentCount": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "key",
+                "kind",
+                "at",
+                "userId",
+                "username",
+                "refId",
+                "title",
+                "gameSlug",
+                "rating",
+                "body",
+                "gameCount",
+                "commentCount"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "items"
         ],
         "additionalProperties": false
       }
@@ -860,6 +1194,9 @@
               "additionalProperties": false
             }
           },
+          "friendRequests": {
+            "type": "number"
+          },
           "achievements": {
             "type": "array",
             "items": {
@@ -903,7 +1240,303 @@
           "favoriteLists",
           "lists",
           "suggestionNotices",
+          "friendRequests",
           "achievements"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getMember",
+      "method": "GET",
+      "path": "/api/public/members/$username",
+      "file": "src/routes/api/public/members.$username.ts",
+      "summary": "A gamer's shared profile: their shared game lists and shared ratings, and where the caller stands with them.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          }
+        },
+        "required": [
+          "username"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "username": {
+            "type": "string"
+          },
+          "bio": {
+            "type": "string"
+          },
+          "isMe": {
+            "type": "boolean"
+          },
+          "friendState": {
+            "type": "string",
+            "enum": [
+              "none",
+              "sent",
+              "received",
+              "friends"
+            ]
+          },
+          "lists": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "gameCount": {
+                  "type": "number"
+                },
+                "covers": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "gameCount",
+                "covers"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "ratings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "gameTitle": {
+                  "type": "string"
+                },
+                "gameSlug": {
+                  "type": "string"
+                },
+                "rating": {
+                  "type": "number"
+                },
+                "review": {
+                  "type": "string"
+                },
+                "at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                }
+              },
+              "required": [
+                "id",
+                "gameTitle",
+                "gameSlug",
+                "rating",
+                "review",
+                "at"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "userId",
+          "username",
+          "bio",
+          "isMe",
+          "friendState",
+          "lists",
+          "ratings"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getMemberList",
+      "method": "GET",
+      "path": "/api/public/member-lists/$id",
+      "file": "src/routes/api/public/member-lists.$id.ts",
+      "summary": "A game list a gamer shares on their profile, with a page of its games in list order.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 40
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "username": {
+            "type": "string"
+          },
+          "isMine": {
+            "type": "boolean"
+          },
+          "gameCount": {
+            "type": "number"
+          },
+          "games": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "slug": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "genres": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "releaseYear": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "summary": {
+                  "type": "string"
+                },
+                "cover": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "wide": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "storeUrl": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "storeLabel": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "affiliate": {
+                  "type": "boolean"
+                },
+                "platforms": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "slug",
+                "title",
+                "genres",
+                "releaseYear",
+                "summary",
+                "cover",
+                "wide",
+                "storeUrl",
+                "storeLabel",
+                "affiliate",
+                "platforms"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextOffset": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "description",
+          "userId",
+          "username",
+          "isMine",
+          "gameCount",
+          "games",
+          "nextOffset"
         ],
         "additionalProperties": false
       }
@@ -1260,6 +1893,93 @@
       }
     },
     {
+      "name": "listComments",
+      "method": "GET",
+      "path": "/api/public/comments",
+      "file": "src/routes/api/public/comments.ts",
+      "summary": "Comments under a shared game list or a shared rating, oldest first, and whether the caller may add one.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "listId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "logId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        }
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "comments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "userId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "username": {
+                  "type": "string"
+                },
+                "body": {
+                  "type": "string"
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                },
+                "mine": {
+                  "type": "boolean"
+                },
+                "canDelete": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "userId",
+                "username",
+                "body",
+                "createdAt",
+                "mine",
+                "canDelete"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "canComment": {
+            "type": "boolean"
+          },
+          "hasUsername": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "comments",
+          "canComment",
+          "hasUsername"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "listCoverZooms",
       "method": "GET",
       "path": "/api/public/cover-zooms",
@@ -1302,6 +2022,112 @@
         },
         "required": [
           "games"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "listFriends",
+      "method": "GET",
+      "path": "/api/public/friends",
+      "file": "src/routes/api/public/friends.ts",
+      "summary": "The member's friend requests, friends, sent requests and blocked gamers.",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "requests": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "userId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "username": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "userId",
+                "username"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "friends": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "userId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "username": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "userId",
+                "username"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "sent": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "userId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "username": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "userId",
+                "username"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "blocked": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "userId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "username": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "userId",
+                "username"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "requests",
+          "friends",
+          "sent",
+          "blocked"
         ],
         "additionalProperties": false
       }
@@ -1810,6 +2636,42 @@
       }
     },
     {
+      "name": "removeFriend",
+      "method": "DELETE",
+      "path": "/api/public/friends/$userId",
+      "file": "src/routes/api/public/friends.$userId.ts",
+      "summary": "Declines or cancels a friend request, or ends a friendship, whoever started it.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "userId"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "removeMyGameRating",
       "method": "DELETE",
       "path": "/api/public/me/game-ratings/$gameId",
@@ -1840,6 +2702,83 @@
         },
         "required": [
           "removed"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "reportComment",
+      "method": "POST",
+      "path": "/api/public/comments/$id",
+      "file": "src/routes/api/public/comments.$id.ts",
+      "summary": "Reports someone else's comment to the editors; reporting the same comment twice changes nothing.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "id",
+          "reason"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "requestFriend",
+      "method": "POST",
+      "path": "/api/public/friends",
+      "file": "src/routes/api/public/friends.ts",
+      "summary": "Sends a friend request; when that gamer already asked the member, it accepts theirs instead.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "userId"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "friends": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "friends"
         ],
         "additionalProperties": false
       }
@@ -2004,6 +2943,42 @@
       }
     },
     {
+      "name": "unblockMember",
+      "method": "DELETE",
+      "path": "/api/public/blocks/$userId",
+      "file": "src/routes/api/public/blocks.$userId.ts",
+      "summary": "Removes the member's block on a gamer.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "userId"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "updateMyList",
       "method": "PATCH",
       "path": "/api/public/me/lists/$id",
@@ -2084,6 +3059,7 @@
     "src/lib/achievements.ts": "sha256:fb3a3dbaaf509dca4e3e8e22684dbe114fc8e73caefb88469af42b285907c81b",
     "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
+    "src/lib/api-schemas/friends.ts": "sha256:922acfc88f541011355e004fe395dfe6a3c1b8e09d749be3b08023b4df362649",
     "src/lib/api-schemas/phone.ts": "sha256:779bfaa731da581c369752b7058c1d41f2797d9c66b593b3060de183eb848789",
     "src/lib/article-urls.ts": "sha256:957cbad9c68fad1ca340feb0ec238acae9217e7d048a47bc4de12b08ec0117cf",
     "src/lib/game-genres.server.ts": "sha256:1e745db1f0a159ba1aa6d2919ef7bd02f5d931ec57aba39b15d274993a12011a",
@@ -2097,6 +3073,7 @@
     "src/lib/list-ratings.ts": "sha256:1c78bbccb25d64033a966e76960ade430b9b67c755619d99f79a970e281f01b8",
     "src/lib/phone-account.server.ts": "sha256:e9e6dddca3048476245bdf312930cea0d01d36c594c1ff4c90db57d7e2598e2f",
     "src/lib/phone-api.ts": "sha256:a07e2ac44e71e3659f7806af50d1c41f5efbc2a3870df84930a13544b6237658",
+    "src/lib/phone-friends.ts": "sha256:acfcdcae57635a8d8417e755e15cc821a262a16d80181fd286917ced2b6583ef",
     "src/lib/platforms.ts": "sha256:224bf6f75ac5d288bac760b1a8c0039991606da71118bb3fef4608420e0b0b0b",
     "src/lib/play-tags.server.ts": "sha256:e8012fcd113c2978715924ea0feb8b20d5550ca1cd9f61285e81644a8c840b2a",
     "src/lib/play-tags.ts": "sha256:b0215d177b303f1bab890177875c0f65a5185e785182dcc6425dea2da61877a1",
@@ -2114,8 +3091,14 @@
     "src/lib/twitch-link-rules.ts": "sha256:b82dc19a383a5fa21126496e96fea8faeb579a605018a4e448cfe71388111fc6",
     "src/lib/twitch-link.server.ts": "sha256:d6f0d9234a344556f80e5c392a37b099353014e0281aec30be7ed91f9826acdf",
     "src/lib/wishlist-ideas.ts": "sha256:710c42a42bb714b0704017f27e674e611a599938ad10874b515b52e61187e297",
+    "src/routes/api/public/blocks.$userId.ts": "sha256:03bbd2f3c5803a1cad7050a8ebd72717e6f3ded61ed21b1d5f0d14074c21d2f5",
     "src/routes/api/public/christmas-lists.ts": "sha256:589255334571c38cb5f16d2a8498d9ba5a2f00b4f5001c8d4f06ba443aa6ca91",
+    "src/routes/api/public/comments.$id.ts": "sha256:ff08309e4d27d2954ffafd7c0a017757be0841c2938b6662039851e62bdf0396",
+    "src/routes/api/public/comments.ts": "sha256:8d608d4d3505369b76534c6c402584df89969f9d1dbde76dc4af96d5f90621a8",
     "src/routes/api/public/cover-zooms.ts": "sha256:d8a90529e95694b9c16c49fa2746787ba73a1362a9ad2a37de578a7fdac4302d",
+    "src/routes/api/public/friend-stream.ts": "sha256:ddc05efe266b5abecf134de2428f7265cd8a7532299209b93a8c75117218bc05",
+    "src/routes/api/public/friends.$userId.ts": "sha256:9449f7accd3bfe5fa78e57377033d39a88890023d42a01667e719b019166c016",
+    "src/routes/api/public/friends.ts": "sha256:ba25d6c136ab6f5727b088d3f41316edfc7b3ba944881a201327b6ca61fd9ea9",
     "src/routes/api/public/games.$slug.ts": "sha256:6d552a0ecbcdec4caafa0c8c923cfbf62ae32f7185cd468edcfc2a3122a38f1c",
     "src/routes/api/public/games.ts": "sha256:f77c1d88b02dc6c8611895695ca57e6d173f9e0d5a7325b92586fdfa8552f41a",
     "src/routes/api/public/image-check.ts": "sha256:92c79c1e097249b73f7d04827ffd5e790e817f74e65d7909741e762f61e569b6",
@@ -2130,7 +3113,10 @@
     "src/routes/api/public/me.profile.ts": "sha256:b1a3174198b7c6682d3360e05da6271667fc44f1ac119f1a7f575d77e01b42fe",
     "src/routes/api/public/me.santa.ts": "sha256:3991fc5e0f2342da7f1290468299708e093b41bb470510ab3a7d08878412208f",
     "src/routes/api/public/me.suggestion-notices.$id.ts": "sha256:95d615874f332ca0c49c101fa7e8b6bc3c2f1230967fd206d0914e98fa5ed0fb",
-    "src/routes/api/public/me.ts": "sha256:374bb7a138174be9b9845f13eedc7a9fde801b02772104dbd7233946ad1afe9f",
+    "src/routes/api/public/me.ts": "sha256:1fd91337a0e573369009584d66ed15e2e0c353c541385e17bf9904c82c065cd2",
+    "src/routes/api/public/member-lists.$id.ts": "sha256:9e9f303679aa77d6c63d6f4f2a9efc2f7c392f29b010ded1c2a41285ac3a797f",
+    "src/routes/api/public/members.$username.ts": "sha256:e6968538d6c94c0188dea63e15802ac715c032fa4e0ecf628728d057ee870a8b",
+    "src/routes/api/public/members.ts": "sha256:390b07aa0621bdac4eb8cc31b565f6d644b2ecb0c2114797c8a826e6946bf4b4",
     "src/routes/api/public/picks.ts": "sha256:6597bc9f58d3cba16b69690434d6951e5aa65006434e50d06ad44e237f89a181",
     "src/routes/api/public/platforms.ts": "sha256:1736ea3fa38f256528081e33f4d59e1a8611e65ae5ecde47d478da1251cc321b",
     "src/routes/api/public/steam/callback.ts": "sha256:164e0d7f850ee84f423c805808154101969256c9d2437b67d307c20468e201bd",

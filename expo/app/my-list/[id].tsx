@@ -5,6 +5,7 @@ import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, Pressable,
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Art, TALL } from "@/components/Art";
+import { Comments } from "@/components/Comments";
 import { LoadError, ScreenTitle, Skeleton } from "@/components/Screen";
 import { Toggle } from "@/components/native";
 import { Lights } from "@/components/WishlistPrompt";
@@ -248,6 +249,8 @@ export default function MyListScreen() {
   const footer = (
     <View className="mt-group items-start gap-item px-margin">
       {games.loadingMore ? <ActivityIndicator color={c.mutedForeground} /> : null}
+      {/* A shared list can be commented on by the member and their friends. */}
+      {info.isPublic && !sampleDataOn() ? <View className="mb-item self-stretch"><Comments target={{ listId: id }} /></View> : null}
       {confirming ? (
         <>
           <Text className="text-[15px] leading-[22px] text-foreground">Delete “{info.title}” for good? This cannot be undone.</Text>

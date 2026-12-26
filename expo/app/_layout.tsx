@@ -130,6 +130,9 @@ export default function RootLayout() {
                         <Stack.Screen name="game/[slug]" options={pushed} />
                         <Stack.Screen name="my-list/[id]" options={pushed} />
                         <Stack.Screen name="add-to-list" options={pushed} />
+                        <Stack.Screen name="friends" options={pushed} />
+                        <Stack.Screen name="member/[username]" options={pushed} />
+                        <Stack.Screen name="member-list/[id]" options={pushed} />
                         <Stack.Screen name="sign-in" options={pushed} />
                         <Stack.Screen name="privacy" options={pushed} />
                         <Stack.Screen name="delete-account" options={pushed} />

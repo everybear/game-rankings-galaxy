@@ -617,6 +617,13 @@
       "when": 1798289959997,
       "tag": "0087_friends_stream_comments",
       "breakpoints": true
+    },
+    {
+      "idx": 88,
+      "version": "7",
+      "when": 1798292049362,
+      "tag": "0088_my_blocked_members",
+      "breakpoints": true
     }
   ]
 }

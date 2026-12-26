@@ -38,17 +38,24 @@ import { Route as TopicsIndexRouteImport } from './routes/topics.index'
 import { Route as TopicsSlugRouteImport } from './routes/topics.$slug'
 import { Route as AuthenticatedWriteIdRouteImport } from './routes/_authenticated/write.$id'
 import { Route as ApiPublicChristmasListsRouteImport } from './routes/api/public/christmas-lists'
+import { Route as ApiPublicCommentsRouteImport } from './routes/api/public/comments'
 import { Route as ApiPublicCoverZoomsRouteImport } from './routes/api/public/cover-zooms'
+import { Route as ApiPublicFriendStreamRouteImport } from './routes/api/public/friend-stream'
+import { Route as ApiPublicFriendsRouteImport } from './routes/api/public/friends'
 import { Route as ApiPublicGamesRouteImport } from './routes/api/public/games'
 import { Route as ApiPublicImageCheckRouteImport } from './routes/api/public/image-check'
 import { Route as ApiPublicLinksRouteImport } from './routes/api/public/links'
 import { Route as ApiPublicListsRouteImport } from './routes/api/public/lists'
 import { Route as ApiPublicMeRouteImport } from './routes/api/public/me'
+import { Route as ApiPublicMembersRouteImport } from './routes/api/public/members'
 import { Route as ApiPublicPicksRouteImport } from './routes/api/public/picks'
 import { Route as ApiPublicPlatformsRouteImport } from './routes/api/public/platforms'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as ApiPublicWishlistIdeasRouteImport } from './routes/api/public/wishlist-ideas'
 import { Route as ArticlesSlugSuggestRouteImport } from './routes/articles/$slug_.suggest'
+import { Route as ApiPublicBlocksUserIdRouteImport } from './routes/api/public/blocks.$userId'
+import { Route as ApiPublicCommentsIdRouteImport } from './routes/api/public/comments.$id'
+import { Route as ApiPublicFriendsUserIdRouteImport } from './routes/api/public/friends.$userId'
 import { Route as ApiPublicGamesSlugRouteImport } from './routes/api/public/games.$slug'
 import { Route as ApiPublicListsSlugRouteImport } from './routes/api/public/lists.$slug'
 import { Route as ApiPublicMeFavoritesRouteImport } from './routes/api/public/me.favorites'
@@ -56,6 +63,8 @@ import { Route as ApiPublicMeListRatingsRouteImport } from './routes/api/public/
 import { Route as ApiPublicMeListsRouteImport } from './routes/api/public/me.lists'
 import { Route as ApiPublicMeProfileRouteImport } from './routes/api/public/me.profile'
 import { Route as ApiPublicMeSantaRouteImport } from './routes/api/public/me.santa'
+import { Route as ApiPublicMemberListsIdRouteImport } from './routes/api/public/member-lists.$id'
+import { Route as ApiPublicMembersUsernameRouteImport } from './routes/api/public/members.$username'
 import { Route as ApiPublicSteamCallbackRouteImport } from './routes/api/public/steam/callback'
 import { Route as ApiPublicTwitchCallbackRouteImport } from './routes/api/public/twitch/callback'
 import { Route as ApiPublicMeGameRatingsGameIdRouteImport } from './routes/api/public/me.game-ratings.$gameId'
@@ -206,9 +215,24 @@ const ApiPublicChristmasListsRoute = ApiPublicChristmasListsRouteImport.update({
   path: '/api/public/christmas-lists',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicCommentsRoute = ApiPublicCommentsRouteImport.update({
+  id: '/api/public/comments',
+  path: '/api/public/comments',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicCoverZoomsRoute = ApiPublicCoverZoomsRouteImport.update({
   id: '/api/public/cover-zooms',
   path: '/api/public/cover-zooms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicFriendStreamRoute = ApiPublicFriendStreamRouteImport.update({
+  id: '/api/public/friend-stream',
+  path: '/api/public/friend-stream',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicFriendsRoute = ApiPublicFriendsRouteImport.update({
+  id: '/api/public/friends',
+  path: '/api/public/friends',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicGamesRoute = ApiPublicGamesRouteImport.update({
@@ -236,6 +260,11 @@ const ApiPublicMeRoute = ApiPublicMeRouteImport.update({
   path: '/api/public/me',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicMembersRoute = ApiPublicMembersRouteImport.update({
+  id: '/api/public/members',
+  path: '/api/public/members',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicPicksRoute = ApiPublicPicksRouteImport.update({
   id: '/api/public/picks',
   path: '/api/public/picks',
@@ -260,6 +289,21 @@ const ArticlesSlugSuggestRoute = ArticlesSlugSuggestRouteImport.update({
   id: '/articles/$slug_/suggest',
   path: '/articles/$slug/suggest',
   getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicBlocksUserIdRoute = ApiPublicBlocksUserIdRouteImport.update({
+  id: '/api/public/blocks/$userId',
+  path: '/api/public/blocks/$userId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicCommentsIdRoute = ApiPublicCommentsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiPublicCommentsRoute,
+} as any)
+const ApiPublicFriendsUserIdRoute = ApiPublicFriendsUserIdRouteImport.update({
+  id: '/$userId',
+  path: '/$userId',
+  getParentRoute: () => ApiPublicFriendsRoute,
 } as any)
 const ApiPublicGamesSlugRoute = ApiPublicGamesSlugRouteImport.update({
   id: '/$slug',
@@ -296,6 +340,17 @@ const ApiPublicMeSantaRoute = ApiPublicMeSantaRouteImport.update({
   path: '/santa',
   getParentRoute: () => ApiPublicMeRoute,
 } as any)
+const ApiPublicMemberListsIdRoute = ApiPublicMemberListsIdRouteImport.update({
+  id: '/api/public/member-lists/$id',
+  path: '/api/public/member-lists/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicMembersUsernameRoute =
+  ApiPublicMembersUsernameRouteImport.update({
+    id: '/$username',
+    path: '/$username',
+    getParentRoute: () => ApiPublicMembersRoute,
+  } as any)
 const ApiPublicSteamCallbackRoute = ApiPublicSteamCallbackRouteImport.update({
   id: '/api/public/steam/callback',
   path: '/api/public/steam/callback',
@@ -353,17 +408,24 @@ export interface FileRoutesByFullPath {
   '/topics/': typeof TopicsIndexRoute
   '/write/$id': typeof AuthenticatedWriteIdRoute
   '/api/public/christmas-lists': typeof ApiPublicChristmasListsRoute
+  '/api/public/comments': typeof ApiPublicCommentsRouteWithChildren
   '/api/public/cover-zooms': typeof ApiPublicCoverZoomsRoute
+  '/api/public/friend-stream': typeof ApiPublicFriendStreamRoute
+  '/api/public/friends': typeof ApiPublicFriendsRouteWithChildren
   '/api/public/games': typeof ApiPublicGamesRouteWithChildren
   '/api/public/image-check': typeof ApiPublicImageCheckRoute
   '/api/public/links': typeof ApiPublicLinksRoute
   '/api/public/lists': typeof ApiPublicListsRouteWithChildren
   '/api/public/me': typeof ApiPublicMeRouteWithChildren
+  '/api/public/members': typeof ApiPublicMembersRouteWithChildren
   '/api/public/picks': typeof ApiPublicPicksRoute
   '/api/public/platforms': typeof ApiPublicPlatformsRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/wishlist-ideas': typeof ApiPublicWishlistIdeasRoute
   '/articles/$slug/suggest': typeof ArticlesSlugSuggestRoute
+  '/api/public/blocks/$userId': typeof ApiPublicBlocksUserIdRoute
+  '/api/public/comments/$id': typeof ApiPublicCommentsIdRoute
+  '/api/public/friends/$userId': typeof ApiPublicFriendsUserIdRoute
   '/api/public/games/$slug': typeof ApiPublicGamesSlugRoute
   '/api/public/lists/$slug': typeof ApiPublicListsSlugRoute
   '/api/public/me/favorites': typeof ApiPublicMeFavoritesRoute
@@ -371,6 +433,8 @@ export interface FileRoutesByFullPath {
   '/api/public/me/lists': typeof ApiPublicMeListsRouteWithChildren
   '/api/public/me/profile': typeof ApiPublicMeProfileRoute
   '/api/public/me/santa': typeof ApiPublicMeSantaRoute
+  '/api/public/member-lists/$id': typeof ApiPublicMemberListsIdRoute
+  '/api/public/members/$username': typeof ApiPublicMembersUsernameRoute
   '/api/public/steam/callback': typeof ApiPublicSteamCallbackRoute
   '/api/public/twitch/callback': typeof ApiPublicTwitchCallbackRoute
   '/api/public/me/game-ratings/$gameId': typeof ApiPublicMeGameRatingsGameIdRoute
@@ -406,17 +470,24 @@ export interface FileRoutesByTo {
   '/topics': typeof TopicsIndexRoute
   '/write/$id': typeof AuthenticatedWriteIdRoute
   '/api/public/christmas-lists': typeof ApiPublicChristmasListsRoute
+  '/api/public/comments': typeof ApiPublicCommentsRouteWithChildren
   '/api/public/cover-zooms': typeof ApiPublicCoverZoomsRoute
+  '/api/public/friend-stream': typeof ApiPublicFriendStreamRoute
+  '/api/public/friends': typeof ApiPublicFriendsRouteWithChildren
   '/api/public/games': typeof ApiPublicGamesRouteWithChildren
   '/api/public/image-check': typeof ApiPublicImageCheckRoute
   '/api/public/links': typeof ApiPublicLinksRoute
   '/api/public/lists': typeof ApiPublicListsRouteWithChildren
   '/api/public/me': typeof ApiPublicMeRouteWithChildren
+  '/api/public/members': typeof ApiPublicMembersRouteWithChildren
   '/api/public/picks': typeof ApiPublicPicksRoute
   '/api/public/platforms': typeof ApiPublicPlatformsRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/wishlist-ideas': typeof ApiPublicWishlistIdeasRoute
   '/articles/$slug/suggest': typeof ArticlesSlugSuggestRoute
+  '/api/public/blocks/$userId': typeof ApiPublicBlocksUserIdRoute
+  '/api/public/comments/$id': typeof ApiPublicCommentsIdRoute
+  '/api/public/friends/$userId': typeof ApiPublicFriendsUserIdRoute
   '/api/public/games/$slug': typeof ApiPublicGamesSlugRoute
   '/api/public/lists/$slug': typeof ApiPublicListsSlugRoute
   '/api/public/me/favorites': typeof ApiPublicMeFavoritesRoute
@@ -424,6 +495,8 @@ export interface FileRoutesByTo {
   '/api/public/me/lists': typeof ApiPublicMeListsRouteWithChildren
   '/api/public/me/profile': typeof ApiPublicMeProfileRoute
   '/api/public/me/santa': typeof ApiPublicMeSantaRoute
+  '/api/public/member-lists/$id': typeof ApiPublicMemberListsIdRoute
+  '/api/public/members/$username': typeof ApiPublicMembersUsernameRoute
   '/api/public/steam/callback': typeof ApiPublicSteamCallbackRoute
   '/api/public/twitch/callback': typeof ApiPublicTwitchCallbackRoute
   '/api/public/me/game-ratings/$gameId': typeof ApiPublicMeGameRatingsGameIdRoute
@@ -461,17 +534,24 @@ export interface FileRoutesById {
   '/topics/': typeof TopicsIndexRoute
   '/_authenticated/write/$id': typeof AuthenticatedWriteIdRoute
   '/api/public/christmas-lists': typeof ApiPublicChristmasListsRoute
+  '/api/public/comments': typeof ApiPublicCommentsRouteWithChildren
   '/api/public/cover-zooms': typeof ApiPublicCoverZoomsRoute
+  '/api/public/friend-stream': typeof ApiPublicFriendStreamRoute
+  '/api/public/friends': typeof ApiPublicFriendsRouteWithChildren
   '/api/public/games': typeof ApiPublicGamesRouteWithChildren
   '/api/public/image-check': typeof ApiPublicImageCheckRoute
   '/api/public/links': typeof ApiPublicLinksRoute
   '/api/public/lists': typeof ApiPublicListsRouteWithChildren
   '/api/public/me': typeof ApiPublicMeRouteWithChildren
+  '/api/public/members': typeof ApiPublicMembersRouteWithChildren
   '/api/public/picks': typeof ApiPublicPicksRoute
   '/api/public/platforms': typeof ApiPublicPlatformsRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/wishlist-ideas': typeof ApiPublicWishlistIdeasRoute
   '/articles/$slug_/suggest': typeof ArticlesSlugSuggestRoute
+  '/api/public/blocks/$userId': typeof ApiPublicBlocksUserIdRoute
+  '/api/public/comments/$id': typeof ApiPublicCommentsIdRoute
+  '/api/public/friends/$userId': typeof ApiPublicFriendsUserIdRoute
   '/api/public/games/$slug': typeof ApiPublicGamesSlugRoute
   '/api/public/lists/$slug': typeof ApiPublicListsSlugRoute
   '/api/public/me/favorites': typeof ApiPublicMeFavoritesRoute
@@ -479,6 +559,8 @@ export interface FileRoutesById {
   '/api/public/me/lists': typeof ApiPublicMeListsRouteWithChildren
   '/api/public/me/profile': typeof ApiPublicMeProfileRoute
   '/api/public/me/santa': typeof ApiPublicMeSantaRoute
+  '/api/public/member-lists/$id': typeof ApiPublicMemberListsIdRoute
+  '/api/public/members/$username': typeof ApiPublicMembersUsernameRoute
   '/api/public/steam/callback': typeof ApiPublicSteamCallbackRoute
   '/api/public/twitch/callback': typeof ApiPublicTwitchCallbackRoute
   '/api/public/me/game-ratings/$gameId': typeof ApiPublicMeGameRatingsGameIdRoute
@@ -516,17 +598,24 @@ export interface FileRouteTypes {
     | '/topics/'
     | '/write/$id'
     | '/api/public/christmas-lists'
+    | '/api/public/comments'
     | '/api/public/cover-zooms'
+    | '/api/public/friend-stream'
+    | '/api/public/friends'
     | '/api/public/games'
     | '/api/public/image-check'
     | '/api/public/links'
     | '/api/public/lists'
     | '/api/public/me'
+    | '/api/public/members'
     | '/api/public/picks'
     | '/api/public/platforms'
     | '/api/public/version'
     | '/api/public/wishlist-ideas'
     | '/articles/$slug/suggest'
+    | '/api/public/blocks/$userId'
+    | '/api/public/comments/$id'
+    | '/api/public/friends/$userId'
     | '/api/public/games/$slug'
     | '/api/public/lists/$slug'
     | '/api/public/me/favorites'
@@ -534,6 +623,8 @@ export interface FileRouteTypes {
     | '/api/public/me/lists'
     | '/api/public/me/profile'
     | '/api/public/me/santa'
+    | '/api/public/member-lists/$id'
+    | '/api/public/members/$username'
     | '/api/public/steam/callback'
     | '/api/public/twitch/callback'
     | '/api/public/me/game-ratings/$gameId'
@@ -569,17 +660,24 @@ export interface FileRouteTypes {
     | '/topics'
     | '/write/$id'
     | '/api/public/christmas-lists'
+    | '/api/public/comments'
     | '/api/public/cover-zooms'
+    | '/api/public/friend-stream'
+    | '/api/public/friends'
     | '/api/public/games'
     | '/api/public/image-check'
     | '/api/public/links'
     | '/api/public/lists'
     | '/api/public/me'
+    | '/api/public/members'
     | '/api/public/picks'
     | '/api/public/platforms'
     | '/api/public/version'
     | '/api/public/wishlist-ideas'
     | '/articles/$slug/suggest'
+    | '/api/public/blocks/$userId'
+    | '/api/public/comments/$id'
+    | '/api/public/friends/$userId'
     | '/api/public/games/$slug'
     | '/api/public/lists/$slug'
     | '/api/public/me/favorites'
@@ -587,6 +685,8 @@ export interface FileRouteTypes {
     | '/api/public/me/lists'
     | '/api/public/me/profile'
     | '/api/public/me/santa'
+    | '/api/public/member-lists/$id'
+    | '/api/public/members/$username'
     | '/api/public/steam/callback'
     | '/api/public/twitch/callback'
     | '/api/public/me/game-ratings/$gameId'
@@ -623,17 +723,24 @@ export interface FileRouteTypes {
     | '/topics/'
     | '/_authenticated/write/$id'
     | '/api/public/christmas-lists'
+    | '/api/public/comments'
     | '/api/public/cover-zooms'
+    | '/api/public/friend-stream'
+    | '/api/public/friends'
     | '/api/public/games'
     | '/api/public/image-check'
     | '/api/public/links'
     | '/api/public/lists'
     | '/api/public/me'
+    | '/api/public/members'
     | '/api/public/picks'
     | '/api/public/platforms'
     | '/api/public/version'
     | '/api/public/wishlist-ideas'
     | '/articles/$slug_/suggest'
+    | '/api/public/blocks/$userId'
+    | '/api/public/comments/$id'
+    | '/api/public/friends/$userId'
     | '/api/public/games/$slug'
     | '/api/public/lists/$slug'
     | '/api/public/me/favorites'
@@ -641,6 +748,8 @@ export interface FileRouteTypes {
     | '/api/public/me/lists'
     | '/api/public/me/profile'
     | '/api/public/me/santa'
+    | '/api/public/member-lists/$id'
+    | '/api/public/members/$username'
     | '/api/public/steam/callback'
     | '/api/public/twitch/callback'
     | '/api/public/me/game-ratings/$gameId'
@@ -671,17 +780,23 @@ export interface RootRouteChildren {
   GamesIndexRoute: typeof GamesIndexRoute
   TopicsIndexRoute: typeof TopicsIndexRoute
   ApiPublicChristmasListsRoute: typeof ApiPublicChristmasListsRoute
+  ApiPublicCommentsRoute: typeof ApiPublicCommentsRouteWithChildren
   ApiPublicCoverZoomsRoute: typeof ApiPublicCoverZoomsRoute
+  ApiPublicFriendStreamRoute: typeof ApiPublicFriendStreamRoute
+  ApiPublicFriendsRoute: typeof ApiPublicFriendsRouteWithChildren
   ApiPublicGamesRoute: typeof ApiPublicGamesRouteWithChildren
   ApiPublicImageCheckRoute: typeof ApiPublicImageCheckRoute
   ApiPublicLinksRoute: typeof ApiPublicLinksRoute
   ApiPublicListsRoute: typeof ApiPublicListsRouteWithChildren
   ApiPublicMeRoute: typeof ApiPublicMeRouteWithChildren
+  ApiPublicMembersRoute: typeof ApiPublicMembersRouteWithChildren
   ApiPublicPicksRoute: typeof ApiPublicPicksRoute
   ApiPublicPlatformsRoute: typeof ApiPublicPlatformsRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
   ApiPublicWishlistIdeasRoute: typeof ApiPublicWishlistIdeasRoute
   ArticlesSlugSuggestRoute: typeof ArticlesSlugSuggestRoute
+  ApiPublicBlocksUserIdRoute: typeof ApiPublicBlocksUserIdRoute
+  ApiPublicMemberListsIdRoute: typeof ApiPublicMemberListsIdRoute
   ApiPublicSteamCallbackRoute: typeof ApiPublicSteamCallbackRoute
   ApiPublicTwitchCallbackRoute: typeof ApiPublicTwitchCallbackRoute
 }
@@ -891,11 +1006,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicChristmasListsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/comments': {
+      id: '/api/public/comments'
+      path: '/api/public/comments'
+      fullPath: '/api/public/comments'
+      preLoaderRoute: typeof ApiPublicCommentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/cover-zooms': {
       id: '/api/public/cover-zooms'
       path: '/api/public/cover-zooms'
       fullPath: '/api/public/cover-zooms'
       preLoaderRoute: typeof ApiPublicCoverZoomsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/friend-stream': {
+      id: '/api/public/friend-stream'
+      path: '/api/public/friend-stream'
+      fullPath: '/api/public/friend-stream'
+      preLoaderRoute: typeof ApiPublicFriendStreamRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/friends': {
+      id: '/api/public/friends'
+      path: '/api/public/friends'
+      fullPath: '/api/public/friends'
+      preLoaderRoute: typeof ApiPublicFriendsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/games': {
@@ -933,6 +1069,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicMeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/members': {
+      id: '/api/public/members'
+      path: '/api/public/members'
+      fullPath: '/api/public/members'
+      preLoaderRoute: typeof ApiPublicMembersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/picks': {
       id: '/api/public/picks'
       path: '/api/public/picks'
@@ -967,6 +1110,27 @@ declare module '@tanstack/react-router' {
       fullPath: '/articles/$slug/suggest'
       preLoaderRoute: typeof ArticlesSlugSuggestRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/api/public/blocks/$userId': {
+      id: '/api/public/blocks/$userId'
+      path: '/api/public/blocks/$userId'
+      fullPath: '/api/public/blocks/$userId'
+      preLoaderRoute: typeof ApiPublicBlocksUserIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/comments/$id': {
+      id: '/api/public/comments/$id'
+      path: '/$id'
+      fullPath: '/api/public/comments/$id'
+      preLoaderRoute: typeof ApiPublicCommentsIdRouteImport
+      parentRoute: typeof ApiPublicCommentsRoute
+    }
+    '/api/public/friends/$userId': {
+      id: '/api/public/friends/$userId'
+      path: '/$userId'
+      fullPath: '/api/public/friends/$userId'
+      preLoaderRoute: typeof ApiPublicFriendsUserIdRouteImport
+      parentRoute: typeof ApiPublicFriendsRoute
     }
     '/api/public/games/$slug': {
       id: '/api/public/games/$slug'
@@ -1016,6 +1180,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/public/me/santa'
       preLoaderRoute: typeof ApiPublicMeSantaRouteImport
       parentRoute: typeof ApiPublicMeRoute
+    }
+    '/api/public/member-lists/$id': {
+      id: '/api/public/member-lists/$id'
+      path: '/api/public/member-lists/$id'
+      fullPath: '/api/public/member-lists/$id'
+      preLoaderRoute: typeof ApiPublicMemberListsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/members/$username': {
+      id: '/api/public/members/$username'
+      path: '/$username'
+      fullPath: '/api/public/members/$username'
+      preLoaderRoute: typeof ApiPublicMembersUsernameRouteImport
+      parentRoute: typeof ApiPublicMembersRoute
     }
     '/api/public/steam/callback': {
       id: '/api/public/steam/callback'
@@ -1078,6 +1256,28 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
 const AuthenticatedRouteRouteWithChildren =
   AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
+interface ApiPublicCommentsRouteChildren {
+  ApiPublicCommentsIdRoute: typeof ApiPublicCommentsIdRoute
+}
+
+const ApiPublicCommentsRouteChildren: ApiPublicCommentsRouteChildren = {
+  ApiPublicCommentsIdRoute: ApiPublicCommentsIdRoute,
+}
+
+const ApiPublicCommentsRouteWithChildren =
+  ApiPublicCommentsRoute._addFileChildren(ApiPublicCommentsRouteChildren)
+
+interface ApiPublicFriendsRouteChildren {
+  ApiPublicFriendsUserIdRoute: typeof ApiPublicFriendsUserIdRoute
+}
+
+const ApiPublicFriendsRouteChildren: ApiPublicFriendsRouteChildren = {
+  ApiPublicFriendsUserIdRoute: ApiPublicFriendsUserIdRoute,
+}
+
+const ApiPublicFriendsRouteWithChildren =
+  ApiPublicFriendsRoute._addFileChildren(ApiPublicFriendsRouteChildren)
+
 interface ApiPublicGamesRouteChildren {
   ApiPublicGamesSlugRoute: typeof ApiPublicGamesSlugRoute
 }
@@ -1137,6 +1337,17 @@ const ApiPublicMeRouteWithChildren = ApiPublicMeRoute._addFileChildren(
   ApiPublicMeRouteChildren,
 )
 
+interface ApiPublicMembersRouteChildren {
+  ApiPublicMembersUsernameRoute: typeof ApiPublicMembersUsernameRoute
+}
+
+const ApiPublicMembersRouteChildren: ApiPublicMembersRouteChildren = {
+  ApiPublicMembersUsernameRoute: ApiPublicMembersUsernameRoute,
+}
+
+const ApiPublicMembersRouteWithChildren =
+  ApiPublicMembersRoute._addFileChildren(ApiPublicMembersRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
@@ -1160,17 +1371,23 @@ const rootRouteChildren: RootRouteChildren = {
   GamesIndexRoute: GamesIndexRoute,
   TopicsIndexRoute: TopicsIndexRoute,
   ApiPublicChristmasListsRoute: ApiPublicChristmasListsRoute,
+  ApiPublicCommentsRoute: ApiPublicCommentsRouteWithChildren,
   ApiPublicCoverZoomsRoute: ApiPublicCoverZoomsRoute,
+  ApiPublicFriendStreamRoute: ApiPublicFriendStreamRoute,
+  ApiPublicFriendsRoute: ApiPublicFriendsRouteWithChildren,
   ApiPublicGamesRoute: ApiPublicGamesRouteWithChildren,
   ApiPublicImageCheckRoute: ApiPublicImageCheckRoute,
   ApiPublicLinksRoute: ApiPublicLinksRoute,
   ApiPublicListsRoute: ApiPublicListsRouteWithChildren,
   ApiPublicMeRoute: ApiPublicMeRouteWithChildren,
+  ApiPublicMembersRoute: ApiPublicMembersRouteWithChildren,
   ApiPublicPicksRoute: ApiPublicPicksRoute,
   ApiPublicPlatformsRoute: ApiPublicPlatformsRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
   ApiPublicWishlistIdeasRoute: ApiPublicWishlistIdeasRoute,
   ArticlesSlugSuggestRoute: ArticlesSlugSuggestRoute,
+  ApiPublicBlocksUserIdRoute: ApiPublicBlocksUserIdRoute,
+  ApiPublicMemberListsIdRoute: ApiPublicMemberListsIdRoute,
   ApiPublicSteamCallbackRoute: ApiPublicSteamCallbackRoute,
   ApiPublicTwitchCallbackRoute: ApiPublicTwitchCallbackRoute,
 }
