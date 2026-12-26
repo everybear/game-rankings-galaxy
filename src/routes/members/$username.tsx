@@ -2,7 +2,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { communityOpen } from "@/lib/launch";
-import { blocksQuery, favoritesQuery, followsQuery, gamesByIdsQuery, listsQuery, logsQuery, memberQuery, meta, ownMemberQuery, useViewer } from "@/lib/community";
+import { favoritesQuery, gamesByIdsQuery, listsQuery, logsQuery, memberQuery, meta, useViewer } from "@/lib/community";
 import { myAccessQuery } from "@/lib/writer";
 import { Empty, GameCard, LogCard, buttonClass } from "@/components/Community";
 import { AchievementThread } from "@/components/AchievementThread";
@@ -11,6 +11,8 @@ import { SteamBadge } from "@/components/SteamConnection";
 import { ProfileAvatar } from "@/components/ProfileAvatar";
 import { ProfilePictureEditor } from "@/components/ProfilePictureEditor";
 import { ProfileFavoriteLists } from "@/components/ProfileFavoriteLists";
+import { FriendButton } from "@/components/FriendButton";
+import { Comments } from "@/components/Comments";
 
 export const Route = createFileRoute("/members/$username")({
   staticData: { sitemap: false },
@@ -60,7 +62,8 @@ function Profile() {
         <p className="mt-3 max-w-xl whitespace-pre-wrap text-muted-foreground">{member.bio || "One game at a time."}</p>
         <div><SteamBadge memberId={member.user_id} /></div>
         {mine && <Link to="/me" className={buttonClass + " mt-5"}>Edit my profile</Link>}
-        {communityOpen && !mine && <Social memberId={member.user_id} viewerId={id} />}
+        {mine && <Link to="/friends" className="ml-4 inline-flex min-h-11 items-center text-sm text-link underline visited:text-link-visited">My friends</Link>}
+        {!mine && !viewer.isPending && <FriendButton memberId={member.user_id} username={username} viewerId={id} />}
       </header>
 
       <h2 className={h2}>Game lists by @{username}</h2>
@@ -69,9 +72,12 @@ function Profile() {
           : lists.error ? <p role="alert">Lists could not be loaded.</p>
           : shown.length === 0 ? <Empty title="No game lists posted yet">{mine ? "Make a list and choose to show it on your profile." : "Check back later."}</Empty>
           : shown.map((l) => (
-            <ListPost key={l.id} list={l} games={listGames.data ?? []}>
+            <div key={l.id}>
+            <ListPost list={l} games={listGames.data ?? []}>
               {!mine && access.data?.canManageTeam ? <button disabled={removeList.isPending} onClick={() => { if (confirm(`Remove “${l.title}” from gameode? This cannot be undone.`)) removeList.mutate(l.id); }} className="min-h-11 text-destructive underline">Remove this list (team)</button> : null}
             </ListPost>
+            <Comments target={{ listId: l.id }} ownerId={l.user_id} />
+            </div>
           ))}
         {removeList.error && <p role="alert" className="text-sm text-destructive">{removeList.error.message}</p>}
       </div>
@@ -91,37 +97,6 @@ function Profile() {
       {communityOpen && <Diary memberId={member.user_id} />}
 
       {!mine && <div className="mt-16 border-t border-border pt-6"><Link to="/contact" className="inline-flex min-h-11 items-center text-xs text-muted-foreground underline">Report this profile</Link></div>}
-    </div>
-  );
-}
-
-/** Phase 2 only: follow and block. */
-function Social({ memberId, viewerId }: { memberId: string; viewerId: string }) {
-  const qc = useQueryClient();
-  const own = useQuery({ ...ownMemberQuery(viewerId), enabled: !!viewerId });
-  const follows = useQuery({ ...followsQuery(viewerId), enabled: !!viewerId });
-  const blocks = useQuery({ ...blocksQuery(viewerId), enabled: !!viewerId });
-  const following = follows.data?.some((f) => f.followed_id === memberId) ?? false;
-  const blocked = blocks.data?.some((b) => b.blocked_id === memberId) ?? false;
-  const change = useMutation({
-    mutationFn: async (kind: "follow" | "block") => {
-      const result = kind === "block"
-        ? await supabase.from("member_blocks").insert({ user_id: viewerId, blocked_id: memberId })
-        : following
-          ? await supabase.from("member_follows").delete().eq("user_id", viewerId).eq("followed_id", memberId)
-          : await supabase.from("member_follows").insert({ user_id: viewerId, followed_id: memberId });
-      if (result.error) throw new Error(result.error.message);
-    },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["community"] }),
-  });
-  if (!own.data) return <Link to={viewerId ? "/me" : "/auth"} className={buttonClass + " mt-5"}>{viewerId ? "Set up a profile to follow" : "Sign in to follow"}</Link>;
-  return (
-    <div className="mt-5">
-      <div className="flex gap-3">
-        <button disabled={change.isPending || blocked} onClick={() => change.mutate("follow")} className={buttonClass}>{following ? "Unfollow" : "Follow gamer"}</button>
-        <button disabled={change.isPending || blocked} onClick={() => change.mutate("block")} className="px-4 text-sm text-muted-foreground underline">{blocked ? "Blocked" : "Block gamer"}</button>
-      </div>
-      {change.error && <p role="alert" className="mt-3 text-destructive">{change.error.message}</p>}
     </div>
   );
 }

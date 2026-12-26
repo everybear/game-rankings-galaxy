@@ -46,7 +46,8 @@ function MyGameode() {
           <h1 className="mt-3 break-words font-display text-4xl uppercase sm:text-5xl">{member.data ? `@${member.data.username}` : "Welcome, gamer"}</h1>
           <p className="mt-3 text-sm text-muted-foreground">Your favorite games, favorite lists and the lists you make.</p>
           <div className="mt-3 flex flex-wrap gap-5 text-sm">
-            {me.data.isWriter && <Link to="/dashboard" className={textLink}>Writer dashboard</Link>}
+            <Link to="/friends" className={textLink + " inline-flex min-h-11 items-center font-bold"}>Friends</Link>
+            {me.data.isWriter && <Link to="/dashboard" className={textLink + " inline-flex min-h-11 items-center"}>Writer dashboard</Link>}
           </div>
         </div>
         <button onClick={signOut} className="min-h-11 shrink-0 text-xs text-muted-foreground underline">Sign out</button>

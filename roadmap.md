@@ -290,3 +290,7 @@
 - [ ] Phone app does not show play facts yet
 - [x] Google Tag Manager (GTM-KVWFCNP5) on every website page (owner, 26 December 2026), with cookie banner and privacy page wording.
 - [x] Google Analytics (owner, 26 December 2026): the ID the owner entered in the connection was probably wrong, so the website does not use it; visits are counted through the Tag Manager container, which sends them to G-5RSESGH08N. Needs a website publish.
+- [x] Friends (owner, 26 December 2026): members send and accept friend requests and get a Friends page with a stream of friends' shared lists, ratings, favorites and achievements. Website only; needs a publish. The accept step and a filled stream were checked by database rules, not in the browser.
+- [x] Comments (owner, 26 December 2026): under members' shared game lists and shared ratings, friends only; report and editor hide. Website only; needs a publish.
+- [ ] Phone app has no friends, stream or comments yet.
+  - Owner's answers (26 December 2026): friend requests that must be accepted; comments under members' game lists and stream updates; friends only may comment.

@@ -610,6 +610,13 @@
       "when": 1798207483169,
       "tag": "0086_retire_steam_play_import",
       "breakpoints": true
+    },
+    {
+      "idx": 87,
+      "version": "7",
+      "when": 1798289959997,
+      "tag": "0087_friends_stream_comments",
+      "breakpoints": true
     }
   ]
 }

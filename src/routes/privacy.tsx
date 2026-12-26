@@ -64,6 +64,16 @@ function Privacy() {
         </ul>
       </Section>
 
+      <Section id="friends" heading="When you add friends and comment">
+        <ul className={list}>
+          <li>Members with a username can send each other friend requests. We save who asked whom, whether the request was accepted and the times. Only the two of you can see it. Either of you can cancel, decline or end it at any time, which deletes it.</li>
+          <li>Your Friends page shows what your accepted friends already share: their shared game lists and ratings, their favorite games and their achievements. Private lists and ratings never appear there. Nothing extra is saved to build it.</li>
+          <li>You and your accepted friends can comment under your shared game lists and shared ratings. We save the comment text, who wrote it, what it is under and the time. Signed-in members who can see the list or rating can read its comments; visitors without an account cannot.</li>
+          <li>You can delete your own comments, and any comment under your own lists and ratings. Members can report a comment, which saves the report, its reason and the time for editors, who can hide comments that break the rules.</li>
+          <li>Blocking a member ends the friendship and hides your comments from each other. Deleting your profile deletes your friendships and comments.</li>
+        </ul>
+      </Section>
+
       <Section id="ratings" heading="When you rate a game inside a Best-of list">
         <ul className={list}>
           <li>Rating a game needs a free account. We save your star rating, the game and list it belongs to, the time and the account that gave it, so each account counts once per game.</li>

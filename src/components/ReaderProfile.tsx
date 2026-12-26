@@ -7,6 +7,7 @@ import { favoritesQuery, gamesByIdsQuery, listsQuery, ownMemberQuery, suggestUse
 import { Empty, GameCard, buttonClass, inputClass } from "@/components/Community";
 import { AchievementThread } from "@/components/AchievementThread";
 import { ListPost, ReaderListEditor, type ReaderList } from "@/components/ReaderLists";
+import { Comments } from "@/components/Comments";
 import { AchievementPopup } from "@/components/AchievementPopup";
 import type { AchievementKey } from "@/lib/achievements";
 import { SteamConnection } from "@/components/SteamConnection";
@@ -158,13 +159,16 @@ export function ReaderProfile({ userId, displayName, steamBack = "/me" }: { user
               : lists.error ? <p role="alert">Your lists could not be loaded. Please refresh.</p>
               : lists.data.length === 0 ? (editing === null ? <Empty title="No game lists yet">Start with games you’ve played, your backlog or your all-time favorites.</Empty> : null)
               : lists.data.map((l) => (
-                <ListPost key={l.id} list={l} games={listGames.data ?? []} own>
+                <div key={l.id}>
+                <ListPost list={l} games={listGames.data ?? []} own>
                   <button onClick={() => setEditing(l)} className="min-h-11 text-link underline">{isWishlist(l.title) ? "Add or change games" : "Edit list"}</button>
                   {isWishlist(l.title) && member.data && (l.is_public
                     ? <CopyLink username={member.data.username} />
                     : <span className="min-h-11 content-center text-muted-foreground">Only you can see this. To share it, open it and tick “Let other people see my wishlist”.</span>)}
                   <button disabled={removeList.isPending} onClick={() => { if (confirm(`Delete “${l.title}”?`)) removeList.mutate(l.id); }} className="min-h-11 text-muted-foreground underline">Delete list</button>
                 </ListPost>
+                {l.is_public && <Comments target={{ listId: l.id }} ownerId={l.user_id} />}
+                </div>
               ))}
             {removeList.error && <p role="alert" className="text-sm text-destructive">{removeList.error.message}</p>}
           </div>

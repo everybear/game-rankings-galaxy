@@ -249,6 +249,7 @@ function CommunityHeader() {
         <nav aria-label="Main navigation" className={`${viewerId ? "hidden sm:flex" : "flex"} min-w-0 flex-1 justify-center gap-6 overflow-x-auto text-xs font-bold uppercase tracking-widest text-muted-foreground`}>
           <Link to="/editorial" className={navLink} activeProps={active}>Best-of lists</Link>
           <Link to="/games" className={navLink} activeProps={active}>Games</Link>
+          {viewerId && <Link to="/friends" className={navLink} activeProps={active}>Friends</Link>}
           {communityOpen && (
             <>
               <Link to="/community" className={navLink} activeProps={active}>Community</Link>
