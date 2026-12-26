@@ -36,6 +36,7 @@ const gameode = {
   snowEdge: "#c5d3e4",
   // Dead Eye: the even hot orange over the whole screen while a finger rests on Santa, and the burning red he turns; drawn in code only.
   deadEye: "#ff8c14",
+  deadEyeDeep: "#8c3800",
   // His legs under the website's target highlight; the rest of him is the picture santa-target.webp.
   santaTargetSuit: "#ff887d",
   santaTargetBack: "#ff4463",

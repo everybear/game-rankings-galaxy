@@ -11,7 +11,8 @@ import { useTabBarClearance } from "@/components/floating-tab-bar";
 import { useToast } from "@/components/ui/Toast";
 import { useAccount } from "@/lib/account";
 import { recordSantaHit, startSantaRun } from "@/lib/api.gen";
-import { DEAD_EYE_MS, DEAD_EYE_OPACITY, setDeadEye } from "@/lib/dead-eye";
+import { DeadEyeHaze } from "@/components/DeadEyeBar";
+import { setDeadEye } from "@/lib/dead-eye";
 import { tick } from "@/lib/haptics";
 import { tempo, useReduceMotion } from "@/lib/motion";
 import { useSampleData } from "@/lib/sample-data";
@@ -85,15 +86,6 @@ function KickedSnow({ stride, clock, still }: { stride: SharedValue<number>; clo
   );
 }
 
-/** The whole screen turns one even hot orange while a finger rests on Santa, like a gunslinger's slowed-down focus. This part lies behind him; DeadEyeBar covers the bottom bar. */
-function DeadEye({ on, width, height, lift }: { on: boolean; width: number; height: number; lift: number }) {
-  const c = useThemeColors();
-  const shown = useSharedValue(0);
-  useEffect(() => { shown.value = withTiming(on ? DEAD_EYE_OPACITY : 0, { duration: DEAD_EYE_MS, easing: Easing.out(Easing.cubic) }); }, [on, shown]);
-  const haze = useAnimatedStyle(() => ({ opacity: shown.value }));
-  return <Animated.View pointerEvents="none" accessible={false} testID="santa-deadeye" style={[{ position: "absolute", left: 0, bottom: lift, width, height, backgroundColor: c.deadEye }, haze]} />;
-}
-
 /** How far the lit-up picture reaches past Santa on each side, for its glow: 100 of the drawing's 400 units. */
 const GLOW = SIZE * 0.25;
 
@@ -104,7 +96,7 @@ function TargetSanta() {
 
 /**
  * Santa runs along the bottom of the Lists screen from December 20 to 27. A tap knocks him over and opens the winter
- * game lists; holding a finger on him first takes aim (Dead Eye: the screen turns orange, he runs in slow motion and
+ * game lists; holding a finger on him first takes aim (Dead Eye: the screen turns to shades of orange, he runs in slow motion and
  * glows red), letting go shoots, and sliding the finger away calls it off. For a signed-in member each hit can earn the next Santa achievement, which the server decides.
  */
 export function RunningSanta() {
@@ -227,8 +219,10 @@ export function RunningSanta() {
   // His boots sink a little into the snow lying on the bottom bar (SnowCap), so he runs on it rather than above it.
   const bottom = barHeight;
   return (
+    <>
+    {/* Beside the list, not inside Santa's own box, so the list is what it recolors. */}
+    <DeadEyeHaze on={target} testID="santa-deadeye" style={{ left: 0, bottom: bottom + capLift, width, height: height - bottom - capLift }} />
     <View pointerEvents="box-none" style={{ position: "absolute", left: 0, right: 0, bottom, height: SIZE }}>
-      <DeadEye on={target} width={width} height={height - bottom - capLift} lift={capLift} />
       <Animated.View pointerEvents="box-none" style={[{ position: "absolute", left: 0, bottom: 0, width: SIZE, height: SIZE }, run]}>
         <View
           accessible
@@ -263,5 +257,6 @@ export function RunningSanta() {
         </Pressable>
       )}
     </View>
+    </>
   );
 }

@@ -16,6 +16,6 @@ export function useDeadEye(): State {
   return useSyncExternalStore((notify) => { listeners.add(notify); return () => { listeners.delete(notify); }; }, () => state, () => state);
 }
 
-/** How strong the orange is over the page. */
-export const DEAD_EYE_OPACITY = 0.55;
+/** How strong the deep-orange wash is over the recolored page. */
+export const DEAD_EYE_WASH = 0.4;
 export const DEAD_EYE_MS = 250;
