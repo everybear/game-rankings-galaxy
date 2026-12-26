@@ -3066,7 +3066,7 @@
     "src/lib/game-genres.ts": "sha256:e1af0b816172b2e7682d0bc75b46b80e5099f54e4953892b928d96aa65ad9b5c",
     "src/lib/game-ratings.ts": "sha256:0a18959a132ea02cb4d016d79fea4af039c1264d40b40a85156a8182c8c9d8d1",
     "src/lib/genre-label.ts": "sha256:52e701327e9788e36d9600d8390d0f70aefb58fb4c2d02fde4a04b42f649a463",
-    "src/lib/home-lists.ts": "sha256:2de118767e8c1e725b427ff792a82fe6de6c92419d5419b43c69bfca8e996287",
+    "src/lib/home-lists.ts": "sha256:f3d22791731fa9dc1684a91bf43305b9585fd35ba1f4914c08d5c295c483dd81",
     "src/lib/image-check-rules.ts": "sha256:2b0ad7c15e131bad47386cab4f10efa6e9d5ecb9f0dbf6c5f11ce8f38874217e",
     "src/lib/image-check.server.ts": "sha256:2bc6023ec9d563a0dac3646e3c6dfa4fe022da9088c05016627b33889ad223e4",
     "src/lib/list-games.ts": "sha256:07bbeadd0763df9cfe5532bcfe6f168e3eddd99c8728327fac34d20851bb6133",
