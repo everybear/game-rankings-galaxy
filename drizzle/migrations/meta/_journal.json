@@ -624,6 +624,13 @@
       "when": 1798292049362,
       "tag": "0088_my_blocked_members",
       "breakpoints": true
+    },
+    {
+      "idx": 89,
+      "version": "7",
+      "when": 1798295918154,
+      "tag": "0089_private_post_comments_and_member_join_date",
+      "breakpoints": true
     }
   ]
 }
