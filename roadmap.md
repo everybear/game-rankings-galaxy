@@ -297,3 +297,6 @@
 - [x] Comments (owner, 26 December 2026): under members' shared game lists and shared ratings, friends only; report and editor hide. Website only; needs a publish.
 - [ ] Phone app has no friends, stream or comments yet.
   - Owner's answers (26 December 2026): friend requests that must be accepted; comments under members' game lists and stream updates; friends only may comment.
+- [x] Phone app Santa (owner, 26 December 2026): Dead Eye looks like the website's (screen recolored to deep orange tones, Santa lit yellow and red with a glow, snowflakes orange, he topples backward) and winter games open as fast as on the website. Checked in the phone preview only; needs a new app upload.
+- [ ] Idea from the owner (26 December 2026): extend game pages with search-friendly sections ("is it worth playing", "best for beginners", "games like") for long-tail game searches, e.g. Wuthering Waves, Mortal Kombat 1, Throne and Liberty. Waiting on the owner's choice of what to build; facts must have a verified source.
+- [ ] Four new lists (owner, 26 December 2026), after the game-page sections: 2 search-keyword lists (kept off the home page) and 2 weird lists, same procedure as 24 and 25 December.

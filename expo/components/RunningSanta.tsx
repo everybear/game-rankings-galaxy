@@ -3,7 +3,7 @@ import { router } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useEffect, useRef, useState } from "react";
 import { type GestureResponderEvent, Platform, Pressable, useWindowDimensions, View } from "react-native";
-import Animated, { type SharedValue, Easing, useAnimatedStyle, useFrameCallback, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
+import Animated, { type SharedValue, Easing, useAnimatedStyle, useFrameCallback, useSharedValue, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
 
@@ -14,7 +14,7 @@ import { recordSantaHit, startSantaRun } from "@/lib/api.gen";
 import { DeadEyeHaze } from "@/components/DeadEyeBar";
 import { setDeadEye } from "@/lib/dead-eye";
 import { tick } from "@/lib/haptics";
-import { tempo, useReduceMotion } from "@/lib/motion";
+import { useReduceMotion } from "@/lib/motion";
 import { useSampleData } from "@/lib/sample-data";
 import { isSantaSeason } from "@/lib/seasonal";
 import { symbolProps } from "@/lib/symbols";
@@ -159,7 +159,8 @@ export function RunningSanta() {
 
   const run = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
   const body = useAnimatedStyle(() => ({
-    transform: [{ translateY: Math.abs(stride.value) * -5 + fall.value * 26 }, { rotate: `${fall.value * 82}deg` }],
+    // Shot, he topples backward and settles in the snow, as on the website.
+    transform: [{ translateX: fall.value * -32 * SCALE }, { translateY: Math.abs(stride.value) * -5 + fall.value * -46 * SCALE }, { rotate: `${fall.value * -91}deg` }],
   }));
 
   // The strip of orange over the bottom bar follows the same switch, and goes out if Santa leaves the screen.
@@ -183,7 +184,7 @@ export function RunningSanta() {
     });
     if (reduce) return open();
     setHit(true);
-    fall.value = withSpring(1, { dampingRatio: 0.8, duration: tempo.screen });
+    fall.value = withTiming(1, { duration: 950, easing: Easing.bezier(0.55, 0, 0.9, 0.6) });
     timer.current = setTimeout(() => {
       open();
       fall.value = 0;
@@ -240,13 +241,13 @@ export function RunningSanta() {
           testID="running-santa"
           style={{ width: SIZE, height: SIZE }}
         >
-          <Animated.View style={[{ width: SIZE, height: SIZE, overflow: "hidden", transformOrigin: "50% 90%" }, body]}>
+          <Animated.View style={[{ width: SIZE, height: SIZE, overflow: "hidden", transformOrigin: "57.5% 85%" }, body]}>
             <Leg back stride={stride} target={target} />
             <Leg stride={stride} target={target} />
             {target ? null : <Image source={require("@/assets/santa.webp")} style={{ position: "absolute", left: 0, top: 0, width: SIZE, height: SIZE * 1.28 }} contentFit="fill" accessible={false} />}
           </Animated.View>
           {/* The lit-up picture moves with his body but is not clipped to it, so its glow shows all around him. */}
-          {target ? <Animated.View pointerEvents="none" style={[{ position: "absolute", left: 0, top: 0, width: SIZE, height: SIZE, transformOrigin: "50% 90%" }, body]}><TargetSanta /></Animated.View> : null}
+          {target ? <Animated.View pointerEvents="none" style={[{ position: "absolute", left: 0, top: 0, width: SIZE, height: SIZE, transformOrigin: "57.5% 85%" }, body]}><TargetSanta /></Animated.View> : null}
           {/* In Dead Eye and once he is hit the kicked-up snow disappears, so only Santa stands out. */}
           {target ? null : <KickedSnow stride={stride} clock={puffClock} still={reduce} />}
         </View>

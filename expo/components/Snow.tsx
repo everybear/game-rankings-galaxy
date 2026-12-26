@@ -3,6 +3,7 @@ import Animated, { useAnimatedStyle, useFrameCallback, useSharedValue, type Shar
 import Svg, { G, Line, Path } from "react-native-svg";
 
 import { rand } from "@/components/ui/scene";
+import { useDeadEye } from "@/lib/dead-eye";
 import { useReduceMotion } from "@/lib/motion";
 import { useSampleData } from "@/lib/sample-data";
 import { isSnowSeason } from "@/lib/seasonal";
@@ -41,6 +42,8 @@ function Flake({ index, clock, width, height, color }: { index: number; clock: S
 function Falling() {
   const c = useThemeColors();
   const { width, height } = useWindowDimensions();
+  // The flakes fall above Dead Eye, so they take its orange themselves, as on the website.
+  const { on: deadEye } = useDeadEye();
   const clock = useSharedValue(0);
   useFrameCallback((frame) => {
     "worklet";
@@ -49,7 +52,7 @@ function Falling() {
   return (
     <View pointerEvents="none" accessible={false} importantForAccessibility="no-hide-descendants" style={[StyleSheet.absoluteFill, { overflow: "hidden" }]}>
       {Array.from({ length: FLAKES }, (_, i) => (
-        <Flake key={i} index={i} clock={clock} width={width} height={height} color={c.foreground} />
+        <Flake key={i} index={i} clock={clock} width={width} height={height} color={deadEye ? c.deadEye : c.foreground} />
       ))}
     </View>
   );
