@@ -37,7 +37,7 @@ function Privacy() {
     <div className="mx-auto max-w-3xl px-6 py-12 md:py-16">
       <p className="text-xs font-bold uppercase tracking-[.25em] text-primary">The small print, kept short</p>
       <h1 className="mt-3 font-display text-4xl uppercase md:text-5xl">Privacy policy</h1>
-      <p className="mt-3 text-sm text-muted-foreground">Last updated December 22, 2026</p>
+      <p className="mt-3 text-sm text-muted-foreground">Last updated December 26, 2026</p>
       <p className="mt-6 leading-relaxed text-foreground/85">
         gameode publishes best-of game lists and is run from Latvia. You can read everything without an account or a real name. A free account is optional and only needed to rate games, suggest games, save favorites and make your own lists. The Contact form requires a reply email; the privacy request form does not. This page says what we record, and why.
       </p>
@@ -157,6 +157,7 @@ function Privacy() {
         <p>On this site it records the pages visited, where visitors came from, their country, browser, operating system and device type, how long they stay, how fast pages load, errors, and which buttons and links are clicked. When someone searches our lists or games, we also record that a search happened, how many characters it had and whether it found nothing. We do not record the search text.</p>
         <p>We record clicks and other actions for every visitor, unless your browser sends a Global Privacy Control signal. We count basic visit statistics for every visitor: pages visited, time on page, page speed and errors. This uses no cookies and doesn't identify you.</p>
         <p>Detailed data is kept for 90 days and daily summaries for a year.</p>
+        <p>Every page also loads Google Tag Manager, which we use to run Google's analytics. Loading it sends Google your network address and browser details. Where consent is required, Google's analytics sets no cookies and keeps no identifier for you until you allow analytics in <strong>Cookie settings</strong>; your browser's Global Privacy Control signal also keeps it off. If you allow it, Google records the pages you visit, where you came from, your device and browser, your approximate location and what you do on the site, using cookies that tell one visitor from another. Outside these regions it runs unless you turn analytics off in Cookie settings.</p>
       </Section>
 
       <Section id="advertising" heading="Advertising and your choices">
@@ -170,6 +171,7 @@ function Privacy() {
           <li>Our hosting provider sets one strictly necessary cookie. It makes sure every page you load comes from the same version of the site. It holds no information about you and expires within 7 days.</li>
           <li>If you rate or suggest a game, your browser keeps the random number described above and the ratings you gave, so the stars stay filled in when you come back. Clearing your browser's site data removes them.</li>
           <li>Your analytics and advertising choices are saved in your browser with the time you made them. Acceptance lasts up to a year; a refusal lasts 183 days before we ask again.</li>
+          <li>If you allow analytics, Google's analytics sets cookies that tell one visitor from another. Rejecting analytics keeps those cookies off.</li>
           <li>If you allow advertising, Google AdSense and its partners may set advertising cookies or use similar storage. Rejecting advertising keeps AdSense from loading in regions where consent is required.</li>
         </ul>
       </Section>
@@ -179,6 +181,7 @@ function Privacy() {
           <li><strong>Lovable</strong> hosts the site and the database that holds ratings, suggestions, contact messages, privacy requests and team accounts.</li>
           <li><strong>Valve (Steam).</strong> If you connect a Steam account, you sign in on Steam's site, so Valve knows you connected it to gameode. When you connect or refresh, our server sends your Steam account number to Valve to read your public Steam details. Your Steam picture loads from Steam's servers.</li>
           <li><strong>Twitch.</strong> If you connect a Twitch account, you authorize it on Twitch's site, so Twitch knows you connected it to gameode. Our server receives your basic Twitch account details once to confirm the link. gameode does not keep the access token.</li>
+          <li><strong>Google Tag Manager and Google's analytics.</strong> Google receives your network address and browser details on every page, and the visit information described under Visitor statistics if your consent choice allows analytics.</li>
           <li><strong>Google AdSense.</strong> If manual ads are enabled and your consent choice allows them to load, Google receives the advertising information described above. Advertising cookies and personalization are off where consent is required until you accept.</li>
           <li><strong>Game stores and publishers.</strong> Game images load directly from the official store or publisher of each game, such as Steam, Nintendo, PlayStation or Epic Games. When your browser fetches an image, that company receives your network address and browser details, as with any website you visit.</li>
           <li><strong>GitHub (classic box art).</strong> Box art for classic console games loads directly from the libretro-thumbnails picture collection, which is hosted by GitHub. When your browser fetches one of these pictures, GitHub receives your network address and browser details.</li>

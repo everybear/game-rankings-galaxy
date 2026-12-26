@@ -150,7 +150,7 @@ export function CookieConsent() {
           {!settings ? (
             <>
               <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                We count visits without identifying you. If you accept, we also measure clicks and other actions. Advertising uses cookies to show and measure ads, and to personalize them if you agree. This helps us improve the site and measure our advertising.{" "}
+                We count visits without identifying you. If you accept, we also measure clicks and other actions, and analytics cookies tell us how the site is used. Advertising uses cookies to show and measure ads, and to personalize them if you agree. This helps us improve the site and measure our advertising.{" "}
                 <Link to="/privacy" className="text-link underline visited:text-link-visited">Read our privacy policy</Link>.
               </p>
               <div className="mt-5 grid grid-cols-2 gap-3">
@@ -168,8 +168,8 @@ export function CookieConsent() {
                   <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Always on</span>
                 </div>
                 <ConsentRow
-                  title="Analytics, provided by Lovable"
-                  description="We count visits without identifying you. Allowing analytics also measures clicks and other actions."
+                  title="Analytics, provided by Lovable and Google"
+                  description="We count visits without identifying you. Allowing analytics also measures clicks and other actions, and lets Google's analytics use cookies."
                   checked={choices.analytics}
                   disabled={gpc}
                   onChange={(checked) => setChoices((current) => ({ ...current, analytics: checked }))}

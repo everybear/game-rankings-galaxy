@@ -72,6 +72,17 @@ gtag("consent", "default", {
   }
 })();`;
 
+// Google Tag Manager. It reads the consent defaults above, so it must stay after them.
+const tagManager = `(function (w, d, s, l, i) {
+  w[l] = w[l] || [];
+  w[l].push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
+  var f = d.getElementsByTagName(s)[0],
+    j = d.createElement(s);
+  j.async = true;
+  j.src = "https://www.googletagmanager.com/gtm.js?id=" + i;
+  f.parentNode.insertBefore(j, f);
+})(window, document, "script", "dataLayer", "GTM-KVWFCNP5");`;
+
 function NotFoundComponent() {
   return (
     <div id="site-page" className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -137,7 +148,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   staticData: { sitemap: false },
   head: () => ({
-    scripts: [{ children: consentDefaults }],
+    scripts: [{ children: consentDefaults }, { children: tagManager }],
     // Replace these placeholders with the app's name and description when first building the app.
     // Each content route, / included, must still set its own head(). Never add og:image or
     // twitter:image here: every page without its own would inherit the root's preview image.
