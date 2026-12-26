@@ -20,6 +20,8 @@ export const quietOnHome: ReadonlySet<string> = new Set([
   "games-like-repo",
   "best-fallout-games",
   "games-like-split-fiction",
+  "games-like-roblox",
+  "games-like-dispatch",
 ]);
 
 /** The weird Christmas lists the owner pinned to their own home page row. */
