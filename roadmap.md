@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Phone app: Dead Eye for Santa (hold to aim, let go to shoot, slide away to cancel): whole screen even orange, Santa highlighted yellow with a red glow, winter games open half a second after the fall. Checked in Quick view; not on a real phone.
+
 - [x] Christmas game wishlist: a separate prompt on the website (main page and My gameode) and in the phone app (Lists and Me), shown December 1 to 25; it starts a game list named "My Christmas game wishlist" or reopens the member's existing one.
 - [x] Main page: a third big banner, shown first during the wishlist season, prompting visitors to make a Christmas wishlist.
 - [ ] Full phone sign-up recheck (new account, confirmation email, password sign-in, delete) with a throwaway inbox the owner approved. Waits on the inbox service (mail.tm), which offered no addresses on 23 December 2026. The earlier password error came from the temporary test session, not the account service.
