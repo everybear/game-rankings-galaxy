@@ -288,3 +288,5 @@
 - [ ] Publish the website with the play details and list-to-game links.
 - [x] Review follow-up: new Steam games get verified play facts during existing image checks and Steam refreshes; failed or malformed store answers remain unchecked. Automatic-save and failure tests pass.
 - [ ] Phone app does not show play facts yet
+- [x] Google Tag Manager (GTM-KVWFCNP5) on every website page (owner, 26 December 2026), with cookie banner and privacy page wording.
+- [ ] Connect Google Analytics (owner, 26 December 2026): waits on the owner, who connects after the website publish.
