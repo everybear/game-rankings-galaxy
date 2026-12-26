@@ -27,17 +27,17 @@ const STEP_MS = 380;
 const AIM_SPEED = 0.25;
 /** Sliding the finger this far from where it landed calls the shot off. */
 const AIM_SLACK = 24;
-/** How long Santa lies in the snow, glowing, before the winter lists open: his fall plus half a second to enjoy the shot. */
-const FALL_MS = 1600;
+/** How long Santa lies in the snow, glowing, before the winter lists open; the same as on the website. */
+const FALL_MS = 1150;
 
 function Leg({ back = false, stride, target }: { back?: boolean; stride: ReturnType<typeof useSharedValue<number>>; target: boolean }) {
   const c = useThemeColors();
   const swing = useAnimatedStyle(() => ({ transform: [{ rotate: `${(back ? -1 : 1) * stride.value * 30}deg` }] }));
   return (
     <Animated.View style={[{ position: "absolute", left: (back ? 196 : 250) * SCALE - 9, top: 290 * SCALE, width: 18, height: 34, alignItems: "center", transformOrigin: "50% 0%" }, swing]}>
-      <View style={{ width: 16, height: 18, borderRadius: 8, backgroundColor: target ? c.santaTarget : back ? c.festiveBerry : c.festiveRed }} />
-      <View style={{ width: 18, height: 5, borderRadius: 2.5, marginTop: -2, backgroundColor: c.festiveLight }} />
-      <View style={{ width: 24, height: 11, marginLeft: 6, borderRadius: 5, backgroundColor: c.secondary, borderWidth: 1, borderColor: c.mutedForeground }} />
+      <View style={{ width: 16, height: 18, borderRadius: 8, backgroundColor: target ? (back ? c.santaTargetBack : c.santaTargetSuit) : back ? c.festiveBerry : c.festiveRed }} />
+      <View style={{ width: 18, height: 5, borderRadius: 2.5, marginTop: -2, backgroundColor: target ? c.santaTargetTrim : c.festiveLight }} />
+      <View style={{ width: 24, height: 11, marginLeft: 6, borderRadius: 5, backgroundColor: target ? c.santaTargetBoot : c.secondary, borderWidth: 1, borderColor: target ? c.santaTargetBootEdge : c.mutedForeground }} />
     </Animated.View>
   );
 }
@@ -94,16 +94,12 @@ function DeadEye({ on, width, height, lift }: { on: boolean; width: number; heig
   return <Animated.View pointerEvents="none" accessible={false} testID="santa-deadeye" style={[{ position: "absolute", left: 0, bottom: lift, width, height, backgroundColor: c.deadEye }, haze]} />;
 }
 
-/** The hot red glow around the target: his own outline again, a little larger each time, so the glow follows his shape as on the website. */
-function TargetGlow() {
-  const c = useThemeColors();
-  return (
-    <View pointerEvents="none" style={{ position: "absolute", left: 0, top: 0, width: SIZE, height: SIZE }}>
-      {[{ grow: 1.24, opacity: 0.22 }, { grow: 1.15, opacity: 0.38 }, { grow: 1.07, opacity: 0.7 }].map((ring) => (
-        <Image key={ring.grow} source={require("@/assets/santa.webp")} tintColor={c.santaTarget} style={{ position: "absolute", left: 0, top: -SIZE * 0.04, width: SIZE, height: SIZE * 1.28, opacity: ring.opacity, transform: [{ scale: ring.grow }] }} contentFit="fill" accessible={false} />
-      ))}
-    </View>
-  );
+/** How far the lit-up picture reaches past Santa on each side, for its glow: 100 of the drawing's 400 units. */
+const GLOW = SIZE * 0.25;
+
+/** Santa as a target: the website's own highlight (yellow beard and trim, burning red suit, red glow around his shape), saved as a picture so every phone shows it the same. */
+function TargetSanta() {
+  return <Image source={require("@/assets/santa-target.webp")} style={{ position: "absolute", left: -GLOW, top: -GLOW, width: SIZE + GLOW * 2, height: SIZE + GLOW * 2 }} contentFit="fill" accessible={false} />;
 }
 
 /**
@@ -250,14 +246,13 @@ export function RunningSanta() {
           testID="running-santa"
           style={{ width: SIZE, height: SIZE }}
         >
-          {target ? <Animated.View pointerEvents="none" style={[{ position: "absolute", left: 0, top: 0, width: SIZE, height: SIZE, transformOrigin: "50% 90%" }, body]}><TargetGlow /></Animated.View> : null}
           <Animated.View style={[{ width: SIZE, height: SIZE, overflow: "hidden", transformOrigin: "50% 90%" }, body]}>
             <Leg back stride={stride} target={target} />
             <Leg stride={stride} target={target} />
-            <Image source={require("@/assets/santa.webp")} style={{ position: "absolute", left: 0, top: 0, width: SIZE, height: SIZE * 1.28 }} contentFit="fill" accessible={false} />
-            {/* The target lights up as on the website: a hot yellow wash over him, so his beard and trim glow yellow and his suit burns red. */}
-            {target ? <Image source={require("@/assets/santa.webp")} tintColor={c.santaGlow} style={{ position: "absolute", left: 0, top: 0, width: SIZE, height: SIZE * 1.28, opacity: 0.5 }} contentFit="fill" accessible={false} /> : null}
+            {target ? null : <Image source={require("@/assets/santa.webp")} style={{ position: "absolute", left: 0, top: 0, width: SIZE, height: SIZE * 1.28 }} contentFit="fill" accessible={false} />}
           </Animated.View>
+          {/* The lit-up picture moves with his body but is not clipped to it, so its glow shows all around him. */}
+          {target ? <Animated.View pointerEvents="none" style={[{ position: "absolute", left: 0, top: 0, width: SIZE, height: SIZE, transformOrigin: "50% 90%" }, body]}><TargetSanta /></Animated.View> : null}
           {/* In Dead Eye and once he is hit the kicked-up snow disappears, so only Santa stands out. */}
           {target ? null : <KickedSnow stride={stride} clock={puffClock} still={reduce} />}
         </View>

@@ -36,8 +36,12 @@ const gameode = {
   snowEdge: "#c5d3e4",
   // Dead Eye: the even hot orange over the whole screen while a finger rests on Santa, and the burning red he turns; drawn in code only.
   deadEye: "#ff8c14",
-  santaTarget: "#ff2a12",
-  santaGlow: "#ffd21f",
+  // His legs under the website's target highlight; the rest of him is the picture santa-target.webp.
+  santaTargetSuit: "#ff887d",
+  santaTargetBack: "#ff4463",
+  santaTargetTrim: "#ffff50",
+  santaTargetBoot: "#71101d",
+  santaTargetBootEdge: "#ffa872",
   // New Year Santa's year glasses and sparkler; drawn in code only.
   newYearGold: "#ffd83a",
   newYearGoldDeep: "#9a6a00",
