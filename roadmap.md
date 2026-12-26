@@ -300,3 +300,12 @@
 - [x] Phone app Santa (owner, 26 December 2026): Dead Eye looks like the website's (screen recolored to deep orange tones, Santa lit yellow and red with a glow, snowflakes orange, he topples backward) and winter games open as fast as on the website. Checked in the phone preview only; needs a new app upload.
 - [x] Game pages (owner, 26 December 2026): "Is [game] worth playing?" (the editors' own notes from the lists it is on) and "Games like [game]" (games sharing its lists), for long-tail game searches. Website only; needs a publish. "Best for beginners" is left out until the owner says where that information should come from (question asked).
 - [x] Four new lists (owner, 26 December 2026): search-keyword lists Games Like Roblox and Games Like Dispatch (kept off the home page), weird lists about the week between Christmas and New Year and about naming every villager. Published; keeping the two search lists off the home page needs a website publish.
+- [x] Priority fixes (owner, 26 December 2026), from outside search feedback:
+  - [x] Game pages: shared reviews and the score load with the page, and the empty "What gamers say" block is hidden. Needs a website publish. Not checked with a real shared review (none exist yet).
+  - [x] Top 3 lists (owner chose top 3 first): farming now 11 games, mouse-only 10, open world without combat 10, about 100 words each from the games' Steam pages. Live.
+  - [x] 33 joke lists renamed with search words first and the joke kept (owner's choice); addresses unchanged. Search words were picked from what each list contains, not from search numbers. Live.
+  - [x] Game pages already linked to every list a game is on.
+  - [x] Ratings: nothing seeded. The site only says "ranked by reader votes" on lists that have votes; inviting early users is the owner's step.
+- [ ] Console platforms on game pages: the games on the three longer lists now show their consoles; about 800 other listed games still say only PC. Waits on a trustworthy source (Wikidata was wrong; Wikipedia worked for the 31 games checked by hand).
+- [ ] Seasonal lists: evergreen titles in January (owner, 26 December 2026). Promoting them now outside the site is the owner's step; on the site the weird Christmas lists already have their own home page row.
+- [ ] More lists to 10+ games with about 100 words each, after the owner sees how the first three do.
